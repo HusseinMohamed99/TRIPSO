@@ -36,12 +36,10 @@ import 'package:tripso/shared/cubit/tripsoCubit/tripso_state.dart';
 import 'package:tripso/shared/network/cache_helper.dart';
 import 'package:tripso/shared/provider/weather_provider.dart';
 import 'package:tripso/shared/styles/theme.dart';
-import 'package:wakelock_plus/wakelock_plus.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   ScreenUtil.ensureScreenSize();
-  WakelockPlus.enable();
   await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
 
   Bloc.observer = MyBlocObserver();
@@ -104,6 +102,8 @@ class MyApp extends StatelessWidget {
                 child: MaterialApp(
                   debugShowCheckedModeBanner: false,
                   theme: ThemeApp.lightTheme,
+                  darkTheme: ThemeApp.darkTheme,
+                  themeMode: ThemeMode.system,
                   routes: {
                     PrefScreen.routeName: (_) => const PrefScreen(),
                     OnBoard.routeName: (_) => const OnBoard(),

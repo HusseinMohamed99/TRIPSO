@@ -4,10 +4,24 @@ import 'package:http/http.dart' as http;
 import 'package:tripso/model/weather_model.dart';
 
 class WeatherService {
-  String baseUrl = 'http://api.weatherapi.com/v1';
-  String apiKey = '3677bed892474b30b7a122242220806';
+  String baseUrl = 'https://api.weatherapi.com/v1';
+
+  // No API key in source any more. Pass it at build/run time:
+  //   flutter run --dart-define=WEATHER_API_KEY=your_key_here
+  // The old key used to be hard-coded here and this repo is public, so it
+  // must be rotated in the WeatherAPI dashboard and never committed again.
+  static const String apiKey = String.fromEnvironment(
+    'WEATHER_API_KEY',
+    defaultValue: '',
+  );
 
   Future<WeatherModel> getWeather({required String cityName}) async {
+    if (apiKey.isEmpty) {
+      throw Exception(
+        'Missing WeatherAPI key. Run with '
+        '--dart-define=WEATHER_API_KEY=your_key_here',
+      );
+    }
     Uri url = Uri.parse(
       '$baseUrl/forecast.json?key=$apiKey&q=$cityName&days=7',
     );

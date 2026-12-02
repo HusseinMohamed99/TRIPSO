@@ -16,7 +16,7 @@ void showToast({required String text, required ToastStates state}) {
 }
 
 // enum  كذا اختيار من حاجة
-enum ToastStates { success, error, waring }
+enum ToastStates { success, error, warning }
 
 Color chooseToastColor(ToastStates state) {
   Color color;
@@ -29,7 +29,7 @@ Color chooseToastColor(ToastStates state) {
       color = Colors.red;
       break;
 
-    case ToastStates.waring:
+    case ToastStates.warning:
       color = Colors.amber;
       break;
   }

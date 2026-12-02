@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:cloud_firestore/cloud_firestore.dart';
@@ -31,6 +32,21 @@ class TripsoCubit extends Cubit<TripsoStates> {
 
   static TripsoCubit get(BuildContext context) => BlocProvider.of(context);
 
+  // Live Firestore listeners, cancelled in close() so they don't leak.
+  StreamSubscription? _placesSubscription;
+  StreamSubscription? _wishListSubscription;
+  StreamSubscription? _plansSubscription;
+  StreamSubscription? _bestPlanSubscription;
+
+  @override
+  Future<void> close() async {
+    await _placesSubscription?.cancel();
+    await _wishListSubscription?.cancel();
+    await _plansSubscription?.cancel();
+    await _bestPlanSubscription?.cancel();
+    return super.close();
+  }
+
   int currentIndex = 0;
   List<Widget> screens = [
     const ExploreScreen(),
@@ -42,25 +58,35 @@ class TripsoCubit extends Cubit<TripsoStates> {
   List<String> titles = ['Explore', 'Wishlist', 'My Plans', 'Profile'];
 
   void changeIndex(int index) {
+    // Null-safe: if no city/user is loaded yet, just switch the tab and
+    // skip the data calls (the old code crashed on null city/user here).
+    final String? cId = cityModel?.cId;
+    final String? userId = userModel?.uId;
     if (index == 0) {
       getUserData();
       getCityData();
       WeatherProvider();
-      getDataPlaces(cityModel!.cId);
-      getDataForCity(cityModel!.cId);
-      getAllBestPlan(cityModel!.cId);
+      if (cId != null) {
+        getDataPlaces(cId);
+        getDataForCity(cId);
+        getAllBestPlan(cId);
+      }
     }
     if (index == 1) {
-      getDataPlaces(cityModel!.cId);
-      getDataForCity(cityModel!.cId);
-      getAllBestPlan(cityModel!.cId);
-      getWishListData(cityModel!.cId, userModel!.uId);
+      if (cId != null) {
+        getDataPlaces(cId);
+        getDataForCity(cId);
+        getAllBestPlan(cId);
+        getWishListData(cId, userId);
+      }
     }
     if (index == 2) {
-      getDataPlaces(cityModel!.cId);
-      getDataForCity(cityModel!.cId);
-      getAllBestPlan(cityModel!.cId);
-      getMyAllPlan(cityModel!.cId, userModel!.uId, 1);
+      if (cId != null) {
+        getDataPlaces(cId);
+        getDataForCity(cId);
+        getAllBestPlan(cId);
+        getMyAllPlan(cId, userId, 1);
+      }
     }
     if (index == 3) getUserData();
     emit(ChangeBottomNavBarState());
@@ -143,6 +169,7 @@ class TripsoCubit extends Cubit<TripsoStates> {
   Future<void> getCityData() async {
     FirebaseFirestore.instance.collection('cities').get().then((value) {
       city = [];
+      cId = [];
       for (var element in value.docs) {
         city.add(CityModel.fromFireStore(element.data()));
         cId.add(element.id);
@@ -161,6 +188,7 @@ class TripsoCubit extends Cubit<TripsoStates> {
         .get()
         .then((value) {
           cityEG = [];
+          cIdEG = [];
           for (var element in value.docs) {
             cityEG.add(CityModel.fromFireStore(element.data()));
             cIdEG.add(element.id);
@@ -178,6 +206,7 @@ class TripsoCubit extends Cubit<TripsoStates> {
         .get()
         .then((value) {
           cityIT = [];
+          cIdIT = [];
           for (var element in value.docs) {
             cityIT.add(CityModel.fromFireStore(element.data()));
             cIdIT.add(element.id);
@@ -195,6 +224,7 @@ class TripsoCubit extends Cubit<TripsoStates> {
         .get()
         .then((value) {
           cityFR = [];
+          cIdFR = [];
           for (var element in value.docs) {
             cityFR.add(CityModel.fromFireStore(element.data()));
             cIdFR.add(element.id);
@@ -212,6 +242,7 @@ class TripsoCubit extends Cubit<TripsoStates> {
         .get()
         .then((value) {
           cityPopular = [];
+          cIdPopular = [];
           for (var element in value.docs) {
             cityPopular.add(CityModel.fromFireStore(element.data()));
             cIdPopular.add(element.id);
@@ -229,6 +260,7 @@ class TripsoCubit extends Cubit<TripsoStates> {
         .get()
         .then((value) {
           cityUAE = [];
+          cIdUAE = [];
           for (var element in value.docs) {
             cityUAE.add(CityModel.fromFireStore(element.data()));
             cIdUAE.add(element.id);
@@ -238,13 +270,16 @@ class TripsoCubit extends Cubit<TripsoStates> {
 
   PlaceModel? placeModel;
 
-  void getDataForPlace() {
+  void getDataForPlace({String? cId, String? pId}) {
+    // No hard-coded place any more: callers must pass the city/place ids.
+    // Called with no arguments (e.g. from main.dart) this is a safe no-op.
+    if (cId == null || pId == null) return;
     emit(GetPlaceDataLoadingState());
     FirebaseFirestore.instance
         .collection('cities')
-        .doc('Abu Dhabi')
+        .doc(cId)
         .collection('places')
-        .doc('Emirates National Auto Museum')
+        .doc(pId)
         .get()
         .then((value) {
           placeModel = PlaceModel.fromFireStore(value.data()!);
@@ -281,13 +316,15 @@ class TripsoCubit extends Cubit<TripsoStates> {
   List<String> pId = [];
 
   void getDataPlaces(String? cId) {
-    FirebaseFirestore.instance
+    _placesSubscription?.cancel();
+    _placesSubscription = FirebaseFirestore.instance
         .collection('cities')
         .doc(cId ?? 'Aswan')
         .collection('places')
         .snapshots()
         .listen((value) async {
           place = [];
+          pId = [];
           for (var element in value.docs) {
             place.add(PlaceModel.fromFireStore(element.data()));
             pId.add(element.id);
@@ -307,6 +344,7 @@ class TripsoCubit extends Cubit<TripsoStates> {
         .get()
         .then((value) {
           popularPlace = [];
+          popularPlaceId = [];
           for (var element in value.docs) {
             popularPlace.add(PlaceModel.fromFireStore(element.data()));
             popularPlaceId.add(element.id);
@@ -330,12 +368,43 @@ class TripsoCubit extends Cubit<TripsoStates> {
   Map<String, dynamic>? search;
 
   void searchCity(String searchText) {
+    final query = searchText.trim();
+    if (query.isEmpty) {
+      search = null;
+      return;
+    }
     FirebaseFirestore.instance
         .collection('cities')
-        .where('name', isEqualTo: searchText)
+        .where('name', isEqualTo: query)
         .get()
         .then((value) {
+          if (value.docs.isEmpty) {
+            search = null;
+            return;
+          }
           search = value.docs[0].data();
+        })
+        .catchError((error) {});
+  }
+
+  // Prefix search: 'Cai' matches 'Cairo'. Fills searchList; callers read it
+  // directly (no new states — same pattern as the other list getters).
+  void searchCityByPrefix(String query) {
+    final text = query.trim();
+    if (text.isEmpty) {
+      searchList = [];
+      return;
+    }
+    FirebaseFirestore.instance
+        .collection('cities')
+        .where('name', isGreaterThanOrEqualTo: text)
+        .where('name', isLessThanOrEqualTo: '$text\uf8ff')
+        .get()
+        .then((value) {
+          searchList = [];
+          for (var element in value.docs) {
+            searchList.add(CityModel.fromFireStore(element.data()));
+          }
         })
         .catchError((error) {});
   }
@@ -475,7 +544,8 @@ class TripsoCubit extends Cubit<TripsoStates> {
   WishListModel? wishListModel;
 
   void getWishListData(String? cId, String? userID) async {
-    FirebaseFirestore.instance
+    _wishListSubscription?.cancel();
+    _wishListSubscription = FirebaseFirestore.instance
         .collection("wishList")
         .doc(uId)
         .collection("yourWishList")
@@ -553,7 +623,8 @@ class TripsoCubit extends Cubit<TripsoStates> {
   PlanModel? allPlanModel;
 
   void getMyAllPlan(String? cId, String? userID, int indexOfMyPlan) async {
-    FirebaseFirestore.instance
+    _plansSubscription?.cancel();
+    _plansSubscription = FirebaseFirestore.instance
         .collection("customizePlan")
         .doc(uId)
         .collection("Day$indexOfMyPlan")
@@ -585,13 +656,15 @@ class TripsoCubit extends Cubit<TripsoStates> {
   List<String> bestPlanId = [];
 
   void getAllBestPlan(String? cId) {
-    FirebaseFirestore.instance
+    _bestPlanSubscription?.cancel();
+    _bestPlanSubscription = FirebaseFirestore.instance
         .collection('cities')
         .doc(cId ?? 'Aswan')
         .collection('bestplan')
         .snapshots()
         .listen((value) async {
           bestPlan = [];
+          bestPlanId = [];
           for (var element in value.docs) {
             bestPlan.add(BestPLanModel.fromFireStore(element.data()));
             bestPlanId.add(element.id);
@@ -601,20 +674,20 @@ class TripsoCubit extends Cubit<TripsoStates> {
 
   BestPLanModel? bestPLanModel;
 
-  void getBestPlan() {
+  void getBestPlan({String? cId, String? planId}) {
+    // No hard-coded plan any more: callers must pass the city/plan ids.
+    // Called with no arguments (e.g. from main.dart) this is a safe no-op.
+    if (cId == null || planId == null) return;
     emit(GetBestPlanLoadingState());
     FirebaseFirestore.instance
         .collection('cities')
-        .doc('Abu Dhabi')
+        .doc(cId)
         .collection('bestplan')
-        .doc('Abu Dhabi Fast Visit')
+        .doc(planId)
         .get()
         .then((value) {
           bestPLanModel = BestPLanModel.fromFireStore(value.data()!);
           emit(GetBestPlanSuccessState());
-          if (kDebugMode) {
-            //  print(value.data());
-          }
         })
         .catchError((error) {
           debugPrint(error.toString());
