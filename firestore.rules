@@ -1,0 +1,28 @@
+rules_version = '2';
+
+// TRIPSO Firestore rules (project tripso-ac883).
+// Public content (cities, places, best plans) is readable by anyone, including
+// signed-out visitors. User data (profile, wishlist, custom plans) is readable
+// and writable only by its signed-in owner.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /cities/{cId} {
+      allow read: if true;
+      match /places/{pId} {
+        allow read: if true;
+      }
+      match /bestplan/{planId} {
+        allow read: if true;
+      }
+    }
+    match /users/{uId} {
+      allow read, write: if request.auth != null && request.auth.uid == uId;
+    }
+    match /wishList/{uId}/{document=**} {
+      allow read, write: if request.auth != null && request.auth.uid == uId;
+    }
+    match /customizePlan/{uId}/{document=**} {
+      allow read, write: if request.auth != null && request.auth.uid == uId;
+    }
+  }
+}
