@@ -138,7 +138,7 @@ class SightDetailsScreen extends StatelessWidget {
                                       screenArgs.placeModel.isPopular,
                                 );
                               },
-                              icon: Icon(
+                              icon: FaIcon(
                                 FontAwesomeIcons.heart,
                                 size: 24.sp,
                                 color: ThemeApp.secondaryColor,
@@ -219,7 +219,7 @@ class SightDetailsScreen extends StatelessWidget {
                                   },
                                   icon: CircleAvatar(
                                     backgroundColor: ThemeApp.primaryColor,
-                                    child: Icon(
+                                    child: FaIcon(
                                       FontAwesomeIcons.circlePlay,
                                       size: 24.sp,
                                       color: ThemeApp.secondaryColor,
@@ -237,7 +237,7 @@ class SightDetailsScreen extends StatelessWidget {
                                   },
                                   icon: CircleAvatar(
                                     backgroundColor: ThemeApp.primaryColor,
-                                    child: Icon(
+                                    child: FaIcon(
                                       FontAwesomeIcons.locationArrow,
                                       size: 24.sp,
                                       color: ThemeApp.secondaryColor,
@@ -289,7 +289,7 @@ class SightDetailsScreen extends StatelessWidget {
                               ).r,
                               child: Row(
                                 children: [
-                                  Icon(
+                                  FaIcon(
                                     FontAwesomeIcons.earthAmericas,
                                     size: 24.sp,
                                     color: ThemeApp.primaryColor,
@@ -313,7 +313,7 @@ class SightDetailsScreen extends StatelessWidget {
                               tilePadding: const EdgeInsets.symmetric(
                                 horizontal: 8.0,
                               ).r,
-                              leading: Icon(
+                              leading: FaIcon(
                                 FontAwesomeIcons.clock,
                                 color: ThemeApp.primaryColor,
                                 size: 24.sp,
@@ -558,7 +558,7 @@ class SightDetailsScreen extends StatelessWidget {
                         child: CircleAvatar(
                           radius: 24.r,
                           backgroundColor: ThemeApp.primaryColor,
-                          child: Icon(
+                          child: FaIcon(
                             FontAwesomeIcons.play,
                             color: ThemeApp.secondaryColor,
                             size: 24.sp,

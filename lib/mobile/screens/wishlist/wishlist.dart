@@ -123,7 +123,7 @@ class WishListScreen extends StatelessWidget {
                           (context, url, downloadProgress) =>
                               Center(child: AdaptiveIndicator(os: getOs())),
                       errorWidget: (context, url, error) =>
-                          Icon(FontAwesomeIcons.info, size: 24.sp),
+                          FaIcon(FontAwesomeIcons.info, size: 24.sp),
                     ),
                   ),
                 ),

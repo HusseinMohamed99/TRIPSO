@@ -478,7 +478,7 @@ class DaysOfItems extends StatelessWidget {
                                     width: 1.w,
                                   ),
                                 ),
-                                child: Icon(
+                                child: FaIcon(
                                   FontAwesomeIcons.locationArrow,
                                   size: 24.sp,
                                   color: Colors.black,

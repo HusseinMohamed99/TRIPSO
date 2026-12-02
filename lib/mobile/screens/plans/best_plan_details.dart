@@ -213,7 +213,7 @@ class BestPlanDetailsScreen extends StatelessWidget {
                               ).r,
                               child: Row(
                                 children: [
-                                  Icon(
+                                  FaIcon(
                                     FontAwesomeIcons.earthAmericas,
                                     size: 24.sp,
                                     color: ThemeApp.primaryColor,
@@ -237,7 +237,7 @@ class BestPlanDetailsScreen extends StatelessWidget {
                               tilePadding: const EdgeInsets.symmetric(
                                 horizontal: 8.0,
                               ).r,
-                              leading: Icon(
+                              leading: FaIcon(
                                 FontAwesomeIcons.clock,
                                 color: ThemeApp.primaryColor,
                                 size: 24.sp,

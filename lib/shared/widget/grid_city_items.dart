@@ -97,7 +97,7 @@ class GridCitiesItem extends StatelessWidget {
                   progressIndicatorBuilder: (context, url, downloadProgress) =>
                       Center(child: AdaptiveIndicator(os: getOs())),
                   errorWidget: (context, url, error) =>
-                      Icon(FontAwesomeIcons.info, size: 30.sp),
+                      FaIcon(FontAwesomeIcons.info, size: 30.sp),
                 ),
               ),
             ),
@@ -227,7 +227,7 @@ class GridEGItem extends StatelessWidget {
                   progressIndicatorBuilder: (context, url, downloadProgress) =>
                       Center(child: AdaptiveIndicator(os: getOs())),
                   errorWidget: (context, url, error) =>
-                      Icon(FontAwesomeIcons.info, size: 30.sp),
+                      FaIcon(FontAwesomeIcons.info, size: 30.sp),
                 ),
               ),
             ),
@@ -361,7 +361,7 @@ class GridITItem extends StatelessWidget {
                   progressIndicatorBuilder: (context, url, downloadProgress) =>
                       Center(child: AdaptiveIndicator(os: getOs())),
                   errorWidget: (context, url, error) =>
-                      Icon(FontAwesomeIcons.info, size: 30.sp),
+                      FaIcon(FontAwesomeIcons.info, size: 30.sp),
                 ),
               ),
             ),
@@ -494,7 +494,7 @@ class GridUAEItem extends StatelessWidget {
                   progressIndicatorBuilder: (context, url, downloadProgress) =>
                       Center(child: AdaptiveIndicator(os: getOs())),
                   errorWidget: (context, url, error) =>
-                      Icon(FontAwesomeIcons.info, size: 30.sp),
+                      FaIcon(FontAwesomeIcons.info, size: 30.sp),
                 ),
               ),
             ),
@@ -627,7 +627,7 @@ class GridFRItem extends StatelessWidget {
                   progressIndicatorBuilder: (context, url, downloadProgress) =>
                       Center(child: AdaptiveIndicator(os: getOs())),
                   errorWidget: (context, url, error) =>
-                      Icon(FontAwesomeIcons.info, size: 30.sp),
+                      FaIcon(FontAwesomeIcons.info, size: 30.sp),
                 ),
               ),
             ),
@@ -760,7 +760,7 @@ class GridPopularItem extends StatelessWidget {
                   progressIndicatorBuilder: (context, url, downloadProgress) =>
                       Center(child: AdaptiveIndicator(os: getOs())),
                   errorWidget: (context, url, error) =>
-                      Icon(FontAwesomeIcons.info, size: 30.sp),
+                      FaIcon(FontAwesomeIcons.info, size: 30.sp),
                 ),
               ),
             ),

@@ -1,12 +1,12 @@
 import 'dart:async';
 
-import 'package:animated_splash_screen/animated_splash_screen.dart';
 import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:internet_connection_checker/internet_connection_checker.dart';
 import 'package:tripso/mobile/screens/home/home_screen.dart';
 import 'package:tripso/mobile/screens/on_boarding/pref_screen.dart';
+import 'package:tripso/shared/components/navigator.dart';
 import 'package:tripso/shared/components/size_config.dart';
 import 'package:tripso/shared/constants/constants.dart';
 import 'package:tripso/shared/network/cache_helper.dart';
@@ -58,6 +58,17 @@ class _SplashScreenBodyState extends State<SplashScreenBody> {
     Timer(const Duration(seconds: 3), () {
       uId = CacheHelper.getData(key: 'uId');
     });
+    // Same 2s delay the old splash package used, then go to the
+    // home cities screen when signed in, or the onboarding prefs screen.
+    Timer(const Duration(seconds: 2), () {
+      if (!mounted) return;
+      navigateAndFinish(
+        context,
+        routeName: uId != null
+            ? CitiesScreen.routeName
+            : PrefScreen.routeName,
+      );
+    });
   }
 
   @override
@@ -81,14 +92,8 @@ class _SplashScreenBodyState extends State<SplashScreenBody> {
       child: Scaffold(
         backgroundColor: Colors.transparent,
         //appBar: primaryAppBar(),
-        body: AnimatedSplashScreen(
-          splashIconSize: 200,
-          backgroundColor: Colors.transparent,
-          splashTransition: SplashTransition.scaleTransition,
-          splash: AssetPath.logoImage,
-          nextScreen: uId != null ? const CitiesScreen() : const PrefScreen(),
-          duration: 2000,
-          animationDuration: const Duration(seconds: 2),
+        body: Center(
+          child: Image.asset(AssetPath.logoImage, width: 200, height: 200),
         ),
       ),
     );

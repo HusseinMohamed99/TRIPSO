@@ -256,7 +256,7 @@ class GridItemSights extends StatelessWidget {
                             (context, url, downloadProgress) =>
                                 Center(child: AdaptiveIndicator(os: getOs())),
                         errorWidget: (context, url, error) =>
-                            Icon(FontAwesomeIcons.info, size: 24.sp),
+                            FaIcon(FontAwesomeIcons.info, size: 24.sp),
                       ),
                     ),
                     LayerImage(
@@ -302,7 +302,7 @@ class GridItemSights extends StatelessWidget {
                                     ?.copyWith(color: ThemeApp.secondaryColor),
                               ),
                               Space(height: 0.h, width: 10.w),
-                              Icon(
+                              FaIcon(
                                 FontAwesomeIcons.locationDot,
                                 color: ThemeApp.primaryColor,
                                 size: 25.sp,

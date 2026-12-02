@@ -305,7 +305,7 @@ class GridPlans extends StatelessWidget {
                             padding: const EdgeInsets.all(8),
                             icon: CircleAvatar(
                               backgroundColor: Colors.grey.shade400,
-                              child: const Icon(
+                              child: const FaIcon(
                                 FontAwesomeIcons.locationArrow,
                                 size: 24,
                                 color: Colors.black,
