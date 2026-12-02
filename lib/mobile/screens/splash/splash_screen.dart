@@ -5,7 +5,6 @@ import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:internet_connection_checker/internet_connection_checker.dart';
-import 'package:page_transition/page_transition.dart';
 import 'package:tripso/mobile/screens/home/home_screen.dart';
 import 'package:tripso/mobile/screens/on_boarding/pref_screen.dart';
 import 'package:tripso/shared/components/size_config.dart';
@@ -85,7 +84,6 @@ class _SplashScreenBodyState extends State<SplashScreenBody> {
         body: AnimatedSplashScreen(
           splashIconSize: 200,
           backgroundColor: Colors.transparent,
-          pageTransitionType: PageTransitionType.rightToLeft,
           splashTransition: SplashTransition.scaleTransition,
           splash: AssetPath.logoImage,
           nextScreen: uId != null ? const CitiesScreen() : const PrefScreen(),

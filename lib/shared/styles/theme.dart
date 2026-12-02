@@ -48,7 +48,7 @@ class ThemeApp {
         statusBarBrightness: Brightness.light,
       ),
     ),
-    cardTheme: CardTheme(
+    cardTheme: CardThemeData(
       color: TripColors.lightCard,
       elevation: 2,
       shape: RoundedRectangleBorder(
@@ -138,7 +138,7 @@ class ThemeApp {
         statusBarBrightness: Brightness.dark,
       ),
     ),
-    cardTheme: CardTheme(
+    cardTheme: CardThemeData(
       color: TripColors.darkCard,
       elevation: 2,
       shape: RoundedRectangleBorder(
