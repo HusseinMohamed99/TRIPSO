@@ -8,6 +8,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:tripso/mobile/screens/plans/select_date_screen.dart';
 import 'package:tripso/model/city_model.dart';
 import 'package:tripso/model/plan_model.dart';
+import 'package:tripso/model/trip_budget.dart';
 import 'package:tripso/shared/adaptive/dialog.dart';
 import 'package:tripso/shared/components/maps_utils.dart';
 import 'package:tripso/shared/components/my_divider.dart';
@@ -17,6 +18,7 @@ import 'package:tripso/shared/cubit/tripsoCubit/tripso_cubit.dart';
 import 'package:tripso/shared/cubit/tripsoCubit/tripso_state.dart';
 import 'package:tripso/shared/styles/asset_path.dart';
 import 'package:tripso/shared/styles/theme.dart';
+import 'package:tripso/shared/widget/budget_card.dart';
 
 class MyPlansScreen extends StatefulWidget {
   const MyPlansScreen({super.key});
@@ -137,10 +139,31 @@ class _MyPlansScreenState extends State<MyPlansScreen> {
                 ConditionalBuilder(
                   condition: cubit.allPlan.isNotEmpty,
                   builder: (context) {
+                    // Group the loaded plans by day and summarise their
+                    // ticket costs. Note: `allPlan` only holds the plans
+                    // of the currently selected day (see getMyAllPlan),
+                    // so this card normally shows a single day.
+                    final Map<int, List<String>> ticketsByDay =
+                        <int, List<String>>{};
+                    for (final PlanModel plan in cubit.allPlan) {
+                      ticketsByDay
+                          .putIfAbsent(plan.indexOfDays, () => <String>[])
+                          .add(plan.planTickets);
+                    }
+                    final TripBudgetSummary budgetSummary =
+                        TripBudgetSummary.summarize(ticketsByDay);
                     return Expanded(
                       child: SingleChildScrollView(
                         child: Column(
                           children: [
+                            Padding(
+                              padding: const EdgeInsets.only(
+                                left: 10,
+                                right: 10,
+                                top: 10,
+                              ).r,
+                              child: BudgetCard(summary: budgetSummary),
+                            ),
                             ListView.separated(
                               padding: const EdgeInsets.all(10).r,
                               physics: const NeverScrollableScrollPhysics(),
