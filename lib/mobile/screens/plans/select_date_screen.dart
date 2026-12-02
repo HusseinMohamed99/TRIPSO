@@ -49,7 +49,13 @@ class SelectDateScreenState extends State<SelectDateScreen> {
               Navigator.pushNamed(
                 context,
                 PickPlans.routeName,
-                arguments: NumOf(numOfDays: _numberOfDays(), index: index),
+                arguments: NumOf(
+                  numOfDays: _numberOfDays(),
+                  index: index,
+                  // v3: the trip start date picked above travels with the
+                  // day selection so the plan doc can store it (countdown).
+                  startDate: _firstDate,
+                ),
               );
               if (kDebugMode) {
                 print(index);
@@ -255,5 +261,9 @@ class NumOf {
   int numOfDays;
   int index;
 
-  NumOf({required this.numOfDays, required this.index});
+  /// Trip start date picked on this screen (v3, nullable: old callers
+  /// and old plans simply have none).
+  DateTime? startDate;
+
+  NumOf({required this.numOfDays, required this.index, this.startDate});
 }
