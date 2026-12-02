@@ -45,6 +45,7 @@ class _SplashScreenBodyState extends State<SplashScreenBody> {
       ) async {
         isDeviceConnected =
             await InternetConnectionChecker.instance.hasConnection;
+        if (!mounted) return;
         if (!isDeviceConnected && !isAlertSet) {
           showDialogBox();
           setState(() => isAlertSet = true);
@@ -99,7 +100,11 @@ class _SplashScreenBodyState extends State<SplashScreenBody> {
     );
   }
 
-  Future<String?> showDialogBox() => showCupertinoDialog<String>(
+  Future<String?> showDialogBox() {
+    // The 2s timer may have already navigated away from the splash,
+    // leaving this state unmounted — never show a dialog on a dead context.
+    if (!mounted) return Future<String?>.value();
+    return showCupertinoDialog<String>(
     context: context,
     builder: (BuildContext context) => CupertinoAlertDialog(
       title: const Text('No Connection'),
@@ -123,4 +128,5 @@ class _SplashScreenBodyState extends State<SplashScreenBody> {
       ],
     ),
   );
+  }
 }
