@@ -91,8 +91,8 @@ class CityDetails extends StatelessWidget {
               height: 200.h,
               decoration: BoxDecoration(
                 borderRadius: const BorderRadius.only(
-                  bottomLeft: Radius.circular(20),
-                  bottomRight: Radius.circular(20),
+                  bottomLeft: Radius.circular(24),
+                  bottomRight: Radius.circular(24),
                 ).r,
               ),
               child: CachedNetworkImage(
@@ -110,8 +110,8 @@ class CityDetails extends StatelessWidget {
               height: 200.h,
               width: double.infinity,
               borderRadius: const BorderRadius.only(
-                bottomLeft: Radius.circular(20),
-                bottomRight: Radius.circular(20),
+                bottomLeft: Radius.circular(24),
+                bottomRight: Radius.circular(24),
               ).r,
             ),
           ],
@@ -121,7 +121,7 @@ class CityDetails extends StatelessWidget {
           left: 10.sp,
           child: Card(
             elevation: 2,
-            color: Colors.black.withOpacityPercent(50),
+            color: ThemeApp.blackPrimary.withOpacityPercent(50),
             clipBehavior: Clip.antiAliasWithSaveLayer,
             shape: const StadiumBorder(
               side: BorderSide(color: ThemeApp.secondaryColor),
@@ -146,7 +146,7 @@ class CityDetails extends StatelessWidget {
           right: 10.sp,
           child: Card(
             elevation: 2,
-            color: Colors.black.withOpacityPercent(50),
+            color: ThemeApp.blackPrimary.withOpacityPercent(50),
             clipBehavior: Clip.antiAliasWithSaveLayer,
             shape: const StadiumBorder(
               side: BorderSide(color: ThemeApp.secondaryColor),
@@ -224,8 +224,8 @@ class RowWidget extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Card(
-      color: Colors.grey.shade200,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20).r),
+      color: Theme.of(context).cardColor,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24).r),
       elevation: 2,
       margin: const EdgeInsets.all(10).r,
       clipBehavior: Clip.antiAliasWithSaveLayer,
@@ -234,7 +234,7 @@ class RowWidget extends StatelessWidget {
         height: 115.h,
         width: double.infinity,
         padding: const EdgeInsets.all(10).r,
-        decoration: BoxDecoration(borderRadius: BorderRadius.circular(20).r),
+        decoration: BoxDecoration(borderRadius: BorderRadius.circular(24).r),
         child: Row(
           children: [
             Expanded(
@@ -262,7 +262,7 @@ class RowWidget extends StatelessWidget {
                       width: 70.w,
                       height: 60.h,
                       decoration: BoxDecoration(
-                        color: const Color.fromRGBO(216, 119, 119, 0.15),
+                        color: ThemeApp.blueColor.withOpacityPercent(15),
                         borderRadius: BorderRadius.all(
                           const Radius.circular(19).r,
                         ),
@@ -273,7 +273,7 @@ class RowWidget extends StatelessWidget {
                         child: Icon(
                           Icons.book_outlined,
                           size: 28.sp,
-                          color: const Color.fromARGB(255, 216, 119, 119),
+                          color: ThemeApp.blueColor,
                         ),
                       ),
                     ),
@@ -302,7 +302,7 @@ class RowWidget extends StatelessWidget {
                       width: 70.w,
                       height: 60.h,
                       decoration: BoxDecoration(
-                        color: const Color.fromRGBO(105, 155, 247, 0.15),
+                        color: ThemeApp.primaryColor.withOpacityPercent(15),
                         borderRadius: BorderRadius.all(
                           const Radius.circular(19).r,
                         ),
@@ -313,7 +313,7 @@ class RowWidget extends StatelessWidget {
                         child: Icon(
                           Icons.dashboard_customize_outlined,
                           size: 28.sp,
-                          color: const Color.fromARGB(255, 105, 155, 247),
+                          color: ThemeApp.primaryColor,
                         ),
                       ),
                     ),
@@ -351,7 +351,7 @@ class RowWidget extends StatelessWidget {
                       width: 70.w,
                       height: 60.h,
                       decoration: BoxDecoration(
-                        color: const Color.fromRGBO(133, 84, 150, 0.15),
+                        color: ThemeApp.yellowColor.withOpacityPercent(15),
                         borderRadius: BorderRadius.all(
                           const Radius.circular(19).r,
                         ),
@@ -362,7 +362,7 @@ class RowWidget extends StatelessWidget {
                         child: Icon(
                           Icons.remove_red_eye_outlined,
                           size: 28.sp,
-                          color: const Color.fromARGB(255, 133, 84, 150),
+                          color: ThemeApp.yellowColor,
                         ),
                       ),
                     ),

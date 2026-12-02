@@ -31,7 +31,7 @@ class HomeLayout extends StatelessWidget {
           appBar: thirdAppBar(),
           bottomNavigationBar: Container(
             decoration: BoxDecoration(
-              color: ThemeApp.secondaryColor,
+              color: Theme.of(context).cardColor,
               boxShadow: [
                 BoxShadow(
                   blurRadius: 20.r,
@@ -57,13 +57,13 @@ class HomeLayout extends StatelessWidget {
                   ).r,
                   duration: const Duration(microseconds: 200),
                   tabBackgroundColor: ThemeApp.primaryColor,
-                  color: ThemeApp.blackPrimary,
+                  color: Theme.of(context).colorScheme.onSurface,
                   tabs: [
                     GButton(
                       leading: ImageIcon(
                         color: tripsoCubit.currentIndex == 0
                             ? ThemeApp.secondaryColor
-                            : ThemeApp.blackPrimary,
+                            : Theme.of(context).colorScheme.onSurface,
                         const AssetImage(AssetPath.homeImage),
                         size: 25.sp,
                       ),
@@ -79,7 +79,7 @@ class HomeLayout extends StatelessWidget {
                       leading: ImageIcon(
                         color: tripsoCubit.currentIndex == 1
                             ? ThemeApp.secondaryColor
-                            : ThemeApp.blackPrimary,
+                            : Theme.of(context).colorScheme.onSurface,
                         const AssetImage(AssetPath.wishlistImage),
                         size: 25.sp,
                       ),
@@ -95,7 +95,7 @@ class HomeLayout extends StatelessWidget {
                       leading: ImageIcon(
                         color: tripsoCubit.currentIndex == 2
                             ? ThemeApp.secondaryColor
-                            : ThemeApp.blackPrimary,
+                            : Theme.of(context).colorScheme.onSurface,
                         const AssetImage(AssetPath.planImage),
                         size: 25.sp,
                       ),

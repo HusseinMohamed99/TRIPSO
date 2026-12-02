@@ -119,8 +119,8 @@ class _CitiesScreenState extends State<CitiesScreen> {
                                     height: 250.h,
                                     width: double.infinity,
                                     borderRadius: BorderRadius.only(
-                                      bottomLeft: const Radius.circular(20).r,
-                                      bottomRight: const Radius.circular(20).r,
+                                      bottomLeft: const Radius.circular(24).r,
+                                      bottomRight: const Radius.circular(24).r,
                                     ),
                                   ),
                                   Padding(
@@ -153,7 +153,7 @@ class _CitiesScreenState extends State<CitiesScreen> {
                                         margin: EdgeInsets.zero,
                                         decoration: BoxDecoration(
                                           borderRadius: BorderRadius.circular(
-                                            10.r,
+                                            16.r,
                                           ),
                                           color: ThemeApp.primaryColor,
                                         ),
@@ -230,17 +230,22 @@ class _CitiesScreenState extends State<CitiesScreen> {
                                 ),
                                 Card(
                                   elevation: 3,
+                                  color: Theme.of(context).cardColor,
+                                  shape: RoundedRectangleBorder(
+                                    borderRadius: BorderRadius.circular(16).r,
+                                  ),
                                   child: Container(
                                     alignment: Alignment.center,
                                     height: 40.h,
                                     width: 120.w,
                                     child: DropdownButton(
                                       iconSize: 20.sp,
-                                      underline: const Divider(
-                                        color: ThemeApp.secondaryColor,
+                                      underline: Divider(
+                                        color: Theme.of(context).dividerColor,
                                       ),
                                       icon: const Icon(
                                         Icons.keyboard_arrow_down,
+                                        color: ThemeApp.primaryColor,
                                       ),
                                       items:
                                           [

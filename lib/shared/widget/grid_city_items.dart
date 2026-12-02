@@ -13,6 +13,7 @@ import 'package:tripso/shared/components/layer.dart';
 import 'package:tripso/shared/components/navigator.dart';
 import 'package:tripso/shared/constants/constants.dart';
 import 'package:tripso/shared/cubit/tripsoCubit/tripso_cubit.dart';
+import 'package:tripso/shared/extensions/color_extension.dart';
 import 'package:tripso/shared/provider/weather_provider.dart';
 import 'package:tripso/shared/service/weather_service.dart';
 import 'package:tripso/shared/styles/theme.dart';
@@ -32,7 +33,7 @@ class GridCitiesItem extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return InkWell(
-      borderRadius: BorderRadius.circular(10),
+      borderRadius: BorderRadius.circular(24),
       onTap: () async {
         final cubit = TripsoCubit.get(context);
 
@@ -72,22 +73,22 @@ class GridCitiesItem extends StatelessWidget {
       },
       child: Card(
         clipBehavior: Clip.none,
-        elevation: 1,
+        elevation: 4,
         color: ThemeApp.secondaryColor,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(20).r,
+          borderRadius: BorderRadius.circular(24).r,
         ),
         child: Stack(
           alignment: Alignment.center,
           children: [
             Container(
               width: 200.w,
-              height: 210.h.h,
+              height: 210.h,
               decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(20).r,
+                borderRadius: BorderRadius.circular(24).r,
               ),
               child: ClipRRect(
-                borderRadius: const BorderRadius.all(Radius.circular(20)).r,
+                borderRadius: const BorderRadius.all(Radius.circular(24)).r,
                 child: CachedNetworkImage(
                   imageUrl: cityModel.image,
                   fit: BoxFit.fill,
@@ -100,11 +101,48 @@ class GridCitiesItem extends StatelessWidget {
                 ),
               ),
             ),
-            LayerImage(width: 200.w, height: 210.h),
-            Text(
-              cityModel.name,
-              style: Theme.of(context).textTheme.headlineMedium?.copyWith(
-                color: ThemeApp.secondaryColor,
+            LayerImage(
+              width: 200.w,
+              height: 210.h,
+              borderRadius: BorderRadius.circular(24).r,
+            ),
+            Positioned(
+              bottom: 0,
+              left: 0,
+              right: 0,
+              child: Container(
+                height: 96.h,
+                alignment: Alignment.bottomCenter,
+                padding: EdgeInsets.only(
+                  bottom: 14.h,
+                  left: 8.w,
+                  right: 8.w,
+                ),
+                decoration: BoxDecoration(
+                  borderRadius: const BorderRadius.only(
+                    bottomLeft: Radius.circular(24),
+                    bottomRight: Radius.circular(24),
+                  ).r,
+                  gradient: LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    colors: [
+                      ThemeApp.blackPrimary.withOpacityPercent(0),
+                      ThemeApp.blackPrimary.withOpacityPercent(70),
+                    ],
+                  ),
+                ),
+                child: Text(
+                  cityModel.name,
+                  textAlign: TextAlign.center,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: Theme.of(
+                    context,
+                  ).textTheme.headlineMedium?.copyWith(
+                    color: ThemeApp.secondaryColor,
+                  ),
+                ),
               ),
             ),
           ],
@@ -129,7 +167,7 @@ class GridEGItem extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return InkWell(
-      borderRadius: BorderRadius.circular(10),
+      borderRadius: BorderRadius.circular(24),
       onTap: () async {
         final cubit = TripsoCubit.get(context);
 
@@ -165,22 +203,22 @@ class GridEGItem extends StatelessWidget {
       },
       child: Card(
         clipBehavior: Clip.none,
-        elevation: 1,
+        elevation: 4,
         color: ThemeApp.secondaryColor,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(20).r,
+          borderRadius: BorderRadius.circular(24).r,
         ),
         child: Stack(
           alignment: Alignment.center,
           children: [
             Container(
               width: 200.w,
-              height: 210.h.h,
+              height: 210.h,
               decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(20).r,
+                borderRadius: BorderRadius.circular(24).r,
               ),
               child: ClipRRect(
-                borderRadius: BorderRadius.all(const Radius.circular(20).r).r,
+                borderRadius: BorderRadius.all(const Radius.circular(24).r).r,
                 child: CachedNetworkImage(
                   imageUrl: cityModel.image,
                   fit: BoxFit.fill,
@@ -193,11 +231,48 @@ class GridEGItem extends StatelessWidget {
                 ),
               ),
             ),
-            LayerImage(width: 200.w, height: 210.h),
-            Text(
-              cityModel.name,
-              style: Theme.of(context).textTheme.headlineMedium?.copyWith(
-                color: ThemeApp.secondaryColor,
+            LayerImage(
+              width: 200.w,
+              height: 210.h,
+              borderRadius: BorderRadius.circular(24).r,
+            ),
+            Positioned(
+              bottom: 0,
+              left: 0,
+              right: 0,
+              child: Container(
+                height: 96.h,
+                alignment: Alignment.bottomCenter,
+                padding: EdgeInsets.only(
+                  bottom: 14.h,
+                  left: 8.w,
+                  right: 8.w,
+                ),
+                decoration: BoxDecoration(
+                  borderRadius: const BorderRadius.only(
+                    bottomLeft: Radius.circular(24),
+                    bottomRight: Radius.circular(24),
+                  ).r,
+                  gradient: LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    colors: [
+                      ThemeApp.blackPrimary.withOpacityPercent(0),
+                      ThemeApp.blackPrimary.withOpacityPercent(70),
+                    ],
+                  ),
+                ),
+                child: Text(
+                  cityModel.name,
+                  textAlign: TextAlign.center,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: Theme.of(
+                    context,
+                  ).textTheme.headlineMedium?.copyWith(
+                    color: ThemeApp.secondaryColor,
+                  ),
+                ),
               ),
             ),
           ],
@@ -222,7 +297,7 @@ class GridITItem extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return InkWell(
-      borderRadius: BorderRadius.circular(10),
+      borderRadius: BorderRadius.circular(24),
       onTap: () async {
         final cubit = TripsoCubit.get(context);
         final weatherProvider = Provider.of<WeatherProvider>(
@@ -262,10 +337,10 @@ class GridITItem extends StatelessWidget {
       },
       child: Card(
         clipBehavior: Clip.none,
-        elevation: 1,
+        elevation: 4,
         color: ThemeApp.secondaryColor,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(20).r,
+          borderRadius: BorderRadius.circular(24).r,
         ),
         child: Stack(
           alignment: Alignment.center,
@@ -274,10 +349,10 @@ class GridITItem extends StatelessWidget {
               width: 200.w,
               height: 210.h,
               decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(20).r,
+                borderRadius: BorderRadius.circular(24).r,
               ),
               child: ClipRRect(
-                borderRadius: const BorderRadius.all(Radius.circular(20)).r,
+                borderRadius: const BorderRadius.all(Radius.circular(24)).r,
                 child: CachedNetworkImage(
                   imageUrl: cityModel.image,
                   fit: BoxFit.fill,
@@ -290,11 +365,48 @@ class GridITItem extends StatelessWidget {
                 ),
               ),
             ),
-            LayerImage(width: 200.w, height: 210.h),
-            Text(
-              cityModel.name,
-              style: Theme.of(context).textTheme.headlineMedium?.copyWith(
-                color: ThemeApp.secondaryColor,
+            LayerImage(
+              width: 200.w,
+              height: 210.h,
+              borderRadius: BorderRadius.circular(24).r,
+            ),
+            Positioned(
+              bottom: 0,
+              left: 0,
+              right: 0,
+              child: Container(
+                height: 96.h,
+                alignment: Alignment.bottomCenter,
+                padding: EdgeInsets.only(
+                  bottom: 14.h,
+                  left: 8.w,
+                  right: 8.w,
+                ),
+                decoration: BoxDecoration(
+                  borderRadius: const BorderRadius.only(
+                    bottomLeft: Radius.circular(24),
+                    bottomRight: Radius.circular(24),
+                  ).r,
+                  gradient: LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    colors: [
+                      ThemeApp.blackPrimary.withOpacityPercent(0),
+                      ThemeApp.blackPrimary.withOpacityPercent(70),
+                    ],
+                  ),
+                ),
+                child: Text(
+                  cityModel.name,
+                  textAlign: TextAlign.center,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: Theme.of(
+                    context,
+                  ).textTheme.headlineMedium?.copyWith(
+                    color: ThemeApp.secondaryColor,
+                  ),
+                ),
               ),
             ),
           ],
@@ -319,7 +431,7 @@ class GridUAEItem extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return InkWell(
-      borderRadius: BorderRadius.circular(10),
+      borderRadius: BorderRadius.circular(24),
       onTap: () async {
         final cubit = TripsoCubit.get(context);
         final weatherProvider = Provider.of<WeatherProvider>(
@@ -358,10 +470,10 @@ class GridUAEItem extends StatelessWidget {
       },
       child: Card(
         clipBehavior: Clip.none,
-        elevation: 1,
+        elevation: 4,
         color: ThemeApp.secondaryColor,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(20).r,
+          borderRadius: BorderRadius.circular(24).r,
         ),
         child: Stack(
           alignment: Alignment.center,
@@ -370,10 +482,10 @@ class GridUAEItem extends StatelessWidget {
               width: 200.w,
               height: 210.h,
               decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(20).r,
+                borderRadius: BorderRadius.circular(24).r,
               ),
               child: ClipRRect(
-                borderRadius: const BorderRadius.all(Radius.circular(20)).r,
+                borderRadius: const BorderRadius.all(Radius.circular(24)).r,
                 child: CachedNetworkImage(
                   imageUrl: cityModel.image,
                   fit: BoxFit.fill,
@@ -386,11 +498,48 @@ class GridUAEItem extends StatelessWidget {
                 ),
               ),
             ),
-            LayerImage(width: 200.w, height: 210.h),
-            Text(
-              cityModel.name,
-              style: Theme.of(context).textTheme.headlineMedium?.copyWith(
-                color: ThemeApp.secondaryColor,
+            LayerImage(
+              width: 200.w,
+              height: 210.h,
+              borderRadius: BorderRadius.circular(24).r,
+            ),
+            Positioned(
+              bottom: 0,
+              left: 0,
+              right: 0,
+              child: Container(
+                height: 96.h,
+                alignment: Alignment.bottomCenter,
+                padding: EdgeInsets.only(
+                  bottom: 14.h,
+                  left: 8.w,
+                  right: 8.w,
+                ),
+                decoration: BoxDecoration(
+                  borderRadius: const BorderRadius.only(
+                    bottomLeft: Radius.circular(24),
+                    bottomRight: Radius.circular(24),
+                  ).r,
+                  gradient: LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    colors: [
+                      ThemeApp.blackPrimary.withOpacityPercent(0),
+                      ThemeApp.blackPrimary.withOpacityPercent(70),
+                    ],
+                  ),
+                ),
+                child: Text(
+                  cityModel.name,
+                  textAlign: TextAlign.center,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: Theme.of(
+                    context,
+                  ).textTheme.headlineMedium?.copyWith(
+                    color: ThemeApp.secondaryColor,
+                  ),
+                ),
               ),
             ),
           ],
@@ -415,7 +564,7 @@ class GridFRItem extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return InkWell(
-      borderRadius: BorderRadius.circular(10),
+      borderRadius: BorderRadius.circular(24),
       onTap: () async {
         final cubit = TripsoCubit.get(context);
         final weatherProvider = Provider.of<WeatherProvider>(
@@ -454,10 +603,10 @@ class GridFRItem extends StatelessWidget {
       },
       child: Card(
         clipBehavior: Clip.none,
-        elevation: 1,
+        elevation: 4,
         color: ThemeApp.secondaryColor,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(20).r,
+          borderRadius: BorderRadius.circular(24).r,
         ),
         child: Stack(
           alignment: Alignment.center,
@@ -466,10 +615,10 @@ class GridFRItem extends StatelessWidget {
               width: 200.w,
               height: 210.h,
               decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(20),
+                borderRadius: BorderRadius.circular(24),
               ),
               child: ClipRRect(
-                borderRadius: const BorderRadius.all(Radius.circular(20)).r,
+                borderRadius: const BorderRadius.all(Radius.circular(24)).r,
                 child: CachedNetworkImage(
                   imageUrl: cityModel.image,
                   fit: BoxFit.fill,
@@ -482,11 +631,48 @@ class GridFRItem extends StatelessWidget {
                 ),
               ),
             ),
-            LayerImage(width: 200.w, height: 210.h),
-            Text(
-              cityModel.name,
-              style: Theme.of(context).textTheme.headlineMedium?.copyWith(
-                color: ThemeApp.secondaryColor,
+            LayerImage(
+              width: 200.w,
+              height: 210.h,
+              borderRadius: BorderRadius.circular(24).r,
+            ),
+            Positioned(
+              bottom: 0,
+              left: 0,
+              right: 0,
+              child: Container(
+                height: 96.h,
+                alignment: Alignment.bottomCenter,
+                padding: EdgeInsets.only(
+                  bottom: 14.h,
+                  left: 8.w,
+                  right: 8.w,
+                ),
+                decoration: BoxDecoration(
+                  borderRadius: const BorderRadius.only(
+                    bottomLeft: Radius.circular(24),
+                    bottomRight: Radius.circular(24),
+                  ).r,
+                  gradient: LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    colors: [
+                      ThemeApp.blackPrimary.withOpacityPercent(0),
+                      ThemeApp.blackPrimary.withOpacityPercent(70),
+                    ],
+                  ),
+                ),
+                child: Text(
+                  cityModel.name,
+                  textAlign: TextAlign.center,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: Theme.of(
+                    context,
+                  ).textTheme.headlineMedium?.copyWith(
+                    color: ThemeApp.secondaryColor,
+                  ),
+                ),
               ),
             ),
           ],
@@ -511,7 +697,7 @@ class GridPopularItem extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return InkWell(
-      borderRadius: BorderRadius.circular(10),
+      borderRadius: BorderRadius.circular(24),
       onTap: () async {
         final cubit = TripsoCubit.get(context);
         final weatherProvider = Provider.of<WeatherProvider>(
@@ -550,10 +736,10 @@ class GridPopularItem extends StatelessWidget {
       },
       child: Card(
         clipBehavior: Clip.none,
-        elevation: 1,
+        elevation: 4,
         color: ThemeApp.secondaryColor,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(20).r,
+          borderRadius: BorderRadius.circular(24).r,
         ),
         child: Stack(
           alignment: Alignment.center,
@@ -562,10 +748,10 @@ class GridPopularItem extends StatelessWidget {
               width: 200.w,
               height: 210.h,
               decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(20),
+                borderRadius: BorderRadius.circular(24),
               ),
               child: ClipRRect(
-                borderRadius: const BorderRadius.all(Radius.circular(20)).r,
+                borderRadius: const BorderRadius.all(Radius.circular(24)).r,
                 child: CachedNetworkImage(
                   imageUrl: cityModel.image,
                   fit: BoxFit.fill,
@@ -578,11 +764,48 @@ class GridPopularItem extends StatelessWidget {
                 ),
               ),
             ),
-            LayerImage(width: 200.w, height: 210.h),
-            Text(
-              cityModel.name,
-              style: Theme.of(context).textTheme.headlineMedium?.copyWith(
-                color: ThemeApp.secondaryColor,
+            LayerImage(
+              width: 200.w,
+              height: 210.h,
+              borderRadius: BorderRadius.circular(24).r,
+            ),
+            Positioned(
+              bottom: 0,
+              left: 0,
+              right: 0,
+              child: Container(
+                height: 96.h,
+                alignment: Alignment.bottomCenter,
+                padding: EdgeInsets.only(
+                  bottom: 14.h,
+                  left: 8.w,
+                  right: 8.w,
+                ),
+                decoration: BoxDecoration(
+                  borderRadius: const BorderRadius.only(
+                    bottomLeft: Radius.circular(24),
+                    bottomRight: Radius.circular(24),
+                  ).r,
+                  gradient: LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    colors: [
+                      ThemeApp.blackPrimary.withOpacityPercent(0),
+                      ThemeApp.blackPrimary.withOpacityPercent(70),
+                    ],
+                  ),
+                ),
+                child: Text(
+                  cityModel.name,
+                  textAlign: TextAlign.center,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: Theme.of(
+                    context,
+                  ).textTheme.headlineMedium?.copyWith(
+                    color: ThemeApp.secondaryColor,
+                  ),
+                ),
               ),
             ),
           ],
