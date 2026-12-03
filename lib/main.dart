@@ -35,6 +35,8 @@ import 'package:tripso/shared/constants/constants.dart';
 import 'package:tripso/shared/cubit/tripsoCubit/tripso_cubit.dart';
 import 'package:tripso/shared/cubit/tripsoCubit/tripso_state.dart';
 import 'package:tripso/shared/network/cache_helper.dart';
+import 'package:tripso/shared/services/remote_config_service.dart';
+import 'package:tripso/shared/services/sentry_service.dart';
 import 'package:tripso/shared/provider/weather_provider.dart';
 import 'package:tripso/shared/styles/theme.dart';
 import 'package:tripso/shared/theme_mode.dart';
@@ -56,14 +58,21 @@ void main() async {
     print(uId);
   }
 
-  runApp(
-    ChangeNotifierProvider(
-      create: (context) {
-        return WeatherProvider();
-      },
-      child: const MyApp(),
-    ),
-  );
+  // Remote Config never blocks startup; defaults apply on failure.
+  await RemoteConfigService.instance.init();
+
+  Future<void> launchApp() async {
+    runApp(
+      ChangeNotifierProvider(
+        create: (context) {
+          return WeatherProvider();
+        },
+        child: const MyApp(),
+      ),
+    );
+  }
+
+  await SentryService.init(appRunner: launchApp);
 }
 
 class MyApp extends StatelessWidget {
@@ -94,6 +103,9 @@ class MyApp extends StatelessWidget {
             DeviceOrientation.portraitUp,
             DeviceOrientation.portraitDown,
           ]);
+          if (RemoteConfigService.instance.maintenanceMode) {
+            return const MaintenanceScreen();
+          }
           return ScreenUtilInit(
             designSize: const Size(360, 690),
             minTextAdapt: true,
@@ -150,6 +162,43 @@ class MyApp extends StatelessWidget {
             },
           );
         },
+      ),
+    );
+  }
+}
+
+class MaintenanceScreen extends StatelessWidget {
+  const MaintenanceScreen({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp(
+      debugShowCheckedModeBanner: false,
+      home: Scaffold(
+        body: Center(
+          child: Padding(
+            padding: const EdgeInsets.all(32),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: const [
+                Icon(Icons.construction, size: 64, color: Colors.orange),
+                SizedBox(height: 24),
+                Text(
+                  'TRIPSO is under maintenance',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold),
+                ),
+                SizedBox(height: 12),
+                Text(
+                  'We are improving your travel experience. '
+                  'Please close the app and try again in a little while.',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(fontSize: 15, color: Colors.grey),
+                ),
+              ],
+            ),
+          ),
+        ),
       ),
     );
   }

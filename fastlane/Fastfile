@@ -1,0 +1,65 @@
+default_platform(:ios)
+
+# TRIPSO Fastlane
+#
+# Setup (once, on your Mac):
+#   gem install fastlane
+#   fastlane add_plugin firebase_app_distribution
+#   firebase login:ci                      # prints a CI token
+#   export FIREBASE_TOKEN="<token from above>"
+#   export WEATHER_API_KEY="<your WeatherAPI key>"
+#   export FIREBASE_ANDROID_APP_ID="1:xxx:android:yyy"   # Firebase console → Project settings
+#   export FIREBASE_IOS_APP_ID="1:xxx:ios:yyy"
+#   export FIREBASE_TESTERS="hussein.mohamed.software@gmail.com"   # comma-separated
+#
+# iOS signing: `flutter build ipa` needs valid signing. Easiest is Xcode
+# automatic signing (open ios/Runner.xcworkspace, pick your team). For CI,
+# prefer `match` (see fastlane match docs) over committing certificates.
+#
+# Run:
+#   fastlane android build     # release APK + AAB
+#   fastlane android beta      # build + distribute to testers
+#   fastlane ios build         # release IPA
+#   fastlane ios beta          # build + distribute to testers
+
+platform :ios do
+  desc "Build iOS release IPA"
+  lane :build do
+    sh("flutter", "build", "ipa", "--release",
+       "--dart-define=WEATHER_API_KEY=#{ENV['WEATHER_API_KEY']}")
+  end
+
+  desc "Build + distribute iOS beta via Firebase App Distribution"
+  lane :beta do
+    build
+    ipa = Dir["build/ios/ipa/*.ipa"].first
+    UI.user_error!("No IPA found under build/ios/ipa") if ipa.nil?
+    firebase_app_distribution(
+      app: ENV["FIREBASE_IOS_APP_ID"],
+      testers: ENV["FIREBASE_TESTERS"].to_s,
+      release_notes: "TRIPSO v3 beta",
+      ipa_path: ipa
+    )
+  end
+end
+
+platform :android do
+  desc "Build Android release APK + AAB"
+  lane :build do
+    sh("flutter", "build", "apk", "--release",
+       "--dart-define=WEATHER_API_KEY=#{ENV['WEATHER_API_KEY']}")
+    sh("flutter", "build", "appbundle", "--release",
+       "--dart-define=WEATHER_API_KEY=#{ENV['WEATHER_API_KEY']}")
+  end
+
+  desc "Build + distribute Android beta via Firebase App Distribution"
+  lane :beta do
+    build
+    firebase_app_distribution(
+      app: ENV["FIREBASE_ANDROID_APP_ID"],
+      testers: ENV["FIREBASE_TESTERS"].to_s,
+      release_notes: "TRIPSO v3 beta",
+      apk_path: "build/app/outputs/flutter-apk/app-release.apk"
+    )
+  end
+end
