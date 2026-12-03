@@ -16,6 +16,7 @@ import 'package:tripso/mobile/screens/password/forget_password_screen.dart';
 import 'package:tripso/mobile/screens/password/update_password_screen.dart';
 import 'package:tripso/mobile/screens/plans/create_customize_plan.dart';
 import 'package:tripso/mobile/screens/plans/my_plans.dart';
+import 'package:tripso/mobile/screens/plans/planner_screen.dart';
 import 'package:tripso/mobile/screens/plans/pick_plan.dart';
 import 'package:tripso/mobile/screens/plans/select_date_screen.dart';
 import 'package:tripso/mobile/screens/plans/top_plans.dart';
@@ -36,6 +37,7 @@ import 'package:tripso/shared/cubit/tripsoCubit/tripso_state.dart';
 import 'package:tripso/shared/network/cache_helper.dart';
 import 'package:tripso/shared/provider/weather_provider.dart';
 import 'package:tripso/shared/styles/theme.dart';
+import 'package:tripso/shared/theme_mode.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -45,6 +47,8 @@ void main() async {
   Bloc.observer = MyBlocObserver();
 
   await CacheHelper.init();
+
+  await loadThemeMode();
 
   uId = CacheHelper.getData(key: 'uId');
 
@@ -99,40 +103,48 @@ class MyApp extends StatelessWidget {
                 data: MediaQuery.of(
                   context,
                 ).copyWith(textScaler: const TextScaler.linear(1.0)),
-                child: MaterialApp(
-                  debugShowCheckedModeBanner: false,
-                  theme: ThemeApp.lightTheme,
-                  darkTheme: ThemeApp.darkTheme,
-                  themeMode: ThemeMode.system,
-                  routes: {
-                    PrefScreen.routeName: (_) => const PrefScreen(),
-                    OnBoard.routeName: (_) => const OnBoard(),
-                    SplashScreen.routeName: (_) => const SplashScreen(),
-                    CitiesScreen.routeName: (_) => const CitiesScreen(),
-                    HomeLayout.routeName: (_) => const HomeLayout(),
-                    SignInScreen.routeName: (_) => const SignInScreen(),
-                    SignUpScreen.routeName: (_) => const SignUpScreen(),
-                    ForgotPassword.routeName: (_) => const ForgotPassword(),
-                    UpdatePassword.routeName: (_) => const UpdatePassword(),
-                    SearchScreen.routeName: (_) => const SearchScreen(),
-                    MyProfileScreen.routeName: (_) => const MyProfileScreen(),
-                    WishListScreen.routeName: (_) => const WishListScreen(),
-                    ExploreScreen.routeName: (_) => const ExploreScreen(),
-                    MyPlansScreen.routeName: (_) => const MyPlansScreen(),
-                    TopPlansScreen.routeName: (_) => const TopPlansScreen(),
-                    HistoricalCity.routeName: (_) => const HistoricalCity(),
-                    SightsScreen.routeName: (_) => const SightsScreen(),
-                    SightDetailsScreen.routeName: (_) =>
-                        const SightDetailsScreen(),
-                    PopularSightsScreen.routeName: (_) =>
-                        const PopularSightsScreen(),
-                    EditProfile.routeName: (_) => EditProfile(),
-                    PickPlans.routeName: (_) => const PickPlans(),
-                    CreateCustomizePlan.routeName: (_) =>
-                        const CreateCustomizePlan(),
-                    SelectDateScreen.routeName: (_) => const SelectDateScreen(),
+                child: ValueListenableBuilder<ThemeMode>(
+                  valueListenable: appThemeMode,
+                  builder: (context, mode, _) {
+                    return MaterialApp(
+                      debugShowCheckedModeBanner: false,
+                      theme: ThemeApp.lightTheme,
+                      darkTheme: ThemeApp.darkTheme,
+                      themeMode: mode,
+                      routes: {
+                        PrefScreen.routeName: (_) => const PrefScreen(),
+                        OnBoard.routeName: (_) => const OnBoard(),
+                        SplashScreen.routeName: (_) => const SplashScreen(),
+                        CitiesScreen.routeName: (_) => const CitiesScreen(),
+                        HomeLayout.routeName: (_) => const HomeLayout(),
+                        SignInScreen.routeName: (_) => const SignInScreen(),
+                        SignUpScreen.routeName: (_) => const SignUpScreen(),
+                        ForgotPassword.routeName: (_) => const ForgotPassword(),
+                        UpdatePassword.routeName: (_) => const UpdatePassword(),
+                        SearchScreen.routeName: (_) => const SearchScreen(),
+                        MyProfileScreen.routeName: (_) =>
+                            const MyProfileScreen(),
+                        WishListScreen.routeName: (_) => const WishListScreen(),
+                        ExploreScreen.routeName: (_) => const ExploreScreen(),
+                        MyPlansScreen.routeName: (_) => const MyPlansScreen(),
+                    PlannerScreen.routeName: (_) => const PlannerScreen(),
+                        TopPlansScreen.routeName: (_) => const TopPlansScreen(),
+                        HistoricalCity.routeName: (_) => const HistoricalCity(),
+                        SightsScreen.routeName: (_) => const SightsScreen(),
+                        SightDetailsScreen.routeName: (_) =>
+                            const SightDetailsScreen(),
+                        PopularSightsScreen.routeName: (_) =>
+                            const PopularSightsScreen(),
+                        EditProfile.routeName: (_) => EditProfile(),
+                        PickPlans.routeName: (_) => const PickPlans(),
+                        CreateCustomizePlan.routeName: (_) =>
+                            const CreateCustomizePlan(),
+                        SelectDateScreen.routeName: (_) =>
+                            const SelectDateScreen(),
+                      },
+                      initialRoute: SplashScreen.routeName,
+                    );
                   },
-                  initialRoute: SplashScreen.routeName,
                 ),
               );
             },

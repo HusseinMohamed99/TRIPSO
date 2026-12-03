@@ -11,7 +11,6 @@ import 'package:tripso/shared/cubit/tripsoCubit/tripso_cubit.dart';
 import 'package:tripso/shared/cubit/tripsoCubit/tripso_state.dart';
 import 'package:tripso/shared/extensions/color_extension.dart';
 import 'package:tripso/shared/provider/weather_provider.dart';
-import 'package:tripso/shared/styles/asset_path.dart';
 import 'package:tripso/shared/styles/theme.dart';
 
 class HomeLayout extends StatelessWidget {
@@ -42,32 +41,26 @@ class HomeLayout extends StatelessWidget {
             child: SafeArea(
               child: Padding(
                 padding: const EdgeInsets.symmetric(
-                  horizontal: 6.0,
-                  vertical: 6,
+                  horizontal: 12.0,
+                  vertical: 8,
                 ).r,
                 child: GNav(
-                  rippleColor: ThemeApp.primaryColor,
-                  hoverColor: ThemeApp.primaryColor,
-                  gap: 10.sp,
+                  rippleColor: ThemeApp.primaryColor.withOpacityPercent(20),
+                  hoverColor: ThemeApp.primaryColor.withOpacityPercent(10),
+                  gap: 8.sp,
                   activeColor: ThemeApp.secondaryColor,
                   iconSize: 24.sp,
                   padding: const EdgeInsets.symmetric(
-                    horizontal: 12,
-                    vertical: 8,
+                    horizontal: 14,
+                    vertical: 10,
                   ).r,
-                  duration: const Duration(microseconds: 200),
+                  duration: const Duration(milliseconds: 200),
                   tabBackgroundColor: ThemeApp.primaryColor,
+                  tabBorderRadius: 999,
                   color: Theme.of(context).colorScheme.onSurface,
                   tabs: [
                     GButton(
-                      leading: ImageIcon(
-                        color: tripsoCubit.currentIndex == 0
-                            ? ThemeApp.secondaryColor
-                            : Theme.of(context).colorScheme.onSurface,
-                        const AssetImage(AssetPath.homeImage),
-                        size: 25.sp,
-                      ),
-                      icon: Icons.home,
+                      icon: Icons.explore,
                       iconSize: 25.sp,
                       text: tripsoCubit.titles[tripsoCubit.currentIndex],
                       textStyle: TextStyle(
@@ -76,29 +69,6 @@ class HomeLayout extends StatelessWidget {
                       ),
                     ),
                     GButton(
-                      leading: ImageIcon(
-                        color: tripsoCubit.currentIndex == 1
-                            ? ThemeApp.secondaryColor
-                            : Theme.of(context).colorScheme.onSurface,
-                        const AssetImage(AssetPath.wishlistImage),
-                        size: 25.sp,
-                      ),
-                      icon: Icons.favorite_border,
-                      iconSize: 25.sp,
-                      text: tripsoCubit.titles[tripsoCubit.currentIndex],
-                      textStyle: TextStyle(
-                        fontSize: 15.sp,
-                        color: ThemeApp.secondaryColor,
-                      ),
-                    ),
-                    GButton(
-                      leading: ImageIcon(
-                        color: tripsoCubit.currentIndex == 2
-                            ? ThemeApp.secondaryColor
-                            : Theme.of(context).colorScheme.onSurface,
-                        const AssetImage(AssetPath.planImage),
-                        size: 25.sp,
-                      ),
                       icon: Icons.map_outlined,
                       iconSize: 25.sp,
                       text: tripsoCubit.titles[tripsoCubit.currentIndex],
@@ -108,28 +78,18 @@ class HomeLayout extends StatelessWidget {
                       ),
                     ),
                     GButton(
-                      icon: Icons.person,
-                      leading: ClipRRect(
-                        borderRadius: const BorderRadius.all(
-                          Radius.circular(20),
-                        ).r,
-                        child: CircleAvatar(
-                          radius: 15.r,
-                          child: CachedNetworkImage(
-                            imageUrl: userModel!.image!,
-                            fit: BoxFit.fill,
-                            height: 200.h,
-                            width: double.infinity,
-                            progressIndicatorBuilder:
-                                (context, url, downloadProgress) => Center(
-                                  child: AdaptiveIndicator(os: getOs()),
-                                ),
-                            errorWidget: (context, url, error) =>
-                                Center(child: AdaptiveIndicator(os: getOs())),
-                          ),
-                          // backgroundImage: NetworkImage(userModel!.image),
-                        ),
+                      icon: Icons.favorite_border,
+                      iconSize: 25.sp,
+                      text: tripsoCubit.titles[tripsoCubit.currentIndex],
+                      textStyle: TextStyle(
+                        fontSize: 15.sp,
+                        color: ThemeApp.secondaryColor,
                       ),
+                    ),
+                    GButton(
+                      icon: Icons.person,
+                      iconSize: 25.sp,
+                      leading: _profileAvatar(context, userModel?.image),
                       text: tripsoCubit.titles[tripsoCubit.currentIndex],
                       textStyle: TextStyle(
                         fontSize: 15.sp,
@@ -152,6 +112,42 @@ class HomeLayout extends StatelessWidget {
               : tripsoCubit.screens[tripsoCubit.currentIndex],
         );
       },
+    );
+  }
+
+  /// Null-safe avatar for the Profile tab: the user's photo when one is
+  /// set, otherwise a plain person icon (the old code force-unwrapped
+  /// `userModel!.image!` and crashed when it was null).
+  Widget _profileAvatar(BuildContext context, String? imageUrl) {
+    if (imageUrl == null || imageUrl.isEmpty) {
+      return CircleAvatar(
+        radius: 15.r,
+        backgroundColor: ThemeApp.primaryColor.withOpacityPercent(15),
+        child: Icon(
+          Icons.person,
+          size: 18.sp,
+          color: Theme.of(context).colorScheme.onSurface,
+        ),
+      );
+    }
+    return ClipRRect(
+      borderRadius: const BorderRadius.all(Radius.circular(20)).r,
+      child: CircleAvatar(
+        radius: 15.r,
+        child: CachedNetworkImage(
+          imageUrl: imageUrl,
+          fit: BoxFit.cover,
+          height: 30.h,
+          width: 30.w,
+          progressIndicatorBuilder: (context, url, downloadProgress) =>
+              Center(child: AdaptiveIndicator(os: getOs())),
+          errorWidget: (context, url, error) => Icon(
+            Icons.person,
+            size: 18.sp,
+            color: Theme.of(context).colorScheme.onSurface,
+          ),
+        ),
+      ),
     );
   }
 }
