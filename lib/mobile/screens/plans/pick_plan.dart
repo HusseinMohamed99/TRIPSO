@@ -204,7 +204,13 @@ class GridPlans extends StatelessWidget {
                           planAddress: placeModel.address,
                           planRate: placeModel.rate,
                           planIsPopular: placeModel.isPopular,
-                          indexOfDay: numOf.numOfDays,
+                          // v3: was numOf.numOfDays (total days), which
+                          // lumped every day under one index; the day being
+                          // picked is numOf.index.
+                          indexOfDay: numOf.index,
+                          // v3: store the trip start date on Day 1 docs so
+                          // the planner can show a countdown.
+                          startDate: numOf.startDate,
                         );
                         if (kDebugMode) {
                           print(placeModel.isPopular);

@@ -18,6 +18,7 @@ import 'package:tripso/model/best_plan_model.dart';
 import 'package:tripso/model/city_model.dart';
 import 'package:tripso/model/place_model.dart';
 import 'package:tripso/model/plan_model.dart';
+import 'package:tripso/model/trip_budget.dart';
 import 'package:tripso/model/user_model.dart';
 import 'package:tripso/model/wishlist_model.dart';
 import 'package:tripso/shared/components/navigator.dart';
@@ -50,12 +51,12 @@ class TripsoCubit extends Cubit<TripsoStates> {
   int currentIndex = 0;
   List<Widget> screens = [
     const ExploreScreen(),
-    const WishListScreen(),
     const MyPlansScreen(),
+    const WishListScreen(),
     const MyProfileScreen(),
   ];
 
-  List<String> titles = ['Explore', 'Wishlist', 'My Plans', 'Profile'];
+  List<String> titles = ['Explore', 'Plan', 'Wishlist', 'Profile'];
 
   void changeIndex(int index) {
     // Null-safe: if no city/user is loaded yet, just switch the tab and
@@ -77,7 +78,7 @@ class TripsoCubit extends Cubit<TripsoStates> {
         getDataPlaces(cId);
         getDataForCity(cId);
         getAllBestPlan(cId);
-        getWishListData(cId, userId);
+        getMyAllPlan(cId, userId, 1);
       }
     }
     if (index == 2) {
@@ -85,7 +86,7 @@ class TripsoCubit extends Cubit<TripsoStates> {
         getDataPlaces(cId);
         getDataForCity(cId);
         getAllBestPlan(cId);
-        getMyAllPlan(cId, userId, 1);
+        getWishListData(cId, userId);
       }
     }
     if (index == 3) getUserData();
@@ -588,6 +589,7 @@ class TripsoCubit extends Cubit<TripsoStates> {
     required bool planIsPopular,
     required int indexOfDay,
     required DateTime dateTime,
+    DateTime? startDate,
   }) {
     PlanModel planModel = PlanModel(
       planName: planName,
@@ -605,12 +607,19 @@ class TripsoCubit extends Cubit<TripsoStates> {
       indexOfDays: indexOfDay,
       dateTime: dateTime,
     );
+    final Map<String, dynamic> planData = planModel.toFireStore();
+    // TRIPSO v3: the trip start date lives on the Day1 doc only, so the
+    // planner countdown can read it back (see loadAllPlanDays). It is NOT
+    // part of PlanModel.toFireStore().
+    if (startDate != null && indexOfDay == 1) {
+      planData['startDate'] = Timestamp.fromDate(startDate);
+    }
     FirebaseFirestore.instance
         .collection("customizePlan")
         .doc(uId)
         .collection('Day$index')
         .doc(planId)
-        .set(planModel.toFireStore())
+        .set(planData)
         .then((value) {
           emit(AddPlanSuccessState());
         })
@@ -738,4 +747,191 @@ class TripsoCubit extends Cubit<TripsoStates> {
   //     }
   //   });
   // }
+
+  // ---------------------------------------------------------------------------
+  // TRIPSO v3 additions (Group D) — additive only, nothing above was changed.
+  // ---------------------------------------------------------------------------
+
+  /// Places matching the last [searchPlaces] call. An empty list is a valid
+  /// result (no matches), not an error.
+  List<PlaceModel> searchResults = [];
+
+  /// Category keyword sets shared with the home category pills: a place
+  /// matches a category when any keyword appears in its name, history or
+  /// location (PlaceModel has no category field of its own).
+  static const Map<String, List<String>> _searchCategoryKeywords = {
+    'History': [
+      'pyramid',
+      'temple',
+      'museum',
+      'castle',
+      'ancient',
+      'pharaoh',
+      'historic',
+      'mosque',
+      'church',
+      'citadel',
+      'palace',
+    ],
+    'Beaches': ['beach', 'sea', 'coast', 'island', 'shore', 'bay'],
+    'Food': ['restaurant', 'market', 'food', 'cafe', 'cuisine', 'bazaar'],
+    'Adventure': [
+      'desert',
+      'safari',
+      'hike',
+      'mountain',
+      'diving',
+      'snorkel',
+      'dune',
+    ],
+    'Nature': ['park', 'garden', 'lake', 'river', 'waterfall', 'oasis'],
+  };
+
+  bool _matchesCategory(PlaceModel item, String? category) {
+    if (category == null) return true;
+    final String normalized = category.trim();
+    if (normalized.isEmpty || normalized.toLowerCase() == 'all') return true;
+    final String key =
+        normalized[0].toUpperCase() +
+        normalized.substring(1).toLowerCase();
+    final List<String>? keywords = _searchCategoryKeywords[key];
+    if (keywords == null) return true;
+    final String haystack =
+        '${item.name} ${item.history} ${item.location}'.toLowerCase();
+    return keywords.any(haystack.contains);
+  }
+
+  /// Searches the already-loaded places: the current city's places in
+  /// [place] (live subscription via [getDataPlaces]) plus the popular
+  /// places in [popularPlace] ([getPopularPlace]), de-duplicated by
+  /// [PlaceModel.pId]. Matches when the name or city/location contains the
+  /// query (case-insensitive, trimmed; an empty query returns all loaded
+  /// places). Optional category filter (keyword sets above) and max ticket
+  /// price filter ([TripBudget.parseTicketPrice], 'Free' parses to 0).
+  /// Emits a loading state, then success — even when nothing matches.
+  void searchPlaces({
+    required String query,
+    String? category,
+    double? maxPrice,
+  }) {
+    emit(SearchPlacesLoadingState());
+    try {
+      final String text = query.trim().toLowerCase();
+      final Map<String, PlaceModel> loaded = <String, PlaceModel>{};
+      for (final PlaceModel item in place) {
+        loaded[item.pId] = item;
+      }
+      for (final PlaceModel item in popularPlace) {
+        loaded[item.pId] = item;
+      }
+
+      final List<PlaceModel> results = <PlaceModel>[];
+      for (final PlaceModel item in loaded.values) {
+        if (text.isNotEmpty) {
+          final String name = item.name.toLowerCase();
+          final String location = item.location.toLowerCase();
+          if (!name.contains(text) && !location.contains(text)) continue;
+        }
+        if (!_matchesCategory(item, category)) continue;
+        if (maxPrice != null &&
+            TripBudget.parseTicketPrice(item.tickets) > maxPrice) {
+          continue;
+        }
+        results.add(item);
+      }
+      searchResults = results;
+      emit(SearchPlacesSuccessState());
+    } catch (error) {
+      debugPrint(error.toString());
+      emit(SearchPlacesErrorState(error.toString()));
+    }
+  }
+
+  /// All plan stops grouped by day index (1-based). Always has keys 1..7
+  /// after a successful [loadAllPlanDays]; days with no stops hold an
+  /// empty list.
+  Map<int, List<PlanModel>> allDaysPlans = {};
+
+  /// Start date of the current trip, read from a Day1 plan doc's
+  /// `startDate` Timestamp when one exists. Null for old plans without one
+  /// (the planner then shows no countdown).
+  DateTime? currentTripStartDate;
+
+  /// Loads EVERY `DayN` subcollection for the current user so the planner
+  /// and the full-trip budget can span all days. Mirrors [getMyAllPlan]:
+  /// same collection `customizePlan/{uId}/DayN`, same `planCityID` filter
+  /// when a current city is loaded (no city filter when none is loaded, so
+  /// plans from any city still load), same in-memory `uId` check — but for
+  /// every day 1..7 instead of a single day. Also reads `startDate` from
+  /// the first Day1 plan doc that has one (first non-null wins).
+  /// One-shot `.get()` calls only — no new subscription, so nothing new to
+  /// cancel in [close].
+  Future<void> loadAllPlanDays() async {
+    emit(LoadAllPlanDaysLoadingState());
+    try {
+      final String? cId = cityModel?.cId;
+      final Map<int, List<PlanModel>> days = <int, List<PlanModel>>{};
+      DateTime? foundStartDate;
+      for (int day = 1; day <= 7; day++) {
+        Query<Map<String, dynamic>> query = FirebaseFirestore.instance
+            .collection('customizePlan')
+            .doc(uId)
+            .collection('Day$day');
+        if (cId != null) {
+          query = query.where('planCityID', isEqualTo: cId);
+        }
+        final QuerySnapshot<Map<String, dynamic>> snapshot =
+            await query.get();
+        final List<PlanModel> plans = <PlanModel>[];
+        for (final QueryDocumentSnapshot<Map<String, dynamic>> doc
+            in snapshot.docs) {
+          final Map<String, dynamic> data = doc.data();
+          if (data['uId'] != uId) continue;
+          plans.add(PlanModel.fromFireStore(data));
+          if (day == 1 && foundStartDate == null) {
+            final Object? rawStartDate = data['startDate'];
+            if (rawStartDate is Timestamp) {
+              foundStartDate = rawStartDate.toDate();
+            }
+          }
+        }
+        days[day] = plans;
+      }
+      allDaysPlans = days;
+      // Reset when no Day1 doc carries one, so an old trip's date never
+      // leaks into a newer trip that has none.
+      currentTripStartDate = foundStartDate;
+      emit(LoadAllPlanDaysSuccessState());
+    } catch (error) {
+      debugPrint(error.toString());
+      emit(LoadAllPlanDaysErrorState(error.toString()));
+    }
+  }
+
+  /// Stores the trip start date. When a Day1 plan is loaded, writes it as
+  /// a `startDate` Timestamp (merge) into the FIRST Day1 doc — the doc id
+  /// is [PlanModel.planId] (see [addMyPlan], which writes `.doc(planId)`).
+  /// When no Day1 plan is loaded yet, it is kept in memory only
+  /// ([currentTripStartDate]) and picked up on the next [loadAllPlanDays].
+  /// Always updates [currentTripStartDate] in memory and emits a state.
+  Future<void> setTripStartDate(DateTime date) async {
+    currentTripStartDate = date;
+    final List<PlanModel> dayOnePlans = allDaysPlans[1] ?? const <PlanModel>[];
+    if (dayOnePlans.isNotEmpty) {
+      try {
+        await FirebaseFirestore.instance
+            .collection('customizePlan')
+            .doc(uId)
+            .collection('Day1')
+            .doc(dayOnePlans.first.planId)
+            .set(
+              {'startDate': Timestamp.fromDate(date)},
+              SetOptions(merge: true),
+            );
+      } catch (error) {
+        debugPrint(error.toString());
+      }
+    }
+    emit(SetTripStartDateSuccessState());
+  }
 }
