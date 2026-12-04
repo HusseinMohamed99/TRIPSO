@@ -145,7 +145,7 @@ class _MyPlansScreenState extends State<MyPlansScreen> {
                       fontSize: 14.sp,
                       color: Theme.of(
                         context,
-                      ).textTheme.bodySmall?.color?.withOpacity(0.65),
+                      ).textTheme.bodySmall?.color?.withValues(alpha: 0.65),
                     ),
                   ),
                   SizedBox(height: 24.h),
@@ -302,7 +302,7 @@ class _TripCard extends StatelessWidget {
                         fontSize: 14.sp,
                         color: Theme.of(
                           context,
-                        ).textTheme.bodySmall?.color?.withOpacity(0.65),
+                        ).textTheme.bodySmall?.color?.withValues(alpha: 0.65),
                       ),
                     ),
                   SizedBox(height: 12.h),

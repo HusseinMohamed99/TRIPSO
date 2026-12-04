@@ -66,7 +66,7 @@ class WishListScreen extends StatelessWidget {
                       fontSize: 15.sp,
                       color: Theme.of(
                         context,
-                      ).colorScheme.onSurface.withOpacity(0.65),
+                      ).colorScheme.onSurface.withValues(alpha: 0.65),
                     ),
                   ),
                   Space(height: 24.h, width: 0),
@@ -107,7 +107,7 @@ class WishListScreen extends StatelessWidget {
                   fontSize: 14.sp,
                   color: Theme.of(
                     context,
-                  ).colorScheme.onSurface.withOpacity(0.65),
+                  ).colorScheme.onSurface.withValues(alpha: 0.65),
                 ),
               ),
               Space(height: 16.h, width: 0),
@@ -187,7 +187,7 @@ class WishListScreen extends StatelessWidget {
                     radius: 18.r,
                     backgroundColor: Theme.of(
                       context,
-                    ).cardColor.withOpacity(0.9),
+                    ).cardColor.withValues(alpha: 0.9),
                     child: IconButton(
                       padding: EdgeInsets.zero,
                       constraints: const BoxConstraints(),
@@ -240,7 +240,7 @@ class WishListScreen extends StatelessWidget {
                           fontSize: 12.sp,
                           color: Theme.of(
                             context,
-                          ).colorScheme.onSurface.withOpacity(0.65),
+                          ).colorScheme.onSurface.withValues(alpha: 0.65),
                         ),
                       ),
                     ),

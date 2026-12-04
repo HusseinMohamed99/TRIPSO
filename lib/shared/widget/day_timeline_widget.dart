@@ -67,7 +67,7 @@ class DayTimelineWidget extends StatelessWidget {
                     dateText,
                     style: GoogleFonts.roboto(
                       fontSize: 13.sp,
-                      color: ThemeApp.blackPrimary.withOpacity(0.6),
+                      color: ThemeApp.blackPrimary.withValues(alpha: 0.6),
                     ),
                   ),
               ],
@@ -78,7 +78,7 @@ class DayTimelineWidget extends StatelessWidget {
                 'No stops planned for this day yet.',
                 style: GoogleFonts.roboto(
                   fontSize: 13.sp,
-                  color: ThemeApp.blackPrimary.withOpacity(0.6),
+                  color: ThemeApp.blackPrimary.withValues(alpha: 0.6),
                 ),
               )
             else
@@ -118,7 +118,7 @@ class DayTimelineWidget extends StatelessWidget {
                             Expanded(
                               child: Container(
                                 width: 2.w,
-                                color: ThemeApp.primaryColor.withOpacity(0.4),
+                                color: ThemeApp.primaryColor.withValues(alpha: 0.4),
                               ),
                             ),
                         ],
@@ -143,7 +143,7 @@ class DayTimelineWidget extends StatelessWidget {
                                 '${_formatDuration(stop.durationMinutes)}  •  Tickets ${stop.ticketPrice}',
                                 style: GoogleFonts.roboto(
                                   fontSize: 12.sp,
-                                  color: ThemeApp.blackPrimary.withOpacity(0.6),
+                                  color: ThemeApp.blackPrimary.withValues(alpha: 0.6),
                                 ),
                               ),
                             ],
@@ -154,7 +154,7 @@ class DayTimelineWidget extends StatelessWidget {
                   ),
                 );
               }),
-            Divider(height: 1.h, color: ThemeApp.blackPrimary.withOpacity(0.15)),
+            Divider(height: 1.h, color: ThemeApp.blackPrimary.withValues(alpha: 0.15)),
             SizedBox(height: 8.h),
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,

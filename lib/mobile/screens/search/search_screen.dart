@@ -25,7 +25,7 @@ import 'package:tripso/shared/widget/section_header.dart';
 /// places from here.
 ///
 /// Contract (Group D cubit): `cubit.searchPlaces(query: q, category: cat,
-/// maxPrice: price)`; results in `cubit.searchResults` (List<PlaceModel>).
+/// maxPrice: price)`; results in `cubit.searchResults` (a list of PlaceModel objects).
 /// Categories passed as 'History', 'Beaches', 'Food', 'Adventure',
 /// 'Nature' or null for All.
 class SearchScreen extends StatefulWidget {

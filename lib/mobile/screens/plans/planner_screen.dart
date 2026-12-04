@@ -311,7 +311,7 @@ class _PlannerScreenState extends State<PlannerScreen> {
                                 .textTheme
                                 .bodySmall
                                 ?.color
-                                ?.withOpacity(0.65),
+                                ?.withValues(alpha: 0.65),
                           ),
                         ),
                       SizedBox(height: 24.h),
@@ -409,7 +409,7 @@ class _CountdownCard extends StatelessWidget {
           Container(
             padding: const EdgeInsets.all(12).r,
             decoration: BoxDecoration(
-              color: TripColors.warmWhite.withOpacity(0.15),
+              color: TripColors.warmWhite.withValues(alpha: 0.15),
               borderRadius: BorderRadius.circular(16).r,
             ),
             child: FaIcon(
@@ -427,7 +427,7 @@ class _CountdownCard extends StatelessWidget {
                   'Countdown',
                   style: GoogleFonts.outfit(
                     fontSize: 13.sp,
-                    color: TripColors.warmWhite.withOpacity(0.8),
+                    color: TripColors.warmWhite.withValues(alpha: 0.8),
                   ),
                 ),
                 SizedBox(height: 2.h),
@@ -444,7 +444,7 @@ class _CountdownCard extends StatelessWidget {
                     'Starts ${formatDate(startDate!)}',
                     style: GoogleFonts.outfit(
                       fontSize: 13.sp,
-                      color: TripColors.warmWhite.withOpacity(0.8),
+                      color: TripColors.warmWhite.withValues(alpha: 0.8),
                     ),
                   )
                 else
@@ -452,7 +452,7 @@ class _CountdownCard extends StatelessWidget {
                     'Pick a start date when creating the trip to see the countdown.',
                     style: GoogleFonts.outfit(
                       fontSize: 12.sp,
-                      color: TripColors.warmWhite.withOpacity(0.8),
+                      color: TripColors.warmWhite.withValues(alpha: 0.8),
                     ),
                   ),
               ],
@@ -518,7 +518,7 @@ class _PackingCard extends StatelessWidget {
                     fontSize: 13.sp,
                     color: Theme.of(
                       context,
-                    ).textTheme.bodySmall?.color?.withOpacity(0.65),
+                    ).textTheme.bodySmall?.color?.withValues(alpha: 0.65),
                   ),
                 ),
               ],

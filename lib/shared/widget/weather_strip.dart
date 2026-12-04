@@ -131,7 +131,7 @@ class WeatherStrip extends StatelessWidget {
                         fontSize: 11.sp,
                         color: Theme.of(
                           context,
-                        ).textTheme.bodySmall?.color?.withOpacity(0.65),
+                        ).textTheme.bodySmall?.color?.withValues(alpha: 0.65),
                       ),
                     ),
                     SizedBox(height: 4.h),
@@ -162,7 +162,7 @@ class WeatherStrip extends StatelessWidget {
                         fontSize: 11.sp,
                         color: Theme.of(
                           context,
-                        ).textTheme.bodySmall?.color?.withOpacity(0.65),
+                        ).textTheme.bodySmall?.color?.withValues(alpha: 0.65),
                       ),
                     ),
                   ],
@@ -180,7 +180,7 @@ class WeatherStrip extends StatelessWidget {
               fontStyle: FontStyle.italic,
               color: Theme.of(
                 context,
-              ).textTheme.bodySmall?.color?.withOpacity(0.6),
+              ).textTheme.bodySmall?.color?.withValues(alpha: 0.6),
             ),
           ),
         ],

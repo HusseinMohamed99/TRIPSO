@@ -32,11 +32,9 @@ class ThemeApp {
       primary: TripColors.sunset,
       secondary: TripColors.teal,
       surface: TripColors.warmWhite,
-      background: TripColors.sand,
       onPrimary: TripColors.warmWhite,
       onSecondary: TripColors.warmWhite,
       onSurface: TripColors.ink,
-      onBackground: TripColors.ink,
     ),
     appBarTheme: const AppBarTheme(
       backgroundColor: TripColors.warmWhite,
@@ -122,11 +120,9 @@ class ThemeApp {
       primary: TripColors.sunset,
       secondary: TripColors.teal,
       surface: TripColors.nightCard,
-      background: TripColors.nightDeep,
       onPrimary: TripColors.warmWhite,
       onSecondary: TripColors.warmWhite,
       onSurface: TripColors.sand,
-      onBackground: TripColors.sand,
     ),
     appBarTheme: const AppBarTheme(
       backgroundColor: TripColors.nightDeep,

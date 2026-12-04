@@ -73,7 +73,7 @@ class MyProfileScreen extends StatelessWidget {
                       ? ClipRRect(
                           borderRadius: BorderRadius.circular(70).r,
                           child: CachedNetworkImage(
-                            imageUrl: avatarUrl!,
+                            imageUrl: avatarUrl,
                             fit: BoxFit.cover,
                             height: 140.h,
                             width: 140.w,
@@ -112,7 +112,7 @@ class MyProfileScreen extends StatelessWidget {
                       fontSize: 14.sp,
                       color: Theme.of(
                         context,
-                      ).colorScheme.onSurface.withOpacity(0.65),
+                      ).colorScheme.onSurface.withValues(alpha: 0.65),
                     ),
                   ),
                 Space(height: 24.h, width: 0),
@@ -151,7 +151,7 @@ class MyProfileScreen extends StatelessWidget {
                           label: 'Dark mode',
                           trailing: Switch(
                             value: mode == ThemeMode.dark,
-                            activeColor: ThemeApp.primaryColor,
+                            activeThumbColor: ThemeApp.primaryColor,
                             onChanged: (value) {
                               saveThemeMode(
                                 value ? ThemeMode.dark : ThemeMode.light,
@@ -172,7 +172,7 @@ class MyProfileScreen extends StatelessWidget {
                       label: 'Notifications',
                       trailing: Switch(
                         value: false,
-                        activeColor: ThemeApp.primaryColor,
+                        activeThumbColor: ThemeApp.primaryColor,
                         onChanged: (_) {
                           showToast(
                             text: 'Notifications coming soon',
@@ -259,7 +259,7 @@ class MyProfileScreen extends StatelessWidget {
                     fontSize: 14.sp,
                     color: Theme.of(
                       context,
-                    ).colorScheme.onSurface.withOpacity(0.5),
+                    ).colorScheme.onSurface.withValues(alpha: 0.5),
                   ),
                 ),
                 Space(height: 20.h, width: 0),
@@ -302,7 +302,7 @@ class MyProfileScreen extends StatelessWidget {
                   fontSize: 12.sp,
                   color: Theme.of(
                     context,
-                  ).colorScheme.onSurface.withOpacity(0.65),
+                  ).colorScheme.onSurface.withValues(alpha: 0.65),
                 ),
               ),
             ],
@@ -338,7 +338,7 @@ class MyProfileScreen extends StatelessWidget {
         children: [
           CircleAvatar(
             radius: 20.r,
-            backgroundColor: iconColor.withOpacity(0.12),
+            backgroundColor: iconColor.withValues(alpha: 0.12),
             child: Icon(icon, size: 22.sp, color: iconColor),
           ),
           Space(width: 16.w, height: 0),
@@ -380,7 +380,7 @@ class MyProfileScreen extends StatelessWidget {
             children: [
               CircleAvatar(
                 radius: 20.r,
-                backgroundColor: iconColor.withOpacity(0.12),
+                backgroundColor: iconColor.withValues(alpha: 0.12),
                 child: Icon(icon, size: 22.sp, color: iconColor),
               ),
               Space(width: 16.w, height: 0),
@@ -401,7 +401,7 @@ class MyProfileScreen extends StatelessWidget {
                 size: 22.sp,
                 color: Theme.of(
                   context,
-                ).colorScheme.onSurface.withOpacity(0.4),
+                ).colorScheme.onSurface.withValues(alpha: 0.4),
               ),
             ],
           ),

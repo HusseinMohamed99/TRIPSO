@@ -25,7 +25,6 @@ import 'package:tripso/shared/cubit/tripsoCubit/tripso_cubit.dart';
 import 'package:tripso/shared/cubit/tripsoCubit/tripso_state.dart';
 import 'package:tripso/shared/provider/weather_provider.dart';
 import 'package:tripso/shared/styles/colors.dart';
-import 'package:tripso/shared/styles/theme.dart';
 import 'package:tripso/shared/widget/app_search_bar.dart';
 import 'package:tripso/shared/widget/destination_card.dart';
 import 'package:tripso/shared/widget/filter_chip_row.dart';

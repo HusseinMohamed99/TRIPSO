@@ -75,14 +75,14 @@ class BudgetCard extends StatelessWidget {
               ],
             ),
             SizedBox(height: 12.h),
-            Divider(height: 1.h, color: ThemeApp.blackPrimary.withOpacity(0.15)),
+            Divider(height: 1.h, color: ThemeApp.blackPrimary.withValues(alpha: 0.15)),
             SizedBox(height: 8.h),
             if (summary.perDay.isEmpty)
               Text(
                 'No stops in this plan yet — add a place to see its ticket cost here.',
                 style: GoogleFonts.roboto(
                   fontSize: 13.sp,
-                  color: ThemeApp.blackPrimary.withOpacity(0.6),
+                  color: ThemeApp.blackPrimary.withValues(alpha: 0.6),
                 ),
               )
             else
@@ -129,7 +129,7 @@ class BudgetCard extends StatelessWidget {
                   : '${summary.itemCount} stops',
               style: GoogleFonts.roboto(
                 fontSize: 12.sp,
-                color: ThemeApp.blackPrimary.withOpacity(0.6),
+                color: ThemeApp.blackPrimary.withValues(alpha: 0.6),
               ),
             ),
           ],

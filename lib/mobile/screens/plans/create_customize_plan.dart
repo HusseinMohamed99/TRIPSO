@@ -84,7 +84,7 @@ class CreateCustomizePlan extends StatelessWidget {
                       Container(
                         padding: const EdgeInsets.all(14).r,
                         decoration: BoxDecoration(
-                          color: TripColors.sunset.withOpacity(0.15),
+                          color: TripColors.sunset.withValues(alpha: 0.15),
                           borderRadius: BorderRadius.circular(16).r,
                         ),
                         child: FaIcon(
@@ -162,7 +162,7 @@ class CreateCustomizePlan extends StatelessWidget {
                       'You\'ll pick your trip\'s start date on the next screen.',
                       style: GoogleFonts.outfit(
                         fontSize: 13.sp,
-                        color: ThemeApp.blackPrimary.withOpacity(0.65),
+                        color: ThemeApp.blackPrimary.withValues(alpha: 0.65),
                       ),
                     ),
                   ),

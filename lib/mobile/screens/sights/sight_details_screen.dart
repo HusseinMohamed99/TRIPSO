@@ -341,7 +341,7 @@ class _SightDetailsScreenState extends State<SightDetailsScreen> {
                         left: 20.w,
                         child: CircleAvatar(
                           radius: 22.r,
-                          backgroundColor: TripColors.night.withOpacity(0.55),
+                          backgroundColor: TripColors.night.withValues(alpha: 0.55),
                           child: IconButton(
                             onPressed: () async {
                               if (Navigator.canPop(context)) {
@@ -362,7 +362,7 @@ class _SightDetailsScreenState extends State<SightDetailsScreen> {
                         right: 20.w,
                         child: CircleAvatar(
                           radius: 22.r,
-                          backgroundColor: TripColors.night.withOpacity(0.55),
+                          backgroundColor: TripColors.night.withValues(alpha: 0.55),
                           child: IconButton(
                             onPressed: () =>
                                 _toggleWishlist(context, screenArgs),
