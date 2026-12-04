@@ -12,7 +12,7 @@ import 'package:tripso/shared/components/sized_box.dart';
 import 'package:tripso/shared/components/text_form_field.dart';
 import 'package:tripso/shared/components/toast.dart';
 import 'package:tripso/shared/constants/constants.dart';
-import 'package:tripso/shared/cubit/SignUpCubit/sign_up_state.dart';
+import 'package:tripso/shared/cubit/signUpCubit/sign_up_state.dart';
 import 'package:tripso/shared/cubit/signUpCubit/sign_up_cubit.dart';
 import 'package:tripso/shared/cubit/tripsoCubit/tripso_cubit.dart';
 import 'package:tripso/shared/extensions/color_extension.dart';
