@@ -41,15 +41,14 @@ PlaceModel fallbackPlaceModel({String name = '', String image = ''}) =>
 BestPLanModel fallbackBestPlanModel({String city = '', String country = ''}) =>
     BestPLanModel(city: city, country: country, name: '', pId: '', days: null);
 
-CityModel fallbackCityModel({String name = '', String image = ''}) =>
-    CityModel(
-      name: name,
-      cId: '',
-      image: image,
-      history: '',
-      country: '',
-      isPopular: false,
-    );
+CityModel fallbackCityModel({String name = '', String image = ''}) => CityModel(
+  name: name,
+  cId: '',
+  image: image,
+  history: '',
+  country: '',
+  isPopular: false,
+);
 
 /// The exact city-tap sequence from the old `grid_city_items.dart`:
 /// load the city's data into the cubit, navigate to [HomeLayout], then
@@ -85,16 +84,16 @@ Future<void> openCityDetails(
   debugPrint('City ID = ${city.cId}');
 
   // Weather loads in the background, after navigation.
-  final weather = await WeatherService().getWeather(cityName: city.name);
-
-  if (!context.mounted) return;
-
-  final weatherProvider = Provider.of<WeatherProvider>(
-    context,
-    listen: false,
-  );
+  final weatherProvider = Provider.of<WeatherProvider>(context, listen: false);
   weatherProvider.cityName = city.name;
-  weatherProvider.weatherData = weather;
+  weatherProvider.weatherData = null;
+  try {
+    final weather = await WeatherService().getWeather(cityName: city.name);
+    if (!context.mounted || weatherProvider.cityName != city.name) return;
+    weatherProvider.weatherData = weather;
+  } on WeatherException catch (error) {
+    debugPrint('City weather unavailable: $error');
+  }
 }
 
 /// TRIPSO v3 city card ("Wander" design tokens): full-bleed photo, gradient,
@@ -221,12 +220,16 @@ class DestinationCard extends StatelessWidget {
                           ),
                         ),
                         if (placesCount == null)
-                          Text(
-                            'Explore →',
-                            style: GoogleFonts.outfit(
-                              fontSize: 13.sp,
-                              fontWeight: FontWeight.w600,
-                              color: TripColors.gold,
+                          Flexible(
+                            child: Text(
+                              'Explore →',
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: GoogleFonts.outfit(
+                                fontSize: 13.sp,
+                                fontWeight: FontWeight.w600,
+                                color: TripColors.gold,
+                              ),
                             ),
                           ),
                       ],

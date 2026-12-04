@@ -178,9 +178,13 @@ class TripsoCubit extends Cubit<TripsoStates> {
   List<String> cId = [];
 
   Future<void> getCityData() async {
+    debugPrint('Firestore cities read started (timeout=15s)');
     emit(GetCityDataLoadingState());
     try {
-      final value = await FirebaseFirestore.instance.collection('cities').get();
+      final value = await FirebaseFirestore.instance
+          .collection('cities')
+          .get()
+          .timeout(const Duration(seconds: 15));
       city = [];
       cId = [];
       for (var element in value.docs) {

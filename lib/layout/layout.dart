@@ -1,16 +1,15 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:google_nav_bar/google_nav_bar.dart';
-import 'package:provider/provider.dart';
 import 'package:tripso/shared/adaptive/indicator.dart';
 import 'package:tripso/shared/components/app_bar.dart';
 import 'package:tripso/shared/constants/constants.dart';
 import 'package:tripso/shared/cubit/tripsoCubit/tripso_cubit.dart';
 import 'package:tripso/shared/cubit/tripsoCubit/tripso_state.dart';
 import 'package:tripso/shared/extensions/color_extension.dart';
-import 'package:tripso/shared/provider/weather_provider.dart';
 import 'package:tripso/shared/styles/theme.dart';
 
 class HomeLayout extends StatelessWidget {
@@ -26,6 +25,11 @@ class HomeLayout extends StatelessWidget {
       builder: (context, state) {
         var userModel = TripsoCubit.get(context).userModel;
         var tripsoCubit = TripsoCubit.get(context);
+        if (kDebugMode) {
+          debugPrint(
+            'HomeLayout render: tab=${tripsoCubit.currentIndex}, cities=${tripsoCubit.city.length}, state=${state.runtimeType}',
+          );
+        }
         return Scaffold(
           appBar: thirdAppBar(),
           bottomNavigationBar: Container(
@@ -105,11 +109,7 @@ class HomeLayout extends StatelessWidget {
               ),
             ),
           ),
-          body:
-              Provider.of<WeatherProvider>(context).weatherData == null ||
-                  tripsoCubit.city.isEmpty
-              ? Center(child: AdaptiveIndicator(os: getOs()))
-              : tripsoCubit.screens[tripsoCubit.currentIndex],
+          body: tripsoCubit.screens[tripsoCubit.currentIndex],
         );
       },
     );

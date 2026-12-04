@@ -111,8 +111,7 @@ class _CitiesScreenState extends State<CitiesScreen> {
   /// the city, so every user sees the same city on the same day.
   CityModel _destinationOfTheDay(List<CityModel> cities) {
     final DateTime now = DateTime.now();
-    final int dayOfYear =
-        now.difference(DateTime(now.year, 1, 1)).inDays;
+    final int dayOfYear = now.difference(DateTime(now.year, 1, 1)).inDays;
     return cities[dayOfYear % cities.length];
   }
 
@@ -173,7 +172,29 @@ class _CitiesScreenState extends State<CitiesScreen> {
         if (cubit.city.isEmpty) {
           return Scaffold(
             appBar: thirdAppBar(),
-            body: Center(child: AdaptiveIndicator(os: getOs())),
+            body: Center(
+              child: state is GetCityDataLoadingState
+                  ? AdaptiveIndicator(os: getOs())
+                  : Padding(
+                      padding: const EdgeInsets.all(24),
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Text(
+                            state is GetCityDataErrorState
+                                ? 'Unable to load destinations. Please check your connection and try again.'
+                                : 'No destinations available yet.',
+                            textAlign: TextAlign.center,
+                          ),
+                          const SizedBox(height: 12),
+                          TextButton(
+                            onPressed: cubit.getCityData,
+                            child: const Text('Retry'),
+                          ),
+                        ],
+                      ),
+                    ),
+            ),
           );
         }
 
@@ -259,9 +280,7 @@ class _CitiesScreenState extends State<CitiesScreen> {
                               style: GoogleFonts.fraunces(
                                 fontSize: 22.sp,
                                 fontWeight: FontWeight.bold,
-                                color: Theme.of(
-                                  context,
-                                ).colorScheme.onSurface,
+                                color: Theme.of(context).colorScheme.onSurface,
                               ),
                             ),
                           ],
@@ -280,10 +299,8 @@ class _CitiesScreenState extends State<CitiesScreen> {
                   ),
                   SizedBox(height: 20.h),
                   AppSearchBar(
-                    onTap: () => navigateTo(
-                      context,
-                      routeName: SearchScreen.routeName,
-                    ),
+                    onTap: () =>
+                        navigateTo(context, routeName: SearchScreen.routeName),
                   ),
                   SizedBox(height: 24.h),
                   SectionHeader(
@@ -377,14 +394,13 @@ class _CitiesScreenState extends State<CitiesScreen> {
                       itemCount: cubit.bestPlan.length,
                       separatorBuilder: (context, index) =>
                           SizedBox(height: 16.h),
-                      itemBuilder: (context, index) =>
-                          _CuratedPlanCard(
-                            plan: cubit.bestPlan[index],
-                            estimatedBudget: _estimatedPlanBudget(
-                              cubit.bestPlan[index],
-                              cubit.place,
-                            ),
-                          ),
+                      itemBuilder: (context, index) => _CuratedPlanCard(
+                        plan: cubit.bestPlan[index],
+                        estimatedBudget: _estimatedPlanBudget(
+                          cubit.bestPlan[index],
+                          cubit.place,
+                        ),
+                      ),
                     ),
                   ],
                   SizedBox(height: 24.h),
