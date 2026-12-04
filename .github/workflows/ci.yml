@@ -1,0 +1,24 @@
+# CI — analyze + test on every push and PR.
+name: CI
+
+on:
+  push:
+    branches: [master, redesign-v3, "feature/**"]
+  pull_request:
+    branches: [master, redesign-v3]
+
+jobs:
+  analyze-test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: "3.47.x"
+          channel: stable
+
+      - run: flutter pub get
+      - run: flutter analyze
+      - run: flutter test

@@ -1,0 +1,80 @@
+# Distribute a beta build to Firebase App Distribution testers (manual run).
+# Required repository secrets (Settings → Secrets and variables → Actions):
+#   WEATHER_API_KEY           — WeatherAPI key (same as local --dart-define)
+#   FIREBASE_ANDROID_APP_ID   — Firebase console → Project settings → Android app
+#   FIREBASE_IOS_APP_ID       — Firebase console → Project settings → iOS app
+#   FIREBASE_SERVICE_ACCOUNT  — service-account JSON for tripso-ac883
+#                               (Firebase console → Project settings →
+#                               Service accounts → Generate new private key).
+#                               Paste the whole JSON as the secret value.
+#   FIREBASE_TESTERS_GROUP    — tester group name in App Distribution
+#                               (default: "testers"; create it in the console).
+# iOS note: `flutter build ipa` needs code signing. Configure signing
+# (certificates/profiles via match or Xcode) before running the iOS job,
+# otherwise it fails at the build step — that is expected until signing exists.
+name: Distribute beta
+
+on:
+  workflow_dispatch:
+    inputs:
+      platform:
+        description: "android | ios | both"
+        required: true
+        default: "android"
+        type: choice
+        options: [android, ios, both]
+
+jobs:
+  distribute-android:
+    if: ${{ inputs.platform == 'android' || inputs.platform == 'both' }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: "3.47.x"
+          channel: stable
+
+      - run: flutter pub get
+
+      - name: Build APK
+        run: >
+          flutter build apk --release
+          --dart-define=WEATHER_API_KEY=${{ secrets.WEATHER_API_KEY }}
+
+      - name: Distribute to Firebase App Distribution
+        uses: wzieba/Firebase-Distribution-Github-Action@v1
+        with:
+          appId: ${{ secrets.FIREBASE_ANDROID_APP_ID }}
+          serviceCredentialsFileContent: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+          file: build/app/outputs/flutter-apk/app-release.apk
+          groups: ${{ secrets.FIREBASE_TESTERS_GROUP }}
+
+  distribute-ios:
+    if: ${{ inputs.platform == 'ios' || inputs.platform == 'both' }}
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: "3.47.x"
+          channel: stable
+
+      - run: flutter pub get
+
+      - name: Build IPA
+        run: >
+          flutter build ipa --release
+          --dart-define=WEATHER_API_KEY=${{ secrets.WEATHER_API_KEY }}
+
+      - name: Distribute to Firebase App Distribution
+        uses: wzieba/Firebase-Distribution-Github-Action@v1
+        with:
+          appId: ${{ secrets.FIREBASE_IOS_APP_ID }}
+          serviceCredentialsFileContent: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+          file: build/ios/ipa/*.ipa
+          groups: ${{ secrets.FIREBASE_TESTERS_GROUP }}
