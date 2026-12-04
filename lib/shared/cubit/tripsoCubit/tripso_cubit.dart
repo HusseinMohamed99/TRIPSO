@@ -97,13 +97,23 @@ class TripsoCubit extends Cubit<TripsoStates> {
   UserModel? userModel;
 
   void getUserData() {
+    final currentUser = FirebaseAuth.instance.currentUser;
+    if (currentUser == null) {
+      userModel = null;
+      if (kDebugMode) {
+        debugPrint('Firestore users read skipped: signed out');
+      }
+      emit(GetUserDataSuccessState());
+      return;
+    }
     emit(GetUserDataLoadingState());
     FirebaseFirestore.instance
         .collection('users')
-        .doc(uId)
+        .doc(currentUser.uid)
         .get()
         .then((value) {
-          userModel = UserModel.fromFireStore(value.data()!);
+          final data = value.data();
+          userModel = data == null ? null : UserModel.fromFireStore(data);
           emit(GetUserDataSuccessState());
         })
         .catchError((error) {
@@ -168,7 +178,9 @@ class TripsoCubit extends Cubit<TripsoStates> {
   List<String> cId = [];
 
   Future<void> getCityData() async {
-    FirebaseFirestore.instance.collection('cities').get().then((value) {
+    emit(GetCityDataLoadingState());
+    try {
+      final value = await FirebaseFirestore.instance.collection('cities').get();
       city = [];
       cId = [];
       for (var element in value.docs) {
@@ -176,7 +188,14 @@ class TripsoCubit extends Cubit<TripsoStates> {
         cId.add(element.id);
         //print("City Model = ${element.data()}");
       }
-    });
+      if (kDebugMode) {
+        debugPrint('Firestore cities read succeeded: ${city.length} documents');
+      }
+      emit(GetCityDataSuccessState());
+    } catch (error) {
+      debugPrint('Firestore cities read failed: $error');
+      emit(GetCityDataErrorState(error.toString()));
+    }
   }
 
   List<CityModel> cityEG = [];
@@ -792,12 +811,11 @@ class TripsoCubit extends Cubit<TripsoStates> {
     final String normalized = category.trim();
     if (normalized.isEmpty || normalized.toLowerCase() == 'all') return true;
     final String key =
-        normalized[0].toUpperCase() +
-        normalized.substring(1).toLowerCase();
+        normalized[0].toUpperCase() + normalized.substring(1).toLowerCase();
     final List<String>? keywords = _searchCategoryKeywords[key];
     if (keywords == null) return true;
-    final String haystack =
-        '${item.name} ${item.history} ${item.location}'.toLowerCase();
+    final String haystack = '${item.name} ${item.history} ${item.location}'
+        .toLowerCase();
     return keywords.any(haystack.contains);
   }
 
@@ -880,8 +898,7 @@ class TripsoCubit extends Cubit<TripsoStates> {
         if (cId != null) {
           query = query.where('planCityID', isEqualTo: cId);
         }
-        final QuerySnapshot<Map<String, dynamic>> snapshot =
-            await query.get();
+        final QuerySnapshot<Map<String, dynamic>> snapshot = await query.get();
         final List<PlanModel> plans = <PlanModel>[];
         for (final QueryDocumentSnapshot<Map<String, dynamic>> doc
             in snapshot.docs) {
@@ -924,10 +941,9 @@ class TripsoCubit extends Cubit<TripsoStates> {
             .doc(uId)
             .collection('Day1')
             .doc(dayOnePlans.first.planId)
-            .set(
-              {'startDate': Timestamp.fromDate(date)},
-              SetOptions(merge: true),
-            );
+            .set({
+              'startDate': Timestamp.fromDate(date),
+            }, SetOptions(merge: true));
       } catch (error) {
         debugPrint(error.toString());
       }
