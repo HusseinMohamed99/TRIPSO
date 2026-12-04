@@ -51,14 +51,7 @@ const Map<String, List<String>> _categoryKeywords = <String, List<String>>{
     'palace',
   ],
   'Beaches': <String>['beach', 'sea', 'coast', 'island', 'shore', 'bay'],
-  'Food': <String>[
-    'restaurant',
-    'market',
-    'food',
-    'cafe',
-    'cuisine',
-    'bazaar',
-  ],
+  'Food': <String>['restaurant', 'market', 'food', 'cafe', 'cuisine', 'bazaar'],
   'Adventure': <String>[
     'desert',
     'safari',
@@ -68,14 +61,7 @@ const Map<String, List<String>> _categoryKeywords = <String, List<String>>{
     'snorkel',
     'dune',
   ],
-  'Nature': <String>[
-    'park',
-    'garden',
-    'lake',
-    'river',
-    'waterfall',
-    'oasis',
-  ],
+  'Nature': <String>['park', 'garden', 'lake', 'river', 'waterfall', 'oasis'],
 };
 
 /// Returns true when [place] matches [category] (null or 'All' matches
@@ -84,8 +70,8 @@ bool placeMatchesCategory(PlaceModel place, String? category) {
   if (category == null || category == 'All') return true;
   final List<String>? keywords = _categoryKeywords[category];
   if (keywords == null) return false;
-  final String haystack =
-      '${place.name} ${place.history} ${place.location}'.toLowerCase();
+  final String haystack = '${place.name} ${place.history} ${place.location}'
+      .toLowerCase();
   return keywords.any(haystack.contains);
 }
 
@@ -103,8 +89,7 @@ ScreenArgs screenArgsForPlace(
     placeModel: place,
     cityModel:
         cubit.cityModel ?? fallbackCityModel(name: cityName ?? '', image: ''),
-    bestPLanModel:
-        cubit.bestPLanModel ?? fallbackBestPlanModel(country: ''),
+    bestPLanModel: cubit.bestPLanModel ?? fallbackBestPlanModel(country: ''),
   );
 }
 
@@ -172,12 +157,7 @@ Widget _placeImage(BuildContext context, String imageUrl) {
 /// TRIPSO v3 place card (vertical, photo on top): used in horizontal rows
 /// such as Home "Trending places". Taps into [SightDetailsScreen].
 class PlaceCard extends StatelessWidget {
-  const PlaceCard({
-    super.key,
-    required this.place,
-    this.cityName,
-    this.width,
-  });
+  const PlaceCard({super.key, required this.place, this.cityName, this.width});
 
   final PlaceModel place;
   final String? cityName;
@@ -185,7 +165,8 @@ class PlaceCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final String city = cityName ?? TripsoCubit.get(context).cityModel?.name ?? '';
+    final String city =
+        cityName ?? TripsoCubit.get(context).cityModel?.name ?? '';
     return InkWell(
       borderRadius: BorderRadius.circular(24.r),
       onTap: () => openPlaceDetails(context, place, cityName: city),
@@ -291,17 +272,24 @@ class PlaceCard extends StatelessWidget {
 /// TRIPSO v3 place row (horizontal, photo on the left): used in vertical
 /// lists such as Search results. Taps into [SightDetailsScreen].
 class PlaceCardRow extends StatelessWidget {
-  const PlaceCardRow({super.key, required this.place, this.cityName});
+  const PlaceCardRow({
+    super.key,
+    required this.place,
+    this.cityName,
+    this.onTap,
+  });
 
   final PlaceModel place;
   final String? cityName;
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
-    final String city = cityName ?? TripsoCubit.get(context).cityModel?.name ?? '';
+    final String city =
+        cityName ?? TripsoCubit.get(context).cityModel?.name ?? '';
     return InkWell(
       borderRadius: BorderRadius.circular(24.r),
-      onTap: () => openPlaceDetails(context, place, cityName: city),
+      onTap: onTap ?? () => openPlaceDetails(context, place, cityName: city),
       child: Card(
         clipBehavior: Clip.antiAliasWithSaveLayer,
         elevation: 2,

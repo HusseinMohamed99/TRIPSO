@@ -8,6 +8,7 @@ import 'package:provider/provider.dart';
 import 'package:tripso/firebase_options.dart';
 import 'package:tripso/layout/layout.dart';
 import 'package:tripso/mobile/screens/explore/explore.dart';
+import 'package:tripso/mobile/screens/city/city_details_screen.dart';
 import 'package:tripso/mobile/screens/historical_city/historical_city.dart';
 import 'package:tripso/mobile/screens/home/home_screen.dart';
 import 'package:tripso/mobile/screens/on_boarding/on_boarding_screen.dart';
@@ -129,6 +130,8 @@ class MyApp extends StatelessWidget {
                         SplashScreen.routeName: (_) => const SplashScreen(),
                         CitiesScreen.routeName: (_) => const CitiesScreen(),
                         HomeLayout.routeName: (_) => const HomeLayout(),
+                        CityDetailsScreen.routeName: (_) =>
+                            const CityDetailsScreen(),
                         SignInScreen.routeName: (_) => const SignInScreen(),
                         SignUpScreen.routeName: (_) => const SignUpScreen(),
                         ForgotPassword.routeName: (_) => const ForgotPassword(),
@@ -139,7 +142,7 @@ class MyApp extends StatelessWidget {
                         WishListScreen.routeName: (_) => const WishListScreen(),
                         ExploreScreen.routeName: (_) => const ExploreScreen(),
                         MyPlansScreen.routeName: (_) => const MyPlansScreen(),
-                    PlannerScreen.routeName: (_) => const PlannerScreen(),
+                        PlannerScreen.routeName: (_) => const PlannerScreen(),
                         TopPlansScreen.routeName: (_) => const TopPlansScreen(),
                         HistoricalCity.routeName: (_) => const HistoricalCity(),
                         SightsScreen.routeName: (_) => const SightsScreen(),

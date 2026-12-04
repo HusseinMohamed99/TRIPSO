@@ -338,22 +338,44 @@ class TripsoCubit extends Cubit<TripsoStates> {
 
   List<PlaceModel> place = [];
   List<String> pId = [];
+  String? placesCityId;
+  bool placesLoading = false;
+  String? placesError;
 
   void getDataPlaces(String? cId) {
     _placesSubscription?.cancel();
+    final selectedCityId = cId ?? 'Aswan';
+    placesCityId = selectedCityId;
+    placesLoading = true;
+    placesError = null;
+    place = [];
+    pId = [];
+    emit(GetPlaceDataLoadingState());
     _placesSubscription = FirebaseFirestore.instance
         .collection('cities')
-        .doc(cId ?? 'Aswan')
+        .doc(selectedCityId)
         .collection('places')
         .snapshots()
-        .listen((value) async {
-          place = [];
-          pId = [];
-          for (var element in value.docs) {
-            place.add(PlaceModel.fromFireStore(element.data()));
-            pId.add(element.id);
-          }
-        });
+        .listen(
+          (value) async {
+            if (isClosed || placesCityId != selectedCityId) return;
+            place = [];
+            pId = [];
+            for (var element in value.docs) {
+              place.add(PlaceModel.fromFireStore(element.data()));
+              pId.add(element.id);
+            }
+            placesLoading = false;
+            placesError = null;
+            emit(GetPlacesSuccessState());
+          },
+          onError: (Object error) {
+            if (isClosed || placesCityId != selectedCityId) return;
+            placesLoading = false;
+            placesError = error.toString();
+            emit(GetPlacesErrorState(error.toString()));
+          },
+        );
   }
 
   List<PlaceModel> popularPlace = [];
@@ -569,9 +591,14 @@ class TripsoCubit extends Cubit<TripsoStates> {
 
   void getWishListData(String? cId, String? userID) async {
     _wishListSubscription?.cancel();
+    final signedInUser = FirebaseAuth.instance.currentUser;
+    if (signedInUser == null) {
+      wishList = [];
+      return;
+    }
     _wishListSubscription = FirebaseFirestore.instance
         .collection("wishList")
-        .doc(uId)
+        .doc(signedInUser.uid)
         .collection("yourWishList")
         .where("wishListCityID", isEqualTo: cId)
         .snapshots()
@@ -686,22 +713,44 @@ class TripsoCubit extends Cubit<TripsoStates> {
 
   List<BestPLanModel> bestPlan = [];
   List<String> bestPlanId = [];
+  String? bestPlansCityId;
+  bool bestPlansLoading = false;
+  String? bestPlansError;
 
   void getAllBestPlan(String? cId) {
     _bestPlanSubscription?.cancel();
+    final selectedCityId = cId ?? 'Aswan';
+    bestPlansCityId = selectedCityId;
+    bestPlansLoading = true;
+    bestPlansError = null;
+    bestPlan = [];
+    bestPlanId = [];
+    emit(GetBestPlanLoadingState());
     _bestPlanSubscription = FirebaseFirestore.instance
         .collection('cities')
-        .doc(cId ?? 'Aswan')
+        .doc(selectedCityId)
         .collection('bestplan')
         .snapshots()
-        .listen((value) async {
-          bestPlan = [];
-          bestPlanId = [];
-          for (var element in value.docs) {
-            bestPlan.add(BestPLanModel.fromFireStore(element.data()));
-            bestPlanId.add(element.id);
-          }
-        });
+        .listen(
+          (value) async {
+            if (isClosed || bestPlansCityId != selectedCityId) return;
+            bestPlan = [];
+            bestPlanId = [];
+            for (var element in value.docs) {
+              bestPlan.add(BestPLanModel.fromFireStore(element.data()));
+              bestPlanId.add(element.id);
+            }
+            bestPlansLoading = false;
+            bestPlansError = null;
+            emit(GetBestPlanSuccessState());
+          },
+          onError: (Object error) {
+            if (isClosed || bestPlansCityId != selectedCityId) return;
+            bestPlansLoading = false;
+            bestPlansError = error.toString();
+            emit(GetBestPlanErrorState(error.toString()));
+          },
+        );
   }
 
   BestPLanModel? bestPLanModel;

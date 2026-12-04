@@ -149,20 +149,28 @@ class WeatherStrip extends StatelessWidget {
                       ),
                     ),
                     SizedBox(height: 2.h),
-                    Text(
-                      _temp(day.temp),
-                      style: GoogleFonts.fraunces(
-                        fontSize: 18.sp,
-                        fontWeight: FontWeight.bold,
+                    FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Text(
+                        _temp(day.temp),
+                        maxLines: 1,
+                        style: GoogleFonts.fraunces(
+                          fontSize: 18.sp,
+                          fontWeight: FontWeight.bold,
+                        ),
                       ),
                     ),
-                    Text(
-                      '${_temp(day.minTemp)} / ${_temp(day.maxTemp)}',
-                      style: GoogleFonts.outfit(
-                        fontSize: 11.sp,
-                        color: Theme.of(
-                          context,
-                        ).textTheme.bodySmall?.color?.withValues(alpha: 0.65),
+                    FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Text(
+                        '${_temp(day.minTemp)} / ${_temp(day.maxTemp)}',
+                        maxLines: 1,
+                        style: GoogleFonts.outfit(
+                          fontSize: 11.sp,
+                          color: Theme.of(
+                            context,
+                          ).textTheme.bodySmall?.color?.withValues(alpha: 0.65),
+                        ),
                       ),
                     ),
                   ],

@@ -1,0 +1,171 @@
+import 'package:cached_network_image/cached_network_image.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:google_fonts/google_fonts.dart';
+import 'package:tripso/mobile/screens/plans/top_plans.dart';
+import 'package:tripso/mobile/screens/sights/sight_details_screen.dart';
+import 'package:tripso/model/arg_model.dart';
+import 'package:tripso/model/weather_model.dart';
+import 'package:tripso/shared/cubit/tripsoCubit/tripso_cubit.dart';
+import 'package:tripso/shared/cubit/tripsoCubit/tripso_state.dart';
+import 'package:tripso/shared/provider/weather_provider.dart';
+import 'package:tripso/shared/widget/place_card.dart';
+import 'package:tripso/shared/widget/section_header.dart';
+import 'package:tripso/shared/widget/weather_strip.dart';
+
+/// Selected-city content. Public places and weather do not require sign-in.
+class CityDetailsScreen extends StatelessWidget {
+  const CityDetailsScreen({super.key, this.arguments});
+  static const routeName = 'CityDetailsScreen';
+  final ScreenArgs? arguments;
+
+  @override
+  Widget build(BuildContext context) {
+    final routeArguments =
+        arguments ?? ModalRoute.of(context)?.settings.arguments;
+    if (routeArguments is! ScreenArgs) {
+      return Scaffold(
+        appBar: AppBar(),
+        body: const Center(child: Text('No destination selected.')),
+      );
+    }
+    final args = routeArguments;
+    final city = args.cityModel;
+    return BlocBuilder<TripsoCubit, TripsoStates>(
+      builder: (context, state) {
+        final cubit = TripsoCubit.get(context);
+        final weather = context.watch<WeatherProvider>();
+        final sameWeatherCity = weather.cityName == city.name;
+        final days = sameWeatherCity && weather.weatherData != null
+            ? <WeatherModel>[weather.weatherData!]
+            : <WeatherModel>[];
+        final selectedPlaces = cubit.placesCityId == city.cId;
+        final selectedPlans = cubit.bestPlansCityId == city.cId;
+
+        return Scaffold(
+          appBar: AppBar(title: Text(city.name)),
+          body: SingleChildScrollView(
+            padding: EdgeInsets.all(20.w),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(city.country, style: GoogleFonts.outfit(fontSize: 15.sp)),
+                SizedBox(height: 12.h),
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(24.r),
+                  child: CachedNetworkImage(
+                    imageUrl: city.image,
+                    width: double.infinity,
+                    height: 150.h,
+                    fit: BoxFit.cover,
+                    errorWidget: (_, url, error) => SizedBox(
+                      height: 150.h,
+                      child: const Center(
+                        child: Icon(Icons.landscape_outlined),
+                      ),
+                    ),
+                  ),
+                ),
+                if (city.history.trim().isNotEmpty) ...[
+                  SizedBox(height: 12.h),
+                  Text(
+                    city.history.trim(),
+                    maxLines: 3,
+                    overflow: TextOverflow.ellipsis,
+                    style: GoogleFonts.outfit(fontSize: 14.sp),
+                  ),
+                ],
+                SizedBox(height: 20.h),
+                SectionHeader(title: 'Weather', subtitle: city.name),
+                SizedBox(height: 12.h),
+                if (sameWeatherCity && weather.isLoading)
+                  const Padding(
+                    padding: EdgeInsets.all(16),
+                    child: LinearProgressIndicator(),
+                  )
+                else
+                  WeatherStrip(days: days),
+                SizedBox(height: 24.h),
+                const SectionHeader(title: 'Places'),
+                SizedBox(height: 12.h),
+                if (selectedPlaces && cubit.placesLoading)
+                  const Center(child: CircularProgressIndicator())
+                else if (selectedPlaces && cubit.placesError != null)
+                  _Retry(
+                    message: 'Unable to load places.',
+                    onRetry: () => cubit.getDataPlaces(city.cId),
+                  )
+                else if (!selectedPlaces || cubit.place.isEmpty)
+                  const Text('No places available for this city yet.')
+                else
+                  for (final place in cubit.place) ...[
+                    PlaceCardRow(
+                      place: place,
+                      cityName: city.name,
+                      onTap: () {
+                        Navigator.pushNamed(
+                          context,
+                          SightDetailsScreen.routeName,
+                          arguments: ScreenArgs(
+                            cityModel: city,
+                            placeModel: place,
+                            bestPLanModel: args.bestPLanModel,
+                          ),
+                        );
+                      },
+                    ),
+                    SizedBox(height: 12.h),
+                  ],
+                SizedBox(height: 12.h),
+                const SectionHeader(title: 'Best plans'),
+                SizedBox(height: 12.h),
+                if (selectedPlans && cubit.bestPlansLoading)
+                  const Center(child: CircularProgressIndicator())
+                else if (selectedPlans && cubit.bestPlansError != null)
+                  _Retry(
+                    message: 'Unable to load plans.',
+                    onRetry: () => cubit.getAllBestPlan(city.cId),
+                  )
+                else if (!selectedPlans || cubit.bestPlan.isEmpty)
+                  const Text('No best plans available for this city yet.')
+                else
+                  for (final plan in cubit.bestPlan)
+                    Card(
+                      child: ListTile(
+                        title: Text(plan.name),
+                        subtitle: Text('${plan.days?.length ?? 0} days'),
+                        trailing: const Icon(Icons.chevron_right),
+                        onTap: () => Navigator.pushNamed(
+                          context,
+                          TopPlansScreen.routeName,
+                          arguments: ScreenArgs(
+                            cityModel: city,
+                            placeModel: args.placeModel,
+                            bestPLanModel: plan,
+                          ),
+                        ),
+                      ),
+                    ),
+              ],
+            ),
+          ),
+        );
+      },
+    );
+  }
+}
+
+class _Retry extends StatelessWidget {
+  const _Retry({required this.message, required this.onRetry});
+  final String message;
+  final VoidCallback onRetry;
+
+  @override
+  Widget build(BuildContext context) => Column(
+    children: [
+      Text(message),
+      TextButton(onPressed: onRetry, child: const Text('Retry')),
+    ],
+  );
+}

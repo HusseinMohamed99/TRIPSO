@@ -11,6 +11,8 @@ import 'package:tripso/shared/cubit/tripsoCubit/tripso_cubit.dart';
 import 'package:tripso/shared/cubit/tripsoCubit/tripso_state.dart';
 import 'package:tripso/shared/extensions/color_extension.dart';
 import 'package:tripso/shared/styles/theme.dart';
+import 'package:tripso/model/arg_model.dart';
+import 'package:tripso/mobile/screens/city/city_details_screen.dart';
 
 class HomeLayout extends StatelessWidget {
   static const String routeName = 'home_layout';
@@ -20,6 +22,12 @@ class HomeLayout extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // Legacy city cards also use this route. Consume their selected city
+    // instead of opening another copy of the global Explore tab.
+    final arguments = ModalRoute.of(context)?.settings.arguments;
+    if (arguments is ScreenArgs) {
+      return CityDetailsScreen(arguments: arguments);
+    }
     return BlocConsumer<TripsoCubit, TripsoStates>(
       listener: (context, state) {},
       builder: (context, state) {

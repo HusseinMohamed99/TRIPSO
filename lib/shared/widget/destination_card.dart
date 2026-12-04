@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:provider/provider.dart';
-import 'package:tripso/layout/layout.dart';
+import 'package:tripso/mobile/screens/city/city_details_screen.dart';
 import 'package:tripso/model/arg_model.dart';
 import 'package:tripso/model/best_plan_model.dart';
 import 'package:tripso/model/city_model.dart';
@@ -51,7 +51,7 @@ CityModel fallbackCityModel({String name = '', String image = ''}) => CityModel(
 );
 
 /// The exact city-tap sequence from the old `grid_city_items.dart`:
-/// load the city's data into the cubit, navigate to [HomeLayout], then
+/// load the city's data into the cubit, navigate to [CityDetailsScreen], then
 /// fetch the weather in the background and push it into [WeatherProvider].
 /// Used by [DestinationCard], the Home hero and the Explore "Surprise me"
 /// button so every city entry behaves identically.
@@ -72,7 +72,7 @@ Future<void> openCityDetails(
 
   navigateTo(
     context,
-    routeName: HomeLayout.routeName,
+    routeName: CityDetailsScreen.routeName,
     arguments: ScreenArgs(
       cityModel: city,
       placeModel: placeModel ?? cubit.placeModel ?? fallbackPlaceModel(),
@@ -85,13 +85,13 @@ Future<void> openCityDetails(
 
   // Weather loads in the background, after navigation.
   final weatherProvider = Provider.of<WeatherProvider>(context, listen: false);
-  weatherProvider.cityName = city.name;
-  weatherProvider.weatherData = null;
+  weatherProvider.beginLoading(city.name);
   try {
     final weather = await WeatherService().getWeather(cityName: city.name);
     if (!context.mounted || weatherProvider.cityName != city.name) return;
     weatherProvider.weatherData = weather;
   } on WeatherException catch (error) {
+    weatherProvider.finishWithoutWeather(city.name);
     debugPrint('City weather unavailable: $error');
   }
 }
