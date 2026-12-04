@@ -60,12 +60,12 @@ class _SplashScreenBodyState extends State<SplashScreenBody> {
       uId = CacheHelper.getData(key: 'uId');
     });
     // Same 2s delay the old splash package used, then go to the
-    // home cities screen when signed in, or the onboarding prefs screen.
+    // home cities screen when signed in or after completing the intro.
     Timer(const Duration(seconds: 2), () {
       if (!mounted) return;
       navigateAndFinish(
         context,
-        routeName: uId != null
+        routeName: uId != null || CacheHelper.getData(key: 'Pref') == true
             ? CitiesScreen.routeName
             : PrefScreen.routeName,
       );

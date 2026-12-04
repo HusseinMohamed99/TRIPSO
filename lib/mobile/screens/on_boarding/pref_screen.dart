@@ -3,7 +3,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:smooth_page_indicator/smooth_page_indicator.dart';
-import 'package:tripso/mobile/screens/on_boarding/on_boarding_screen.dart';
+import 'package:tripso/mobile/screens/home/home_screen.dart';
 import 'package:tripso/model/on_board_model.dart';
 import 'package:tripso/shared/animation/fade_animation.dart';
 import 'package:tripso/shared/components/navigator.dart';
@@ -21,6 +21,12 @@ class PrefScreen extends StatefulWidget {
 
 class _PrefScreenState extends State<PrefScreen> {
   var pageController = PageController();
+
+  @override
+  void dispose() {
+    pageController.dispose();
+    super.dispose();
+  }
 
   List<BoardingModel> boarding = [
     BoardingModel(
@@ -57,7 +63,7 @@ class _PrefScreenState extends State<PrefScreen> {
     if (!mounted) return; // ✅ تأكد أن الـ Widget ما زال موجود
 
     if (value) {
-      navigateAndFinish(context, routeName: OnBoard.routeName);
+      navigateAndFinish(context, routeName: CitiesScreen.routeName);
     }
   }
 
