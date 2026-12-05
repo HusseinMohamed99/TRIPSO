@@ -82,15 +82,18 @@ void main() {
     uId = null;
   });
 
-  Widget splash({GlobalKey<NavigatorState>? navigatorKey}) => MaterialApp(
-    navigatorKey: navigatorKey,
-    home: const SplashScreen(),
-    routes: {
-      CitiesScreen.routeName: (_) =>
-          const Scaffold(body: Text('Home destination')),
-      PrefScreen.routeName: (_) =>
-          const Scaffold(body: Text('Intro destination')),
-    },
+  Widget splash({GlobalKey<NavigatorState>? navigatorKey}) => ScreenUtilInit(
+    designSize: const Size(360, 690),
+    builder: (_, child) => MaterialApp(
+      navigatorKey: navigatorKey,
+      home: const SplashScreen(),
+      routes: {
+        CitiesScreen.routeName: (_) =>
+            const Scaffold(body: Text('Home destination')),
+        PrefScreen.routeName: (_) =>
+            const Scaffold(body: Text('Intro destination')),
+      },
+    ),
   );
 
   for (final destination in ['intro', 'completed intro', 'signed in']) {

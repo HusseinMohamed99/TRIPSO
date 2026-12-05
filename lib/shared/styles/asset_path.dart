@@ -1,5 +1,4 @@
 class AssetPath {
-  static const String splashImage = "assets/images/splash.png";
   static const String onBoardImage = "assets/images/onBoard.png";
   static const String signINImage = "assets/images/signIN.png";
   static const String signUPImage = "assets/images/signUP.png";
@@ -17,7 +16,6 @@ class AssetPath {
   static const String userImage = "assets/images/user.png";
   static const String wishlistImage = "assets/images/wishlist.png";
   static const String emptyImage = 'assets/images/emptyImage.png';
-  static const String logoImage = 'assets/images/logo1.png';
   static const String imagesGroup92 = 'assets/images/Group 92.png';
   static const String ancient1 = 'assets/images/ancient/ancient1.jpg';
   static const String ancient2 = 'assets/images/ancient/ancient4.jpg';
