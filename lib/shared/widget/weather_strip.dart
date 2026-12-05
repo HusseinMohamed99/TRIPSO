@@ -95,7 +95,7 @@ class WeatherStrip extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         SizedBox(
-          height: 132.h,
+          height: 144.h,
           child: ListView.separated(
             scrollDirection: Axis.horizontal,
             itemCount: days.length,
