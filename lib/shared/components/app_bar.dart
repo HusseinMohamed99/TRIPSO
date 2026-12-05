@@ -2,19 +2,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:google_fonts/google_fonts.dart';
 
-PreferredSizeWidget secondaryAppBar() => AppBar(
-  backgroundColor: Colors.transparent,
-  elevation: 0,
-  scrolledUnderElevation: 0,
-  toolbarHeight: 0,
-);
+// Background and foreground inherit the active Atlas AppBarTheme.
+PreferredSizeWidget secondaryAppBar() =>
+    AppBar(elevation: 0, scrolledUnderElevation: 0, toolbarHeight: 0);
 
-PreferredSizeWidget thirdAppBar() => AppBar(
-  backgroundColor: Colors.transparent,
-  elevation: 0,
-  scrolledUnderElevation: 0,
-  toolbarHeight: 0,
-);
+PreferredSizeWidget thirdAppBar() =>
+    AppBar(elevation: 0, scrolledUnderElevation: 0, toolbarHeight: 0);
 
 PreferredSizeWidget primaryAppBar({
   required String title,
@@ -26,23 +19,17 @@ PreferredSizeWidget primaryAppBar({
   FontWeight? fontWeightTitle,
   List<Widget>? actions,
 }) => AppBar(
-  backgroundColor: Colors.transparent,
   elevation: 0,
+  scrolledUnderElevation: 0,
   titleSpacing: 1,
   centerTitle: false,
-  leading: IconButton(
-    onPressed: () {
-      function();
-    },
-    icon: iconData,
-    color: iconColor ?? Colors.black,
-  ),
+  leading: IconButton(onPressed: function, icon: iconData, color: iconColor),
   title: Text(
     title,
-    style: GoogleFonts.roboto(
-      color: titleColor ?? Colors.black,
-      fontSize: fontSizeTitle ?? 20.sp,
-      fontWeight: fontWeightTitle ?? FontWeight.w700,
+    style: GoogleFonts.dmSerifDisplay(
+      color: titleColor,
+      fontSize: fontSizeTitle ?? 22.sp,
+      fontWeight: fontWeightTitle ?? FontWeight.w400,
     ),
   ),
   actions: actions,
