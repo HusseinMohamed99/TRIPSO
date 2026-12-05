@@ -1,9 +1,6 @@
 import 'dart:async';
 
-import 'package:connectivity_plus/connectivity_plus.dart';
-import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
-import 'package:internet_connection_checker/internet_connection_checker.dart';
 import 'package:tripso/mobile/screens/home/home_screen.dart';
 import 'package:tripso/mobile/screens/on_boarding/pref_screen.dart';
 import 'package:tripso/shared/components/navigator.dart';
@@ -35,33 +32,18 @@ class SplashScreenBody extends StatefulWidget {
 }
 
 class _SplashScreenBodyState extends State<SplashScreenBody> {
-  late StreamSubscription subscription;
-  bool isDeviceConnected = false;
-  bool isAlertSet = false;
-
-  StreamSubscription<List<ConnectivityResult>> getConnectivity() =>
-      subscription = Connectivity().onConnectivityChanged.listen((
-        List<ConnectivityResult> results,
-      ) async {
-        isDeviceConnected =
-            await InternetConnectionChecker.instance.hasConnection;
-        if (!mounted) return;
-        if (!isDeviceConnected && !isAlertSet) {
-          showDialogBox();
-          setState(() => isAlertSet = true);
-        }
-      });
+  Timer? _userTimer;
+  Timer? _navigationTimer;
 
   @override
   void initState() {
-    getConnectivity();
     super.initState();
-    Timer(const Duration(seconds: 3), () {
+    _userTimer = Timer(const Duration(seconds: 3), () {
       uId = CacheHelper.getData(key: 'uId');
     });
     // Same 2s delay the old splash package used, then go to the
     // home cities screen when signed in or after completing the intro.
-    Timer(const Duration(seconds: 2), () {
+    _navigationTimer = Timer(const Duration(seconds: 2), () {
       if (!mounted) return;
       navigateAndFinish(
         context,
@@ -74,7 +56,8 @@ class _SplashScreenBodyState extends State<SplashScreenBody> {
 
   @override
   void dispose() {
-    subscription.cancel();
+    _userTimer?.cancel();
+    _navigationTimer?.cancel();
     super.dispose();
   }
 
@@ -98,35 +81,5 @@ class _SplashScreenBodyState extends State<SplashScreenBody> {
         ),
       ),
     );
-  }
-
-  Future<String?> showDialogBox() {
-    // The 2s timer may have already navigated away from the splash,
-    // leaving this state unmounted — never show a dialog on a dead context.
-    if (!mounted) return Future<String?>.value();
-    return showCupertinoDialog<String>(
-    context: context,
-    builder: (BuildContext context) => CupertinoAlertDialog(
-      title: const Text('No Connection'),
-      content: const Text('Please check your internet connectivity'),
-      actions: <Widget>[
-        TextButton(
-          onPressed: () async {
-            Navigator.pop(context, 'Cancel');
-            setState(() => isAlertSet = false);
-
-            isDeviceConnected =
-                await InternetConnectionChecker.instance.hasConnection;
-
-            if (!isDeviceConnected && !isAlertSet) {
-              showDialogBox();
-              setState(() => isAlertSet = true);
-            }
-          },
-          child: const Text('OK'),
-        ),
-      ],
-    ),
-  );
   }
 }
