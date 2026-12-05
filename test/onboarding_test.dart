@@ -10,14 +10,20 @@ import 'package:google_fonts/src/google_fonts_base.dart' as fonts;
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:tripso/mobile/screens/home/home_screen.dart';
 import 'package:tripso/mobile/screens/on_boarding/pref_screen.dart';
+import 'package:tripso/mobile/screens/on_boarding/on_boarding_screen.dart';
+import 'package:tripso/mobile/screens/sign_in/sign_in_screen.dart';
+import 'package:tripso/mobile/screens/sign_up/sign_up_screen.dart';
+import 'package:tripso/shared/styles/theme.dart';
+import 'package:tripso/shared/widget/atlas_widgets.dart';
 import 'package:tripso/shared/network/cache_helper.dart';
 
 // Supply test font assets so gesture tests never fetch Google Fonts.
 class _FontManifest implements AssetManifest {
   @override
   List<String> listAssets() => [
-    'test-fonts/Poppins-Regular.ttf',
-    'test-fonts/Poppins-SemiBold.ttf',
+    for (final family in ['DMSerifDisplay', 'Outfit', 'IBMPlexMono'])
+      for (final weight in ['Regular', 'Medium', 'SemiBold', 'Bold'])
+        'test-fonts/$family-$weight.ttf',
   ];
 
   @override
@@ -64,6 +70,7 @@ void main() {
       ScreenUtilInit(
         designSize: const Size(360, 690),
         builder: (_, child) => MaterialApp(
+          theme: ThemeApp.lightTheme,
           home: const PrefScreen(),
           routes: {
             CitiesScreen.routeName: (_) =>
@@ -72,9 +79,6 @@ void main() {
         ),
       ),
     );
-    // FadeAnimation starts after a timer; pumpAndSettle alone can finish
-    // before the delayed footer animation has even started.
-    await tester.pump(const Duration(seconds: 3));
     await tester.pumpAndSettle();
   }
 
@@ -84,16 +88,27 @@ void main() {
       await showIntro(tester);
       final pageView = tester.widget<PageView>(find.byType(PageView));
       expect(pageView.controller!.page, 0);
+      expect(pageView.childrenDelegate.estimatedChildCount, 3);
+      expect(find.text('Chart your route'), findsOneWidget);
+      expect(find.byType(CompassMark), findsOneWidget);
+      expect(find.text('Page 1 of 3'), findsOneWidget);
 
       await tester.tap(find.text('Next'));
       await tester.pumpAndSettle();
       expect(pageView.controller!.page, 1);
+      expect(find.text('Real places, real travellers'), findsOneWidget);
+      expect(find.byType(StampBadge), findsOneWidget);
+      expect(find.text('Page 2 of 3'), findsOneWidget);
 
       await tester.drag(find.byType(PageView), const Offset(-350, 0));
       await tester.pumpAndSettle();
       expect(pageView.controller!.page, 2);
+      expect(find.text('Your journal, everywhere'), findsOneWidget);
+      expect(find.byType(TicketCard), findsOneWidget);
+      expect(find.text('Page 3 of 3'), findsOneWidget);
+      expect(find.text('Get Started'), findsOneWidget);
 
-      await tester.tap(find.text('skip'));
+      await tester.tap(find.text('Skip'));
       await tester.pumpAndSettle();
       expect(CacheHelper.getData(key: 'Pref'), isTrue);
       expect(find.text('Home destination'), findsOneWidget);
@@ -105,7 +120,7 @@ void main() {
     tester,
   ) async {
     await showIntro(tester);
-    for (var i = 0; i < 4; i++) {
+    for (var i = 0; i < 2; i++) {
       await tester.tap(find.text('Next'));
       await tester.pumpAndSettle();
     }
@@ -114,4 +129,61 @@ void main() {
     expect(CacheHelper.getData(key: 'Pref'), isTrue);
     expect(find.text('Home destination'), findsOneWidget);
   });
+
+  testWidgets('swiping back from page three restores Next', (tester) async {
+    await showIntro(tester);
+    for (var i = 0; i < 2; i++) {
+      await tester.drag(find.byType(PageView), const Offset(-350, 0));
+      await tester.pumpAndSettle();
+    }
+    expect(find.text('Get Started'), findsOneWidget);
+    await tester.drag(find.byType(PageView), const Offset(350, 0));
+    await tester.pumpAndSettle();
+    expect(find.text('Next'), findsOneWidget);
+    expect(find.text('Page 2 of 3'), findsOneWidget);
+    expect(CacheHelper.getData(key: 'Pref'), isNull);
+  });
+
+  for (final signIn in [true, false]) {
+    testWidgets(
+      'welcome ${signIn ? 'Sign in replaces routes' : 'Sign up preserves welcome route'}',
+      (tester) async {
+        await tester.pumpWidget(
+          ScreenUtilInit(
+            designSize: const Size(360, 690),
+            builder: (_, child) => MaterialApp(
+              theme: ThemeApp.lightTheme,
+              home: const OnBoard(),
+              routes: {
+                SignInScreen.routeName: (_) =>
+                    const Scaffold(body: Text('Sign in destination')),
+                SignUpScreen.routeName: (_) =>
+                    const Scaffold(body: Text('Sign up destination')),
+              },
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+        expect(
+          find.text('BE READY TO UR NEXT ADVENTURE', findRichText: true),
+          findsOneWidget,
+        );
+        await tester.tap(find.text(signIn ? 'Sign in' : 'Sign up'));
+        await tester.pumpAndSettle();
+        final destination = find.text(
+          signIn ? 'Sign in destination' : 'Sign up destination',
+        );
+        expect(destination, findsOneWidget);
+        final navigator = Navigator.of(tester.element(destination));
+        expect(navigator.canPop(), !signIn);
+        if (!signIn) {
+          navigator.pop();
+          await tester.pumpAndSettle();
+          expect(find.byType(OnBoard), findsOneWidget);
+        }
+        expect(CacheHelper.getData(key: 'Pref'), isNull);
+        expect(tester.takeException(), isNull);
+      },
+    );
+  }
 }

@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:tripso/shared/styles/theme.dart';
+import 'package:tripso/shared/styles/colors.dart';
 
 Widget defaultMaterialButton({
   required Function() function,
@@ -12,26 +12,29 @@ Widget defaultMaterialButton({
   bool isUpperCase = false,
   Color? color,
   Function? onTap,
-}) => Container(
-  width: width?.w ?? 320.w,
-  height: height?.h ?? 40.h,
-  decoration: BoxDecoration(
-    borderRadius: BorderRadius.circular(radius?.r ?? 10.r),
-    color: color,
-  ),
-  child: MaterialButton(
-    clipBehavior: Clip.antiAliasWithSaveLayer,
-    height: 22.h,
-    minWidth: 59.w,
-    onPressed: function,
-    child: FittedBox(
-      child: Text(
-        textAlign: TextAlign.center,
-        isUpperCase ? text.toUpperCase() : text,
-        style: GoogleFonts.roboto(
-          fontSize: 19.sp,
-          color: ThemeApp.secondaryColor,
-          fontWeight: FontWeight.w500,
+}) => Builder(
+  builder: (context) => SizedBox(
+    width: width?.w ?? 320.w,
+    height: height?.h ?? 48.h,
+    child: MaterialButton(
+      onPressed: function,
+      color: color ?? Theme.of(context).colorScheme.primary,
+      textColor: TripColors.white,
+      elevation: 0,
+      highlightElevation: 0,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(radius?.r ?? 14.r),
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: FittedBox(
+        child: Text(
+          isUpperCase ? text.toUpperCase() : text,
+          textAlign: TextAlign.center,
+          style: GoogleFonts.outfit(
+            fontSize: 16.sp,
+            color: TripColors.white,
+            fontWeight: FontWeight.w600,
+          ),
         ),
       ),
     ),
@@ -47,18 +50,21 @@ Widget defaultButton({
   bool isUpperCase = false,
   Color? color,
   Function? onTap,
-}) => Container(
-  width: width?.w ?? 310.w,
-  height: height?.h ?? 43.h,
-  decoration: BoxDecoration(
-    borderRadius: BorderRadius.circular(radius?.r ?? 10.r),
-    color: color,
-  ),
-  child: MaterialButton(
-    clipBehavior: Clip.antiAliasWithSaveLayer,
-    height: 22.h,
-    minWidth: 59.w,
-    onPressed: function,
-    child: FittedBox(child: widget),
+}) => Builder(
+  builder: (context) => SizedBox(
+    width: width?.w ?? 310.w,
+    height: height?.h ?? 48.h,
+    child: MaterialButton(
+      onPressed: function,
+      color: color ?? Theme.of(context).colorScheme.primary,
+      textColor: TripColors.white,
+      elevation: 0,
+      highlightElevation: 0,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(radius?.r ?? 14.r),
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: FittedBox(child: widget),
+    ),
   ),
 );

@@ -44,3 +44,12 @@ app.*.map.json
 /android/app/debug
 /android/app/profile
 /android/app/release
+
+# Google service account
+tripso-ac883-service-account.json
+
+# Local-only revamp references and tooling
+tripso_seed_v3_prep/
+frontend-design-SKILL.md
+tripso_revamp_preview.html
+firepit-log.txt
