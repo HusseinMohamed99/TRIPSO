@@ -1,15 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:smooth_page_indicator/smooth_page_indicator.dart';
 import 'package:tripso/mobile/screens/home/home_screen.dart';
 import 'package:tripso/model/on_board_model.dart';
-import 'package:tripso/shared/animation/fade_animation.dart';
 import 'package:tripso/shared/components/navigator.dart';
-import 'package:tripso/shared/components/sized_box.dart';
 import 'package:tripso/shared/network/cache_helper.dart';
-import 'package:tripso/shared/styles/theme.dart';
+import 'package:tripso/shared/styles/colors.dart';
+import 'package:tripso/shared/widget/atlas_widgets.dart';
 
 class PrefScreen extends StatefulWidget {
   const PrefScreen({super.key});
@@ -28,34 +26,25 @@ class _PrefScreenState extends State<PrefScreen> {
     super.dispose();
   }
 
-  List<BoardingModel> boarding = [
+  final List<BoardingModel> boarding = const [
     BoardingModel(
-      image: 'assets/images/Vector1.svg',
-      title:
-          '"We know that the plans can change as you go and that your personal travel guide should be easily adjustable in order to help you modify your plans when that happens."',
+      motif: BoardingMotif.compass,
+      title: 'Chart your route',
+      body: 'Build an itinerary you can adjust as plans change.',
     ),
     BoardingModel(
-      image: 'assets/images/Victor2.svg',
-      title:
-          '"Starting with one of the adjustable itineraries is the easiest way to decide where to spend your time and how to get there."',
+      motif: BoardingMotif.stamp,
+      title: 'Real places, real travellers',
+      body: 'Explore real ratings and plans shared by real travellers.',
     ),
     BoardingModel(
-      image: 'assets/images/Victor3.svg',
-      title:
-          '"Access it online while you travel, anywhere, anytime. Your Plans are always there, accessible from any mobile phone, tablet Learn From Other Travelers."',
-    ),
-    BoardingModel(
-      image: 'assets/images/Victor4.svg',
-      title:
-          '"Tripso is the only app that tells you the real popularity of all. No biased opinions or fake reviews, only real plans by real travelers."',
-    ),
-    BoardingModel(
-      image: 'assets/images/Victor5.svg',
-      title:
-          '"Tripso is all about the fun of planning the details of your trip. We believe that your own personal trip requires you to have your own personal travel guide."',
+      motif: BoardingMotif.journal,
+      title: 'Your journal, everywhere',
+      body: 'Keep your saved plans and wishlist with you, even offline.',
     ),
   ];
   bool isLast = false;
+  int _pageIndex = 0;
 
   void submit() async {
     final value = await CacheHelper.saveData(key: 'Pref', value: true);
@@ -69,161 +58,159 @@ class _PrefScreenState extends State<PrefScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
     return Scaffold(
-      appBar: AppBar(
-        toolbarHeight: 10.h,
-        backgroundColor: Colors.transparent,
-        elevation: 0,
-      ),
-      body: Column(
-        children: [
-          FadeAnimation(
-            1.0,
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16.0).r,
-              child: Align(
-                alignment: Alignment.bottomRight,
+      body: SafeArea(
+        child: Padding(
+          padding: EdgeInsets.symmetric(horizontal: 24.w, vertical: 16.h),
+          child: Column(
+            children: [
+              Align(
+                alignment: Alignment.topRight,
                 child: TextButton(
-                  onPressed: () {
-                    submit();
-                  },
-                  child: Text(
-                    isLast ? '' : 'skip',
-                    style: GoogleFonts.poppins(
-                      color: ThemeApp.primaryColor,
+                  onPressed: submit,
+                  style: TextButton.styleFrom(
+                    foregroundColor: theme.colorScheme.primary,
+                    textStyle: GoogleFonts.outfit(
                       fontSize: 16.sp,
-                      fontWeight: FontWeight.w400,
+                      fontWeight: FontWeight.w600,
                     ),
-
-                    // style: TextStyle(
-
-                    // ),
                   ),
+                  child: const Text('Skip'),
                 ),
               ),
-            ),
-          ),
-          Expanded(
-            child: Padding(
-              padding: const EdgeInsets.all(18.0),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Expanded(
-                    child: PageView.builder(
-                      physics: const BouncingScrollPhysics(),
-                      onPageChanged: (int index) {
-                        if (index == boarding.length - 1) {
-                          setState(() {
-                            isLast = true;
-                          });
-                        } else {
-                          setState(() {
-                            isLast = false;
-                          });
-                        }
-                      },
-                      controller: pageController,
-                      itemBuilder: (context, index) =>
-                          buildBoardingItem(boarding[index]),
-                      itemCount: boarding.length,
-                    ),
-                  ),
-                  FadeAnimation(
-                    3.5,
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.center,
-                      children: [
-                        InkWell(
-                          onTap: () {
-                            if (isLast) {
-                              submit();
-                            } else {
-                              pageController.nextPage(
-                                duration: const Duration(milliseconds: 780),
-                                curve: Curves.ease,
-                              );
-                            }
-                          },
-                          child: Align(
-                            alignment: Alignment.bottomRight,
-                            child: Container(
-                              alignment: Alignment.center,
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 35,
-                                vertical: 12,
-                              ).r,
-                              width: 163,
-                              height: 48,
-                              decoration: BoxDecoration(
-                                borderRadius: BorderRadius.all(
-                                  const Radius.circular(15).r,
-                                ),
-                                color: ThemeApp.primaryColor,
-                              ),
-                              child: FittedBox(
-                                child: Text(
-                                  isLast ? "Get Started" : 'Next',
-                                  textAlign: TextAlign.center,
-                                  style: GoogleFonts.poppins(
-                                    color: Colors.white,
-                                    fontSize: 16.sp,
-                                    fontWeight: FontWeight.w600,
-                                  ),
-                                ),
-                              ),
-                            ),
-                          ),
-                        ),
-                        Space(height: 40.h, width: 0),
-                        SmoothPageIndicator(
-                          textDirection: TextDirection.ltr,
-                          controller: pageController,
-                          count: boarding.length,
-                          effect: const ExpandingDotsEffect(
-                            dotWidth: 12.0,
-                            dotHeight: 12.0,
-                            dotColor: Colors.grey,
-                            activeDotColor: ThemeApp.primaryColor,
-                            radius: 20.0,
-                            spacing: 17,
-                            expansionFactor: 1.01,
-                          ),
-                        ),
-                        Space(height: 48.h, width: 0),
-                      ],
-                    ),
-                  ),
-                ],
+              Expanded(
+                child: PageView.builder(
+                  physics: const BouncingScrollPhysics(),
+                  onPageChanged: (int index) {
+                    setState(() {
+                      isLast = index == boarding.length - 1;
+                      _pageIndex = index;
+                    });
+                  },
+                  controller: pageController,
+                  itemBuilder: (context, index) =>
+                      buildBoardingItem(boarding[index]),
+                  itemCount: boarding.length,
+                ),
               ),
-            ),
+              SizedBox(height: 16.h),
+              SmoothPageIndicator(
+                controller: pageController,
+                count: boarding.length,
+                effect: ExpandingDotsEffect(
+                  dotWidth: 7.r,
+                  dotHeight: 7.r,
+                  dotColor: theme.dividerColor,
+                  activeDotColor: theme.colorScheme.primary,
+                  radius: 999.r,
+                  spacing: 7.w,
+                  expansionFactor: 2.75,
+                ),
+              ),
+              SizedBox(height: 10.h),
+              Text(
+                'Page ${_pageIndex + 1} of ${boarding.length}',
+                style: GoogleFonts.outfit(
+                  fontSize: 12.sp,
+                  color: theme.colorScheme.onSurfaceVariant,
+                ),
+              ),
+              SizedBox(height: 16.h),
+              SizedBox(
+                width: double.infinity,
+                height: 48.h,
+                child: ElevatedButton(
+                  onPressed: () {
+                    if (isLast) {
+                      submit();
+                    } else {
+                      pageController.nextPage(
+                        duration: const Duration(milliseconds: 780),
+                        curve: Curves.ease,
+                      );
+                    }
+                  },
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: theme.colorScheme.primary,
+                    foregroundColor: TripColors.white,
+                    elevation: 0,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(14.r),
+                    ),
+                    textStyle: GoogleFonts.outfit(
+                      fontSize: 16.sp,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                  child: Text(isLast ? 'Get Started' : 'Next'),
+                ),
+              ),
+            ],
           ),
-        ],
+        ),
       ),
     );
   }
 
-  Widget buildBoardingItem(BoardingModel model) => SingleChildScrollView(
-    child: Column(
-      children: [
-        FadeAnimation(
-          2.0,
-          child: SvgPicture.asset(model.image, fit: BoxFit.fill, height: 300),
+  Widget _motif(BoardingMotif motif) {
+    final ink = Theme.of(context).colorScheme.onSurface;
+    return switch (motif) {
+      BoardingMotif.compass => const CompassMark(size: 118),
+      BoardingMotif.stamp => const StampBadge(text: 'TRIPSO\n★ ★ ★', size: 118),
+      BoardingMotif.journal => SizedBox(
+        width: 220.w,
+        child: TicketCard(
+          route: const MonoData('CAI → LXR'),
+          title: Padding(
+            padding: EdgeInsets.symmetric(vertical: 8.h),
+            child: Icon(Icons.book_outlined, size: 42.r, color: ink),
+          ),
+          subtitle: const RouteDivider(),
         ),
-        Space(height: 10.h, width: 0),
-        FadeAnimation(
-          3.0,
-          child: Text(
-            model.title,
-            textAlign: TextAlign.center,
-            style: GoogleFonts.poppins(
-              fontSize: 22.sp,
-              color: ThemeApp.primaryColor,
-              fontWeight: FontWeight.w500,
+      ),
+    };
+  }
+
+  Widget buildBoardingItem(BoardingModel model) {
+    final theme = Theme.of(context);
+    return LayoutBuilder(
+      builder: (context, constraints) => SingleChildScrollView(
+        child: ConstrainedBox(
+          constraints: BoxConstraints(minHeight: constraints.maxHeight),
+          child: Padding(
+            padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 24.h),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                _motif(model.motif),
+                SizedBox(height: 28.h),
+                Text(
+                  model.title,
+                  textAlign: TextAlign.center,
+                  style: GoogleFonts.dmSerifDisplay(
+                    fontSize: 28.sp,
+                    fontWeight: FontWeight.w400,
+                    height: 1.12,
+                    color: theme.colorScheme.onSurface,
+                  ),
+                ),
+                SizedBox(height: 14.h),
+                Text(
+                  model.body,
+                  textAlign: TextAlign.center,
+                  style: GoogleFonts.outfit(
+                    fontSize: 16.sp,
+                    height: 1.5,
+                    color: theme.colorScheme.onSurfaceVariant,
+                  ),
+                ),
+              ],
             ),
           ),
         ),
-      ],
-    ),
-  );
+      ),
+    );
+  }
 }
