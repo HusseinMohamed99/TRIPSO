@@ -1,12 +1,8 @@
-import 'dart:async';
-
 import 'package:cached_network_image/cached_network_image.dart';
-import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:internet_connection_checker/internet_connection_checker.dart';
 import 'package:provider/provider.dart';
 import 'package:tripso/mobile/screens/plans/top_plans.dart';
 import 'package:tripso/mobile/screens/search/search_screen.dart';
@@ -15,7 +11,6 @@ import 'package:tripso/model/best_plan_model.dart';
 import 'package:tripso/model/city_model.dart';
 import 'package:tripso/model/place_model.dart';
 import 'package:tripso/model/trip_budget.dart';
-import 'package:tripso/shared/adaptive/dialog.dart';
 import 'package:tripso/shared/adaptive/indicator.dart';
 import 'package:tripso/shared/components/app_bar.dart';
 import 'package:tripso/shared/components/log_out.dart';
@@ -47,58 +42,11 @@ class CitiesScreen extends StatefulWidget {
 }
 
 class _CitiesScreenState extends State<CitiesScreen> {
-  late StreamSubscription subscription;
-  bool isDeviceConnected = false;
-  bool isAlertSet = false;
-
   /// Category pill selection: index into [kTripCategories] ('All' = 0).
   int _selectedCategoryIndex = 0;
 
-  StreamSubscription<List<ConnectivityResult>> getConnectivity() {
-    return subscription = Connectivity().onConnectivityChanged.listen((
-      List<ConnectivityResult> results,
-    ) async {
-      isDeviceConnected =
-          await InternetConnectionChecker.instance.hasConnection;
-
-      if (!isDeviceConnected && !isAlertSet) {
-        checkInternet();
-        setState(() => isAlertSet = true);
-      }
-    });
-  }
-
-  @override
-  void initState() {
-    getConnectivity();
-    super.initState();
-  }
-
-  @override
-  void dispose() {
-    subscription.cancel();
-    super.dispose();
-  }
-
-  void checkInternet() {
-    MyDialog.showMessage(
-      context,
-      'Please check your internet connectivity',
-      posActionTitle: 'OK',
-      posAction: () async {
-        Navigator.pop(context, 'Cancel');
-        setState(() => isAlertSet = false);
-
-        isDeviceConnected =
-            await InternetConnectionChecker.instance.hasConnection;
-
-        if (!isDeviceConnected && !isAlertSet) {
-          checkInternet();
-          setState(() => isAlertSet = true);
-        }
-      },
-    );
-  }
+  // Render cached/live content immediately. Request failures use the existing
+  // inline error and retry state instead of an unrelated reachability probe.
 
   String _greeting() {
     final int hour = DateTime.now().hour;
