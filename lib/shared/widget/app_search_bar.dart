@@ -1,9 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:tripso/shared/styles/colors.dart';
 
-/// TRIPSO v3 shared search bar ("Wander" design tokens).
+/// Atlas Journal search field: a quiet paper sheet with a hairline border.
 ///
 /// Two modes:
 /// * read-only (default) — a tappable bar that navigates elsewhere
@@ -37,19 +36,16 @@ class AppSearchBar extends StatelessWidget {
       padding: EdgeInsets.symmetric(horizontal: 16.w),
       decoration: BoxDecoration(
         color: Theme.of(context).cardColor,
-        borderRadius: BorderRadius.circular(16.r),
-        border: Border.all(color: TripColors.sunset.withAlpha(60)),
-        boxShadow: [
-          BoxShadow(
-            color: TripColors.night.withAlpha(12),
-            blurRadius: 16.r,
-            offset: Offset(0, 4.h),
-          ),
-        ],
+        borderRadius: BorderRadius.circular(14.r),
+        border: Border.all(color: Theme.of(context).dividerColor, width: 1),
       ),
       child: Row(
         children: [
-          Icon(Icons.search, color: TripColors.sunset, size: 22.sp),
+          Icon(
+            Icons.search,
+            color: Theme.of(context).colorScheme.primary,
+            size: 22.sp,
+          ),
           SizedBox(width: 10.w),
           Expanded(
             child: readOnly
@@ -63,9 +59,7 @@ class AppSearchBar extends StatelessWidget {
                         hintText,
                         style: GoogleFonts.outfit(
                           fontSize: 15.sp,
-                          color: Theme.of(
-                            context,
-                          ).colorScheme.onSurface.withAlpha(140),
+                          color: Theme.of(context).colorScheme.onSurfaceVariant,
                         ),
                       ),
                     ),
@@ -84,9 +78,7 @@ class AppSearchBar extends StatelessWidget {
                       hintText: hintText,
                       hintStyle: GoogleFonts.outfit(
                         fontSize: 15.sp,
-                        color: Theme.of(
-                          context,
-                        ).colorScheme.onSurface.withAlpha(140),
+                        color: Theme.of(context).colorScheme.onSurfaceVariant,
                       ),
                       border: InputBorder.none,
                       enabledBorder: InputBorder.none,
@@ -102,7 +94,7 @@ class AppSearchBar extends StatelessWidget {
                   : () => onSubmitted!(controller!.text),
               child: Icon(
                 Icons.arrow_forward_rounded,
-                color: TripColors.sunset,
+                color: Theme.of(context).colorScheme.primary,
                 size: 20.sp,
               ),
             ),

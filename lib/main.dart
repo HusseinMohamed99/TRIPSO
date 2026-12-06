@@ -7,7 +7,6 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:provider/provider.dart';
 import 'package:tripso/firebase_options.dart';
 import 'package:tripso/layout/layout.dart';
-import 'package:tripso/mobile/screens/explore/explore.dart';
 import 'package:tripso/mobile/screens/city/city_details_screen.dart';
 import 'package:tripso/mobile/screens/historical_city/historical_city.dart';
 import 'package:tripso/mobile/screens/home/home_screen.dart';
@@ -140,7 +139,7 @@ class MyApp extends StatelessWidget {
                         MyProfileScreen.routeName: (_) =>
                             const MyProfileScreen(),
                         WishListScreen.routeName: (_) => const WishListScreen(),
-                        ExploreScreen.routeName: (_) => const ExploreScreen(),
+                        'ExploreScreen': (_) => const CitiesScreen(),
                         MyPlansScreen.routeName: (_) => const MyPlansScreen(),
                         PlannerScreen.routeName: (_) => const PlannerScreen(),
                         TopPlansScreen.routeName: (_) => const TopPlansScreen(),

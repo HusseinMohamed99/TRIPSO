@@ -5,7 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
 import 'package:tripso/layout/layout.dart';
 import 'package:tripso/mobile/screens/city/city_details_screen.dart';
-import 'package:tripso/mobile/screens/explore/explore.dart';
+import 'package:tripso/mobile/screens/home/home_screen.dart';
 import 'package:tripso/mobile/screens/sights/sight_details_screen.dart';
 import 'package:tripso/model/arg_model.dart';
 import 'package:tripso/model/best_plan_model.dart';
@@ -153,7 +153,7 @@ void main() {
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 400));
       expect(find.byType(CityDetailsScreen), findsOneWidget);
-      expect(find.byType(ExploreScreen), findsNothing);
+      expect(find.byType(CitiesScreen), findsNothing);
       expect(cubit.loads, ['places/luxor', 'plans/luxor']);
 
       cubit.completeSelectedCity();
@@ -204,7 +204,7 @@ void main() {
       await tester.pump(const Duration(milliseconds: 600));
       await tester.pump();
       expect(find.byType(CityDetailsScreen), findsOneWidget);
-      expect(find.byType(ExploreScreen), findsNothing);
+      expect(find.byType(CitiesScreen), findsNothing);
       expect(find.text('Karnak'), findsOneWidget);
       await tester.pumpWidget(const SizedBox());
       await tester.pump();

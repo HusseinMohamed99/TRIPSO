@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:tripso/mobile/screens/explore/explore.dart';
+import 'package:tripso/mobile/screens/home/home_screen.dart';
 import 'package:tripso/model/wishlist_model.dart';
 import 'package:tripso/shared/adaptive/indicator.dart';
 import 'package:tripso/shared/components/navigator.dart';
@@ -72,7 +72,7 @@ class WishListScreen extends StatelessWidget {
                   Space(height: 24.h, width: 0),
                   ElevatedButton(
                     onPressed: () {
-                      navigateTo(context, routeName: ExploreScreen.routeName);
+                      navigateTo(context, routeName: CitiesScreen.routeName);
                     },
                     child: Text(
                       'Explore destinations',
