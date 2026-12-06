@@ -21,8 +21,7 @@ import 'package:tripso/shared/components/sized_box.dart';
 import 'package:tripso/shared/constants/constants.dart';
 import 'package:tripso/shared/cubit/tripsoCubit/tripso_cubit.dart';
 import 'package:tripso/shared/cubit/tripsoCubit/tripso_state.dart';
-import 'package:tripso/shared/extensions/color_extension.dart';
-import 'package:tripso/shared/styles/theme.dart';
+import 'package:tripso/shared/styles/colors.dart';
 import 'package:tripso/shared/widget/grid_item.dart';
 
 class PickPlans extends StatelessWidget {
@@ -50,11 +49,11 @@ class PickPlans extends StatelessWidget {
                   top: 10.sp,
                   left: 10.sp,
                   child: Card(
-                    elevation: 2,
-                    color: Colors.black.withOpacityPercent(50),
+                    elevation: 0,
+                    color: Theme.of(context).cardColor,
                     clipBehavior: Clip.antiAliasWithSaveLayer,
-                    shape: const StadiumBorder(
-                      side: BorderSide(color: ThemeApp.secondaryColor),
+                    shape: StadiumBorder(
+                      side: BorderSide(color: Theme.of(context).dividerColor),
                     ),
                     child: IconButton(
                       onPressed: () {
@@ -65,7 +64,7 @@ class PickPlans extends StatelessWidget {
                       },
                       icon: Icon(
                         Icons.arrow_back,
-                        color: ThemeApp.secondaryColor,
+                        color: Theme.of(context).colorScheme.onSurface,
                         size: 24.sp,
                       ),
                     ),
@@ -160,9 +159,12 @@ class GridPlans extends StatelessWidget {
         );
       },
       child: Card(
-        elevation: 5,
+        elevation: 0,
         clipBehavior: Clip.antiAlias,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(15)),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(20.r),
+          side: BorderSide(color: Theme.of(context).dividerColor),
+        ),
         child: Column(
           children: [
             Stack(
@@ -187,7 +189,7 @@ class GridPlans extends StatelessWidget {
                   padding: const EdgeInsets.all(8.0).r,
                   child: CircleAvatar(
                     radius: 20.r,
-                    backgroundColor: ThemeApp.primaryColor,
+                    backgroundColor: Theme.of(context).colorScheme.primary,
                     child: IconButton(
                       onPressed: () {
                         TripsoCubit.get(context).addMyPlan(
@@ -225,7 +227,11 @@ class GridPlans extends StatelessWidget {
                           print('index ===== ${numOf.index}');
                         }
                       },
-                      icon: Icon(Icons.add, size: 25.sp, color: Colors.white),
+                      icon: Icon(
+                        Icons.add,
+                        size: 25.sp,
+                        color: TripColors.paperWhite,
+                      ),
                     ),
                   ),
                 ),
@@ -240,60 +246,99 @@ class GridPlans extends StatelessWidget {
                 children: [
                   Text(
                     placeModel.name,
-                    style: GoogleFonts.roboto(
+                    style: GoogleFonts.dmSerifDisplay(
                       fontWeight: FontWeight.w500,
-                      color: Colors.black,
+                      color: Theme.of(context).colorScheme.onSurface,
                       fontSize: 18.sp,
                     ),
                   ),
                   Space(height: 6.h, width: 0),
                   if (placeModel.rate == '5')
-                    Row(children: icon5Star(color: ThemeApp.primaryColor)),
+                    Row(
+                      children: icon5Star(
+                        color: Theme.of(context).colorScheme.tertiary,
+                      ),
+                    ),
                   if (placeModel.rate == '4.5')
-                    Row(children: icon4halfStar(color: ThemeApp.primaryColor)),
+                    Row(
+                      children: icon4halfStar(
+                        color: Theme.of(context).colorScheme.tertiary,
+                      ),
+                    ),
                   if (placeModel.rate == '4')
-                    Row(children: icon4Star(color: ThemeApp.primaryColor)),
+                    Row(
+                      children: icon4Star(
+                        color: Theme.of(context).colorScheme.tertiary,
+                      ),
+                    ),
                   if (placeModel.rate == '3.5')
-                    Row(children: icon3halfStar(color: ThemeApp.primaryColor)),
+                    Row(
+                      children: icon3halfStar(
+                        color: Theme.of(context).colorScheme.tertiary,
+                      ),
+                    ),
                   if (placeModel.rate == '3')
-                    Row(children: icon3Star(color: ThemeApp.primaryColor)),
+                    Row(
+                      children: icon3Star(
+                        color: Theme.of(context).colorScheme.tertiary,
+                      ),
+                    ),
                   if (placeModel.rate == '2.5')
-                    Row(children: icon2halfStar(color: ThemeApp.primaryColor)),
+                    Row(
+                      children: icon2halfStar(
+                        color: Theme.of(context).colorScheme.tertiary,
+                      ),
+                    ),
                   if (placeModel.rate == '2')
-                    Row(children: icon2Star(color: ThemeApp.primaryColor)),
+                    Row(
+                      children: icon2Star(
+                        color: Theme.of(context).colorScheme.tertiary,
+                      ),
+                    ),
                   if (placeModel.rate == '1.5')
-                    Row(children: icon1halfStar(color: ThemeApp.primaryColor)),
+                    Row(
+                      children: icon1halfStar(
+                        color: Theme.of(context).colorScheme.tertiary,
+                      ),
+                    ),
                   if (placeModel.rate == '1')
-                    Row(children: iconStar(color: ThemeApp.primaryColor)),
+                    Row(
+                      children: iconStar(
+                        color: Theme.of(context).colorScheme.primary,
+                      ),
+                    ),
                   const Space(height: 6, width: 0),
                   Text(
                     placeModel.history,
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
                     textAlign: TextAlign.left,
-                    style: GoogleFonts.roboto(
+                    style: GoogleFonts.outfit(
                       fontSize: 15.sp,
                       fontWeight: FontWeight.normal,
-                      color: Colors.black54,
+                      color: Theme.of(context).colorScheme.onSurfaceVariant,
                     ),
                   ),
-                  const MyDivider(height: 0.5, color: Colors.black),
+                  MyDivider(height: 1, color: Theme.of(context).dividerColor),
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceAround,
                     children: [
                       Container(
-                        width: 100,
-                        height: 30,
+                        constraints: BoxConstraints(minWidth: 100.w),
+                        padding: EdgeInsets.symmetric(
+                          horizontal: 8.w,
+                          vertical: 8.h,
+                        ),
                         decoration: BoxDecoration(
-                          color: Colors.amber,
+                          color: Theme.of(context).cardColor,
                           borderRadius: BorderRadius.circular(15),
                         ),
                         child: Align(
                           alignment: Alignment.center,
                           child: Text(
                             'Tickets : ${placeModel.tickets}',
-                            style: GoogleFonts.roboto(
-                              color: Colors.black,
+                            style: GoogleFonts.outfit(
+                              color: Theme.of(context).colorScheme.onSurface,
                               fontWeight: FontWeight.w600,
                               fontSize: 14.sp,
                             ),
@@ -310,19 +355,19 @@ class GridPlans extends StatelessWidget {
                             },
                             padding: const EdgeInsets.all(8),
                             icon: CircleAvatar(
-                              backgroundColor: Colors.grey.shade400,
-                              child: const FaIcon(
+                              backgroundColor: Theme.of(context).cardColor,
+                              child: FaIcon(
                                 FontAwesomeIcons.locationArrow,
                                 size: 24,
-                                color: Colors.black,
+                                color: Theme.of(context).colorScheme.onSurface,
                               ),
                             ),
                           ),
                           Text(
                             'Go',
                             textAlign: TextAlign.center,
-                            style: GoogleFonts.roboto(
-                              color: Colors.black,
+                            style: GoogleFonts.outfit(
+                              color: Theme.of(context).colorScheme.onSurface,
                               fontSize: 12,
                               fontWeight: FontWeight.w600,
                             ),
@@ -505,17 +550,17 @@ class GridPlans extends StatelessWidget {
                                     );
                                   },
                                   padding: const EdgeInsets.all(8),
-                                  icon: const Icon(
+                                  icon: Icon(
                                     Icons.watch_later_outlined,
                                     size: 30,
-                                    color: Colors.red,
+                                    color: Theme.of(context).colorScheme.error,
                                   ),
                                 ),
                                 Text(
                                   'Closed',
                                   textAlign: TextAlign.center,
-                                  style: GoogleFonts.roboto(
-                                    color: Colors.red,
+                                  style: GoogleFonts.outfit(
+                                    color: Theme.of(context).colorScheme.error,
                                     fontSize: 12,
                                     fontWeight: FontWeight.w600,
                                   ),
@@ -527,17 +572,17 @@ class GridPlans extends StatelessWidget {
                                 IconButton(
                                   onPressed: () {},
                                   padding: const EdgeInsets.all(8),
-                                  icon: const Icon(
+                                  icon: Icon(
                                     Icons.watch_later_outlined,
                                     size: 30,
-                                    color: Colors.green,
+                                    color: TripColors.success,
                                   ),
                                 ),
                                 Text(
                                   'Open',
                                   textAlign: TextAlign.center,
-                                  style: GoogleFonts.roboto(
-                                    color: Colors.green,
+                                  style: GoogleFonts.outfit(
+                                    color: TripColors.success,
                                     fontSize: 12,
                                     fontWeight: FontWeight.w600,
                                   ),

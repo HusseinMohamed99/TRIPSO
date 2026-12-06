@@ -6,10 +6,8 @@ import 'package:tripso/mobile/screens/plans/select_date_screen.dart';
 import 'package:tripso/shared/components/navigator.dart';
 import 'package:tripso/shared/components/sized_box.dart';
 import 'package:tripso/shared/styles/asset_path.dart';
-import 'package:tripso/shared/styles/colors.dart';
-import 'package:tripso/shared/styles/theme.dart';
 
-/// Entry screen for building a custom plan — TRIPSO v3 ("Wander") restyle.
+/// Atlas Journal entry screen for building a custom plan.
 ///
 /// Keeps class name and `routeName == 'CreatePlan'` and the existing
 /// flow: the "Create" button navigates to [SelectDateScreen].
@@ -48,7 +46,7 @@ class CreateCustomizePlan extends StatelessWidget {
           backgroundColor: Theme.of(context).scaffoldBackgroundColor,
           title: Text(
             'Customize Plan',
-            style: GoogleFonts.fraunces(
+            style: GoogleFonts.dmSerifDisplay(
               fontSize: 22.sp,
               fontWeight: FontWeight.bold,
             ),
@@ -61,7 +59,7 @@ class CreateCustomizePlan extends StatelessWidget {
             children: [
               Expanded(
                 child: ClipRRect(
-                  borderRadius: BorderRadius.circular(28).r,
+                  borderRadius: BorderRadius.circular(20).r,
                   child: Image.asset(
                     AssetPath.plan,
                     fit: BoxFit.cover,
@@ -71,10 +69,11 @@ class CreateCustomizePlan extends StatelessWidget {
               ),
               SizedBox(height: 24.h),
               Card(
-                elevation: 2,
+                elevation: 0,
                 color: Theme.of(context).cardColor,
                 shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(24).r,
+                  borderRadius: BorderRadius.circular(6).r,
+                  side: BorderSide(color: Theme.of(context).dividerColor),
                 ),
                 child: Container(
                   padding: const EdgeInsets.all(20).r,
@@ -84,13 +83,13 @@ class CreateCustomizePlan extends StatelessWidget {
                       Container(
                         padding: const EdgeInsets.all(14).r,
                         decoration: BoxDecoration(
-                          color: TripColors.sunset.withValues(alpha: 0.15),
-                          borderRadius: BorderRadius.circular(16).r,
+                          color: Theme.of(context).scaffoldBackgroundColor,
+                          borderRadius: BorderRadius.circular(14).r,
                         ),
                         child: FaIcon(
                           FontAwesomeIcons.mapLocationDot,
                           size: 28.sp,
-                          color: TripColors.sunset,
+                          color: Theme.of(context).colorScheme.primary,
                         ),
                       ),
                       Space(height: 0, width: 16.w),
@@ -101,7 +100,7 @@ class CreateCustomizePlan extends StatelessWidget {
                           children: [
                             Text(
                               'Build it your way',
-                              style: GoogleFonts.fraunces(
+                              style: GoogleFonts.dmSerifDisplay(
                                 fontSize: 20.sp,
                                 fontWeight: FontWeight.bold,
                               ),
@@ -117,13 +116,17 @@ class CreateCustomizePlan extends StatelessWidget {
                               width: double.infinity,
                               child: ElevatedButton(
                                 style: ElevatedButton.styleFrom(
-                                  backgroundColor: TripColors.sunset,
-                                  foregroundColor: TripColors.warmWhite,
+                                  backgroundColor: Theme.of(
+                                    context,
+                                  ).colorScheme.primary,
+                                  foregroundColor: Theme.of(
+                                    context,
+                                  ).colorScheme.onPrimary,
                                   padding: const EdgeInsets.symmetric(
                                     vertical: 14,
                                   ).r,
                                   shape: RoundedRectangleBorder(
-                                    borderRadius: BorderRadius.circular(16).r,
+                                    borderRadius: BorderRadius.circular(14).r,
                                   ),
                                 ),
                                 onPressed: () {
@@ -154,7 +157,7 @@ class CreateCustomizePlan extends StatelessWidget {
                   FaIcon(
                     FontAwesomeIcons.calendarDays,
                     size: 15.sp,
-                    color: TripColors.teal,
+                    color: Theme.of(context).colorScheme.secondary,
                   ),
                   Space(height: 0, width: 8.w),
                   Expanded(
@@ -162,7 +165,9 @@ class CreateCustomizePlan extends StatelessWidget {
                       'You\'ll pick your trip\'s start date on the next screen.',
                       style: GoogleFonts.outfit(
                         fontSize: 13.sp,
-                        color: ThemeApp.blackPrimary.withValues(alpha: 0.65),
+                        color: Theme.of(
+                          context,
+                        ).colorScheme.onSurface.withValues(alpha: 0.65),
                       ),
                     ),
                   ),

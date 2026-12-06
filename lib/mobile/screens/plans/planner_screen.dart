@@ -18,9 +18,10 @@ import 'package:tripso/shared/cubit/tripsoCubit/tripso_cubit.dart';
 import 'package:tripso/shared/cubit/tripsoCubit/tripso_state.dart';
 import 'package:tripso/shared/styles/colors.dart';
 import 'package:tripso/shared/widget/budget_card.dart';
+import 'package:tripso/shared/widget/atlas_widgets.dart';
 import 'package:tripso/shared/widget/day_timeline_widget.dart';
 
-/// Trip detail screen — TRIPSO v3 ("Wander"), NEW.
+/// Atlas Journal trip detail screen.
 ///
 /// Route contract (read this before navigating here):
 /// * `routeName == 'PlannerScreen'`.
@@ -90,9 +91,7 @@ class _PlannerScreenState extends State<PlannerScreen> {
     _didInit = true;
     final Object? args = ModalRoute.of(context)?.settings.arguments;
     final TripsoCubit cubit = TripsoCubit.get(context);
-    _cityId = args is String && args.isNotEmpty
-        ? args
-        : cubit.cityModel?.cId;
+    _cityId = args is String && args.isNotEmpty ? args : cubit.cityModel?.cId;
     cubit.loadAllPlanDays();
     if (_cityId != null) _loadPacking(_cityId!);
   }
@@ -148,10 +147,9 @@ class _PlannerScreenState extends State<PlannerScreen> {
     final SharedPreferences prefs = await SharedPreferences.getInstance();
     final String raw = jsonEncode(
       _packing
-          .map((item) => <String, dynamic>{
-            'title': item.title,
-            'done': item.done,
-          })
+          .map(
+            (item) => <String, dynamic>{'title': item.title, 'done': item.done},
+          )
           .toList(),
     );
     await prefs.setString(_packingKey, raw);
@@ -173,11 +171,10 @@ class _PlannerScreenState extends State<PlannerScreen> {
     final Map<int, List<PlanModel>> result = <int, List<PlanModel>>{};
     final List<int> days = cubit.allDaysPlans.keys.toList()..sort();
     for (final int day in days) {
-      final List<PlanModel> plans = (cubit.allDaysPlans[day] ?? const <PlanModel>[])
-          .where(
-            (plan) => _cityId == null || plan.planCityID == _cityId,
-          )
-          .toList();
+      final List<PlanModel> plans =
+          (cubit.allDaysPlans[day] ?? const <PlanModel>[])
+              .where((plan) => _cityId == null || plan.planCityID == _cityId)
+              .toList();
       if (plans.isNotEmpty) result[day] = plans;
     }
     return result;
@@ -239,7 +236,8 @@ class _PlannerScreenState extends State<PlannerScreen> {
               // visit time — the first entry is the best available
               // label, falling back to 09:00. Unparseable times sort
               // last inside DayTimelineWidget.
-              final String time = plan.planTimeOfDay.isNotEmpty &&
+              final String time =
+                  plan.planTimeOfDay.isNotEmpty &&
                       plan.planTimeOfDay.first.trim().isNotEmpty
                   ? plan.planTimeOfDay.first
                   : '09:00';
@@ -264,7 +262,7 @@ class _PlannerScreenState extends State<PlannerScreen> {
             ),
             title: Text(
               city?.name ?? 'My trip',
-              style: GoogleFonts.fraunces(fontWeight: FontWeight.bold),
+              style: GoogleFonts.dmSerifDisplay(fontWeight: FontWeight.bold),
             ),
             centerTitle: true,
           ),
@@ -277,7 +275,7 @@ class _PlannerScreenState extends State<PlannerScreen> {
                     children: [
                       if (city != null)
                         ClipRRect(
-                          borderRadius: BorderRadius.circular(28).r,
+                          borderRadius: BorderRadius.circular(20).r,
                           child: SizedBox(
                             height: 200.h,
                             width: double.infinity,
@@ -288,29 +286,25 @@ class _PlannerScreenState extends State<PlannerScreen> {
                                   (context, url, downloadProgress) => Center(
                                     child: AdaptiveIndicator(os: getOs()),
                                   ),
-                              errorWidget: (context, url, error) => Center(
-                                child: AdaptiveIndicator(os: getOs()),
-                              ),
+                              errorWidget: (context, url, error) =>
+                                  Center(child: AdaptiveIndicator(os: getOs())),
                             ),
                           ),
                         ),
                       SizedBox(height: 16.h),
                       Text(
                         city?.name ?? 'My trip',
-                        style: GoogleFonts.fraunces(
+                        style: GoogleFonts.dmSerifDisplay(
                           fontSize: 28.sp,
                           fontWeight: FontWeight.bold,
                         ),
                       ),
                       if (city != null)
                         Text(
-                          '${city.country}  •  ${tripDays.length} day${tripDays.length == 1 ? '' : 's'}  •  $stopCount stop${stopCount == 1 ? '' : 's'}',
+                          '${city.country}\n${tripDays.length} day${tripDays.length == 1 ? '' : 's'}, $stopCount stop${stopCount == 1 ? '' : 's'}',
                           style: GoogleFonts.outfit(
                             fontSize: 14.sp,
-                            color: Theme.of(context)
-                                .textTheme
-                                .bodySmall
-                                ?.color
+                            color: Theme.of(context).textTheme.bodySmall?.color
                                 ?.withValues(alpha: 0.65),
                           ),
                         ),
@@ -325,14 +319,62 @@ class _PlannerScreenState extends State<PlannerScreen> {
                       SizedBox(height: 24.h),
                       Text(
                         'Day by day',
-                        style: GoogleFonts.fraunces(
+                        style: GoogleFonts.dmSerifDisplay(
                           fontSize: 22.sp,
                           fontWeight: FontWeight.bold,
                         ),
                       ),
                       SizedBox(height: 8.h),
                       ...timelines.map(
-                        (timeline) => DayTimelineWidget(timeline: timeline),
+                        (timeline) => IntrinsicHeight(
+                          child: Row(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              SizedBox(
+                                width: 32.w,
+                                child: Column(
+                                  children: [
+                                    SizedBox(height: 8.h),
+                                    Container(
+                                      width: 24.r,
+                                      height: 24.r,
+                                      alignment: Alignment.center,
+                                      decoration: BoxDecoration(
+                                        shape: BoxShape.circle,
+                                        color: Theme.of(context).cardColor,
+                                        border: Border.all(
+                                          color: Theme.of(
+                                            context,
+                                          ).colorScheme.primary,
+                                        ),
+                                      ),
+                                      child: Text(
+                                        '${timeline.dayIndex}',
+                                        style: GoogleFonts.ibmPlexMono(
+                                          fontSize: 12.sp,
+                                        ),
+                                      ),
+                                    ),
+                                    if (timeline != timelines.last)
+                                      const Expanded(
+                                        child: SizedBox(
+                                          width: 1,
+                                          child: RotatedBox(
+                                            quarterTurns: 1,
+                                            child: RouteDivider(),
+                                          ),
+                                        ),
+                                      ),
+                                  ],
+                                ),
+                              ),
+                              SizedBox(width: 8.w),
+                              Expanded(
+                                child: DayTimelineWidget(timeline: timeline),
+                              ),
+                            ],
+                          ),
+                        ),
                       ),
                       SizedBox(height: 24.h),
                       _PackingCard(
@@ -401,21 +443,22 @@ class _CountdownCard extends StatelessWidget {
       width: double.infinity,
       padding: const EdgeInsets.all(20).r,
       decoration: BoxDecoration(
-        color: TripColors.teal,
-        borderRadius: BorderRadius.circular(24).r,
+        color: Theme.of(context).cardColor,
+        border: Border.all(color: Theme.of(context).dividerColor),
+        borderRadius: BorderRadius.circular(20).r,
       ),
       child: Row(
         children: [
           Container(
             padding: const EdgeInsets.all(12).r,
             decoration: BoxDecoration(
-              color: TripColors.warmWhite.withValues(alpha: 0.15),
-              borderRadius: BorderRadius.circular(16).r,
+              color: Theme.of(context).scaffoldBackgroundColor,
+              borderRadius: BorderRadius.circular(14).r,
             ),
             child: FaIcon(
               FontAwesomeIcons.hourglassHalf,
               size: 24.sp,
-              color: TripColors.warmWhite,
+              color: Theme.of(context).colorScheme.onSurface,
             ),
           ),
           SizedBox(width: 16.w),
@@ -424,19 +467,37 @@ class _CountdownCard extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'Countdown',
-                  style: GoogleFonts.outfit(
+                  'Departure',
+                  style: GoogleFonts.dmSerifDisplay(
                     fontSize: 13.sp,
-                    color: TripColors.warmWhite.withValues(alpha: 0.8),
+                    color: Theme.of(context).colorScheme.onSurfaceVariant,
                   ),
                 ),
                 SizedBox(height: 2.h),
-                Text(
-                  text,
-                  style: GoogleFonts.fraunces(
-                    fontSize: 20.sp,
-                    fontWeight: FontWeight.bold,
-                    color: TripColors.warmWhite,
+                Text.rich(
+                  TextSpan(
+                    children: [
+                      for (final part in text.split(
+                        RegExp(r'(?<=\d)(?=\D)|(?<=\D)(?=\d)'),
+                      ))
+                        TextSpan(
+                          text: part,
+                          style: RegExp(r'^\d+$').hasMatch(part)
+                              ? GoogleFonts.ibmPlexMono(
+                                  fontSize: 28.sp,
+                                  letterSpacing: 3,
+                                  color: Theme.of(
+                                    context,
+                                  ).colorScheme.onSurface,
+                                )
+                              : GoogleFonts.outfit(
+                                  fontSize: 18.sp,
+                                  color: Theme.of(
+                                    context,
+                                  ).colorScheme.onSurface,
+                                ),
+                        ),
+                    ],
                   ),
                 ),
                 if (startDate != null)
@@ -444,7 +505,7 @@ class _CountdownCard extends StatelessWidget {
                     'Starts ${formatDate(startDate!)}',
                     style: GoogleFonts.outfit(
                       fontSize: 13.sp,
-                      color: TripColors.warmWhite.withValues(alpha: 0.8),
+                      color: Theme.of(context).colorScheme.onSurfaceVariant,
                     ),
                   )
                 else
@@ -452,7 +513,7 @@ class _CountdownCard extends StatelessWidget {
                     'Pick a start date when creating the trip to see the countdown.',
                     style: GoogleFonts.outfit(
                       fontSize: 12.sp,
-                      color: TripColors.warmWhite.withValues(alpha: 0.8),
+                      color: Theme.of(context).colorScheme.onSurfaceVariant,
                     ),
                   ),
               ],
@@ -488,7 +549,8 @@ class _PackingCard extends StatelessWidget {
     return Card(
       color: Theme.of(context).cardColor,
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(24).r,
+        borderRadius: BorderRadius.circular(6).r,
+        side: BorderSide(color: Theme.of(context).dividerColor),
       ),
       child: Padding(
         padding: const EdgeInsets.all(16).r,
@@ -500,13 +562,13 @@ class _PackingCard extends StatelessWidget {
                 FaIcon(
                   FontAwesomeIcons.suitcaseRolling,
                   size: 20.sp,
-                  color: TripColors.sunset,
+                  color: Theme.of(context).colorScheme.primary,
                 ),
                 SizedBox(width: 10.w),
                 Expanded(
                   child: Text(
                     'Packing checklist',
-                    style: GoogleFonts.fraunces(
+                    style: GoogleFonts.dmSerifDisplay(
                       fontSize: 18.sp,
                       fontWeight: FontWeight.bold,
                     ),
@@ -544,9 +606,16 @@ class _PackingCard extends StatelessWidget {
                   children: [
                     Checkbox(
                       value: item.done,
-                      activeColor: TripColors.sunset,
-                      onChanged: (value) =>
-                          onToggle(index, value ?? false),
+                      activeColor: Theme.of(context).cardColor,
+                      checkColor: Theme.of(context).colorScheme.primary,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(2.r),
+                      ),
+                      side: BorderSide(
+                        color: Theme.of(context).colorScheme.onSurface,
+                        width: 1,
+                      ),
+                      onChanged: (value) => onToggle(index, value ?? false),
                     ),
                     Expanded(
                       child: Text(
@@ -577,7 +646,7 @@ class _PackingCard extends StatelessWidget {
                       hintText: 'Add an item…',
                       hintStyle: GoogleFonts.outfit(fontSize: 14.sp),
                       border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(16).r,
+                        borderRadius: BorderRadius.circular(14).r,
                       ),
                       contentPadding: const EdgeInsets.symmetric(
                         horizontal: 14,
@@ -593,8 +662,8 @@ class _PackingCard extends StatelessWidget {
                   onPressed: onAdd,
                   icon: const Icon(Icons.add),
                   style: IconButton.styleFrom(
-                    backgroundColor: TripColors.sunset,
-                    foregroundColor: TripColors.warmWhite,
+                    backgroundColor: Theme.of(context).colorScheme.primary,
+                    foregroundColor: TripColors.paperWhite,
                   ),
                   tooltip: 'Add item',
                 ),
@@ -623,13 +692,13 @@ class _EmptyTripView extends StatelessWidget {
             FaIcon(
               FontAwesomeIcons.mapLocationDot,
               size: 56.sp,
-              color: TripColors.sunset,
+              color: Theme.of(context).colorScheme.primary,
             ),
             SizedBox(height: 16.h),
             Text(
               'No stops in this trip yet',
               textAlign: TextAlign.center,
-              style: GoogleFonts.fraunces(
+              style: GoogleFonts.dmSerifDisplay(
                 fontSize: 22.sp,
                 fontWeight: FontWeight.bold,
               ),

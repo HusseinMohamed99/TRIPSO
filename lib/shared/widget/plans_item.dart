@@ -7,11 +7,10 @@ import 'package:tripso/model/arg_model.dart';
 import 'package:tripso/model/best_plan_model.dart';
 import 'package:tripso/model/city_model.dart';
 import 'package:tripso/model/place_model.dart';
-import 'package:tripso/shared/components/layer.dart';
+import 'package:tripso/shared/widget/atlas_widgets.dart';
 import 'package:tripso/shared/components/navigator.dart';
 import 'package:tripso/shared/cubit/tripsoCubit/tripso_cubit.dart';
 import 'package:tripso/shared/cubit/tripsoCubit/tripso_state.dart';
-import 'package:tripso/shared/styles/theme.dart';
 
 class TopPlanItem extends StatelessWidget {
   const TopPlanItem({
@@ -48,32 +47,14 @@ class TopPlanItem extends StatelessWidget {
             }
           },
           child: Padding(
-            padding: const EdgeInsets.only(left: 16, right: 16).r,
-            child: Stack(
-              alignment: Alignment.center,
-              children: [
-                Container(
-                  alignment: Alignment.bottomLeft,
-                  clipBehavior: Clip.antiAliasWithSaveLayer,
-                  height: 200.h,
-                  width: 220.w,
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.all(const Radius.circular(20).r),
-                    image: const DecorationImage(
-                      fit: BoxFit.fill,
-                      image: AssetImage('assets/images/2021884.jpg'),
-                    ),
-                  ),
-                ),
-                LayerImage(height: 200.h, width: 220.w),
-                Text(
-                  bestPLanModel.name,
-                  textAlign: TextAlign.center,
-                  style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                    color: ThemeApp.blackPrimary,
-                  ),
-                ),
-              ],
+            padding: EdgeInsets.symmetric(horizontal: 16.w),
+            child: SizedBox(
+              width: 220.w,
+              child: TicketCard(
+                route: MonoData(cityModel.cId),
+                title: Text(bestPLanModel.name),
+                subtitle: Text(bestPLanModel.country),
+              ),
             ),
           ),
         );

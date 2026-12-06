@@ -11,14 +11,13 @@ import 'package:tripso/model/plan_model.dart';
 import 'package:tripso/model/trip_budget.dart';
 import 'package:tripso/shared/adaptive/indicator.dart';
 import 'package:tripso/shared/components/navigator.dart';
-import 'package:tripso/shared/components/sized_box.dart';
 import 'package:tripso/shared/constants/constants.dart';
 import 'package:tripso/shared/cubit/tripsoCubit/tripso_cubit.dart';
 import 'package:tripso/shared/cubit/tripsoCubit/tripso_state.dart';
-import 'package:tripso/shared/styles/asset_path.dart';
+import 'package:tripso/shared/widget/atlas_widgets.dart';
 import 'package:tripso/shared/styles/colors.dart';
 
-/// "My trips" list — TRIPSO v3 ("Wander") rewrite.
+/// Atlas Journal trips, grouped by city.
 ///
 /// Keeps class name and `routeName == 'MyPlans'`.
 ///
@@ -114,8 +113,8 @@ class _MyPlansScreenState extends State<MyPlansScreen> {
 
         return Scaffold(
           floatingActionButton: FloatingActionButton(
-            backgroundColor: TripColors.sunset,
-            foregroundColor: TripColors.warmWhite,
+            backgroundColor: Theme.of(context).colorScheme.primary,
+            foregroundColor: TripColors.paperWhite,
             onPressed: () {
               navigateTo(context, routeName: SelectDateScreen.routeName);
             },
@@ -129,7 +128,7 @@ class _MyPlansScreenState extends State<MyPlansScreen> {
                 children: [
                   Text(
                     'My trips',
-                    style: GoogleFonts.fraunces(
+                    style: GoogleFonts.dmSerifDisplay(
                       fontSize: 30.sp,
                       fontWeight: FontWeight.bold,
                     ),
@@ -139,8 +138,8 @@ class _MyPlansScreenState extends State<MyPlansScreen> {
                     trips.isEmpty
                         ? 'Plan your next adventure.'
                         : trips.length == 1
-                            ? '1 trip planned'
-                            : '${trips.length} trips planned',
+                        ? '1 trip planned'
+                        : '${trips.length} trips planned',
                     style: GoogleFonts.outfit(
                       fontSize: 14.sp,
                       color: Theme.of(
@@ -159,10 +158,7 @@ class _MyPlansScreenState extends State<MyPlansScreen> {
                             SizedBox(height: 16.h),
                         itemBuilder: (context, index) {
                           final _TripGroup trip = trips[index];
-                          final CityModel? city = _cityFor(
-                            cubit,
-                            trip.cityId,
-                          );
+                          final CityModel? city = _cityFor(cubit, trip.cityId);
                           final double total = trip.plans.fold<double>(
                             0,
                             (sum, plan) =>
@@ -230,124 +226,55 @@ class _TripCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return InkWell(
-      borderRadius: BorderRadius.circular(24).r,
+      borderRadius: BorderRadius.circular(6).r,
       onTap: onTap,
-      child: Card(
-        color: Theme.of(context).cardColor,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(24).r,
+      child: TicketCard(
+        route: MonoData(cityId),
+        title: Row(
+          children: [
+            Expanded(child: Text(city?.name ?? cityId)),
+            Icon(
+              Icons.chevron_right,
+              size: 18.sp,
+              color: Theme.of(context).colorScheme.primary,
+            ),
+          ],
         ),
-        clipBehavior: Clip.antiAlias,
-        child: Column(
+        subtitle: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            SizedBox(
-              height: 160.h,
-              width: double.infinity,
-              child: city == null
-                  ? Container(
-                      color: TripColors.teal,
-                      alignment: Alignment.center,
-                      child: FaIcon(
-                        FontAwesomeIcons.mapLocationDot,
-                        size: 40.sp,
-                        color: TripColors.warmWhite,
-                      ),
-                    )
-                  : CachedNetworkImage(
-                      imageUrl: city!.image,
-                      fit: BoxFit.cover,
-                      progressIndicatorBuilder:
-                          (context, url, downloadProgress) => Center(
-                            child: AdaptiveIndicator(os: getOs()),
-                          ),
-                      errorWidget: (context, url, error) => Container(
-                        color: TripColors.teal,
-                        alignment: Alignment.center,
-                        child: FaIcon(
-                          FontAwesomeIcons.mapLocationDot,
-                          size: 40.sp,
-                          color: TripColors.warmWhite,
-                        ),
+            if (city != null) ...[
+              ClipRRect(
+                borderRadius: BorderRadius.circular(6.r),
+                child: SizedBox(
+                  height: 120.h,
+                  width: double.infinity,
+                  child: CachedNetworkImage(
+                    imageUrl: city!.image,
+                    fit: BoxFit.cover,
+                    progressIndicatorBuilder: (context, url, progress) =>
+                        Center(child: AdaptiveIndicator(os: getOs())),
+                    errorWidget: (context, url, error) => Center(
+                      child: Icon(
+                        Icons.map_outlined,
+                        color: Theme.of(context).colorScheme.secondary,
                       ),
                     ),
-            ),
-            Padding(
-              padding: const EdgeInsets.all(16).r,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    children: [
-                      Expanded(
-                        child: Text(
-                          city?.name ?? cityId,
-                          style: GoogleFonts.fraunces(
-                            fontSize: 22.sp,
-                            fontWeight: FontWeight.bold,
-                          ),
-                        ),
-                      ),
-                      FaIcon(
-                        FontAwesomeIcons.chevronRight,
-                        size: 16.sp,
-                        color: TripColors.sunset,
-                      ),
-                    ],
                   ),
-                  if (city != null)
-                    Text(
-                      city!.country,
-                      style: GoogleFonts.outfit(
-                        fontSize: 14.sp,
-                        color: Theme.of(
-                          context,
-                        ).textTheme.bodySmall?.color?.withValues(alpha: 0.65),
-                      ),
-                    ),
-                  SizedBox(height: 12.h),
-                  Row(
-                    children: [
-                      FaIcon(
-                        FontAwesomeIcons.calendarDays,
-                        size: 15.sp,
-                        color: TripColors.sunset,
-                      ),
-                      Space(height: 0.h, width: 6.w),
-                      Text(
-                        '$daysCount day${daysCount == 1 ? '' : 's'}',
-                        style: GoogleFonts.outfit(
-                          fontSize: 14.sp,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                      Space(height: 0.h, width: 16.w),
-                      FaIcon(
-                        FontAwesomeIcons.locationDot,
-                        size: 15.sp,
-                        color: TripColors.sunset,
-                      ),
-                      Space(height: 0.h, width: 6.w),
-                      Text(
-                        '$stopsCount stop${stopsCount == 1 ? '' : 's'}',
-                        style: GoogleFonts.outfit(
-                          fontSize: 14.sp,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                      const Spacer(),
-                      Text(
-                        totalText,
-                        style: GoogleFonts.fraunces(
-                          fontSize: 18.sp,
-                          fontWeight: FontWeight.bold,
-                          color: TripColors.sunset,
-                        ),
-                      ),
-                    ],
-                  ),
-                ],
+                ),
               ),
+              SizedBox(height: 12.h),
+              Text(city!.country),
+            ],
+            SizedBox(height: 8.h),
+            Wrap(
+              spacing: 16.w,
+              runSpacing: 8.h,
+              children: [
+                Text('$daysCount day${daysCount == 1 ? '' : 's'}'),
+                Text('$stopsCount stop${stopsCount == 1 ? '' : 's'}'),
+                MonoData(totalText),
+              ],
             ),
           ],
         ),
@@ -367,21 +294,12 @@ class _EmptyTripsView extends StatelessWidget {
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          Container(
-            width: double.infinity,
-            height: 220.h,
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(24).r,
-              image: const DecorationImage(
-                image: AssetImage(AssetPath.emptyImage),
-              ),
-            ),
-          ),
+          const CompassMark(size: 100),
           SizedBox(height: 16.h),
           Text(
             'No trips yet',
             textAlign: TextAlign.center,
-            style: GoogleFonts.fraunces(
+            style: GoogleFonts.dmSerifDisplay(
               fontSize: 24.sp,
               fontWeight: FontWeight.bold,
             ),
@@ -407,14 +325,14 @@ class _EmptyTripsView extends StatelessWidget {
               ),
             ),
             style: ElevatedButton.styleFrom(
-              backgroundColor: TripColors.sunset,
-              foregroundColor: TripColors.warmWhite,
+              backgroundColor: Theme.of(context).colorScheme.primary,
+              foregroundColor: TripColors.paperWhite,
               padding: const EdgeInsets.symmetric(
                 horizontal: 24,
                 vertical: 14,
               ).r,
               shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(16).r,
+                borderRadius: BorderRadius.circular(14).r,
               ),
             ),
           ),

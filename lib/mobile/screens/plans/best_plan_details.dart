@@ -2,17 +2,13 @@ import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:font_awesome_flutter/font_awesome_flutter.dart';
+import 'package:google_fonts/google_fonts.dart';
 import 'package:tripso/shared/adaptive/indicator.dart';
-import 'package:tripso/shared/components/layer.dart';
-import 'package:tripso/shared/components/my_divider.dart';
 import 'package:tripso/shared/components/navigator.dart';
-import 'package:tripso/shared/components/sized_box.dart';
 import 'package:tripso/shared/constants/constants.dart';
 import 'package:tripso/shared/cubit/tripsoCubit/tripso_cubit.dart';
 import 'package:tripso/shared/cubit/tripsoCubit/tripso_state.dart';
-import 'package:tripso/shared/extensions/color_extension.dart';
-import 'package:tripso/shared/styles/theme.dart';
+import 'package:tripso/shared/widget/atlas_widgets.dart';
 
 class BestPlanDetailsScreen extends StatelessWidget {
   const BestPlanDetailsScreen({
@@ -20,379 +16,126 @@ class BestPlanDetailsScreen extends StatelessWidget {
     required this.pId,
     required this.cId,
   });
-
   final String pId;
   final String cId;
 
   @override
   Widget build(BuildContext context) {
-    //  TripsoCubit.get(context).getDataPlaceForBestPlan(cId, pId);
-
     return BlocConsumer<TripsoCubit, TripsoStates>(
       listener: (context, state) {},
       builder: (context, state) {
         var best = TripsoCubit.get(context).best;
+        final theme = Theme.of(context);
         return SafeArea(
           child: Scaffold(
+            appBar: AppBar(
+              leading: IconButton(
+                onPressed: () async {
+                  if (Navigator.canPop(context)) {
+                    pop(context);
+                  }
+                },
+                icon: const Icon(Icons.arrow_back),
+              ),
+              title: Text(
+                best!.name,
+                style: GoogleFonts.dmSerifDisplay(fontSize: 22.sp),
+              ),
+            ),
             body: SingleChildScrollView(
+              padding: EdgeInsets.all(20.r),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   ClipRRect(
-                    borderRadius: BorderRadius.only(
-                      bottomRight: const Radius.circular(20).r,
-                      bottomLeft: const Radius.circular(20).r,
+                    borderRadius: BorderRadius.circular(20.r),
+                    child: CachedNetworkImage(
+                      imageUrl: best.image,
+                      fit: BoxFit.cover,
+                      height: 240.h,
+                      width: double.infinity,
+                      progressIndicatorBuilder: (context, url, progress) =>
+                          Center(child: AdaptiveIndicator(os: getOs())),
+                      errorWidget: (context, url, error) =>
+                          Center(child: AdaptiveIndicator(os: getOs())),
                     ),
-                    child: Stack(
-                      alignment: Alignment.bottomLeft,
+                  ),
+                  SizedBox(height: 20.h),
+                  Text(
+                    best.name,
+                    style: GoogleFonts.dmSerifDisplay(fontSize: 28.sp),
+                  ),
+                  SizedBox(height: 16.h),
+                  TicketCard(
+                    route: MonoData(best.tickets),
+                    title: const Text('Admission'),
+                    subtitle: const Text('Tickets'),
+                  ),
+                  SizedBox(height: 24.h),
+                  Text(
+                    'Field notes',
+                    style: GoogleFonts.dmSerifDisplay(fontSize: 22.sp),
+                  ),
+                  SizedBox(height: 8.h),
+                  ExpandableText(text: best.history),
+                  SizedBox(height: 16.h),
+                  const RouteDivider(),
+                  Padding(
+                    padding: EdgeInsets.symmetric(vertical: 16.h),
+                    child: Row(
                       children: [
-                        Stack(
-                          children: [
-                            SizedBox(
-                              height: 300.h,
-                              width: double.infinity,
-                              child: CachedNetworkImage(
-                                imageUrl: best!.image,
-                                fit: BoxFit.fill,
-                                height: 200.h,
-                                width: double.infinity,
-                                progressIndicatorBuilder:
-                                    (context, url, downloadProgress) => Center(
-                                      child: AdaptiveIndicator(os: getOs()),
-                                    ),
-                                errorWidget: (context, url, error) => Center(
-                                  child: AdaptiveIndicator(os: getOs()),
-                                ),
-                              ),
-                            ),
-                            LayerImage(
-                              height: 300.h,
-                              width: double.infinity,
-                              borderRadius: BorderRadius.only(
-                                bottomLeft: const Radius.circular(0).r,
-                                bottomRight: const Radius.circular(0).r,
-                              ),
-                            ),
-                            Positioned(
-                              top: 15.h,
-                              left: 20.w,
-                              child: Card(
-                                elevation: 2,
-                                color: ThemeApp.blackPrimary.withOpacityPercent(
-                                  50,
-                                ),
-                                clipBehavior: Clip.antiAliasWithSaveLayer,
-                                shape: const StadiumBorder(
-                                  side: BorderSide(
-                                    color: ThemeApp.secondaryColor,
-                                  ),
-                                ),
-                                child: IconButton(
-                                  onPressed: () async {
-                                    if (Navigator.canPop(context)) {
-                                      pop(context);
-                                    }
-                                    //  await flutterTts.pause();
-                                  },
-                                  icon: Icon(
-                                    Icons.arrow_back,
-                                    size: 24.sp,
-                                    color: ThemeApp.secondaryColor,
-                                  ),
-                                ),
-                              ),
-                            ),
-                          ],
+                        Icon(
+                          Icons.public,
+                          size: 22.sp,
+                          color: theme.colorScheme.primary,
                         ),
-                        Padding(
-                          padding: const EdgeInsets.all(8.0).r,
+                        SizedBox(width: 12.w),
+                        Expanded(
                           child: Text(
-                            best.name,
-                            style: Theme.of(context).textTheme.displayMedium
-                                ?.copyWith(color: ThemeApp.secondaryColor),
+                            best.address.trim(),
+                            style: GoogleFonts.outfit(fontSize: 16.sp),
                           ),
                         ),
                       ],
                     ),
                   ),
-                  Column(
+                  ExpansionTile(
+                    tilePadding: EdgeInsets.zero,
+                    leading: Icon(
+                      Icons.schedule,
+                      color: theme.colorScheme.primary,
+                    ),
+                    title: Text(
+                      'Open',
+                      style: GoogleFonts.outfit(fontSize: 16.sp),
+                    ),
                     children: [
-                      Padding(
-                        padding: const EdgeInsets.all(8.0).r,
-                        child: Column(
-                          children: [
-                            Row(
-                              mainAxisAlignment: MainAxisAlignment.spaceAround,
-                              children: [
-                                Expanded(
-                                  child: Container(
-                                    alignment: Alignment.center,
-                                    padding: const EdgeInsets.symmetric(
-                                      horizontal: 15,
-                                      vertical: 8,
-                                    ).r,
-                                    margin: const EdgeInsets.all(8).r,
-                                    decoration: BoxDecoration(
-                                      borderRadius: BorderRadius.circular(20).r,
-                                      color: const Color.fromRGBO(
-                                        255,
-                                        154,
-                                        3,
-                                        0.6,
-                                      ),
-                                    ),
-                                    child: Row(
-                                      mainAxisAlignment:
-                                          MainAxisAlignment.spaceEvenly,
-                                      children: [
-                                        Text(
-                                          'Tickets :',
-                                          textAlign: TextAlign.center,
-                                          style: Theme.of(context)
-                                              .textTheme
-                                              .titleLarge
-                                              ?.copyWith(
-                                                fontWeight: FontWeight.bold,
-                                              ),
-                                        ),
-                                        Text(
-                                          best.tickets,
-                                          textAlign: TextAlign.center,
-                                          style: Theme.of(context)
-                                              .textTheme
-                                              .titleLarge
-                                              ?.copyWith(
-                                                color: ThemeApp.secondaryColor,
-                                              ),
-                                        ),
-                                      ],
-                                    ),
-                                  ),
+                      for (var i = 0; i < 7; i++)
+                        ListTile(
+                          title: Row(
+                            children: [
+                              Expanded(
+                                child: Text(
+                                  const [
+                                    'Saturday',
+                                    'Sunday',
+                                    'Monday',
+                                    'Tuesday',
+                                    'Wednesday',
+                                    'Thursday',
+                                    'Friday',
+                                  ][i],
                                 ),
-                                Space(height: 0.h, width: 20.w),
-                                // TextButton.icon(
-                                //   onPressed: () {
-                                //     speak(best.history);
-                                //   },
-                                //   icon: CircleAvatar(
-                                //     backgroundColor: ThemeApp.primaryColor,
-                                //     child: Icon(
-                                //       FontAwesomeIcons.circlePlay,
-                                //       size: 24.sp,
-                                //       color: ThemeApp.secondaryColor,
-                                //     ),
-                                //   ),
-                                //   label: const Text(''),
-                                // ),
-                                // TextButton.icon(
-                                //   onPressed: () {
-                                //     MapUtils.urlLauncher(
-                                //       Uri.parse(
-                                //         best.location.trim(),
-                                //       ),
-                                //     );
-                                //   },
-                                //   icon: CircleAvatar(
-                                //     backgroundColor: ThemeApp.primaryColor,
-                                //     child: Icon(
-                                //       FontAwesomeIcons.locationArrow,
-                                //       size: 24.sp,
-                                //       color: ThemeApp.secondaryColor,
-                                //     ),
-                                //   ),
-                                //   label: const Text(''),
-                                // ),
-                              ],
-                            ),
-                            MyDivider(color: Colors.grey.shade200),
-                            Space(height: 10.h, width: 0.w),
-                            ExpandableText(text: best.history),
-                            Padding(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 8.0,
-                              ).r,
-                              child: Row(
-                                children: [
-                                  FaIcon(
-                                    FontAwesomeIcons.earthAmericas,
-                                    size: 24.sp,
-                                    color: ThemeApp.primaryColor,
-                                  ),
-                                  Space(height: 0.h, width: 20.w),
-                                  Expanded(
-                                    child: Text(
-                                      best.address.trim(),
-                                      style: Theme.of(context)
-                                          .textTheme
-                                          .titleLarge
-                                          ?.copyWith(
-                                            color: ThemeApp.blackPrimary,
-                                          ),
-                                    ),
-                                  ),
-                                ],
                               ),
-                            ),
-                            ExpansionTile(
-                              tilePadding: const EdgeInsets.symmetric(
-                                horizontal: 8.0,
-                              ).r,
-                              leading: FaIcon(
-                                FontAwesomeIcons.clock,
-                                color: ThemeApp.primaryColor,
-                                size: 24.sp,
+                              Expanded(
+                                child: Text(
+                                  best.timeOfDay[i],
+                                  textAlign: TextAlign.end,
+                                ),
                               ),
-                              title: Text(
-                                'Open',
-                                style: Theme.of(context).textTheme.titleLarge
-                                    ?.copyWith(color: ThemeApp.blackPrimary),
-                              ),
-                              children: [
-                                ListTile(
-                                  title: Row(
-                                    mainAxisAlignment:
-                                        MainAxisAlignment.spaceEvenly,
-                                    children: [
-                                      Text(
-                                        'Saturday',
-                                        style: Theme.of(
-                                          context,
-                                        ).textTheme.titleLarge,
-                                      ),
-                                      Text(
-                                        best.timeOfDay[0],
-                                        style: Theme.of(
-                                          context,
-                                        ).textTheme.titleLarge,
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                                ListTile(
-                                  title: Row(
-                                    mainAxisAlignment:
-                                        MainAxisAlignment.spaceEvenly,
-                                    children: [
-                                      Text(
-                                        'Sunday',
-                                        style: Theme.of(
-                                          context,
-                                        ).textTheme.titleLarge,
-                                      ),
-                                      Text(
-                                        best.timeOfDay[1],
-                                        style: Theme.of(
-                                          context,
-                                        ).textTheme.titleLarge,
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                                ListTile(
-                                  title: Row(
-                                    mainAxisAlignment:
-                                        MainAxisAlignment.spaceEvenly,
-                                    children: [
-                                      Text(
-                                        'Monday',
-                                        style: Theme.of(
-                                          context,
-                                        ).textTheme.titleLarge,
-                                      ),
-                                      Text(
-                                        best.timeOfDay[2],
-                                        style: Theme.of(
-                                          context,
-                                        ).textTheme.titleLarge,
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                                ListTile(
-                                  title: Row(
-                                    mainAxisAlignment:
-                                        MainAxisAlignment.spaceEvenly,
-                                    children: [
-                                      Text(
-                                        'Tuesday',
-                                        style: Theme.of(
-                                          context,
-                                        ).textTheme.titleLarge,
-                                      ),
-                                      Text(
-                                        best.timeOfDay[3],
-                                        style: Theme.of(
-                                          context,
-                                        ).textTheme.titleLarge,
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                                ListTile(
-                                  title: Row(
-                                    mainAxisAlignment:
-                                        MainAxisAlignment.spaceEvenly,
-                                    children: [
-                                      Text(
-                                        'Wednesday',
-                                        style: Theme.of(
-                                          context,
-                                        ).textTheme.titleLarge,
-                                      ),
-                                      Text(
-                                        best.timeOfDay[4],
-                                        style: Theme.of(
-                                          context,
-                                        ).textTheme.titleLarge,
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                                ListTile(
-                                  title: Row(
-                                    mainAxisAlignment:
-                                        MainAxisAlignment.spaceEvenly,
-                                    children: [
-                                      Text(
-                                        'Thursday',
-                                        style: Theme.of(
-                                          context,
-                                        ).textTheme.titleLarge,
-                                      ),
-                                      Text(
-                                        best.timeOfDay[5],
-                                        style: Theme.of(
-                                          context,
-                                        ).textTheme.titleLarge,
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                                ListTile(
-                                  title: Row(
-                                    mainAxisAlignment:
-                                        MainAxisAlignment.spaceEvenly,
-                                    children: [
-                                      Text(
-                                        'Friday',
-                                        style: Theme.of(
-                                          context,
-                                        ).textTheme.titleLarge,
-                                      ),
-                                      Text(
-                                        best.timeOfDay[6],
-                                        style: Theme.of(
-                                          context,
-                                        ).textTheme.titleLarge,
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ],
+                            ],
+                          ),
                         ),
-                      ),
                     ],
                   ),
                 ],
@@ -431,28 +174,35 @@ class ExpandableTextState extends State<ExpandableText>
                 : const BoxConstraints(maxHeight: 85),
             child: Text(
               widget.text,
-              style: const TextStyle(fontSize: 18),
+              style: GoogleFonts.outfit(fontSize: 16.sp, height: 1.6),
               overflow: TextOverflow.fade,
             ),
           ),
         ),
         expanded
             ? OutlinedButton.icon(
-                icon: const Icon(Icons.arrow_upward, color: Color(0xFFD50000)),
-                label: const Text(
+                icon: Icon(
+                  Icons.arrow_upward,
+                  color: Theme.of(context).colorScheme.primary,
+                ),
+                label: Text(
                   'Close Text / Read Less',
-                  style: TextStyle(color: Color(0xFF2E7D32)),
+                  style: GoogleFonts.outfit(
+                    color: Theme.of(context).colorScheme.primary,
+                  ),
                 ),
                 onPressed: () => setState(() => expanded = false),
               )
             : OutlinedButton.icon(
-                icon: const Icon(
+                icon: Icon(
                   Icons.arrow_downward,
-                  color: Color(0xFFD50000),
+                  color: Theme.of(context).colorScheme.primary,
                 ),
-                label: const Text(
+                label: Text(
                   'Read More Here',
-                  style: TextStyle(color: Color(0xFF2E7D32)),
+                  style: GoogleFonts.outfit(
+                    color: Theme.of(context).colorScheme.primary,
+                  ),
                 ),
                 onPressed: () => setState(() => expanded = true),
               ),
