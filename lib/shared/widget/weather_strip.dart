@@ -3,12 +3,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:tripso/model/weather_model.dart';
-import 'package:tripso/shared/styles/colors.dart';
+import 'package:tripso/shared/widget/atlas_widgets.dart';
 
-/// Horizontal weather strip for the place-details screen (TRIPSO v3).
+/// Atlas Journal weather field log, shared by city and sight details.
 ///
 /// Takes a list of [WeatherModel] days and renders one card per day:
-/// weekday, condition icon, temperature and min/max.
+/// mono date, condition/icon, serif temperature and min/max.
 ///
 /// Honest single-day fallback: the weather provider only ever holds ONE
 /// day ([WeatherModel] is parsed from `forecastday[0]` only), so callers
@@ -61,20 +61,22 @@ class WeatherStrip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
     if (days.isEmpty) {
       return Container(
         width: double.infinity,
-        padding: const EdgeInsets.all(16).r,
+        padding: EdgeInsets.all(16.r),
         decoration: BoxDecoration(
-          color: Theme.of(context).cardColor,
-          borderRadius: BorderRadius.circular(24).r,
+          color: theme.cardColor,
+          borderRadius: BorderRadius.circular(6.r),
+          border: Border.all(color: theme.dividerColor, width: 1),
         ),
         child: Row(
           children: [
             Icon(
               Icons.cloud_off_outlined,
               size: 22.sp,
-              color: TripColors.sunset,
+              color: theme.colorScheme.secondary,
             ),
             SizedBox(width: 10.w),
             Expanded(
@@ -82,7 +84,7 @@ class WeatherStrip extends StatelessWidget {
                 'Weather unavailable right now — check your connection and try again.',
                 style: GoogleFonts.outfit(
                   fontSize: 13.sp,
-                  color: Theme.of(context).textTheme.bodyMedium?.color,
+                  color: theme.colorScheme.onSurfaceVariant,
                 ),
               ),
             ),
@@ -90,95 +92,86 @@ class WeatherStrip extends StatelessWidget {
         ),
       );
     }
-
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        SizedBox(
-          height: 144.h,
-          child: ListView.separated(
-            scrollDirection: Axis.horizontal,
-            itemCount: days.length,
-            separatorBuilder: (context, index) => SizedBox(width: 12.w),
-            itemBuilder: (context, index) {
-              final WeatherModel day = days[index];
-              final DateTime date = day.date.toLocal();
-              final String weekday = _weekdays[date.weekday - 1];
-              final String month = _months[date.month - 1];
-              return Container(
-                width: 104.w,
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 12,
-                  vertical: 12,
-                ).r,
-                decoration: BoxDecoration(
-                  color: Theme.of(context).cardColor,
-                  borderRadius: BorderRadius.circular(24).r,
+        for (final day in days) ...[
+          Container(
+            width: double.infinity,
+            // Retain the overflow fix's 144h floor, while allowing long condition
+            // text and larger accessibility fonts to grow instead of overflowing.
+            constraints: BoxConstraints(minHeight: 144.h),
+            padding: EdgeInsets.all(16.r),
+            decoration: BoxDecoration(
+              color: theme.cardColor,
+              borderRadius: BorderRadius.circular(6.r),
+              border: Border.all(color: theme.dividerColor, width: 1),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                MonoData(
+                  '${_weekdays[day.date.toLocal().weekday - 1]} ${_months[day.date.toLocal().month - 1]} ${day.date.toLocal().day}',
                 ),
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
+                SizedBox(height: 12.h),
+                const RouteDivider(),
+                SizedBox(height: 12.h),
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.center,
                   children: [
-                    Text(
-                      weekday,
-                      style: GoogleFonts.outfit(
-                        fontSize: 13.sp,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                    Text(
-                      '$month ${date.day}',
-                      style: GoogleFonts.outfit(
-                        fontSize: 11.sp,
-                        color: Theme.of(
-                          context,
-                        ).textTheme.bodySmall?.color?.withValues(alpha: 0.65),
-                      ),
-                    ),
-                    SizedBox(height: 4.h),
                     SizedBox(
-                      width: 40.w,
-                      height: 40.h,
+                      width: 36.w,
+                      height: 36.h,
                       child: CachedNetworkImage(
                         imageUrl: _iconUrl(day.image),
                         fit: BoxFit.contain,
-                        errorWidget: (context, url, error) => Icon(
-                          Icons.wb_sunny_outlined,
+                        errorWidget: (_, url, error) => Icon(
+                          Icons.cloud_outlined,
                           size: 28.sp,
-                          color: TripColors.gold,
+                          color: theme.colorScheme.secondary,
                         ),
                       ),
                     ),
-                    SizedBox(height: 2.h),
-                    FittedBox(
-                      fit: BoxFit.scaleDown,
+                    SizedBox(width: 10.w),
+                    Expanded(
                       child: Text(
-                        _temp(day.temp),
-                        maxLines: 1,
-                        style: GoogleFonts.fraunces(
-                          fontSize: 18.sp,
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
-                    ),
-                    FittedBox(
-                      fit: BoxFit.scaleDown,
-                      child: Text(
-                        '${_temp(day.minTemp)} / ${_temp(day.maxTemp)}',
-                        maxLines: 1,
+                        day.weatherStateName,
                         style: GoogleFonts.outfit(
-                          fontSize: 11.sp,
-                          color: Theme.of(
-                            context,
-                          ).textTheme.bodySmall?.color?.withValues(alpha: 0.65),
+                          fontSize: 14.sp,
+                          height: 1.4,
+                          color: theme.colorScheme.onSurface,
                         ),
+                      ),
+                    ),
+                    SizedBox(width: 10.w),
+                    Flexible(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.end,
+                        children: [
+                          Text(
+                            _temp(day.temp),
+                            style: GoogleFonts.dmSerifDisplay(
+                              fontSize: 28.sp,
+                              color: theme.colorScheme.onSurface,
+                            ),
+                          ),
+                          Text(
+                            '${_temp(day.minTemp)} / ${_temp(day.maxTemp)}',
+                            style: GoogleFonts.ibmPlexMono(
+                              fontSize: 12.sp,
+                              color: theme.colorScheme.onSurfaceVariant,
+                            ),
+                          ),
+                        ],
                       ),
                     ),
                   ],
                 ),
-              );
-            },
+              ],
+            ),
           ),
-        ),
+          if (day != days.last) SizedBox(height: 10.h),
+        ],
         if (days.length == 1) ...[
           SizedBox(height: 8.h),
           Text(
@@ -186,9 +179,7 @@ class WeatherStrip extends StatelessWidget {
             style: GoogleFonts.outfit(
               fontSize: 12.sp,
               fontStyle: FontStyle.italic,
-              color: Theme.of(
-                context,
-              ).textTheme.bodySmall?.color?.withValues(alpha: 0.6),
+              color: theme.colorScheme.onSurfaceVariant,
             ),
           ),
         ],

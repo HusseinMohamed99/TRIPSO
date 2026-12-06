@@ -13,6 +13,7 @@ import 'package:tripso/shared/provider/weather_provider.dart';
 import 'package:tripso/shared/widget/place_card.dart';
 import 'package:tripso/shared/widget/section_header.dart';
 import 'package:tripso/shared/widget/weather_strip.dart';
+import 'package:tripso/shared/widget/atlas_widgets.dart';
 
 /// Selected-city content. Public places and weather do not require sign-in.
 class CityDetailsScreen extends StatelessWidget {
@@ -44,27 +45,42 @@ class CityDetailsScreen extends StatelessWidget {
         final selectedPlans = cubit.bestPlansCityId == city.cId;
 
         return Scaffold(
-          appBar: AppBar(title: Text(city.name)),
+          appBar: AppBar(),
           body: SingleChildScrollView(
             padding: EdgeInsets.all(20.w),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(city.country, style: GoogleFonts.outfit(fontSize: 15.sp)),
-                SizedBox(height: 12.h),
                 ClipRRect(
-                  borderRadius: BorderRadius.circular(24.r),
+                  borderRadius: BorderRadius.circular(20.r),
                   child: CachedNetworkImage(
                     imageUrl: city.image,
                     width: double.infinity,
-                    height: 150.h,
+                    height: 180.h,
                     fit: BoxFit.cover,
                     errorWidget: (_, url, error) => SizedBox(
-                      height: 150.h,
+                      height: 180.h,
                       child: const Center(
                         child: Icon(Icons.landscape_outlined),
                       ),
                     ),
+                  ),
+                ),
+                SizedBox(height: 16.h),
+                Text(
+                  city.name,
+                  style: GoogleFonts.dmSerifDisplay(
+                    fontSize: 28.sp,
+                    height: 1.12,
+                    color: Theme.of(context).colorScheme.onSurface,
+                  ),
+                ),
+                SizedBox(height: 6.h),
+                Text(
+                  city.country,
+                  style: GoogleFonts.outfit(
+                    fontSize: 14.sp,
+                    color: Theme.of(context).colorScheme.onSurfaceVariant,
                   ),
                 ),
                 if (city.history.trim().isNotEmpty) ...[
@@ -73,7 +89,7 @@ class CityDetailsScreen extends StatelessWidget {
                     city.history.trim(),
                     maxLines: 3,
                     overflow: TextOverflow.ellipsis,
-                    style: GoogleFonts.outfit(fontSize: 14.sp),
+                    style: GoogleFonts.outfit(fontSize: 14.sp, height: 1.5),
                   ),
                 ],
                 SizedBox(height: 20.h),
@@ -115,7 +131,7 @@ class CityDetailsScreen extends StatelessWidget {
                         );
                       },
                     ),
-                    SizedBox(height: 12.h),
+                    const RouteDivider(),
                   ],
                 SizedBox(height: 12.h),
                 const SectionHeader(title: 'Best plans'),
@@ -131,11 +147,10 @@ class CityDetailsScreen extends StatelessWidget {
                   const Text('No best plans available for this city yet.')
                 else
                   for (final plan in cubit.bestPlan)
-                    Card(
-                      child: ListTile(
-                        title: Text(plan.name),
-                        subtitle: Text('${plan.days?.length ?? 0} days'),
-                        trailing: const Icon(Icons.chevron_right),
+                    Padding(
+                      padding: EdgeInsets.only(bottom: 12.h),
+                      child: InkWell(
+                        borderRadius: BorderRadius.circular(6.r),
                         onTap: () => Navigator.pushNamed(
                           context,
                           TopPlansScreen.routeName,
@@ -144,6 +159,11 @@ class CityDetailsScreen extends StatelessWidget {
                             placeModel: args.placeModel,
                             bestPLanModel: plan,
                           ),
+                        ),
+                        child: TicketCard(
+                          route: MonoData(plan.pId),
+                          title: Text(plan.name),
+                          subtitle: Text('${plan.days?.length ?? 0} days'),
                         ),
                       ),
                     ),

@@ -1,17 +1,14 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:tripso/mobile/screens/sights/sight_details_screen.dart';
 import 'package:tripso/model/arg_model.dart';
 import 'package:tripso/model/place_model.dart';
 import 'package:tripso/model/trip_budget.dart';
-import 'package:tripso/shared/adaptive/indicator.dart';
 import 'package:tripso/shared/components/navigator.dart';
-import 'package:tripso/shared/constants/constants.dart';
 import 'package:tripso/shared/cubit/tripsoCubit/tripso_cubit.dart';
-import 'package:tripso/shared/styles/colors.dart';
+import 'package:tripso/shared/widget/atlas_widgets.dart';
 import 'package:tripso/shared/widget/destination_card.dart'
     show fallbackBestPlanModel, fallbackCityModel;
 
@@ -117,151 +114,59 @@ String _ticketLabel(PlaceModel place) {
   return tickets;
 }
 
-Widget _ratingChip(BuildContext context, String rate) {
-  final double? value = double.tryParse(rate.trim());
-  return Container(
-    padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 4.h),
-    decoration: BoxDecoration(
-      color: TripColors.night.withAlpha(150),
-      borderRadius: BorderRadius.circular(999.r),
-    ),
-    child: Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Icon(Icons.star, color: TripColors.gold, size: 13.sp),
-        SizedBox(width: 4.w),
-        Text(
-          value == null ? rate : value.toStringAsFixed(1),
-          style: GoogleFonts.outfit(
-            fontSize: 12.sp,
-            fontWeight: FontWeight.w600,
-            color: TripColors.warmWhite,
-          ),
-        ),
-      ],
-    ),
-  );
-}
-
 Widget _placeImage(BuildContext context, String imageUrl) {
+  final color = Theme.of(context).colorScheme.secondary;
   return CachedNetworkImage(
     imageUrl: imageUrl,
     fit: BoxFit.cover,
-    progressIndicatorBuilder: (context, url, downloadProgress) =>
-        Center(child: AdaptiveIndicator(os: getOs())),
-    errorWidget: (context, url, error) =>
-        FaIcon(FontAwesomeIcons.info, size: 24.sp),
+    placeholder: (_, url) =>
+        Center(child: Icon(Icons.landscape_outlined, color: color)),
+    errorWidget: (_, url, error) =>
+        Center(child: Icon(Icons.landscape_outlined, color: color)),
   );
 }
 
-/// TRIPSO v3 place card (vertical, photo on top): used in horizontal rows
-/// such as Home "Trending places". Taps into [SightDetailsScreen].
+/// Photo sheet, shared by every vertical place-card presentation.
 class PlaceCard extends StatelessWidget {
   const PlaceCard({super.key, required this.place, this.cityName, this.width});
-
   final PlaceModel place;
   final String? cityName;
   final double? width;
 
   @override
   Widget build(BuildContext context) {
-    final String city =
-        cityName ?? TripsoCubit.get(context).cityModel?.name ?? '';
-    return InkWell(
-      borderRadius: BorderRadius.circular(24.r),
-      onTap: () => openPlaceDetails(context, place, cityName: city),
-      child: Card(
-        clipBehavior: Clip.antiAliasWithSaveLayer,
-        elevation: 2,
-        margin: EdgeInsets.zero,
-        color: Theme.of(context).cardColor,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(24.r),
-        ),
-        child: SizedBox(
-          width: width ?? 210.w,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Stack(
+    final theme = Theme.of(context);
+    final city = cityName ?? TripsoCubit.get(context).cityModel?.name ?? '';
+    return SizedBox(
+      width: width ?? 210.w,
+      child: InkWell(
+        borderRadius: BorderRadius.circular(20.r),
+        onTap: () => openPlaceDetails(context, place, cityName: city),
+        child: Container(
+          clipBehavior: Clip.antiAlias,
+          decoration: BoxDecoration(
+            color: theme.cardColor,
+            borderRadius: BorderRadius.circular(20.r),
+            border: Border.all(color: theme.dividerColor, width: 1),
+          ),
+          child: LayoutBuilder(
+            builder: (context, constraints) {
+              final photo = _placeImage(context, place.image);
+              return Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  SizedBox(
-                    height: 130.h,
-                    width: double.infinity,
-                    child: _placeImage(context, place.image),
+                  if (constraints.hasBoundedHeight)
+                    Expanded(child: photo)
+                  else
+                    SizedBox(height: 130.h, child: photo),
+                  Padding(
+                    padding: EdgeInsets.all(12.r),
+                    child: _PlaceCaption(place: place, city: city),
                   ),
-                  if (place.rate.trim().isNotEmpty)
-                    Positioned(
-                      top: 10.h,
-                      left: 10.w,
-                      child: _ratingChip(context, place.rate),
-                    ),
                 ],
-              ),
-              Padding(
-                padding: EdgeInsets.fromLTRB(12.w, 10.h, 12.w, 12.h),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      place.name.trim(),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: GoogleFonts.fraunces(
-                        fontSize: 16.sp,
-                        fontWeight: FontWeight.bold,
-                        color: Theme.of(context).colorScheme.onSurface,
-                      ),
-                    ),
-                    SizedBox(height: 4.h),
-                    Row(
-                      children: [
-                        FaIcon(
-                          FontAwesomeIcons.locationDot,
-                          color: TripColors.sunset,
-                          size: 11.sp,
-                        ),
-                        SizedBox(width: 5.w),
-                        Expanded(
-                          child: Text(
-                            city.isEmpty ? place.address.trim() : city,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: GoogleFonts.outfit(
-                              fontSize: 12.sp,
-                              color: Theme.of(
-                                context,
-                              ).colorScheme.onSurface.withAlpha(160),
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                    SizedBox(height: 8.h),
-                    Container(
-                      padding: EdgeInsets.symmetric(
-                        horizontal: 8.w,
-                        vertical: 4.h,
-                      ),
-                      decoration: BoxDecoration(
-                        color: TripColors.sunset.withAlpha(25),
-                        borderRadius: BorderRadius.circular(999.r),
-                      ),
-                      child: Text(
-                        _ticketLabel(place),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: GoogleFonts.outfit(
-                          fontSize: 12.sp,
-                          fontWeight: FontWeight.w600,
-                          color: TripColors.sunset,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ],
+              );
+            },
           ),
         ),
       ),
@@ -269,8 +174,8 @@ class PlaceCard extends StatelessWidget {
   }
 }
 
-/// TRIPSO v3 place row (horizontal, photo on the left): used in vertical
-/// lists such as Search results. Taps into [SightDetailsScreen].
+/// Flat journal entry with a small photo and real place data. The optional
+/// callback and default ScreenArgs navigation contract are unchanged.
 class PlaceCardRow extends StatelessWidget {
   const PlaceCardRow({
     super.key,
@@ -278,110 +183,154 @@ class PlaceCardRow extends StatelessWidget {
     this.cityName,
     this.onTap,
   });
-
   final PlaceModel place;
   final String? cityName;
   final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
-    final String city =
-        cityName ?? TripsoCubit.get(context).cityModel?.name ?? '';
+    final city = cityName ?? TripsoCubit.get(context).cityModel?.name ?? '';
     return InkWell(
-      borderRadius: BorderRadius.circular(24.r),
+      borderRadius: BorderRadius.circular(6.r),
       onTap: onTap ?? () => openPlaceDetails(context, place, cityName: city),
-      child: Card(
-        clipBehavior: Clip.antiAliasWithSaveLayer,
-        elevation: 2,
-        margin: EdgeInsets.zero,
-        color: Theme.of(context).cardColor,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(24.r),
-        ),
+      child: Padding(
+        padding: EdgeInsets.symmetric(vertical: 14.h),
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            SizedBox(
-              height: 110.h,
-              width: 110.w,
-              child: _placeImage(context, place.image),
+            ClipRRect(
+              borderRadius: BorderRadius.circular(6.r),
+              child: SizedBox(
+                width: 88.w,
+                height: 106.h,
+                child: _placeImage(context, place.image),
+              ),
             ),
+            SizedBox(width: 14.w),
             Expanded(
-              child: Padding(
-                padding: EdgeInsets.fromLTRB(12.w, 10.h, 12.w, 10.h),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  _PlaceCaption(place: place, city: city),
+                  if (place.history.trim().isNotEmpty) ...[
+                    SizedBox(height: 6.h),
                     Text(
-                      place.name.trim(),
+                      place.history.trim(),
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
-                      style: GoogleFonts.fraunces(
-                        fontSize: 16.sp,
-                        fontWeight: FontWeight.bold,
-                        color: Theme.of(context).colorScheme.onSurface,
+                      style: GoogleFonts.outfit(
+                        fontSize: 12.sp,
+                        height: 1.4,
+                        color: Theme.of(context).colorScheme.onSurfaceVariant,
                       ),
                     ),
-                    SizedBox(height: 4.h),
-                    Row(
-                      children: [
-                        FaIcon(
-                          FontAwesomeIcons.locationDot,
-                          color: TripColors.sunset,
-                          size: 11.sp,
-                        ),
-                        SizedBox(width: 5.w),
-                        Expanded(
-                          child: Text(
-                            city.isEmpty ? place.address.trim() : city,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: GoogleFonts.outfit(
-                              fontSize: 12.sp,
-                              color: Theme.of(
-                                context,
-                              ).colorScheme.onSurface.withAlpha(160),
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                    SizedBox(height: 8.h),
-                    Row(
-                      children: [
-                        if (place.rate.trim().isNotEmpty) ...[
-                          Icon(Icons.star, color: TripColors.gold, size: 14.sp),
-                          SizedBox(width: 4.w),
-                          Text(
-                            place.rate.trim(),
-                            style: GoogleFonts.outfit(
-                              fontSize: 12.sp,
-                              fontWeight: FontWeight.w600,
-                              color: Theme.of(context).colorScheme.onSurface,
-                            ),
-                          ),
-                          SizedBox(width: 12.w),
-                        ],
-                        Expanded(
-                          child: Text(
-                            _ticketLabel(place),
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: GoogleFonts.outfit(
-                              fontSize: 12.sp,
-                              fontWeight: FontWeight.w600,
-                              color: TripColors.sunset,
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
                   ],
-                ),
+                ],
               ),
             ),
           ],
         ),
+      ),
+    );
+  }
+}
+
+class _PlaceCaption extends StatelessWidget {
+  const _PlaceCaption({required this.place, required this.city});
+  final PlaceModel place;
+  final String city;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          place.name.trim(),
+          maxLines: 2,
+          overflow: TextOverflow.ellipsis,
+          style: GoogleFonts.dmSerifDisplay(
+            fontSize: 18.sp,
+            height: 1.15,
+            color: theme.colorScheme.onSurface,
+          ),
+        ),
+        SizedBox(height: 5.h),
+        Text(
+          city.isEmpty ? place.address.trim() : city,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: GoogleFonts.outfit(
+            fontSize: 12.sp,
+            color: theme.colorScheme.onSurfaceVariant,
+          ),
+        ),
+        SizedBox(height: 8.h),
+        Wrap(
+          spacing: 12.w,
+          runSpacing: 4.h,
+          crossAxisAlignment: WrapCrossAlignment.center,
+          children: [
+            if (place.rate.trim().isNotEmpty)
+              Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(
+                    Icons.star,
+                    size: 14.sp,
+                    color: theme.colorScheme.tertiary,
+                  ),
+                  SizedBox(width: 4.w),
+                  Text(
+                    place.rate.trim(),
+                    style: GoogleFonts.outfit(
+                      fontSize: 12.sp,
+                      color: theme.colorScheme.onSurface,
+                    ),
+                  ),
+                ],
+              ),
+            Text(
+              _ticketLabel(place),
+              style: GoogleFonts.outfit(
+                fontSize: 12.sp,
+                fontWeight: FontWeight.w600,
+                color: theme.colorScheme.primary,
+              ),
+            ),
+          ],
+        ),
+      ],
+    );
+  }
+}
+
+/// One journal list renderer for the legacy all/popular place routes.
+class PlaceJournalList extends StatelessWidget {
+  const PlaceJournalList({
+    super.key,
+    required this.places,
+    required this.cityName,
+    required this.onTap,
+  });
+  final List<PlaceModel> places;
+  final String cityName;
+  final ValueChanged<PlaceModel> onTap;
+  @override
+  Widget build(BuildContext context) {
+    if (places.isEmpty) {
+      return const Center(child: Text('No places available yet.'));
+    }
+    return ListView.separated(
+      padding: EdgeInsets.symmetric(horizontal: 20.w, vertical: 8.h),
+      physics: const BouncingScrollPhysics(),
+      itemCount: places.length,
+      separatorBuilder: (_, index) => const RouteDivider(),
+      itemBuilder: (_, index) => PlaceCardRow(
+        place: places[index],
+        cityName: cityName,
+        onTap: () => onTap(places[index]),
       ),
     );
   }

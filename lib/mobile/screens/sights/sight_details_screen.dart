@@ -8,13 +8,10 @@ import 'package:provider/provider.dart';
 import 'package:tripso/mobile/screens/plans/select_date_screen.dart';
 import 'package:tripso/model/arg_model.dart';
 import 'package:tripso/model/weather_model.dart';
-import 'package:tripso/shared/adaptive/indicator.dart';
-import 'package:tripso/shared/components/layer.dart';
 import 'package:tripso/shared/components/maps_utils.dart';
 import 'package:tripso/shared/components/my_divider.dart';
 import 'package:tripso/shared/components/navigator.dart';
 import 'package:tripso/shared/components/show_toast.dart';
-import 'package:tripso/shared/components/sized_box.dart';
 import 'package:tripso/shared/components/speak.dart';
 import 'package:tripso/shared/constants/constants.dart';
 import 'package:tripso/shared/cubit/tripsoCubit/tripso_cubit.dart';
@@ -23,20 +20,12 @@ import 'package:tripso/shared/provider/weather_provider.dart';
 import 'package:tripso/shared/service/weather_service.dart';
 import 'package:tripso/shared/styles/colors.dart';
 import 'package:tripso/shared/widget/weather_strip.dart';
+import 'package:tripso/shared/widget/atlas_widgets.dart';
+import 'package:tripso/shared/widget/section_header.dart';
 
-/// Place details — TRIPSO v3 ("Wander") rewrite.
-///
-/// Keeps the old contract: reads [ScreenArgs] from
-/// `ModalRoute.settings.arguments`, keeps class name and
-/// `routeName == 'SightDetailsScreen'`.
-///
-/// New in v3: full-screen photo header with rounded bottom (28),
-/// Fraunces title + rating / price / today's-hours chips, Listen (TTS)
-/// via `speak()`, an honest single-day [WeatherStrip] (the weather
-/// provider only holds one day — no fake 7-day forecast), an "Add to
-/// trip" day picker that calls the existing `TripsoCubit.addMyPlan`
-/// flow, map button via [MapUtils], and a real wishlist toggle
-/// (`addWishList` / `deleteWishList`).
+/// Atlas Journal sight details. ScreenArgs, narration, map, wishlist and trip
+/// actions retain their existing contracts. Weather remains independent, with
+/// the provider's real single-day forecast and the existing fetch timeout.
 class SightDetailsScreen extends StatefulWidget {
   const SightDetailsScreen({super.key});
   static const String routeName = 'SightDetailsScreen';
@@ -160,7 +149,7 @@ class _SightDetailsScreenState extends State<SightDetailsScreen> {
       isScrollControlled: true,
       backgroundColor: Theme.of(context).cardColor,
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(28).r),
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20).r),
       ),
       builder: (sheetContext) {
         return SafeArea(
@@ -183,9 +172,9 @@ class _SightDetailsScreenState extends State<SightDetailsScreen> {
                 SizedBox(height: 16.h),
                 Text(
                   'Add to trip',
-                  style: GoogleFonts.fraunces(
+                  style: GoogleFonts.dmSerifDisplay(
                     fontSize: 22.sp,
-                    fontWeight: FontWeight.bold,
+                    fontWeight: FontWeight.w400,
                   ),
                 ),
                 SizedBox(height: 4.h),
@@ -199,13 +188,11 @@ class _SightDetailsScreenState extends State<SightDetailsScreen> {
                   return ListTile(
                     contentPadding: EdgeInsets.zero,
                     leading: CircleAvatar(
-                      backgroundColor: TripColors.sunset,
-                      foregroundColor: TripColors.warmWhite,
+                      backgroundColor: Theme.of(context).colorScheme.primary,
+                      foregroundColor: TripColors.white,
                       child: Text(
                         '$day',
-                        style: GoogleFonts.outfit(
-                          fontWeight: FontWeight.bold,
-                        ),
+                        style: GoogleFonts.outfit(fontWeight: FontWeight.bold),
                       ),
                     ),
                     title: Text(
@@ -226,12 +213,9 @@ class _SightDetailsScreenState extends State<SightDetailsScreen> {
                 ListTile(
                   contentPadding: EdgeInsets.zero,
                   leading: CircleAvatar(
-                    backgroundColor: TripColors.teal,
-                    foregroundColor: TripColors.warmWhite,
-                    child: FaIcon(
-                      FontAwesomeIcons.calendarPlus,
-                      size: 18.sp,
-                    ),
+                    backgroundColor: Theme.of(context).colorScheme.secondary,
+                    foregroundColor: TripColors.white,
+                    child: FaIcon(FontAwesomeIcons.calendarPlus, size: 18.sp),
                   ),
                   title: Text(
                     'New trip (pick start date)',
@@ -269,26 +253,17 @@ class _SightDetailsScreenState extends State<SightDetailsScreen> {
     final ScreenArgs screenArgs = args;
     final String todayHours = _todayHours(screenArgs.placeModel.timeOfDay);
     final bool isClosedToday = todayHours.trim().toLowerCase() == 'closed';
-
+    final theme = Theme.of(context);
     return BlocConsumer<TripsoCubit, TripsoStates>(
       listener: (context, state) {
         if (state is AddToFavoriteSuccessState) {
-          showToast(
-            text: 'Added to favorites',
-            state: ToastStates.success,
-          );
+          showToast(text: 'Added to favorites', state: ToastStates.success);
         }
         if (state is UnFavoriteSuccessState) {
-          showToast(
-            text: 'Removed from favorites',
-            state: ToastStates.success,
-          );
+          showToast(text: 'Removed from favorites', state: ToastStates.success);
         }
         if (state is AddPlanSuccessState) {
-          showToast(
-            text: 'Added to your plan',
-            state: ToastStates.success,
-          );
+          showToast(text: 'Added to your plan', state: ToastStates.success);
         }
       },
       builder: (context, state) {
@@ -299,328 +274,242 @@ class _SightDetailsScreenState extends State<SightDetailsScreen> {
         final WeatherModel? weather = Provider.of<WeatherProvider>(
           context,
         ).weatherData;
-
         return Scaffold(
+          appBar: AppBar(
+            title: Text(screenArgs.cityModel.name),
+            leading: IconButton(
+              tooltip: 'Back',
+              icon: const Icon(Icons.arrow_back),
+              onPressed: () async {
+                if (Navigator.canPop(context)) {
+                  pop(context);
+                }
+                await flutterTts.pause();
+              },
+            ),
+            actions: [
+              IconButton(
+                tooltip: isFav ? 'Remove from wishlist' : 'Save to wishlist',
+                onPressed: () => _toggleWishlist(context, screenArgs),
+                icon: FaIcon(
+                  isFav ? FontAwesomeIcons.solidHeart : FontAwesomeIcons.heart,
+                  size: 22.sp,
+                  color: theme.colorScheme.primary,
+                ),
+              ),
+            ],
+          ),
           body: SingleChildScrollView(
+            padding: EdgeInsets.all(20.r),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 ClipRRect(
-                  borderRadius: BorderRadius.only(
-                    bottomLeft: Radius.circular(28).r,
-                    bottomRight: Radius.circular(28).r,
-                  ),
-                  child: Stack(
-                    alignment: Alignment.bottomLeft,
-                    children: [
-                      SizedBox(
-                        height: 380.h,
-                        width: double.infinity,
-                        child: CachedNetworkImage(
-                          imageUrl: screenArgs.placeModel.image,
-                          fit: BoxFit.cover,
-                          progressIndicatorBuilder:
-                              (context, url, downloadProgress) => Center(
-                                child: AdaptiveIndicator(os: getOs()),
-                              ),
-                          errorWidget: (context, url, error) => Center(
-                            child: AdaptiveIndicator(os: getOs()),
-                          ),
+                  borderRadius: BorderRadius.circular(20.r),
+                  child: CachedNetworkImage(
+                    imageUrl: screenArgs.placeModel.image,
+                    height: 200.h,
+                    width: double.infinity,
+                    fit: BoxFit.cover,
+                    placeholder: (_, url) => SizedBox(
+                      height: 200.h,
+                      child: Center(
+                        child: Icon(
+                          Icons.landscape_outlined,
+                          color: theme.colorScheme.secondary,
                         ),
                       ),
-                      LayerImage(
-                        height: 380.h,
-                        width: double.infinity,
-                        borderRadius: BorderRadius.only(
-                          bottomLeft: Radius.circular(28).r,
-                          bottomRight: Radius.circular(28).r,
+                    ),
+                    errorWidget: (_, url, error) => SizedBox(
+                      height: 200.h,
+                      child: Center(
+                        child: Icon(
+                          Icons.landscape_outlined,
+                          color: theme.colorScheme.secondary,
                         ),
                       ),
-                      Positioned(
-                        top: 16.h,
-                        left: 20.w,
-                        child: CircleAvatar(
-                          radius: 22.r,
-                          backgroundColor: TripColors.night.withValues(alpha: 0.55),
-                          child: IconButton(
-                            onPressed: () async {
-                              if (Navigator.canPop(context)) {
-                                pop(context);
-                              }
-                              await flutterTts.pause();
-                            },
-                            icon: Icon(
-                              Icons.arrow_back,
-                              size: 24.sp,
-                              color: TripColors.warmWhite,
-                            ),
-                          ),
-                        ),
-                      ),
-                      Positioned(
-                        top: 16.h,
-                        right: 20.w,
-                        child: CircleAvatar(
-                          radius: 22.r,
-                          backgroundColor: TripColors.night.withValues(alpha: 0.55),
-                          child: IconButton(
-                            onPressed: () =>
-                                _toggleWishlist(context, screenArgs),
-                            icon: FaIcon(
-                              isFav
-                                  ? FontAwesomeIcons.solidHeart
-                                  : FontAwesomeIcons.heart,
-                              size: 22.sp,
-                              color: isFav
-                                  ? TripColors.coral
-                                  : TripColors.warmWhite,
-                            ),
-                          ),
-                        ),
-                      ),
-                      Padding(
-                        padding: const EdgeInsets.all(20).r,
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Text(
-                              screenArgs.cityModel.name,
-                              style: GoogleFonts.outfit(
-                                fontSize: 14.sp,
-                                fontWeight: FontWeight.w600,
-                                color: TripColors.warmWhite,
-                              ),
-                            ),
-                            SizedBox(height: 4.h),
-                            Text(
-                              screenArgs.placeModel.name,
-                              style: GoogleFonts.fraunces(
-                                fontSize: 30.sp,
-                                fontWeight: FontWeight.bold,
-                                color: TripColors.warmWhite,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ],
+                    ),
                   ),
                 ),
-                Padding(
-                  padding: const EdgeInsets.all(20).r,
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Wrap(
-                        spacing: 8.w,
-                        runSpacing: 8.h,
-                        children: [
-                          _Chip(
-                            icon: FontAwesomeIcons.solidStar,
-                            label: screenArgs.placeModel.rate,
-                            color: TripColors.gold,
-                          ),
-                          _Chip(
-                            icon: FontAwesomeIcons.ticket,
-                            label: screenArgs.placeModel.tickets,
-                            color: TripColors.sunset,
-                          ),
-                          _Chip(
-                            icon: FontAwesomeIcons.clock,
-                            label: isClosedToday
-                                ? 'Closed today'
-                                : 'Today: $todayHours',
-                            color: isClosedToday
-                                ? TripColors.coral
-                                : TripColors.teal,
-                          ),
-                        ],
-                      ),
-                      SizedBox(height: 24.h),
-                      Row(
-                        children: [
-                          Expanded(
-                            child: ElevatedButton.icon(
-                              onPressed: () =>
-                                  speak(screenArgs.placeModel.history),
-                              icon: FaIcon(
-                                FontAwesomeIcons.circlePlay,
-                                size: 18.sp,
-                              ),
-                              label: Text(
-                                'Listen',
-                                style: GoogleFonts.outfit(
-                                  fontSize: 15.sp,
-                                  fontWeight: FontWeight.w600,
-                                ),
-                              ),
-                              style: ElevatedButton.styleFrom(
-                                backgroundColor: TripColors.sunset,
-                                foregroundColor: TripColors.warmWhite,
-                                padding: const EdgeInsets.symmetric(
-                                  vertical: 14,
-                                ).r,
-                                shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(16).r,
-                                ),
-                              ),
-                            ),
-                          ),
-                          SizedBox(width: 12.w),
-                          Expanded(
-                            child: OutlinedButton.icon(
-                              onPressed: () {
-                                MapUtils.urlLauncher(
-                                  Uri.parse(
-                                    screenArgs.placeModel.location.trim(),
-                                  ),
-                                );
-                              },
-                              icon: FaIcon(
-                                FontAwesomeIcons.locationArrow,
-                                size: 18.sp,
-                              ),
-                              label: Text(
-                                'Map',
-                                style: GoogleFonts.outfit(
-                                  fontSize: 15.sp,
-                                  fontWeight: FontWeight.w600,
-                                ),
-                              ),
-                              style: OutlinedButton.styleFrom(
-                                foregroundColor: TripColors.teal,
-                                side: BorderSide(
-                                  color: TripColors.teal,
-                                  width: 1.5.w,
-                                ),
-                                padding: const EdgeInsets.symmetric(
-                                  vertical: 14,
-                                ).r,
-                                shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(16).r,
-                                ),
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                      SizedBox(height: 24.h),
-                      Text(
-                        'About',
-                        style: GoogleFonts.fraunces(
-                          fontSize: 22.sp,
-                          fontWeight: FontWeight.bold,
+                SizedBox(height: 18.h),
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Expanded(
+                      child: Text(
+                        screenArgs.placeModel.name,
+                        style: GoogleFonts.dmSerifDisplay(
+                          fontSize: 28.sp,
+                          height: 1.12,
+                          color: theme.colorScheme.onSurface,
                         ),
                       ),
-                      SizedBox(height: 8.h),
-                      Text(
-                        screenArgs.placeModel.history.trim(),
-                        maxLines: _aboutExpanded ? null : 5,
-                        overflow: _aboutExpanded
-                            ? TextOverflow.visible
-                            : TextOverflow.ellipsis,
-                        style: GoogleFonts.outfit(fontSize: 15.sp),
+                    ),
+                    SizedBox(width: 12.w),
+                    Theme(
+                      data: theme.copyWith(
+                        colorScheme: theme.colorScheme.copyWith(
+                          primary: theme.colorScheme.tertiary,
+                        ),
                       ),
-                      TextButton(
+                      child: StampBadge(
+                        text: '★\n${screenArgs.placeModel.rate}',
+                        size: 74,
+                      ),
+                    ),
+                  ],
+                ),
+                SizedBox(height: 14.h),
+                _Chip(
+                  icon: FontAwesomeIcons.clock,
+                  label: isClosedToday ? 'Closed today' : 'Today: $todayHours',
+                  color: isClosedToday
+                      ? theme.colorScheme.error
+                      : theme.colorScheme.secondary,
+                ),
+                SizedBox(height: 20.h),
+                Row(
+                  children: [
+                    Expanded(
+                      child: ElevatedButton.icon(
+                        onPressed: () => speak(screenArgs.placeModel.history),
+                        icon: FaIcon(FontAwesomeIcons.circlePlay, size: 18.sp),
+                        label: const Text('Listen'),
+                        style: ElevatedButton.styleFrom(
+                          minimumSize: Size(0, 48.h),
+                          elevation: 0,
+                          backgroundColor: theme.colorScheme.primary,
+                          foregroundColor: TripColors.white,
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(14.r),
+                          ),
+                        ),
+                      ),
+                    ),
+                    SizedBox(width: 12.w),
+                    Expanded(
+                      child: OutlinedButton.icon(
                         onPressed: () {
-                          setState(() {
-                            _aboutExpanded = !_aboutExpanded;
-                          });
+                          MapUtils.urlLauncher(
+                            Uri.parse(screenArgs.placeModel.location.trim()),
+                          );
                         },
-                        child: Text(
-                          _aboutExpanded ? 'Show less' : 'Read more',
-                          style: GoogleFonts.outfit(
-                            fontSize: 14.sp,
-                            fontWeight: FontWeight.w600,
-                            color: TripColors.sunset,
+                        icon: FaIcon(
+                          FontAwesomeIcons.locationArrow,
+                          size: 18.sp,
+                        ),
+                        label: const Text('Map'),
+                        style: OutlinedButton.styleFrom(
+                          minimumSize: Size(0, 48.h),
+                          foregroundColor: theme.colorScheme.secondary,
+                          side: BorderSide(color: theme.dividerColor, width: 1),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(14.r),
                           ),
                         ),
                       ),
-                      SizedBox(height: 8.h),
-                      Row(
-                        children: [
-                          FaIcon(
-                            FontAwesomeIcons.earthAmericas,
-                            size: 20.sp,
-                            color: TripColors.sunset,
-                          ),
-                          Space(height: 0.h, width: 12.w),
-                          Expanded(
-                            child: Text(
-                              screenArgs.placeModel.address.trim(),
-                              style: GoogleFonts.outfit(fontSize: 14.sp),
-                            ),
-                          ),
-                        ],
-                      ),
-                      SizedBox(height: 24.h),
-                      Text(
-                        'Weather',
-                        style: GoogleFonts.fraunces(
-                          fontSize: 22.sp,
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
-                      SizedBox(height: 12.h),
-                      WeatherStrip(
-                        days: weather == null
-                            ? const <WeatherModel>[]
-                            : <WeatherModel>[weather],
-                      ),
-                      SizedBox(height: 24.h),
-                      ExpansionTile(
-                        tilePadding: EdgeInsets.zero,
-                        leading: FaIcon(
-                          FontAwesomeIcons.clock,
-                          color: TripColors.sunset,
-                          size: 22.sp,
-                        ),
-                        title: Text(
-                          'Opening hours',
-                          style: GoogleFonts.outfit(
-                            fontSize: 16.sp,
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
-                        children: _openingHoursRows(
-                          context,
-                          screenArgs.placeModel.timeOfDay,
-                        ),
-                      ),
-                      SizedBox(height: 24.h),
-                      SizedBox(
-                        width: double.infinity,
-                        child: ElevatedButton.icon(
-                          onPressed: () =>
-                              _showDayPicker(context, screenArgs),
-                          icon: FaIcon(
-                            FontAwesomeIcons.calendarPlus,
-                            size: 18.sp,
-                          ),
-                          label: Text(
-                            'Add to trip',
-                            style: GoogleFonts.outfit(
-                              fontSize: 16.sp,
-                              fontWeight: FontWeight.w600,
-                            ),
-                          ),
-                          style: ElevatedButton.styleFrom(
-                            backgroundColor: TripColors.teal,
-                            foregroundColor: TripColors.warmWhite,
-                            padding: const EdgeInsets.symmetric(
-                              vertical: 16,
-                            ).r,
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(16).r,
-                            ),
-                          ),
-                        ),
-                      ),
-                      SizedBox(height: 12.h),
-                    ],
+                    ),
+                  ],
+                ),
+                SizedBox(height: 24.h),
+                const SectionHeader(title: 'Field notes'),
+                SizedBox(height: 10.h),
+                Text(
+                  screenArgs.placeModel.history.trim(),
+                  maxLines: _aboutExpanded ? null : 5,
+                  overflow: _aboutExpanded
+                      ? TextOverflow.visible
+                      : TextOverflow.ellipsis,
+                  style: GoogleFonts.outfit(
+                    fontSize: 15.sp,
+                    height: 1.5,
+                    color: theme.colorScheme.onSurface,
                   ),
                 ),
+                TextButton(
+                  onPressed: () {
+                    setState(() {
+                      _aboutExpanded = !_aboutExpanded;
+                    });
+                  },
+                  child: Text(_aboutExpanded ? 'Show less' : 'Read more'),
+                ),
+                SizedBox(height: 8.h),
+                Row(
+                  children: [
+                    Icon(
+                      Icons.location_on_outlined,
+                      size: 20.sp,
+                      color: theme.colorScheme.secondary,
+                    ),
+                    SizedBox(width: 10.w),
+                    Expanded(
+                      child: Text(
+                        screenArgs.placeModel.address.trim(),
+                        style: GoogleFonts.outfit(fontSize: 14.sp),
+                      ),
+                    ),
+                  ],
+                ),
+                SizedBox(height: 24.h),
+                TicketCard(
+                  route: MonoData(screenArgs.placeModel.pId),
+                  title: const Text('Admission'),
+                  subtitle: Text(
+                    screenArgs.placeModel.tickets,
+                    style: GoogleFonts.outfit(
+                      fontSize: 16.sp,
+                      color: theme.colorScheme.primary,
+                    ),
+                  ),
+                ),
+                SizedBox(height: 24.h),
+                const SectionHeader(title: 'Weather'),
+                SizedBox(height: 12.h),
+                WeatherStrip(
+                  days: weather == null
+                      ? const <WeatherModel>[]
+                      : <WeatherModel>[weather],
+                ),
+                SizedBox(height: 24.h),
+                ExpansionTile(
+                  tilePadding: EdgeInsets.zero,
+                  leading: FaIcon(
+                    FontAwesomeIcons.clock,
+                    color: theme.colorScheme.secondary,
+                    size: 20.sp,
+                  ),
+                  title: Text(
+                    'Opening hours',
+                    style: GoogleFonts.outfit(
+                      fontSize: 16.sp,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                  children: _openingHoursRows(
+                    context,
+                    screenArgs.placeModel.timeOfDay,
+                  ),
+                ),
+                SizedBox(height: 24.h),
+                SizedBox(
+                  width: double.infinity,
+                  child: ElevatedButton.icon(
+                    onPressed: () => _showDayPicker(context, screenArgs),
+                    icon: FaIcon(FontAwesomeIcons.calendarPlus, size: 18.sp),
+                    label: const Text('Add to trip'),
+                    style: ElevatedButton.styleFrom(
+                      minimumSize: Size(0, 48.h),
+                      elevation: 0,
+                      backgroundColor: theme.colorScheme.primary,
+                      foregroundColor: TripColors.white,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(14.r),
+                      ),
+                    ),
+                  ),
+                ),
+                SizedBox(height: 12.h),
               ],
             ),
           ),
@@ -629,10 +518,7 @@ class _SightDetailsScreenState extends State<SightDetailsScreen> {
     );
   }
 
-  List<Widget> _openingHoursRows(
-    BuildContext context,
-    List<String> timeOfDay,
-  ) {
+  List<Widget> _openingHoursRows(BuildContext context, List<String> timeOfDay) {
     const List<String> days = <String>[
       'Saturday',
       'Sunday',
@@ -669,11 +555,7 @@ class _SightDetailsScreenState extends State<SightDetailsScreen> {
 }
 
 class _Chip extends StatelessWidget {
-  const _Chip({
-    required this.icon,
-    required this.label,
-    required this.color,
-  });
+  const _Chip({required this.icon, required this.label, required this.color});
 
   // NOTE: font_awesome_flutter v11 — FaIconData does NOT extend
   // IconData, so this field must be FaIconData (not IconData).
@@ -688,18 +570,20 @@ class _Chip extends StatelessWidget {
       decoration: BoxDecoration(
         color: Theme.of(context).cardColor,
         borderRadius: BorderRadius.circular(999).r,
-        border: Border.all(color: Theme.of(context).dividerColor),
+        border: Border.all(color: Theme.of(context).dividerColor, width: 1),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
           FaIcon(icon, size: 14.sp, color: color),
           SizedBox(width: 6.w),
-          Text(
-            label,
-            style: GoogleFonts.outfit(
-              fontSize: 13.sp,
-              fontWeight: FontWeight.w600,
+          Flexible(
+            child: Text(
+              label,
+              style: GoogleFonts.outfit(
+                fontSize: 13.sp,
+                fontWeight: FontWeight.w600,
+              ),
             ),
           ),
         ],
