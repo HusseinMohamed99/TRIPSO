@@ -1,21 +1,17 @@
 import 'package:flutter/material.dart';
+import 'package:tripso/shared/widget/atlas_widgets.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:tripso/mobile/screens/sign_in/sign_in_screen.dart';
 import 'package:tripso/shared/adaptive/dialog.dart';
-import 'package:tripso/shared/animation/fade_animation.dart';
 import 'package:tripso/shared/components/app_bar.dart';
 import 'package:tripso/shared/components/buttons.dart';
 import 'package:tripso/shared/components/navigator.dart';
 import 'package:tripso/shared/components/scrollable_form.dart';
 import 'package:tripso/shared/components/sized_box.dart';
-import 'package:tripso/shared/components/text_form_field.dart';
 import 'package:tripso/shared/cubit/tripsoCubit/tripso_cubit.dart';
 import 'package:tripso/shared/cubit/tripsoCubit/tripso_state.dart';
-import 'package:tripso/shared/extensions/color_extension.dart';
-import 'package:tripso/shared/styles/asset_path.dart';
-import 'package:tripso/shared/styles/theme.dart';
 
 class UpdatePassword extends StatelessWidget {
   static const String routeName = 'update_password_screen';
@@ -70,28 +66,41 @@ class UpdatePassword extends StatelessWidget {
             body: Form(
               key: updatePasswordKey,
               child: CustomScrollableForm(
-                child: Column(
-                  children: [
-                    title(),
-                    assetImage(),
-                    Column(
-                      children: [
-                        PasswordFormField(
-                          newPasswordController: newPasswordController,
-                          confirmationPasswordController:
-                              confirmationPasswordController,
-                          cubit: cubit,
-                        ),
-                        Space(width: 0.w, height: 30.h),
-                        buildDefaultButton(
-                          updatePasswordKey,
-                          cubit,
-                          newPasswordController,
-                          confirmationPasswordController,
-                        ),
-                      ],
-                    ),
-                  ],
+                child: Container(
+                  margin: EdgeInsets.all(20.r),
+                  padding: EdgeInsets.symmetric(
+                    horizontal: 12.w,
+                    vertical: 24.h,
+                  ),
+                  decoration: BoxDecoration(
+                    color: Theme.of(context).cardColor,
+                    border: Border.all(color: Theme.of(context).dividerColor),
+                    borderRadius: BorderRadius.circular(6.r),
+                  ),
+                  child: Column(
+                    children: [
+                      title(context),
+                      assetImage(),
+                      Column(
+                        children: [
+                          PasswordFormField(
+                            newPasswordController: newPasswordController,
+                            confirmationPasswordController:
+                                confirmationPasswordController,
+                            cubit: cubit,
+                          ),
+                          Space(width: 0.w, height: 30.h),
+                          buildDefaultButton(
+                            context,
+                            updatePasswordKey,
+                            cubit,
+                            newPasswordController,
+                            confirmationPasswordController,
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
                 ),
               ),
             ),
@@ -102,18 +111,19 @@ class UpdatePassword extends StatelessWidget {
   }
 
   Widget buildDefaultButton(
+    BuildContext context,
     GlobalKey<FormState> updatePasswordKey,
     TripsoCubit cubit,
     TextEditingController newPasswordController,
     TextEditingController confirmationPasswordController,
   ) => defaultButton(
-    color: ThemeApp.primaryColor,
+    color: Theme.of(context).colorScheme.primary,
     widget: Text(
       'Change Password',
       textAlign: TextAlign.center,
-      style: GoogleFonts.roboto(
-        fontSize: 19.sp,
-        color: ThemeApp.secondaryColor,
+      style: GoogleFonts.outfit(
+        fontSize: 16.sp,
+        color: Theme.of(context).colorScheme.onPrimary,
         fontWeight: FontWeight.w500,
       ),
     ),
@@ -124,13 +134,13 @@ class UpdatePassword extends StatelessWidget {
     },
   );
 
-  Widget title() => FittedBox(
+  Widget title(BuildContext context) => FittedBox(
     child: Column(
       children: [
         Text(
-          'Create New Password?',
-          style: GoogleFonts.roboto(
-            color: ThemeApp.primaryColor,
+          'Create a new password',
+          style: GoogleFonts.dmSerifDisplay(
+            color: Theme.of(context).colorScheme.onSurface,
             fontSize: 25.sp,
             fontWeight: FontWeight.w500,
           ),
@@ -139,22 +149,19 @@ class UpdatePassword extends StatelessWidget {
         Text(
           'Your new password must be different\n'
           '         from previous used password',
-          style: GoogleFonts.roboto(
+          style: GoogleFonts.outfit(
             fontSize: 20.sp,
             fontWeight: FontWeight.w500,
-            color: Colors.black.withOpacityPercent(50),
+            color: Theme.of(context).colorScheme.onSurfaceVariant,
           ),
         ),
       ],
     ),
   );
 
-  Widget assetImage() => FadeAnimation(
-    1.0,
-    child: Image(
-      image: const AssetImage(AssetPath.changePasswordImage),
-      height: 300.h,
-    ),
+  Widget assetImage() => Padding(
+    padding: EdgeInsets.symmetric(vertical: 24.h),
+    child: const CompassMark(size: 72),
   );
 }
 
@@ -176,13 +183,18 @@ class PasswordFormField extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 20.0).r,
       child: Column(
         children: [
-          DefaultTextFormField(
-            color: Colors.grey.shade400,
-            context: context,
+          TextFormField(
+            textAlignVertical: TextAlignVertical.center,
+            maxLines: 1,
+            minLines: 1,
+            autofocus: false,
+            style: GoogleFonts.outfit(
+              fontSize: 16.sp,
+              color: Theme.of(context).colorScheme.onSurface,
+            ),
             controller: newPasswordController,
             keyboardType: TextInputType.visiblePassword,
-            obscuringCharacter: '*',
-            validate: (String? value) {
+            validator: (String? value) {
               if (value!.isEmpty) {
                 return 'Password is Required';
               }
@@ -191,22 +203,42 @@ class PasswordFormField extends StatelessWidget {
               }
               return null;
             },
-            prefix: Icons.lock_outline_sharp,
-            suffix: cubit.suffix,
-            isPassword: cubit.isPassword,
-            suffixPressed: () {
-              cubit.showPassword();
-            },
-            hint: 'Password',
+            obscureText: cubit.isPassword,
+            obscuringCharacter: '*',
+            enabled: true,
+            decoration: _journalDecoration(
+              context,
+              hint: 'Password',
+              prefix: Icon(
+                Icons.lock_outline_sharp,
+                size: 22.sp,
+                color: Theme.of(context).colorScheme.onSurfaceVariant,
+              ),
+              suffix: IconButton(
+                onPressed: () {
+                  cubit.showPassword();
+                },
+                icon: Icon(
+                  cubit.suffix,
+                  size: 22.sp,
+                  color: Theme.of(context).colorScheme.onSurfaceVariant,
+                ),
+              ),
+            ),
           ),
           Space(width: 0.w, height: 20.h),
-          DefaultTextFormField(
-            color: Colors.grey.shade400,
-            context: context,
+          TextFormField(
+            textAlignVertical: TextAlignVertical.center,
+            maxLines: 1,
+            minLines: 1,
+            autofocus: false,
+            style: GoogleFonts.outfit(
+              fontSize: 16.sp,
+              color: Theme.of(context).colorScheme.onSurface,
+            ),
             controller: confirmationPasswordController,
             keyboardType: TextInputType.visiblePassword,
-            obscuringCharacter: '*',
-            validate: (value) {
+            validator: (value) {
               if (value!.isEmpty) {
                 return 'Password is Required';
               }
@@ -215,16 +247,70 @@ class PasswordFormField extends StatelessWidget {
               }
               return null;
             },
-            prefix: Icons.lock_outline_sharp,
-            suffix: cubit.suffix,
-            isPassword: cubit.isPassword,
-            suffixPressed: () {
-              cubit.showPassword();
-            },
-            hint: 'Confirm Password',
+            obscureText: cubit.isPassword,
+            obscuringCharacter: '*',
+            enabled: true,
+            decoration: _journalDecoration(
+              context,
+              hint: 'Confirm Password',
+              prefix: Icon(
+                Icons.lock_outline_sharp,
+                size: 22.sp,
+                color: Theme.of(context).colorScheme.onSurfaceVariant,
+              ),
+              suffix: IconButton(
+                onPressed: () {
+                  cubit.showPassword();
+                },
+                icon: Icon(
+                  cubit.suffix,
+                  size: 22.sp,
+                  color: Theme.of(context).colorScheme.onSurfaceVariant,
+                ),
+              ),
+            ),
           ),
         ],
       ),
     );
   }
+}
+
+InputDecoration _journalDecoration(
+  BuildContext context, {
+  String? hint,
+  String? label,
+  Widget? prefix,
+  Widget? suffix,
+}) {
+  final theme = Theme.of(context);
+  OutlineInputBorder border(Color color) => OutlineInputBorder(
+    borderRadius: BorderRadius.circular(6.r),
+    borderSide: BorderSide(color: color, width: 1),
+  );
+  return InputDecoration(
+    filled: true,
+    fillColor: theme.cardColor,
+    contentPadding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 16.h),
+    hintText: hint,
+    labelText: label,
+    prefixIcon: prefix,
+    suffixIcon: suffix,
+    hintStyle: GoogleFonts.outfit(
+      fontSize: 14.sp,
+      color: theme.colorScheme.onSurfaceVariant,
+    ),
+    labelStyle: GoogleFonts.outfit(
+      fontSize: 14.sp,
+      color: theme.colorScheme.onSurfaceVariant,
+    ),
+    errorStyle: GoogleFonts.outfit(
+      fontSize: 12.sp,
+      color: theme.colorScheme.error,
+    ),
+    enabledBorder: border(theme.dividerColor),
+    focusedBorder: border(theme.colorScheme.primary),
+    errorBorder: border(theme.colorScheme.error),
+    focusedErrorBorder: border(theme.colorScheme.error),
+  );
 }
