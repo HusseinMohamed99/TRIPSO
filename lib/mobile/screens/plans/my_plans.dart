@@ -148,7 +148,30 @@ class _MyPlansScreenState extends State<MyPlansScreen> {
                     ),
                   ),
                   SizedBox(height: 24.h),
-                  if (trips.isEmpty)
+                  if (cubit.plansError != null)
+                    Expanded(
+                      child: Center(
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            const Text('Could not load your trips.'),
+                            Text(
+                              cubit.plansError!,
+                              textAlign: TextAlign.center,
+                            ),
+                            TextButton(
+                              onPressed: cubit.retryPlanLoading,
+                              child: const Text('Retry'),
+                            ),
+                          ],
+                        ),
+                      ),
+                    )
+                  else if (cubit.plansLoading && trips.isEmpty)
+                    const Expanded(
+                      child: Center(child: CircularProgressIndicator()),
+                    )
+                  else if (trips.isEmpty)
                     Expanded(child: _EmptyTripsView(cubit: cubit))
                   else
                     Expanded(

@@ -35,7 +35,6 @@ class SplashScreenBody extends StatefulWidget {
 class _SplashScreenBodyState extends State<SplashScreenBody>
     with SingleTickerProviderStateMixin {
   late final AnimationController _reveal;
-  Timer? _userTimer;
   Timer? _navigationTimer;
 
   @override
@@ -45,9 +44,6 @@ class _SplashScreenBodyState extends State<SplashScreenBody>
       vsync: this,
       duration: const Duration(milliseconds: 1100),
     )..forward();
-    _userTimer = Timer(const Duration(seconds: 3), () {
-      uId = CacheHelper.getData(key: 'uId');
-    });
     // Same 2s delay the old splash package used, then go to the
     // home cities screen when signed in or after completing the intro.
     _navigationTimer = Timer(const Duration(seconds: 2), () {
@@ -63,7 +59,6 @@ class _SplashScreenBodyState extends State<SplashScreenBody>
 
   @override
   void dispose() {
-    _userTimer?.cancel();
     _navigationTimer?.cancel();
     _reveal.dispose();
     super.dispose();

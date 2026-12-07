@@ -135,3 +135,10 @@ class LoadAllPlanDaysErrorState extends TripsoStates {
 }
 
 class SetTripStartDateSuccessState extends TripsoStates {}
+
+class GetWishListSuccessState extends TripsoStates {}
+
+class GetWishListErrorState extends TripsoStates {
+  final String error;
+  GetWishListErrorState(this.error);
+}

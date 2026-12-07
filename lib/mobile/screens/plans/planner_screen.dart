@@ -266,7 +266,26 @@ class _PlannerScreenState extends State<PlannerScreen> {
             ),
             centerTitle: true,
           ),
-          body: tripDays.isEmpty
+          body: cubit.plansError != null
+              ? Center(
+                  child: Padding(
+                    padding: EdgeInsets.all(20.r),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        const Text('Could not load your trip.'),
+                        Text(cubit.plansError!, textAlign: TextAlign.center),
+                        TextButton(
+                          onPressed: cubit.retryPlanLoading,
+                          child: const Text('Retry'),
+                        ),
+                      ],
+                    ),
+                  ),
+                )
+              : cubit.plansLoading && tripDays.isEmpty
+              ? const Center(child: CircularProgressIndicator())
+              : tripDays.isEmpty
               ? _EmptyTripView(cityName: city?.name)
               : SingleChildScrollView(
                   padding: const EdgeInsets.all(20).r,
