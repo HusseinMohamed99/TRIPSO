@@ -36,6 +36,7 @@ import 'package:tripso/shared/cubit/tripsoCubit/tripso_cubit.dart';
 import 'package:tripso/shared/cubit/tripsoCubit/tripso_state.dart';
 import 'package:tripso/shared/network/cache_helper.dart';
 import 'package:tripso/shared/services/remote_config_service.dart';
+import 'package:tripso/shared/services/auth_identity.dart';
 import 'package:tripso/shared/services/sentry_service.dart';
 import 'package:tripso/shared/provider/weather_provider.dart';
 import 'package:tripso/shared/styles/theme.dart';
@@ -53,7 +54,7 @@ void main() async {
 
   await loadThemeMode();
 
-  uId = CacheHelper.getData(key: 'uId');
+  await reconcileAuthIdentity();
 
   if (kDebugMode) {
     print(uId);
@@ -210,9 +211,9 @@ class MaintenanceScreen extends StatelessWidget {
                           textAlign: TextAlign.center,
                           style: Theme.of(context).textTheme.bodyMedium
                               ?.copyWith(
-                                color: Theme.of(context)
-                                    .colorScheme
-                                    .onSurfaceVariant,
+                                color: Theme.of(
+                                  context,
+                                ).colorScheme.onSurfaceVariant,
                               ),
                         ),
                       ],
