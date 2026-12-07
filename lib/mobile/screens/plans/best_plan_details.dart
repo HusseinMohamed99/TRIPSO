@@ -24,7 +24,33 @@ class BestPlanDetailsScreen extends StatelessWidget {
     return BlocConsumer<TripsoCubit, TripsoStates>(
       listener: (context, state) {},
       builder: (context, state) {
-        var best = TripsoCubit.get(context).best;
+        final cubit = TripsoCubit.get(context);
+        final best = cubit.best;
+        final error = state is GetPlaceDataErrorState ? state.error : null;
+        if (error != null ||
+            state is GetPlaceDataLoadingState ||
+            best == null ||
+            best.pId != pId.trim()) {
+          return Scaffold(
+            appBar: AppBar(title: const Text('Place details')),
+            body: Center(
+              child: error == null
+                  ? AdaptiveIndicator(os: getOs())
+                  : Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        const Text('Could not load this place.'),
+                        Text(error),
+                        TextButton(
+                          onPressed: () =>
+                              cubit.getDataPlaceForBestPlan(cId, pId),
+                          child: const Text('Retry'),
+                        ),
+                      ],
+                    ),
+            ),
+          );
+        }
         final theme = Theme.of(context);
         return SafeArea(
           child: Scaffold(
@@ -38,7 +64,7 @@ class BestPlanDetailsScreen extends StatelessWidget {
                 icon: const Icon(Icons.arrow_back),
               ),
               title: Text(
-                best!.name,
+                best.name,
                 style: GoogleFonts.dmSerifDisplay(fontSize: 22.sp),
               ),
             ),
@@ -110,7 +136,11 @@ class BestPlanDetailsScreen extends StatelessWidget {
                       style: GoogleFonts.outfit(fontSize: 16.sp),
                     ),
                     children: [
-                      for (var i = 0; i < 7; i++)
+                      if (best.timeOfDay.isEmpty)
+                        const ListTile(
+                          title: Text('Opening hours unavailable.'),
+                        ),
+                      for (var i = 0; i < best.timeOfDay.length && i < 7; i++)
                         ListTile(
                           title: Row(
                             children: [
