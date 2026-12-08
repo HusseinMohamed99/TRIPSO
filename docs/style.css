@@ -41,3 +41,12 @@
 .honesty-grid h3{font-family:var(--serif);font-size:26px;margin-bottom:8px;color:var(--blue)}
 .honesty-grid p{font-size:14px;line-height:2.1;margin:0}
 @media(max-width:640px){.gallery{padding-inline:28px;scroll-padding-inline:28px}.honesty-grid{grid-template-columns:1fr}}
+
+/* responsive: no page-level horizontal scroll at any width */
+.hero{grid-template-columns:minmax(0,1.35fr) minmax(0,.8fr)}.app-banner{grid-template-columns:minmax(0,1fr) minmax(0,1.2fr)}.features,.specs,.honesty-grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.hero>*,.app-banner>*,.features>*,.specs>*,.honesty-grid>*,.masthead>*,.catalogue>*{min-width:0}
+.masthead{flex-wrap:wrap;gap:12px}
+.catalogue{flex-wrap:wrap}
+h1,h2,h3,p,dd,dt,figcaption{overflow-wrap:break-word}
+.gallery{max-width:100%}
+@media(max-width:640px){.hero,.app-banner,.features,.specs,.honesty-grid{grid-template-columns:minmax(0,1fr)}.catalogue{gap:18px}}
