@@ -38,16 +38,20 @@ class FilterChipRow extends StatelessWidget {
                 fontSize: 13.sp,
                 fontWeight: FontWeight.w600,
                 color: selected
-                    ? TripColors.warmWhite
+                    ? TripColors.white
                     : Theme.of(context).colorScheme.onSurface,
               ),
-              selectedColor: TripColors.sunset,
+              selectedColor: Theme.of(context).colorScheme.primary,
               backgroundColor: Theme.of(context).cardColor,
               side: BorderSide(
                 color: selected
-                    ? TripColors.sunset
+                    ? Theme.of(context).colorScheme.primary
                     : Theme.of(context).dividerColor,
+                width: 1,
               ),
+              elevation: 0,
+              pressElevation: 0,
+              surfaceTintColor: Colors.transparent,
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(999.r),
               ),
@@ -98,8 +102,7 @@ class PriceFilterChips extends StatelessWidget {
     return FilterChipRow(
       labels: kPriceFilterOptions.map((option) => option.label).toList(),
       selectedIndex: selectedIndex < 0 ? 0 : selectedIndex,
-      onSelected: (index) =>
-          onSelected(kPriceFilterOptions[index].maxPrice),
+      onSelected: (index) => onSelected(kPriceFilterOptions[index].maxPrice),
     );
   }
 }
