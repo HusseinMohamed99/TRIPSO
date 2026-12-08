@@ -7,6 +7,7 @@
 /// ([DayStop]) the user visits that day. Times are plain "HH:MM" strings
 /// (e.g. "09:00") because that is what the UI collects; they are only
 /// used for ordering, never for date arithmetic.
+library;
 import 'trip_budget.dart';
 
 /// One stop on a day's timeline: a place to visit at a given time.

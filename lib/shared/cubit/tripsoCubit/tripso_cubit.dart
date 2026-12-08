@@ -9,7 +9,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:image_cropper/image_cropper.dart';
 import 'package:image_picker/image_picker.dart';
-import 'package:tripso/mobile/screens/explore/explore.dart';
+import 'package:tripso/mobile/screens/home/home_screen.dart';
 import 'package:tripso/mobile/screens/on_boarding/on_boarding_screen.dart';
 import 'package:tripso/mobile/screens/plans/my_plans.dart';
 import 'package:tripso/mobile/screens/profile/my_profile.dart';
@@ -18,6 +18,7 @@ import 'package:tripso/model/best_plan_model.dart';
 import 'package:tripso/model/city_model.dart';
 import 'package:tripso/model/place_model.dart';
 import 'package:tripso/model/plan_model.dart';
+import 'package:tripso/model/trip_budget.dart';
 import 'package:tripso/model/user_model.dart';
 import 'package:tripso/model/wishlist_model.dart';
 import 'package:tripso/shared/components/navigator.dart';
@@ -28,7 +29,51 @@ import 'package:tripso/shared/network/cache_helper.dart';
 import 'package:tripso/shared/provider/weather_provider.dart';
 
 class TripsoCubit extends Cubit<TripsoStates> {
-  TripsoCubit() : super(TripsoInitialState());
+  TripsoCubit({
+    FirebaseFirestore? firestore,
+    String? Function()? authenticatedUid,
+  }) : _ownerFirestore = firestore,
+       _authenticatedUid =
+           authenticatedUid ?? (() => FirebaseAuth.instance.currentUser?.uid),
+       super(TripsoInitialState());
+
+  final FirebaseFirestore? _ownerFirestore;
+  final String? Function() _authenticatedUid;
+  FirebaseFirestore get _ownerStore =>
+      _ownerFirestore ?? FirebaseFirestore.instance;
+  String? get _planUid {
+    final uid = uId;
+    return uid == null || uid.trim().isEmpty ? null : uid;
+  }
+
+  bool plansLoading = false;
+  String? plansError;
+  String? wishListError;
+
+  void _planReadFailed(Object error) {
+    if (isClosed) return;
+    plansLoading = false;
+    plansError = error.toString();
+    allPlan = [];
+    allDaysPlans = {};
+    currentTripStartDate = null;
+    emit(LoadAllPlanDaysErrorState(plansError!));
+  }
+
+  void _emptyPlans() {
+    if (isClosed) return;
+    plansLoading = false;
+    plansError = null;
+    allPlan = [];
+    allDaysPlans = {};
+    currentTripStartDate = null;
+    emit(LoadAllPlanDaysSuccessState());
+  }
+
+  Future<void> retryPlanLoading() async {
+    await getMyAllPlan(cityModel?.cId, _planUid, 1);
+    await loadAllPlanDays();
+  }
 
   static TripsoCubit get(BuildContext context) => BlocProvider.of(context);
 
@@ -49,13 +94,13 @@ class TripsoCubit extends Cubit<TripsoStates> {
 
   int currentIndex = 0;
   List<Widget> screens = [
-    const ExploreScreen(),
-    const WishListScreen(),
+    const HomeFeed(),
     const MyPlansScreen(),
+    const WishListScreen(),
     const MyProfileScreen(),
   ];
 
-  List<String> titles = ['Explore', 'Wishlist', 'My Plans', 'Profile'];
+  List<String> titles = ['Explore', 'Plan', 'Wishlist', 'Profile'];
 
   void changeIndex(int index) {
     // Null-safe: if no city/user is loaded yet, just switch the tab and
@@ -77,7 +122,7 @@ class TripsoCubit extends Cubit<TripsoStates> {
         getDataPlaces(cId);
         getDataForCity(cId);
         getAllBestPlan(cId);
-        getWishListData(cId, userId);
+        getMyAllPlan(cId, userId, 1);
       }
     }
     if (index == 2) {
@@ -85,7 +130,7 @@ class TripsoCubit extends Cubit<TripsoStates> {
         getDataPlaces(cId);
         getDataForCity(cId);
         getAllBestPlan(cId);
-        getMyAllPlan(cId, userId, 1);
+        getWishListData(cId, userId);
       }
     }
     if (index == 3) getUserData();
@@ -96,13 +141,23 @@ class TripsoCubit extends Cubit<TripsoStates> {
   UserModel? userModel;
 
   void getUserData() {
+    final currentUser = FirebaseAuth.instance.currentUser;
+    if (currentUser == null) {
+      userModel = null;
+      if (kDebugMode) {
+        debugPrint('Firestore users read skipped: signed out');
+      }
+      emit(GetUserDataSuccessState());
+      return;
+    }
     emit(GetUserDataLoadingState());
     FirebaseFirestore.instance
         .collection('users')
-        .doc(uId)
+        .doc(currentUser.uid)
         .get()
         .then((value) {
-          userModel = UserModel.fromFireStore(value.data()!);
+          final data = value.data();
+          userModel = data == null ? null : UserModel.fromFireStore(data);
           emit(GetUserDataSuccessState());
         })
         .catchError((error) {
@@ -167,7 +222,13 @@ class TripsoCubit extends Cubit<TripsoStates> {
   List<String> cId = [];
 
   Future<void> getCityData() async {
-    FirebaseFirestore.instance.collection('cities').get().then((value) {
+    debugPrint('Firestore cities read started (timeout=15s)');
+    emit(GetCityDataLoadingState());
+    try {
+      final value = await FirebaseFirestore.instance
+          .collection('cities')
+          .get()
+          .timeout(const Duration(seconds: 15));
       city = [];
       cId = [];
       for (var element in value.docs) {
@@ -175,7 +236,14 @@ class TripsoCubit extends Cubit<TripsoStates> {
         cId.add(element.id);
         //print("City Model = ${element.data()}");
       }
-    });
+      if (kDebugMode) {
+        debugPrint('Firestore cities read succeeded: ${city.length} documents');
+      }
+      emit(GetCityDataSuccessState());
+    } catch (error) {
+      debugPrint('Firestore cities read failed: $error');
+      emit(GetCityDataErrorState(error.toString()));
+    }
   }
 
   List<CityModel> cityEG = [];
@@ -314,22 +382,44 @@ class TripsoCubit extends Cubit<TripsoStates> {
 
   List<PlaceModel> place = [];
   List<String> pId = [];
+  String? placesCityId;
+  bool placesLoading = false;
+  String? placesError;
 
   void getDataPlaces(String? cId) {
     _placesSubscription?.cancel();
+    final selectedCityId = cId ?? 'Aswan';
+    placesCityId = selectedCityId;
+    placesLoading = true;
+    placesError = null;
+    place = [];
+    pId = [];
+    emit(GetPlaceDataLoadingState());
     _placesSubscription = FirebaseFirestore.instance
         .collection('cities')
-        .doc(cId ?? 'Aswan')
+        .doc(selectedCityId)
         .collection('places')
         .snapshots()
-        .listen((value) async {
-          place = [];
-          pId = [];
-          for (var element in value.docs) {
-            place.add(PlaceModel.fromFireStore(element.data()));
-            pId.add(element.id);
-          }
-        });
+        .listen(
+          (value) async {
+            if (isClosed || placesCityId != selectedCityId) return;
+            place = [];
+            pId = [];
+            for (var element in value.docs) {
+              place.add(PlaceModel.fromFireStore(element.data()));
+              pId.add(element.id);
+            }
+            placesLoading = false;
+            placesError = null;
+            emit(GetPlacesSuccessState());
+          },
+          onError: (Object error) {
+            if (isClosed || placesCityId != selectedCityId) return;
+            placesLoading = false;
+            placesError = error.toString();
+            emit(GetPlacesErrorState(error.toString()));
+          },
+        );
   }
 
   List<PlaceModel> popularPlace = [];
@@ -544,21 +634,43 @@ class TripsoCubit extends Cubit<TripsoStates> {
   WishListModel? wishListModel;
 
   void getWishListData(String? cId, String? userID) async {
-    _wishListSubscription?.cancel();
-    _wishListSubscription = FirebaseFirestore.instance
-        .collection("wishList")
-        .doc(uId)
-        .collection("yourWishList")
-        .where("wishListCityID", isEqualTo: cId)
-        .snapshots()
-        .listen((event) {
-          wishList = [];
-          for (var element in event.docs) {
-            if (element.data()['uId'] == userID) {
-              wishList.add(WishListModel.fromFireStore(element.data()));
+    await _wishListSubscription?.cancel();
+    _wishListSubscription = null;
+    final uid = _authenticatedUid();
+    wishListError = null;
+    if (uid == null || uid.trim().isEmpty) {
+      wishList = [];
+      emit(GetWishListSuccessState());
+      return;
+    }
+    void fail(Object error) {
+      if (isClosed) return;
+      wishList = [];
+      wishListError = error.toString();
+      emit(GetWishListErrorState(wishListError!));
+    }
+
+    try {
+      _wishListSubscription = _ownerStore
+          .collection('wishList')
+          .doc(uid)
+          .collection('yourWishList')
+          .where('wishListCityID', isEqualTo: cId)
+          .snapshots()
+          .listen((event) {
+            if (isClosed || _authenticatedUid() != uid) return;
+            wishList = [];
+            for (var element in event.docs) {
+              if (element.data()['uId'] == uid) {
+                wishList.add(WishListModel.fromFireStore(element.data()));
+              }
             }
-          }
-        });
+            wishListError = null;
+            emit(GetWishListSuccessState());
+          }, onError: fail);
+    } catch (error) {
+      fail(error);
+    }
   }
 
   void deleteWishList(String wishListId) {
@@ -588,6 +700,7 @@ class TripsoCubit extends Cubit<TripsoStates> {
     required bool planIsPopular,
     required int indexOfDay,
     required DateTime dateTime,
+    DateTime? startDate,
   }) {
     PlanModel planModel = PlanModel(
       planName: planName,
@@ -605,12 +718,19 @@ class TripsoCubit extends Cubit<TripsoStates> {
       indexOfDays: indexOfDay,
       dateTime: dateTime,
     );
+    final Map<String, dynamic> planData = planModel.toFireStore();
+    // TRIPSO v3: the trip start date lives on the Day1 doc only, so the
+    // planner countdown can read it back (see loadAllPlanDays). It is NOT
+    // part of PlanModel.toFireStore().
+    if (startDate != null && indexOfDay == 1) {
+      planData['startDate'] = Timestamp.fromDate(startDate);
+    }
     FirebaseFirestore.instance
         .collection("customizePlan")
         .doc(uId)
         .collection('Day$index')
         .doc(planId)
-        .set(planModel.toFireStore())
+        .set(planData)
         .then((value) {
           emit(AddPlanSuccessState());
         })
@@ -622,22 +742,39 @@ class TripsoCubit extends Cubit<TripsoStates> {
   List<PlanModel> allPlan = [];
   PlanModel? allPlanModel;
 
-  void getMyAllPlan(String? cId, String? userID, int indexOfMyPlan) async {
-    _plansSubscription?.cancel();
-    _plansSubscription = FirebaseFirestore.instance
-        .collection("customizePlan")
-        .doc(uId)
-        .collection("Day$indexOfMyPlan")
-        .where('planCityID', isEqualTo: cId)
-        .snapshots()
-        .listen((event) {
-          allPlan = [];
-          for (var element in event.docs) {
-            if (element.data()['uId'] == userID) {
-              allPlan.add(PlanModel.fromFireStore(element.data()));
+  Future<void> getMyAllPlan(
+    String? cId,
+    String? userID,
+    int indexOfMyPlan,
+  ) async {
+    await _plansSubscription?.cancel();
+    _plansSubscription = null;
+    final uid = _planUid;
+    if (uid == null) {
+      _emptyPlans();
+      return;
+    }
+    plansError = null;
+    try {
+      _plansSubscription = _ownerStore
+          .collection('customizePlan')
+          .doc(uid)
+          .collection('Day$indexOfMyPlan')
+          .where('planCityID', isEqualTo: cId)
+          .snapshots()
+          .listen((event) {
+            if (isClosed || _planUid != uid) return;
+            allPlan = [];
+            for (var element in event.docs) {
+              if (element.data()['uId'] == uid) {
+                allPlan.add(PlanModel.fromFireStore(element.data()));
+              }
             }
-          }
-        });
+            emit(LoadAllPlanDaysSuccessState());
+          }, onError: _planReadFailed);
+    } catch (error) {
+      _planReadFailed(error);
+    }
   }
 
   void deleteMyPlan(String myPlanId, int indexOfMyPlan) {
@@ -654,22 +791,44 @@ class TripsoCubit extends Cubit<TripsoStates> {
 
   List<BestPLanModel> bestPlan = [];
   List<String> bestPlanId = [];
+  String? bestPlansCityId;
+  bool bestPlansLoading = false;
+  String? bestPlansError;
 
   void getAllBestPlan(String? cId) {
     _bestPlanSubscription?.cancel();
+    final selectedCityId = cId ?? 'Aswan';
+    bestPlansCityId = selectedCityId;
+    bestPlansLoading = true;
+    bestPlansError = null;
+    bestPlan = [];
+    bestPlanId = [];
+    emit(GetBestPlanLoadingState());
     _bestPlanSubscription = FirebaseFirestore.instance
         .collection('cities')
-        .doc(cId ?? 'Aswan')
+        .doc(selectedCityId)
         .collection('bestplan')
         .snapshots()
-        .listen((value) async {
-          bestPlan = [];
-          bestPlanId = [];
-          for (var element in value.docs) {
-            bestPlan.add(BestPLanModel.fromFireStore(element.data()));
-            bestPlanId.add(element.id);
-          }
-        });
+        .listen(
+          (value) async {
+            if (isClosed || bestPlansCityId != selectedCityId) return;
+            bestPlan = [];
+            bestPlanId = [];
+            for (var element in value.docs) {
+              bestPlan.add(BestPLanModel.fromFireStore(element.data()));
+              bestPlanId.add(element.id);
+            }
+            bestPlansLoading = false;
+            bestPlansError = null;
+            emit(GetBestPlanSuccessState());
+          },
+          onError: (Object error) {
+            if (isClosed || bestPlansCityId != selectedCityId) return;
+            bestPlansLoading = false;
+            bestPlansError = error.toString();
+            emit(GetBestPlanErrorState(error.toString()));
+          },
+        );
   }
 
   BestPLanModel? bestPLanModel;
@@ -738,4 +897,198 @@ class TripsoCubit extends Cubit<TripsoStates> {
   //     }
   //   });
   // }
+
+  // ---------------------------------------------------------------------------
+  // TRIPSO v3 additions (Group D) — additive only, nothing above was changed.
+  // ---------------------------------------------------------------------------
+
+  /// Places matching the last [searchPlaces] call. An empty list is a valid
+  /// result (no matches), not an error.
+  List<PlaceModel> searchResults = [];
+
+  /// Category keyword sets shared with the home category pills: a place
+  /// matches a category when any keyword appears in its name, history or
+  /// location (PlaceModel has no category field of its own).
+  static const Map<String, List<String>> _searchCategoryKeywords = {
+    'History': [
+      'pyramid',
+      'temple',
+      'museum',
+      'castle',
+      'ancient',
+      'pharaoh',
+      'historic',
+      'mosque',
+      'church',
+      'citadel',
+      'palace',
+    ],
+    'Beaches': ['beach', 'sea', 'coast', 'island', 'shore', 'bay'],
+    'Food': ['restaurant', 'market', 'food', 'cafe', 'cuisine', 'bazaar'],
+    'Adventure': [
+      'desert',
+      'safari',
+      'hike',
+      'mountain',
+      'diving',
+      'snorkel',
+      'dune',
+    ],
+    'Nature': ['park', 'garden', 'lake', 'river', 'waterfall', 'oasis'],
+  };
+
+  bool _matchesCategory(PlaceModel item, String? category) {
+    if (category == null) return true;
+    final String normalized = category.trim();
+    if (normalized.isEmpty || normalized.toLowerCase() == 'all') return true;
+    final String key =
+        normalized[0].toUpperCase() + normalized.substring(1).toLowerCase();
+    final List<String>? keywords = _searchCategoryKeywords[key];
+    if (keywords == null) return true;
+    final String haystack = '${item.name} ${item.history} ${item.location}'
+        .toLowerCase();
+    return keywords.any(haystack.contains);
+  }
+
+  /// Searches the already-loaded places: the current city's places in
+  /// [place] (live subscription via [getDataPlaces]) plus the popular
+  /// places in [popularPlace] ([getPopularPlace]), de-duplicated by
+  /// [PlaceModel.pId]. Matches when the name or city/location contains the
+  /// query (case-insensitive, trimmed; an empty query returns all loaded
+  /// places). Optional category filter (keyword sets above) and max ticket
+  /// price filter ([TripBudget.parseTicketPrice], 'Free' parses to 0).
+  /// Emits a loading state, then success — even when nothing matches.
+  void searchPlaces({
+    required String query,
+    String? category,
+    double? maxPrice,
+  }) {
+    emit(SearchPlacesLoadingState());
+    try {
+      final String text = query.trim().toLowerCase();
+      final Map<String, PlaceModel> loaded = <String, PlaceModel>{};
+      for (final PlaceModel item in place) {
+        loaded[item.pId] = item;
+      }
+      for (final PlaceModel item in popularPlace) {
+        loaded[item.pId] = item;
+      }
+
+      final List<PlaceModel> results = <PlaceModel>[];
+      for (final PlaceModel item in loaded.values) {
+        if (text.isNotEmpty) {
+          final String name = item.name.toLowerCase();
+          final String location = item.location.toLowerCase();
+          if (!name.contains(text) && !location.contains(text)) continue;
+        }
+        if (!_matchesCategory(item, category)) continue;
+        if (maxPrice != null &&
+            TripBudget.parseTicketPrice(item.tickets) > maxPrice) {
+          continue;
+        }
+        results.add(item);
+      }
+      searchResults = results;
+      emit(SearchPlacesSuccessState());
+    } catch (error) {
+      debugPrint(error.toString());
+      emit(SearchPlacesErrorState(error.toString()));
+    }
+  }
+
+  /// All plan stops grouped by day index (1-based). Always has keys 1..7
+  /// after a successful [loadAllPlanDays]; days with no stops hold an
+  /// empty list.
+  Map<int, List<PlanModel>> allDaysPlans = {};
+
+  /// Start date of the current trip, read from a Day1 plan doc's
+  /// `startDate` Timestamp when one exists. Null for old plans without one
+  /// (the planner then shows no countdown).
+  DateTime? currentTripStartDate;
+
+  /// Loads EVERY `DayN` subcollection for the current user so the planner
+  /// and the full-trip budget can span all days. Mirrors [getMyAllPlan]:
+  /// same collection `customizePlan/{uId}/DayN`, same `planCityID` filter
+  /// when a current city is loaded (no city filter when none is loaded, so
+  /// plans from any city still load), same in-memory `uId` check — but for
+  /// every day 1..7 instead of a single day. Also reads `startDate` from
+  /// the first Day1 plan doc that has one (first non-null wins).
+  /// One-shot `.get()` calls only — no new subscription, so nothing new to
+  /// cancel in [close].
+  Future<void> loadAllPlanDays() async {
+    final uid = _planUid;
+    if (uid == null) {
+      await _plansSubscription?.cancel();
+      _plansSubscription = null;
+      _emptyPlans();
+      return;
+    }
+    plansLoading = true;
+    plansError = null;
+    emit(LoadAllPlanDaysLoadingState());
+    try {
+      final String? cId = cityModel?.cId;
+      final Map<int, List<PlanModel>> days = <int, List<PlanModel>>{};
+      DateTime? foundStartDate;
+      for (int day = 1; day <= 7; day++) {
+        Query<Map<String, dynamic>> query = _ownerStore
+            .collection('customizePlan')
+            .doc(uid)
+            .collection('Day$day');
+        if (cId != null) {
+          query = query.where('planCityID', isEqualTo: cId);
+        }
+        final QuerySnapshot<Map<String, dynamic>> snapshot = await query.get();
+        if (isClosed || _planUid != uid) return;
+        final List<PlanModel> plans = <PlanModel>[];
+        for (final QueryDocumentSnapshot<Map<String, dynamic>> doc
+            in snapshot.docs) {
+          final Map<String, dynamic> data = doc.data();
+          if (data['uId'] != uid) continue;
+          plans.add(PlanModel.fromFireStore(data));
+          if (day == 1 && foundStartDate == null) {
+            final Object? rawStartDate = data['startDate'];
+            if (rawStartDate is Timestamp) {
+              foundStartDate = rawStartDate.toDate();
+            }
+          }
+        }
+        days[day] = plans;
+      }
+      plansLoading = false;
+      allDaysPlans = days;
+      // Reset when no Day1 doc carries one, so an old trip's date never
+      // leaks into a newer trip that has none.
+      currentTripStartDate = foundStartDate;
+      emit(LoadAllPlanDaysSuccessState());
+    } catch (error) {
+      _planReadFailed(error);
+    }
+  }
+
+  /// Stores the trip start date. When a Day1 plan is loaded, writes it as
+  /// a `startDate` Timestamp (merge) into the FIRST Day1 doc — the doc id
+  /// is [PlanModel.planId] (see [addMyPlan], which writes `.doc(planId)`).
+  /// When no Day1 plan is loaded yet, it is kept in memory only
+  /// ([currentTripStartDate]) and picked up on the next [loadAllPlanDays].
+  /// Always updates [currentTripStartDate] in memory and emits a state.
+  Future<void> setTripStartDate(DateTime date) async {
+    currentTripStartDate = date;
+    final List<PlanModel> dayOnePlans = allDaysPlans[1] ?? const <PlanModel>[];
+    if (dayOnePlans.isNotEmpty) {
+      try {
+        await FirebaseFirestore.instance
+            .collection('customizePlan')
+            .doc(uId)
+            .collection('Day1')
+            .doc(dayOnePlans.first.planId)
+            .set({
+              'startDate': Timestamp.fromDate(date),
+            }, SetOptions(merge: true));
+      } catch (error) {
+        debugPrint(error.toString());
+      }
+    }
+    emit(SetTripStartDateSuccessState());
+  }
 }

@@ -111,3 +111,34 @@ class AddPlanErrorState extends TripsoStates {
 }
 
 class DeleteMyPlanSuccessState extends TripsoStates {}
+
+// --- TRIPSO v3 additions (Group D) — additive only. ---
+
+class SearchPlacesLoadingState extends TripsoStates {}
+
+class SearchPlacesSuccessState extends TripsoStates {}
+
+class SearchPlacesErrorState extends TripsoStates {
+  final String error;
+
+  SearchPlacesErrorState(this.error);
+}
+
+class LoadAllPlanDaysLoadingState extends TripsoStates {}
+
+class LoadAllPlanDaysSuccessState extends TripsoStates {}
+
+class LoadAllPlanDaysErrorState extends TripsoStates {
+  final String error;
+
+  LoadAllPlanDaysErrorState(this.error);
+}
+
+class SetTripStartDateSuccessState extends TripsoStates {}
+
+class GetWishListSuccessState extends TripsoStates {}
+
+class GetWishListErrorState extends TripsoStates {
+  final String error;
+  GetWishListErrorState(this.error);
+}

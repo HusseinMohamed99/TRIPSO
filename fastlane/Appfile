@@ -1,0 +1,6 @@
+# TODO: update when the package id changes from com.example.tripso.
+app_identifier("com.example.tripso")
+# TODO: your Apple ID (the one signed into your Apple Developer account).
+apple_id("hussein.mohamed.software@gmail.com")
+# TODO: your Apple Developer team ID (Xcode → Settings → Accounts → Team ID).
+team_id("")

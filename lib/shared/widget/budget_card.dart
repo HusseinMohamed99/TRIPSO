@@ -2,22 +2,16 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:tripso/model/trip_budget.dart';
-import 'package:tripso/shared/styles/theme.dart';
+import 'package:tripso/shared/styles/colors.dart';
 
-/// Budget summary card for a custom plan (Sunset Explorer revamp, Group C).
-///
-/// Shows the total ticket cost, one row per day, and how many stops the
-/// total covers. The most expensive day gets a gold star. When the plan
-/// has no stops yet it shows a friendly empty state instead of rows.
+/// The same all-days ticket summary, presented as an expense ledger.
 class BudgetCard extends StatelessWidget {
-  const BudgetCard({super.key, required this.summary, this.currencySymbol = '\$'});
-
-  /// Summarised ticket costs, e.g. from
-  /// `TripBudgetSummary.summarize(ticketsByDay)`.
+  const BudgetCard({
+    super.key,
+    required this.summary,
+    this.currencySymbol = '\$',
+  });
   final TripBudgetSummary summary;
-
-  /// Symbol shown before every amount. No currency conversion is done —
-  /// this is display only.
   final String currencySymbol;
 
   String _money(double value) {
@@ -27,113 +21,108 @@ class BudgetCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Card(
-      elevation: 4,
-      color: ThemeApp.secondaryColor,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(24).r,
+    final theme = Theme.of(context);
+    return Container(
+      margin: EdgeInsets.symmetric(vertical: 8.h),
+      padding: EdgeInsets.all(16.r),
+      decoration: BoxDecoration(
+        color: theme.cardColor,
+        border: Border.all(color: theme.dividerColor),
+        borderRadius: BorderRadius.circular(6.r),
       ),
-      margin: const EdgeInsets.symmetric(horizontal: 12, vertical: 8).r,
-      child: Padding(
-        padding: const EdgeInsets.all(16).r,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                Container(
-                  padding: const EdgeInsets.all(8).r,
-                  decoration: BoxDecoration(
-                    color: ThemeApp.primaryColor,
-                    borderRadius: BorderRadius.circular(12).r,
-                  ),
-                  child: Icon(
-                    Icons.account_balance_wallet_outlined,
-                    color: ThemeApp.secondaryColor,
-                    size: 22.sp,
-                  ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            'Trip budget',
+            style: GoogleFonts.dmSerifDisplay(
+              fontSize: 22.sp,
+              color: theme.colorScheme.onSurface,
+            ),
+          ),
+          SizedBox(height: 12.h),
+          Divider(height: 1, color: theme.dividerColor),
+          if (summary.perDay.isEmpty)
+            Padding(
+              padding: EdgeInsets.symmetric(vertical: 12.h),
+              child: Text(
+                'No stops in this plan yet — add a place to see its ticket cost here.',
+                style: GoogleFonts.outfit(
+                  fontSize: 14.sp,
+                  color: theme.colorScheme.onSurfaceVariant,
                 ),
-                SizedBox(width: 10.w),
-                Expanded(
-                  child: Text(
-                    'Trip budget',
-                    style: GoogleFonts.roboto(
-                      fontSize: 17.sp,
-                      fontWeight: FontWeight.bold,
-                      color: ThemeApp.blackPrimary,
+              ),
+            )
+          else
+            ...summary.perDay.entries.map(
+              (entry) => Column(
+                children: [
+                  Padding(
+                    padding: EdgeInsets.symmetric(vertical: 12.h),
+                    child: Row(
+                      children: [
+                        Expanded(
+                          child: Text(
+                            'Day ${entry.key}',
+                            style: GoogleFonts.outfit(fontSize: 14.sp),
+                          ),
+                        ),
+                        if (entry.key == summary.mostExpensiveDay) ...[
+                          Icon(
+                            Icons.star,
+                            size: 14.sp,
+                            color: theme.brightness == Brightness.dark
+                                ? TripColors.darkBrass
+                                : TripColors.brass,
+                          ),
+                          SizedBox(width: 8.w),
+                        ],
+                        Expanded(
+                          child: Text(
+                            _money(entry.value),
+                            textAlign: TextAlign.end,
+                            style: GoogleFonts.ibmPlexMono(
+                              fontSize: 14.sp,
+                              color: theme.colorScheme.onSurface,
+                            ),
+                          ),
+                        ),
+                      ],
                     ),
                   ),
+                  Divider(height: 1, color: theme.dividerColor),
+                ],
+              ),
+            ),
+          Padding(
+            padding: EdgeInsets.symmetric(vertical: 14.h),
+            child: Wrap(
+              alignment: WrapAlignment.spaceBetween,
+              spacing: 16.w,
+              runSpacing: 8.h,
+              children: [
+                Text(
+                  'Total',
+                  style: GoogleFonts.dmSerifDisplay(fontSize: 22.sp),
                 ),
                 Text(
                   _money(summary.total),
-                  style: GoogleFonts.roboto(
-                    fontSize: 20.sp,
-                    fontWeight: FontWeight.bold,
-                    color: ThemeApp.primaryColor,
+                  style: GoogleFonts.dmSerifDisplay(
+                    fontSize: 28.sp,
+                    color: theme.colorScheme.onSurface,
                   ),
                 ),
               ],
             ),
-            SizedBox(height: 12.h),
-            Divider(height: 1.h, color: ThemeApp.blackPrimary.withOpacity(0.15)),
-            SizedBox(height: 8.h),
-            if (summary.perDay.isEmpty)
-              Text(
-                'No stops in this plan yet — add a place to see its ticket cost here.',
-                style: GoogleFonts.roboto(
-                  fontSize: 13.sp,
-                  color: ThemeApp.blackPrimary.withOpacity(0.6),
-                ),
-              )
-            else
-              ...summary.perDay.entries.map((entry) {
-                final bool isMostExpensive =
-                    entry.key == summary.mostExpensiveDay;
-                return Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 4).r,
-                  child: Row(
-                    children: [
-                      Text(
-                        'Day ${entry.key}',
-                        style: GoogleFonts.roboto(
-                          fontSize: 14.sp,
-                          fontWeight: FontWeight.w500,
-                          color: ThemeApp.blackPrimary,
-                        ),
-                      ),
-                      if (isMostExpensive) ...[
-                        SizedBox(width: 6.w),
-                        Icon(
-                          Icons.star,
-                          size: 14.sp,
-                          color: ThemeApp.blueColor,
-                        ),
-                      ],
-                      const Spacer(),
-                      Text(
-                        _money(entry.value),
-                        style: GoogleFonts.roboto(
-                          fontSize: 14.sp,
-                          fontWeight: FontWeight.w600,
-                          color: ThemeApp.blackPrimary,
-                        ),
-                      ),
-                    ],
-                  ),
-                );
-              }),
-            SizedBox(height: 8.h),
-            Text(
-              summary.itemCount == 1
-                  ? '1 stop'
-                  : '${summary.itemCount} stops',
-              style: GoogleFonts.roboto(
-                fontSize: 12.sp,
-                color: ThemeApp.blackPrimary.withOpacity(0.6),
-              ),
+          ),
+          Text(
+            summary.itemCount == 1 ? '1 stop' : '${summary.itemCount} stops',
+            style: GoogleFonts.outfit(
+              fontSize: 12.sp,
+              color: theme.colorScheme.onSurfaceVariant,
             ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }

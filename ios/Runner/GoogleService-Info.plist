@@ -3,21 +3,21 @@
 <plist version="1.0">
 <dict>
 	<key>CLIENT_ID</key>
-	<string>685122047268-t6sk2b9d71dq9aijvqh2ahsmndn0etuf.apps.googleusercontent.com</string>
+	<string>536479207520-atp51lgm4hpnfcp2b4ce1gd28rpq5gfp.apps.googleusercontent.com</string>
 	<key>REVERSED_CLIENT_ID</key>
-	<string>com.googleusercontent.apps.685122047268-t6sk2b9d71dq9aijvqh2ahsmndn0etuf</string>
+	<string>com.googleusercontent.apps.536479207520-atp51lgm4hpnfcp2b4ce1gd28rpq5gfp</string>
 	<key>API_KEY</key>
-	<string>AIzaSyCjpNH8u1kJti8E-YpUeEN3XOdogLarRlQ</string>
+	<string>AIzaSyBy099suu_7NhRApL9iD5BVjseZHVxJyJo</string>
 	<key>GCM_SENDER_ID</key>
-	<string>685122047268</string>
+	<string>536479207520</string>
 	<key>PLIST_VERSION</key>
 	<string>1</string>
 	<key>BUNDLE_ID</key>
 	<string>com.example.tripso</string>
 	<key>PROJECT_ID</key>
-	<string>tripso-1fb71</string>
+	<string>tripso-ac883</string>
 	<key>STORAGE_BUCKET</key>
-	<string>tripso-1fb71.appspot.com</string>
+	<string>tripso-ac883.appspot.com</string>
 	<key>IS_ADS_ENABLED</key>
 	<false></false>
 	<key>IS_ANALYTICS_ENABLED</key>
@@ -29,6 +29,6 @@
 	<key>IS_SIGNIN_ENABLED</key>
 	<true></true>
 	<key>GOOGLE_APP_ID</key>
-	<string>1:685122047268:ios:ec46abf9ae2836deb777b1</string>
+	<string>1:536479207520:ios:52150d462528a67df0b305</string>
 </dict>
 </plist>

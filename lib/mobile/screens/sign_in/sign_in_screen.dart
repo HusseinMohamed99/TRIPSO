@@ -1,25 +1,22 @@
 import 'package:flutter/material.dart';
+import 'package:tripso/shared/widget/atlas_widgets.dart';
+import 'package:google_fonts/google_fonts.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:tripso/mobile/screens/home/home_screen.dart';
 import 'package:tripso/mobile/screens/password/forget_password_screen.dart';
 import 'package:tripso/mobile/screens/sign_up/sign_up_screen.dart';
 import 'package:tripso/shared/adaptive/dialog.dart';
-import 'package:tripso/shared/animation/fade_animation.dart';
 import 'package:tripso/shared/components/app_bar.dart';
 import 'package:tripso/shared/components/buttons.dart';
 import 'package:tripso/shared/components/navigator.dart';
 import 'package:tripso/shared/components/show_toast.dart';
 import 'package:tripso/shared/components/sized_box.dart';
-import 'package:tripso/shared/components/text_form_field.dart';
 import 'package:tripso/shared/constants/constants.dart';
-import 'package:tripso/shared/cubit/SignInCubit/sign_in_state.dart';
+import 'package:tripso/shared/cubit/signInCubit/sign_in_state.dart';
 import 'package:tripso/shared/cubit/signInCubit/sign_in_cubit.dart';
 import 'package:tripso/shared/cubit/tripsoCubit/tripso_cubit.dart';
-import 'package:tripso/shared/extensions/color_extension.dart';
 import 'package:tripso/shared/network/cache_helper.dart';
-import 'package:tripso/shared/styles/asset_path.dart';
-import 'package:tripso/shared/styles/theme.dart';
 
 class SignInScreen extends StatelessWidget {
   static const String routeName = 'sign_in_screen';
@@ -77,133 +74,206 @@ class SignInScreen extends StatelessWidget {
           }
         },
         builder: (context, state) {
-          return Container(
-            decoration: const BoxDecoration(
-              image: DecorationImage(
-                image: AssetImage(AssetPath.signINImage),
-                fit: BoxFit.fill,
-              ),
-            ),
-            child: FadeAnimation(
-              1.5,
-              child: Scaffold(
-                backgroundColor: Colors.transparent,
-                appBar: secondaryAppBar(),
-                body: Center(
-                  child: Form(
-                    key: formKey,
-                    child: SingleChildScrollView(
-                      child: Column(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          SingleChildScrollView(
-                            child: Column(
-                              children: [
-                                Padding(
-                                  padding: const EdgeInsets.symmetric(
-                                    horizontal: 20,
-                                  ).r,
-                                  child: Column(
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.start,
-                                    children: [
-                                      Text(
-                                        'Email Address',
-                                        style: TextStyle(
-                                          color: ThemeApp.secondaryColor,
-                                          fontSize: 14.sp,
-                                          fontWeight: FontWeight.w600,
-                                        ),
-                                      ),
-                                      Space(width: 0.w, height: 8.h),
-                                      DefaultTextFormField(
-                                        color: ThemeApp.secondaryColor
-                                            .withOpacityPercent(30),
-                                        context: context,
-                                        controller: emailController,
-                                        keyboardType:
-                                            TextInputType.emailAddress,
-                                        validate: (String? value) {
-                                          if (value!.trim().isEmpty) {
-                                            return 'Email Address is Required';
-                                          }
-                                          return null;
-                                        },
-                                        hint: 'Email Address',
-                                        prefix: Icons.alternate_email,
-                                      ),
-                                      Space(width: 0.w, height: 26.h),
-                                      Text(
-                                        'Password',
-                                        style: TextStyle(
-                                          color: ThemeApp.secondaryColor,
-                                          fontSize: 14.sp,
-                                          fontWeight: FontWeight.w600,
-                                        ),
-                                      ),
-                                      Space(width: 0.w, height: 8.h),
-                                      DefaultTextFormField(
-                                        color: ThemeApp.secondaryColor
-                                            .withOpacityPercent(30),
-                                        context: context,
-                                        controller: passwordController,
-                                        obscuringCharacter: '*',
-                                        keyboardType:
-                                            TextInputType.visiblePassword,
-                                        validate: (String? value) {
-                                          if (value!.trim().isEmpty) {
-                                            return 'Password is Required';
-                                          }
-                                          return null;
-                                        },
-                                        prefix: Icons.lock_outline_sharp,
-                                        suffix: SignInCubit.get(context).suffix,
-                                        isPassword: SignInCubit.get(
-                                          context,
-                                        ).isPassword,
-                                        suffixPressed: () {
-                                          SignInCubit.get(
-                                            context,
-                                          ).showPassword();
-                                        },
-                                        hint: 'Enter Password',
-                                      ),
-                                    ],
-                                  ),
+          return Scaffold(
+            backgroundColor: Theme.of(context).scaffoldBackgroundColor,
+            appBar: secondaryAppBar(),
+            body: Center(
+              child: Form(
+                key: formKey,
+                child: SingleChildScrollView(
+                  child: Container(
+                    margin: EdgeInsets.all(20.r),
+                    padding: EdgeInsets.symmetric(vertical: 24.h),
+                    decoration: BoxDecoration(
+                      color: Theme.of(context).cardColor,
+                      border: Border.all(color: Theme.of(context).dividerColor),
+                      borderRadius: BorderRadius.circular(6.r),
+                    ),
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Padding(
+                          padding: EdgeInsets.symmetric(horizontal: 20.w),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              const CompassMark(size: 64),
+                              SizedBox(height: 16.h),
+                              Text(
+                                'Sign in',
+                                style: GoogleFonts.dmSerifDisplay(
+                                  fontSize: 34.sp,
+                                  color: Theme.of(
+                                    context,
+                                  ).colorScheme.onSurface,
                                 ),
-                                Padding(
-                                  padding: const EdgeInsets.symmetric(
-                                    horizontal: 20,
-                                  ).r,
-                                  child: Row(
-                                    mainAxisAlignment: MainAxisAlignment.end,
-                                    children: [
-                                      TextButton(
-                                        onPressed: () {
-                                          navigateTo(
+                              ),
+                              SizedBox(height: 16.h),
+                              const RouteDivider(),
+                              SizedBox(height: 24.h),
+                            ],
+                          ),
+                        ),
+                        SingleChildScrollView(
+                          child: Column(
+                            children: [
+                              Padding(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 20,
+                                ).r,
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(
+                                      'Email Address',
+                                      style: GoogleFonts.outfit(
+                                        color: Theme.of(
+                                          context,
+                                        ).colorScheme.onSurface,
+                                        fontSize: 14.sp,
+                                        fontWeight: FontWeight.w600,
+                                      ),
+                                    ),
+                                    Space(width: 0.w, height: 8.h),
+                                    TextFormField(
+                                      textAlignVertical:
+                                          TextAlignVertical.center,
+                                      maxLines: 1,
+                                      minLines: 1,
+                                      autofocus: false,
+                                      style: GoogleFonts.outfit(
+                                        fontSize: 16.sp,
+                                        color: Theme.of(
+                                          context,
+                                        ).colorScheme.onSurface,
+                                      ),
+                                      controller: emailController,
+                                      keyboardType: TextInputType.emailAddress,
+                                      validator: (String? value) {
+                                        if (value!.trim().isEmpty) {
+                                          return 'Email Address is Required';
+                                        }
+                                        return null;
+                                      },
+                                      obscureText: false,
+                                      obscuringCharacter: '*',
+                                      enabled: true,
+                                      decoration: _journalDecoration(
+                                        context,
+                                        hint: 'Email Address',
+                                        prefix: Icon(
+                                          Icons.alternate_email,
+                                          size: 22.sp,
+                                          color: Theme.of(
                                             context,
-                                            routeName: ForgotPassword.routeName,
-                                          );
-                                        },
-                                        child: Text(
-                                          'Forgot Password ?',
-                                          style: TextStyle(
-                                            color: ThemeApp.primaryColor,
-                                            fontSize: 15.sp,
+                                          ).colorScheme.onSurfaceVariant,
+                                        ),
+                                      ),
+                                    ),
+                                    Space(width: 0.w, height: 26.h),
+                                    Text(
+                                      'Password',
+                                      style: GoogleFonts.outfit(
+                                        color: Theme.of(
+                                          context,
+                                        ).colorScheme.onSurface,
+                                        fontSize: 14.sp,
+                                        fontWeight: FontWeight.w600,
+                                      ),
+                                    ),
+                                    Space(width: 0.w, height: 8.h),
+                                    TextFormField(
+                                      textAlignVertical:
+                                          TextAlignVertical.center,
+                                      maxLines: 1,
+                                      minLines: 1,
+                                      autofocus: false,
+                                      style: GoogleFonts.outfit(
+                                        fontSize: 16.sp,
+                                        color: Theme.of(
+                                          context,
+                                        ).colorScheme.onSurface,
+                                      ),
+                                      controller: passwordController,
+                                      keyboardType:
+                                          TextInputType.visiblePassword,
+                                      validator: (String? value) {
+                                        if (value!.trim().isEmpty) {
+                                          return 'Password is Required';
+                                        }
+                                        return null;
+                                      },
+                                      obscureText: SignInCubit.get(
+                                        context,
+                                      ).isPassword,
+                                      obscuringCharacter: '*',
+                                      enabled: true,
+                                      decoration: _journalDecoration(
+                                        context,
+                                        hint: 'Enter Password',
+                                        prefix: Icon(
+                                          Icons.lock_outline_sharp,
+                                          size: 22.sp,
+                                          color: Theme.of(
+                                            context,
+                                          ).colorScheme.onSurfaceVariant,
+                                        ),
+                                        suffix: IconButton(
+                                          onPressed: () {
+                                            SignInCubit.get(
+                                              context,
+                                            ).showPassword();
+                                          },
+                                          icon: Icon(
+                                            SignInCubit.get(context).suffix,
+                                            size: 22.sp,
+                                            color: Theme.of(
+                                              context,
+                                            ).colorScheme.onSurfaceVariant,
                                           ),
                                         ),
                                       ),
-                                    ],
-                                  ),
+                                    ),
+                                  ],
                                 ),
-                              ],
-                            ),
+                              ),
+                              Padding(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 20,
+                                ).r,
+                                child: Wrap(
+                                  alignment: WrapAlignment.end,
+                                  children: [
+                                    TextButton(
+                                      onPressed: () {
+                                        navigateTo(
+                                          context,
+                                          routeName: ForgotPassword.routeName,
+                                        );
+                                      },
+                                      child: Text(
+                                        'Forgot Password ?',
+                                        style: GoogleFonts.outfit(
+                                          color: Theme.of(
+                                            context,
+                                          ).colorScheme.primary,
+                                          fontSize: 15.sp,
+                                        ),
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ],
                           ),
-                          Space(width: 0.w, height: 20.h),
-                          Column(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              Center(
+                        ),
+                        Space(width: 0.w, height: 20.h),
+                        Column(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            Center(
+                              child: Padding(
+                                padding: EdgeInsets.symmetric(horizontal: 20.w),
                                 child: defaultMaterialButton(
                                   function: () {
                                     if (formKey.currentState!.validate()) {
@@ -214,46 +284,52 @@ class SignInScreen extends StatelessWidget {
                                     }
                                   },
                                   text: 'Sign in',
-                                  color: ThemeApp.primaryColor,
+                                  color: Theme.of(context).colorScheme.primary,
                                 ),
                               ),
-                              Space(width: 0.w, height: 10.h),
-                              Padding(
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 20.0,
-                                ).r,
-                                child: Row(
-                                  mainAxisAlignment: MainAxisAlignment.start,
-                                  children: [
-                                    Text(
-                                      'Don\'t have an account?',
-                                      style: TextStyle(
-                                        color: ThemeApp.secondaryColor,
+                            ),
+                            Space(width: 0.w, height: 10.h),
+                            Padding(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 20.0,
+                              ).r,
+                              child: Wrap(
+                                alignment: WrapAlignment.start,
+                                crossAxisAlignment: WrapCrossAlignment.center,
+                                spacing: 4.w,
+                                children: [
+                                  Text(
+                                    'Don\'t have an account?',
+                                    style: GoogleFonts.outfit(
+                                      color: Theme.of(
+                                        context,
+                                      ).colorScheme.onSurface,
+                                      fontSize: 15.sp,
+                                    ),
+                                  ),
+                                  TextButton(
+                                    onPressed: () {
+                                      navigateTo(
+                                        context,
+                                        routeName: SignUpScreen.routeName,
+                                      );
+                                    },
+                                    child: Text(
+                                      'SignUp Now!',
+                                      style: GoogleFonts.outfit(
+                                        color: Theme.of(
+                                          context,
+                                        ).colorScheme.primary,
                                         fontSize: 15.sp,
                                       ),
                                     ),
-                                    TextButton(
-                                      onPressed: () {
-                                        navigateTo(
-                                          context,
-                                          routeName: SignUpScreen.routeName,
-                                        );
-                                      },
-                                      child: Text(
-                                        'SignUp Now!',
-                                        style: TextStyle(
-                                          color: ThemeApp.primaryColor,
-                                          fontSize: 15.sp,
-                                        ),
-                                      ),
-                                    ),
-                                  ],
-                                ),
+                                  ),
+                                ],
                               ),
-                            ],
-                          ),
-                        ],
-                      ),
+                            ),
+                          ],
+                        ),
+                      ],
                     ),
                   ),
                 ),
@@ -264,4 +340,43 @@ class SignInScreen extends StatelessWidget {
       ),
     );
   }
+}
+
+InputDecoration _journalDecoration(
+  BuildContext context, {
+  String? hint,
+  String? label,
+  Widget? prefix,
+  Widget? suffix,
+}) {
+  final theme = Theme.of(context);
+  OutlineInputBorder border(Color color) => OutlineInputBorder(
+    borderRadius: BorderRadius.circular(6.r),
+    borderSide: BorderSide(color: color, width: 1),
+  );
+  return InputDecoration(
+    filled: true,
+    fillColor: theme.cardColor,
+    contentPadding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 16.h),
+    hintText: hint,
+    labelText: label,
+    prefixIcon: prefix,
+    suffixIcon: suffix,
+    hintStyle: GoogleFonts.outfit(
+      fontSize: 14.sp,
+      color: theme.colorScheme.onSurfaceVariant,
+    ),
+    labelStyle: GoogleFonts.outfit(
+      fontSize: 14.sp,
+      color: theme.colorScheme.onSurfaceVariant,
+    ),
+    errorStyle: GoogleFonts.outfit(
+      fontSize: 12.sp,
+      color: theme.colorScheme.error,
+    ),
+    enabledBorder: border(theme.dividerColor),
+    focusedBorder: border(theme.colorScheme.primary),
+    errorBorder: border(theme.colorScheme.error),
+    focusedErrorBorder: border(theme.colorScheme.error),
+  );
 }

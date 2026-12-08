@@ -18,15 +18,38 @@ class WeatherModel {
   });
 
   factory WeatherModel.fromJson(dynamic data) {
-    var jsonData = data['forecast']['forecastday'][0]['day'];
+    if (data is! Map || data['current'] is! Map || data['forecast'] is! Map) {
+      throw const FormatException('Missing weather data');
+    }
+    final current = data['current'] as Map;
+    final days = data['forecast']['forecastday'];
+    if (days is! List ||
+        days.isEmpty ||
+        days.first is! Map ||
+        days.first['day'] is! Map) {
+      throw const FormatException('Missing weather forecast');
+    }
+    final day = days.first['day'] as Map;
+    final condition = current['condition'];
+    final updated = current['last_updated'];
+    final date = updated is String ? DateTime.tryParse(updated) : null;
+    if (date == null ||
+        current['temp_c'] is! num ||
+        day['maxtemp_c'] is! num ||
+        day['mintemp_c'] is! num ||
+        condition is! Map ||
+        condition['text'] is! String ||
+        condition['icon'] is! String) {
+      throw const FormatException('Invalid weather forecast');
+    }
 
     return WeatherModel(
-      date: DateTime.parse(data['current']['last_updated']),
-      temp: data['current']['temp_c'],
-      maxTemp: jsonData['maxtemp_c'],
-      minTemp: jsonData['mintemp_c'],
-      weatherStateName: data['current']['condition']['text'],
-      image: data['current']['condition']['icon'],
+      date: date,
+      temp: (current['temp_c'] as num).toDouble(),
+      maxTemp: (day['maxtemp_c'] as num).toDouble(),
+      minTemp: (day['mintemp_c'] as num).toDouble(),
+      weatherStateName: condition['text'],
+      image: condition['icon'],
     );
   }
 

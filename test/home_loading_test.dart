@@ -1,0 +1,290 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:google_nav_bar/google_nav_bar.dart';
+import 'package:intl/intl.dart';
+import 'package:provider/provider.dart';
+import 'package:tripso/layout/layout.dart';
+import 'package:tripso/mobile/screens/city/city_details_screen.dart';
+import 'package:tripso/mobile/screens/home/home_screen.dart';
+import 'package:tripso/mobile/screens/search/search_screen.dart';
+import 'package:tripso/model/arg_model.dart';
+import 'package:tripso/model/best_plan_model.dart';
+import 'package:tripso/model/city_model.dart';
+import 'package:tripso/model/place_model.dart';
+import 'package:tripso/model/weather_model.dart';
+import 'package:tripso/shared/adaptive/indicator.dart';
+import 'package:tripso/shared/cubit/tripsoCubit/tripso_cubit.dart';
+import 'package:tripso/shared/cubit/tripsoCubit/tripso_state.dart';
+import 'package:tripso/shared/provider/weather_provider.dart';
+import 'package:tripso/shared/styles/theme.dart';
+import 'package:tripso/shared/widget/app_search_bar.dart';
+import 'package:tripso/shared/widget/atlas_widgets.dart';
+import 'package:tripso/shared/widget/destination_card.dart';
+
+import 'support/widget_fonts.dart';
+
+final _city = CityModel(
+  name: 'Luxor',
+  cId: 'luxor',
+  image: '',
+  history: '',
+  country: 'Egypt',
+  isPopular: true,
+);
+final _place = PlaceModel(
+  name: 'Karnak Temple',
+  pId: 'Karnak Temple',
+  image: '',
+  history: 'Temple',
+  location: '',
+  timeOfDay: [],
+  tickets: '600 EGP',
+  address: '',
+  rate: '4.8',
+  isPopular: true,
+);
+
+class _CityCubit extends TripsoCubit {
+  int retries = 0;
+  final tabs = <int>[];
+
+  void finishLoadingCities() {
+    city = [_city];
+    emit(GetCityDataSuccessState());
+  }
+
+  void loading() => emit(GetCityDataLoadingState());
+  void fail() => emit(GetCityDataErrorState('offline'));
+
+  @override
+  Future<void> getCityData() async {
+    retries++;
+    loading();
+  }
+
+  @override
+  void changeIndex(int index) {
+    tabs.add(index);
+    currentIndex = index;
+    emit(ChangeBottomNavBarState());
+  }
+
+  @override
+  void getUserData() {}
+  @override
+  void getDataPlaces(String? cId) {
+    placesCityId = cId;
+  }
+
+  @override
+  Future<void> getPopularPlace(String? cId) async {}
+  @override
+  void getDataForCity(String? cId) {
+    cityModel = _city;
+  }
+
+  @override
+  void getAllBestPlan(String? cId) {
+    bestPlansCityId = cId;
+  }
+}
+
+void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+  setUpWidgetFonts();
+
+  Future<(_CityCubit, WeatherProvider)> showHome(
+    WidgetTester tester, {
+    bool shell = false,
+    bool loaded = true,
+    bool dark = false,
+  }) async {
+    tester.view.physicalSize = const Size(402, 874);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    final cubit = _CityCubit();
+    if (loaded) cubit.finishLoadingCities();
+    final weather = WeatherProvider()..beginLoading('Luxor');
+    addTearDown(cubit.close);
+    addTearDown(weather.dispose);
+    await tester.pumpWidget(
+      ScreenUtilInit(
+        designSize: const Size(360, 690),
+        builder: (_, child) => ChangeNotifierProvider.value(
+          value: weather,
+          child: BlocProvider<TripsoCubit>.value(
+            value: cubit,
+            child: MaterialApp(
+              theme: dark ? ThemeApp.darkTheme : ThemeApp.lightTheme,
+              home: shell ? const HomeLayout() : const CitiesScreen(),
+              routes: {
+                CityDetailsScreen.routeName: (_) => const CityDetailsScreen(),
+                SearchScreen.routeName: (_) =>
+                    const Scaffold(body: Text('Search destination')),
+              },
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pump(const Duration(milliseconds: 300));
+    return (cubit, weather);
+  }
+
+  for (final shell in [false, true]) {
+    testWidgets(
+      '${shell ? 'shell tab zero' : 'CitiesScreen route'} renders the same Home with weather unavailable',
+      (tester) async {
+        final (cubit, weather) = await showHome(tester, shell: shell);
+        expect(weather.weatherData, isNull);
+        expect(weather.isLoading, isTrue);
+        expect(find.byType(HomeFeed), findsOneWidget);
+        expect(find.byType(HomeLayout), findsOneWidget);
+        expect(find.text('Surprise me'), findsOneWidget);
+        final grid = find.byKey(const ValueKey('destination-grid'));
+        await tester.scrollUntilVisible(
+          find.text('1 destination waiting for you'),
+          300,
+          scrollable: find.byType(Scrollable).first,
+        );
+        await tester.drag(find.byType(CustomScrollView), const Offset(0, -250));
+        await tester.pump();
+        expect(
+          find.descendant(of: grid, matching: find.byType(DestinationCard)),
+          findsOneWidget,
+        );
+        expect(find.text('1 destination waiting for you'), findsOneWidget);
+        expect(cubit.city.single.name, 'Luxor');
+        expect(tester.takeException(), isNull);
+      },
+    );
+  }
+
+  testWidgets('loading, error, empty and Retry remain independent of weather', (
+    tester,
+  ) async {
+    final (cubit, weather) = await showHome(tester, loaded: false);
+    expect(find.text('No destinations available yet.'), findsOneWidget);
+    cubit.loading();
+    await tester.pump();
+    await tester.pump();
+    expect(find.byType(AdaptiveIndicator), findsOneWidget);
+    cubit.fail();
+    await tester.pump();
+    expect(find.textContaining('Unable to load destinations.'), findsOneWidget);
+    await tester.tap(find.text('Retry'));
+    await tester.pump();
+    await tester.pump();
+    expect(cubit.retries, 1);
+    expect(find.byType(AdaptiveIndicator), findsOneWidget);
+    cubit.finishLoadingCities();
+    await tester.pump();
+    expect(find.byType(HomeFeed), findsOneWidget);
+    expect(find.byType(DestinationCard), findsWidgets);
+    expect(weather.weatherData, isNull);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('each nav pill has its own label and calls the cubit', (
+    tester,
+  ) async {
+    final (cubit, _) = await showHome(tester);
+    cubit.screens[1] = const Center(child: Text('Plan content'));
+    cubit.screens[2] = const Center(child: Text('Wishlist content'));
+    cubit.screens[3] = const Center(child: Text('Profile content'));
+    final nav = tester.widget<GNav>(find.byType(GNav));
+    expect(nav.tabs.map((tab) => tab.text), [
+      'Explore',
+      'Plan',
+      'Wishlist',
+      'Profile',
+    ]);
+    for (var index = 1; index < 4; index++) {
+      await tester.tap(find.byType(GButton).at(index));
+      await tester.pumpAndSettle();
+      expect(cubit.currentIndex, index);
+      expect(tester.widget<GNav>(find.byType(GNav)).selectedIndex, index);
+      expect(find.text('${cubit.titles[index]} content'), findsOneWidget);
+    }
+    await tester.tap(find.byType(GButton).first);
+    await tester.pumpAndSettle();
+    expect(cubit.tabs, [1, 2, 3, 0]);
+    expect(find.byType(HomeFeed), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('Surprise me opens dedicated details for a real cubit city', (
+    tester,
+  ) async {
+    final (_, weather) = await showHome(tester);
+    await tester.tap(find.text('Surprise me'));
+    await tester.pumpAndSettle();
+    expect(find.byType(CityDetailsScreen), findsOneWidget);
+    expect(find.byType(HomeFeed), findsNothing);
+    final context = tester.element(find.byType(CityDetailsScreen));
+    final args = ModalRoute.of(context)!.settings.arguments! as ScreenArgs;
+    expect(args.cityModel.cId, _city.cId);
+    expect(weather.cityName, 'Luxor');
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('search still opens SearchScreen route', (tester) async {
+    await showHome(tester);
+    await tester.tap(
+      find.descendant(
+        of: find.byType(AppSearchBar),
+        matching: find.text('Where do you want to go?'),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Search destination'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  for (final dark in [false, true]) {
+    testWidgets(
+      'real weather, photo carousel and ticket budget render in ${dark ? 'dark' : 'light'}',
+      (tester) async {
+        final (cubit, weather) = await showHome(tester, dark: dark);
+        cubit.cityModel = _city;
+        cubit.place = [_place];
+        cubit.popularPlace = [_place, _place];
+        cubit.bestPlan = [
+          BestPLanModel(
+            city: 'Luxor',
+            country: 'Egypt',
+            name: 'Luxor in 1 Day',
+            pId: 'plan',
+            days: ['Karnak Temple'],
+          ),
+        ];
+        weather.cityName = 'Luxor';
+        weather.weatherData = WeatherModel(
+          date: DateTime.now(),
+          temp: 21,
+          minTemp: 10,
+          maxTemp: 22,
+          weatherStateName: 'Sunny',
+          image: '',
+        );
+        await tester.pump();
+        expect(
+          find.text(DateFormat('EEEE, d MMMM').format(DateTime.now())),
+          findsOneWidget,
+        );
+        expect(find.text('Luxor, 21° and sunny'), findsOneWidget);
+        final list = find.byType(ListView);
+        expect(list, findsOneWidget);
+        expect(tester.widget<ListView>(list).scrollDirection, Axis.horizontal);
+        await tester.ensureVisible(find.byType(TicketCard));
+        await tester.pump();
+        expect(find.text('Estimated tickets EGP 600'), findsOneWidget);
+        expect(find.text('Luxor / Egypt'), findsOneWidget);
+        expect(tester.takeException(), isNull);
+      },
+    );
+  }
+}

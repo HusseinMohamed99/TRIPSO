@@ -7,7 +7,6 @@ import 'package:tripso/shared/components/date_time.dart';
 import 'package:tripso/shared/components/navigator.dart';
 import 'package:tripso/shared/components/sized_box.dart';
 import 'package:tripso/shared/styles/asset_path.dart';
-import 'package:tripso/shared/styles/theme.dart';
 
 class SelectDateScreen extends StatefulWidget {
   const SelectDateScreen({super.key});
@@ -38,6 +37,11 @@ class SelectDateScreenState extends State<SelectDateScreen> {
         Padding(
           padding: const EdgeInsets.all(8.0).r,
           child: ListTile(
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(6.r),
+              side: BorderSide(color: Theme.of(context).dividerColor),
+            ),
+            tileColor: Theme.of(context).cardColor,
             title: Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
@@ -49,7 +53,13 @@ class SelectDateScreenState extends State<SelectDateScreen> {
               Navigator.pushNamed(
                 context,
                 PickPlans.routeName,
-                arguments: NumOf(numOfDays: _numberOfDays(), index: index),
+                arguments: NumOf(
+                  numOfDays: _numberOfDays(),
+                  index: index,
+                  // v3: the trip start date picked above travels with the
+                  // day selection so the plan doc can store it (countdown).
+                  startDate: _firstDate,
+                ),
               );
               if (kDebugMode) {
                 print(index);
@@ -76,18 +86,18 @@ class SelectDateScreenState extends State<SelectDateScreen> {
             icon: Icon(
               Icons.arrow_back,
               size: 28.sp,
-              color: ThemeApp.blackPrimary,
+              color: Theme.of(context).colorScheme.onSurface,
             ),
           ),
           elevation: 0,
           centerTitle: true,
-          backgroundColor: ThemeApp.secondaryColor,
+          backgroundColor: Theme.of(context).cardColor,
           title: Text(
             'Customize',
-            style: GoogleFonts.roboto(
-              fontSize: 20.sp,
+            style: GoogleFonts.dmSerifDisplay(
+              fontSize: 22.sp,
               fontWeight: FontWeight.bold,
-              color: ThemeApp.blackPrimary,
+              color: Theme.of(context).colorScheme.onSurface,
             ),
           ),
         ),
@@ -101,19 +111,19 @@ class SelectDateScreenState extends State<SelectDateScreen> {
                   children: [
                     Text(
                       'Starts on',
-                      style: GoogleFonts.roboto(
+                      style: GoogleFonts.outfit(
                         fontSize: 12.sp,
                         fontWeight: FontWeight.bold,
-                        color: Colors.grey,
+                        color: Theme.of(context).colorScheme.onSurfaceVariant,
                       ),
                     ),
                     Space(height: 0, width: 120.w),
                     Text(
                       'Ends on',
-                      style: GoogleFonts.roboto(
+                      style: GoogleFonts.outfit(
                         fontSize: 12.sp,
                         fontWeight: FontWeight.bold,
-                        color: Colors.grey,
+                        color: Theme.of(context).colorScheme.onSurfaceVariant,
                       ),
                     ),
                   ],
@@ -126,8 +136,11 @@ class SelectDateScreenState extends State<SelectDateScreen> {
                       margin: const EdgeInsets.all(10).r,
                       padding: const EdgeInsets.all(10).r,
                       decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(10).r,
-                        border: Border.all(color: Colors.grey),
+                        color: Theme.of(context).cardColor,
+                        borderRadius: BorderRadius.circular(6).r,
+                        border: Border.all(
+                          color: Theme.of(context).dividerColor,
+                        ),
                       ),
                       child: InkWell(
                         onTap: () async {
@@ -140,16 +153,20 @@ class SelectDateScreenState extends State<SelectDateScreen> {
                               _firstDate == null
                                   ? 'Select date'
                                   : DateTimeUtils.formatTasksDate(_firstDate),
-                              style: GoogleFonts.roboto(
+                              style: GoogleFonts.outfit(
                                 fontSize: 12.sp,
                                 fontWeight: FontWeight.bold,
-                                color: Colors.grey,
+                                color: Theme.of(
+                                  context,
+                                ).colorScheme.onSurfaceVariant,
                               ),
                             ),
                             Icon(
                               Icons.calendar_month,
                               size: 24.sp,
-                              color: Colors.grey,
+                              color: Theme.of(
+                                context,
+                              ).colorScheme.onSurfaceVariant,
                             ),
                           ],
                         ),
@@ -161,8 +178,11 @@ class SelectDateScreenState extends State<SelectDateScreen> {
                       margin: const EdgeInsets.all(10).r,
                       padding: const EdgeInsets.all(10).r,
                       decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(10).r,
-                        border: Border.all(color: Colors.grey),
+                        color: Theme.of(context).cardColor,
+                        borderRadius: BorderRadius.circular(6).r,
+                        border: Border.all(
+                          color: Theme.of(context).dividerColor,
+                        ),
                       ),
                       child: InkWell(
                         onTap: () {
@@ -175,16 +195,20 @@ class SelectDateScreenState extends State<SelectDateScreen> {
                               _lastDate == null
                                   ? 'Select date'
                                   : DateTimeUtils.formatTasksDate(_lastDate),
-                              style: GoogleFonts.roboto(
+                              style: GoogleFonts.outfit(
                                 fontSize: 12.sp,
                                 fontWeight: FontWeight.bold,
-                                color: Colors.grey,
+                                color: Theme.of(
+                                  context,
+                                ).colorScheme.onSurfaceVariant,
                               ),
                             ),
                             Icon(
                               Icons.calendar_month,
                               size: 24.sp,
-                              color: Colors.grey,
+                              color: Theme.of(
+                                context,
+                              ).colorScheme.onSurfaceVariant,
                             ),
                           ],
                         ),
@@ -196,17 +220,17 @@ class SelectDateScreenState extends State<SelectDateScreen> {
               Space(height: 16.h, width: 0),
               Text(
                 'Number of Days: ${_numberOfDays()}',
-                style: GoogleFonts.roboto(fontSize: 20.sp),
+                style: GoogleFonts.outfit(fontSize: 20.sp),
               ),
               if (_numberOfDays() >= 8)
                 Padding(
                   padding: const EdgeInsets.only(top: 60.0).r,
                   child: Text(
                     'You Can Selected Only 7 Days',
-                    style: GoogleFonts.roboto(
+                    style: GoogleFonts.outfit(
                       fontSize: 24.sp,
                       fontWeight: FontWeight.bold,
-                      color: Colors.redAccent,
+                      color: Theme.of(context).colorScheme.error,
                     ),
                   ),
                 ),
@@ -255,5 +279,9 @@ class NumOf {
   int numOfDays;
   int index;
 
-  NumOf({required this.numOfDays, required this.index});
+  /// Trip start date picked on this screen (v3, nullable: old callers
+  /// and old plans simply have none).
+  DateTime? startDate;
+
+  NumOf({required this.numOfDays, required this.index, this.startDate});
 }

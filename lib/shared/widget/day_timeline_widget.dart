@@ -2,9 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:tripso/model/day_timeline.dart';
-import 'package:tripso/shared/styles/theme.dart';
+import 'package:tripso/shared/widget/atlas_widgets.dart';
 
-/// Vertical day timeline (Sunset Explorer revamp, Group C).
+/// A day of the journey drawn as nodes on a dashed route.
 ///
 /// Renders one day of a custom plan as a timeline: time label on the
 /// left, a dot with a connecting line, and the stop name with its planned
@@ -39,12 +39,13 @@ class DayTimelineWidget extends StatelessWidget {
     final bool ticketsWhole = ticketsTotal.truncateToDouble() == ticketsTotal;
 
     return Card(
-      elevation: 4,
-      color: ThemeApp.secondaryColor,
+      elevation: 0,
+      color: Theme.of(context).cardColor,
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(24).r,
+        borderRadius: BorderRadius.circular(6).r,
+        side: BorderSide(color: Theme.of(context).dividerColor),
       ),
-      margin: const EdgeInsets.symmetric(horizontal: 12, vertical: 8).r,
+      margin: const EdgeInsets.symmetric(horizontal: 0, vertical: 8).r,
       child: Padding(
         padding: const EdgeInsets.all(16).r,
         child: Column(
@@ -55,19 +56,21 @@ class DayTimelineWidget extends StatelessWidget {
                 Expanded(
                   child: Text(
                     'Day ${timeline.dayIndex}',
-                    style: GoogleFonts.roboto(
-                      fontSize: 17.sp,
+                    style: GoogleFonts.dmSerifDisplay(
+                      fontSize: 22.sp,
                       fontWeight: FontWeight.bold,
-                      color: ThemeApp.blackPrimary,
+                      color: Theme.of(context).colorScheme.onSurface,
                     ),
                   ),
                 ),
                 if (dateText.isNotEmpty)
                   Text(
                     dateText,
-                    style: GoogleFonts.roboto(
+                    style: GoogleFonts.ibmPlexMono(
                       fontSize: 13.sp,
-                      color: ThemeApp.blackPrimary.withOpacity(0.6),
+                      color: Theme.of(
+                        context,
+                      ).colorScheme.onSurface.withValues(alpha: 0.6),
                     ),
                   ),
               ],
@@ -76,9 +79,11 @@ class DayTimelineWidget extends StatelessWidget {
             if (sorted.stops.isEmpty)
               Text(
                 'No stops planned for this day yet.',
-                style: GoogleFonts.roboto(
+                style: GoogleFonts.outfit(
                   fontSize: 13.sp,
-                  color: ThemeApp.blackPrimary.withOpacity(0.6),
+                  color: Theme.of(
+                    context,
+                  ).colorScheme.onSurface.withValues(alpha: 0.6),
                 ),
               )
             else
@@ -90,13 +95,13 @@ class DayTimelineWidget extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       SizedBox(
-                        width: 46.w,
+                        width: 82.w,
                         child: Text(
                           stop.timeOfDay,
-                          style: GoogleFonts.roboto(
+                          style: GoogleFonts.ibmPlexMono(
                             fontSize: 12.sp,
                             fontWeight: FontWeight.w600,
-                            color: ThemeApp.primaryColor,
+                            color: Theme.of(context).colorScheme.primary,
                           ),
                         ),
                       ),
@@ -106,19 +111,22 @@ class DayTimelineWidget extends StatelessWidget {
                             width: 12.w,
                             height: 12.w,
                             decoration: BoxDecoration(
-                              color: ThemeApp.primaryColor,
+                              color: Theme.of(context).colorScheme.primary,
                               shape: BoxShape.circle,
                               border: Border.all(
-                                color: ThemeApp.secondaryColor,
-                                width: 2.w,
+                                color: Theme.of(context).cardColor,
+                                width: 1,
                               ),
                             ),
                           ),
                           if (!isLast)
                             Expanded(
-                              child: Container(
-                                width: 2.w,
-                                color: ThemeApp.primaryColor.withOpacity(0.4),
+                              child: SizedBox(
+                                width: 1,
+                                child: RotatedBox(
+                                  quarterTurns: 1,
+                                  child: RouteDivider(),
+                                ),
                               ),
                             ),
                         ],
@@ -132,18 +140,21 @@ class DayTimelineWidget extends StatelessWidget {
                             children: [
                               Text(
                                 stop.name,
-                                style: GoogleFonts.roboto(
+                                style: GoogleFonts.outfit(
                                   fontSize: 15.sp,
                                   fontWeight: FontWeight.w600,
-                                  color: ThemeApp.blackPrimary,
+                                  color: Theme.of(
+                                    context,
+                                  ).colorScheme.onSurface,
                                 ),
                               ),
                               SizedBox(height: 2.h),
                               Text(
-                                '${_formatDuration(stop.durationMinutes)}  •  Tickets ${stop.ticketPrice}',
-                                style: GoogleFonts.roboto(
+                                '${_formatDuration(stop.durationMinutes)}\nTickets ${stop.ticketPrice}',
+                                style: GoogleFonts.outfit(
                                   fontSize: 12.sp,
-                                  color: ThemeApp.blackPrimary.withOpacity(0.6),
+                                  color: Theme.of(context).colorScheme.onSurface
+                                      .withValues(alpha: 0.6),
                                 ),
                               ),
                             ],
@@ -154,25 +165,32 @@ class DayTimelineWidget extends StatelessWidget {
                   ),
                 );
               }),
-            Divider(height: 1.h, color: ThemeApp.blackPrimary.withOpacity(0.15)),
+            Divider(
+              height: 1.h,
+              color: Theme.of(
+                context,
+              ).colorScheme.onSurface.withValues(alpha: 0.15),
+            ),
             SizedBox(height: 8.h),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            Wrap(
+              alignment: WrapAlignment.spaceBetween,
+              spacing: 16.w,
+              runSpacing: 8.h,
               children: [
                 Text(
                   'Total ${_formatDuration(sorted.totalMinutes())}',
-                  style: GoogleFonts.roboto(
+                  style: GoogleFonts.outfit(
                     fontSize: 13.sp,
                     fontWeight: FontWeight.w500,
-                    color: ThemeApp.blackPrimary,
+                    color: Theme.of(context).colorScheme.onSurface,
                   ),
                 ),
                 Text(
                   'Tickets \$${ticketsTotal.toStringAsFixed(ticketsWhole ? 0 : 2)}',
-                  style: GoogleFonts.roboto(
+                  style: GoogleFonts.outfit(
                     fontSize: 13.sp,
                     fontWeight: FontWeight.bold,
-                    color: ThemeApp.primaryColor,
+                    color: Theme.of(context).colorScheme.primary,
                   ),
                 ),
               ],

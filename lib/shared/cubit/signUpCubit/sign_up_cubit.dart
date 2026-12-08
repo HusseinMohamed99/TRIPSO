@@ -3,7 +3,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:tripso/model/user_model.dart';
-import 'package:tripso/shared/cubit/SignUpCubit/sign_up_state.dart';
+import 'package:tripso/shared/cubit/signUpCubit/sign_up_state.dart';
 
 class SignUpCubit extends Cubit<SignUpStates> {
   SignUpCubit() : super(SignUpInitialState());

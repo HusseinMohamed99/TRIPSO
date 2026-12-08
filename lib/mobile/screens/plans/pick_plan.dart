@@ -21,9 +21,9 @@ import 'package:tripso/shared/components/sized_box.dart';
 import 'package:tripso/shared/constants/constants.dart';
 import 'package:tripso/shared/cubit/tripsoCubit/tripso_cubit.dart';
 import 'package:tripso/shared/cubit/tripsoCubit/tripso_state.dart';
-import 'package:tripso/shared/extensions/color_extension.dart';
-import 'package:tripso/shared/styles/theme.dart';
+import 'package:tripso/shared/styles/colors.dart';
 import 'package:tripso/shared/widget/grid_item.dart';
+import 'package:tripso/shared/widget/destination_card.dart';
 
 class PickPlans extends StatelessWidget {
   const PickPlans({super.key});
@@ -50,11 +50,11 @@ class PickPlans extends StatelessWidget {
                   top: 10.sp,
                   left: 10.sp,
                   child: Card(
-                    elevation: 2,
-                    color: Colors.black.withOpacityPercent(50),
+                    elevation: 0,
+                    color: Theme.of(context).cardColor,
                     clipBehavior: Clip.antiAliasWithSaveLayer,
-                    shape: const StadiumBorder(
-                      side: BorderSide(color: ThemeApp.secondaryColor),
+                    shape: StadiumBorder(
+                      side: BorderSide(color: Theme.of(context).dividerColor),
                     ),
                     child: IconButton(
                       onPressed: () {
@@ -65,7 +65,7 @@ class PickPlans extends StatelessWidget {
                       },
                       icon: Icon(
                         Icons.arrow_back,
-                        color: ThemeApp.secondaryColor,
+                        color: Theme.of(context).colorScheme.onSurface,
                         size: 24.sp,
                       ),
                     ),
@@ -107,17 +107,25 @@ class ListViewWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final city = cubit.cityModel;
+    if (city == null || cubit.placesLoading) {
+      return Center(child: AdaptiveIndicator(os: getOs()));
+    }
+    if (cubit.placesError != null) {
+      return Center(child: Text(cubit.placesError!));
+    }
+    // Creating a custom itinerary does not require selecting a curated plan.
+    // ScreenArgs still requires its navigation-only, empty plan context.
+    final plan =
+        cubit.bestPLanModel ??
+        fallbackBestPlanModel(city: city.name, country: city.country);
     return Stack(
       children: [
         ListView.separated(
           physics: const NeverScrollableScrollPhysics(),
           shrinkWrap: true,
           itemBuilder: (context, index) {
-            return GridPlans(
-              placeModel: cubit.place[index],
-              cubit.cityModel!,
-              cubit.bestPLanModel!,
-            );
+            return GridPlans(placeModel: cubit.place[index], city, plan);
           },
           separatorBuilder: (context, index) {
             return Space(height: 10.h, width: 0);
@@ -160,9 +168,12 @@ class GridPlans extends StatelessWidget {
         );
       },
       child: Card(
-        elevation: 5,
+        elevation: 0,
         clipBehavior: Clip.antiAlias,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(15)),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(20.r),
+          side: BorderSide(color: Theme.of(context).dividerColor),
+        ),
         child: Column(
           children: [
             Stack(
@@ -187,7 +198,7 @@ class GridPlans extends StatelessWidget {
                   padding: const EdgeInsets.all(8.0).r,
                   child: CircleAvatar(
                     radius: 20.r,
-                    backgroundColor: ThemeApp.primaryColor,
+                    backgroundColor: Theme.of(context).colorScheme.primary,
                     child: IconButton(
                       onPressed: () {
                         TripsoCubit.get(context).addMyPlan(
@@ -204,7 +215,13 @@ class GridPlans extends StatelessWidget {
                           planAddress: placeModel.address,
                           planRate: placeModel.rate,
                           planIsPopular: placeModel.isPopular,
-                          indexOfDay: numOf.numOfDays,
+                          // v3: was numOf.numOfDays (total days), which
+                          // lumped every day under one index; the day being
+                          // picked is numOf.index.
+                          indexOfDay: numOf.index,
+                          // v3: store the trip start date on Day 1 docs so
+                          // the planner can show a countdown.
+                          startDate: numOf.startDate,
                         );
                         if (kDebugMode) {
                           print(placeModel.isPopular);
@@ -219,7 +236,11 @@ class GridPlans extends StatelessWidget {
                           print('index ===== ${numOf.index}');
                         }
                       },
-                      icon: Icon(Icons.add, size: 25.sp, color: Colors.white),
+                      icon: Icon(
+                        Icons.add,
+                        size: 25.sp,
+                        color: TripColors.paperWhite,
+                      ),
                     ),
                   ),
                 ),
@@ -234,62 +255,103 @@ class GridPlans extends StatelessWidget {
                 children: [
                   Text(
                     placeModel.name,
-                    style: GoogleFonts.roboto(
+                    style: GoogleFonts.dmSerifDisplay(
                       fontWeight: FontWeight.w500,
-                      color: Colors.black,
+                      color: Theme.of(context).colorScheme.onSurface,
                       fontSize: 18.sp,
                     ),
                   ),
                   Space(height: 6.h, width: 0),
                   if (placeModel.rate == '5')
-                    Row(children: icon5Star(color: ThemeApp.primaryColor)),
+                    Row(
+                      children: icon5Star(
+                        color: Theme.of(context).colorScheme.tertiary,
+                      ),
+                    ),
                   if (placeModel.rate == '4.5')
-                    Row(children: icon4halfStar(color: ThemeApp.primaryColor)),
+                    Row(
+                      children: icon4halfStar(
+                        color: Theme.of(context).colorScheme.tertiary,
+                      ),
+                    ),
                   if (placeModel.rate == '4')
-                    Row(children: icon4Star(color: ThemeApp.primaryColor)),
+                    Row(
+                      children: icon4Star(
+                        color: Theme.of(context).colorScheme.tertiary,
+                      ),
+                    ),
                   if (placeModel.rate == '3.5')
-                    Row(children: icon3halfStar(color: ThemeApp.primaryColor)),
+                    Row(
+                      children: icon3halfStar(
+                        color: Theme.of(context).colorScheme.tertiary,
+                      ),
+                    ),
                   if (placeModel.rate == '3')
-                    Row(children: icon3Star(color: ThemeApp.primaryColor)),
+                    Row(
+                      children: icon3Star(
+                        color: Theme.of(context).colorScheme.tertiary,
+                      ),
+                    ),
                   if (placeModel.rate == '2.5')
-                    Row(children: icon2halfStar(color: ThemeApp.primaryColor)),
+                    Row(
+                      children: icon2halfStar(
+                        color: Theme.of(context).colorScheme.tertiary,
+                      ),
+                    ),
                   if (placeModel.rate == '2')
-                    Row(children: icon2Star(color: ThemeApp.primaryColor)),
+                    Row(
+                      children: icon2Star(
+                        color: Theme.of(context).colorScheme.tertiary,
+                      ),
+                    ),
                   if (placeModel.rate == '1.5')
-                    Row(children: icon1halfStar(color: ThemeApp.primaryColor)),
+                    Row(
+                      children: icon1halfStar(
+                        color: Theme.of(context).colorScheme.tertiary,
+                      ),
+                    ),
                   if (placeModel.rate == '1')
-                    Row(children: iconStar(color: ThemeApp.primaryColor)),
+                    Row(
+                      children: iconStar(
+                        color: Theme.of(context).colorScheme.primary,
+                      ),
+                    ),
                   const Space(height: 6, width: 0),
                   Text(
                     placeModel.history,
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
                     textAlign: TextAlign.left,
-                    style: GoogleFonts.roboto(
+                    style: GoogleFonts.outfit(
                       fontSize: 15.sp,
                       fontWeight: FontWeight.normal,
-                      color: Colors.black54,
+                      color: Theme.of(context).colorScheme.onSurfaceVariant,
                     ),
                   ),
-                  const MyDivider(height: 0.5, color: Colors.black),
+                  MyDivider(height: 1, color: Theme.of(context).dividerColor),
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceAround,
                     children: [
-                      Container(
-                        width: 100,
-                        height: 30,
-                        decoration: BoxDecoration(
-                          color: Colors.amber,
-                          borderRadius: BorderRadius.circular(15),
-                        ),
-                        child: Align(
-                          alignment: Alignment.center,
-                          child: Text(
-                            'Tickets : ${placeModel.tickets}',
-                            style: GoogleFonts.roboto(
-                              color: Colors.black,
-                              fontWeight: FontWeight.w600,
-                              fontSize: 14.sp,
+                      Expanded(
+                        child: Container(
+                          padding: EdgeInsets.symmetric(
+                            horizontal: 8.w,
+                            vertical: 8.h,
+                          ),
+                          decoration: BoxDecoration(
+                            color: Theme.of(context).cardColor,
+                            borderRadius: BorderRadius.circular(15),
+                          ),
+                          child: Align(
+                            alignment: Alignment.center,
+                            child: Text(
+                              'Tickets : ${placeModel.tickets}',
+                              softWrap: true,
+                              style: GoogleFonts.outfit(
+                                color: Theme.of(context).colorScheme.onSurface,
+                                fontWeight: FontWeight.w600,
+                                fontSize: 14.sp,
+                              ),
                             ),
                           ),
                         ),
@@ -304,240 +366,160 @@ class GridPlans extends StatelessWidget {
                             },
                             padding: const EdgeInsets.all(8),
                             icon: CircleAvatar(
-                              backgroundColor: Colors.grey.shade400,
-                              child: const FaIcon(
+                              backgroundColor: Theme.of(context).cardColor,
+                              child: FaIcon(
                                 FontAwesomeIcons.locationArrow,
                                 size: 24,
-                                color: Colors.black,
+                                color: Theme.of(context).colorScheme.onSurface,
                               ),
                             ),
                           ),
                           Text(
                             'Go',
                             textAlign: TextAlign.center,
-                            style: GoogleFonts.roboto(
-                              color: Colors.black,
+                            style: GoogleFonts.outfit(
+                              color: Theme.of(context).colorScheme.onSurface,
                               fontSize: 12,
                               fontWeight: FontWeight.w600,
                             ),
                           ),
                         ],
                       ),
-                      placeModel.timeOfDay[0] == 'Closed' ||
-                              placeModel.timeOfDay[1] == 'Closed' ||
-                              placeModel.timeOfDay[2] == 'Closed' ||
-                              placeModel.timeOfDay[3] == 'Closed' ||
-                              placeModel.timeOfDay[4] == 'Closed' ||
-                              placeModel.timeOfDay[5] == 'Closed' ||
-                              placeModel.timeOfDay[6] == 'Closed'
-                          ? Column(
-                              children: [
-                                IconButton(
-                                  onPressed: () {
-                                    MyDialog.showAlertDialog(
-                                      context,
-                                      SizedBox(
-                                        height: 370.h,
-                                        child: Column(
-                                          children: [
-                                            ListTile(
-                                              title: Row(
-                                                mainAxisAlignment:
-                                                    MainAxisAlignment
-                                                        .spaceAround,
-                                                children: [
-                                                  Text(
-                                                    'Saturday:',
-                                                    style: Theme.of(
-                                                      context,
-                                                    ).textTheme.titleMedium,
+                      if (placeModel.timeOfDay.isEmpty)
+                        const Flexible(
+                          child: Text(
+                            'Opening hours unavailable.',
+                            textAlign: TextAlign.center,
+                          ),
+                        )
+                      else
+                        placeModel.timeOfDay.take(7).contains('Closed')
+                            ? Column(
+                                children: [
+                                  IconButton(
+                                    onPressed: () {
+                                      MyDialog.showAlertDialog(
+                                        context,
+                                        SizedBox(
+                                          width: 280.w,
+                                          height: 370.h,
+                                          child: SingleChildScrollView(
+                                            child: Column(
+                                              children: [
+                                                for (
+                                                  var i = 0;
+                                                  i <
+                                                          placeModel
+                                                              .timeOfDay
+                                                              .length &&
+                                                      i < 7;
+                                                  i++
+                                                )
+                                                  Padding(
+                                                    padding:
+                                                        EdgeInsets.symmetric(
+                                                          vertical: 12.h,
+                                                        ),
+                                                    child: Row(
+                                                      crossAxisAlignment:
+                                                          CrossAxisAlignment
+                                                              .start,
+                                                      children: [
+                                                        Expanded(
+                                                          child: Text(
+                                                            const [
+                                                              'Saturday:',
+                                                              'Sunday:',
+                                                              'Monday:',
+                                                              'Tuesday:',
+                                                              'Wednesday:',
+                                                              'Thursday:',
+                                                              'Friday:',
+                                                            ][i],
+                                                            softWrap: true,
+                                                            style:
+                                                                Theme.of(
+                                                                      context,
+                                                                    )
+                                                                    .textTheme
+                                                                    .titleMedium,
+                                                          ),
+                                                        ),
+                                                        SizedBox(width: 8.w),
+                                                        Expanded(
+                                                          child: Text(
+                                                            placeModel
+                                                                .timeOfDay[i],
+                                                            softWrap: true,
+                                                            style:
+                                                                Theme.of(
+                                                                      context,
+                                                                    )
+                                                                    .textTheme
+                                                                    .titleMedium,
+                                                          ),
+                                                        ),
+                                                      ],
+                                                    ),
                                                   ),
-                                                  Text(
-                                                    placeModel.timeOfDay[0],
-                                                    style: Theme.of(
+                                                TextButton(
+                                                  onPressed: () {
+                                                    MyDialog.hideDialog(
                                                       context,
-                                                    ).textTheme.titleMedium,
-                                                  ),
-                                                ],
-                                              ),
+                                                    );
+                                                  },
+                                                  child: const Text('Close'),
+                                                ),
+                                              ],
                                             ),
-                                            ListTile(
-                                              title: Row(
-                                                mainAxisAlignment:
-                                                    MainAxisAlignment
-                                                        .spaceAround,
-                                                children: [
-                                                  Text(
-                                                    'Sunday:',
-                                                    style: Theme.of(
-                                                      context,
-                                                    ).textTheme.titleMedium,
-                                                  ),
-                                                  Text(
-                                                    placeModel.timeOfDay[1],
-                                                    style: Theme.of(
-                                                      context,
-                                                    ).textTheme.titleMedium,
-                                                  ),
-                                                ],
-                                              ),
-                                            ),
-                                            ListTile(
-                                              title: Row(
-                                                mainAxisAlignment:
-                                                    MainAxisAlignment
-                                                        .spaceAround,
-                                                children: [
-                                                  Text(
-                                                    'Monday:',
-                                                    style: Theme.of(
-                                                      context,
-                                                    ).textTheme.titleMedium,
-                                                  ),
-                                                  Text(
-                                                    placeModel.timeOfDay[2],
-                                                    style: Theme.of(
-                                                      context,
-                                                    ).textTheme.titleMedium,
-                                                  ),
-                                                ],
-                                              ),
-                                            ),
-                                            ListTile(
-                                              title: Row(
-                                                mainAxisAlignment:
-                                                    MainAxisAlignment
-                                                        .spaceAround,
-                                                children: [
-                                                  Text(
-                                                    'Tuesday:',
-                                                    style: Theme.of(
-                                                      context,
-                                                    ).textTheme.titleMedium,
-                                                  ),
-                                                  Text(
-                                                    placeModel.timeOfDay[3],
-                                                    style: Theme.of(
-                                                      context,
-                                                    ).textTheme.titleMedium,
-                                                  ),
-                                                ],
-                                              ),
-                                            ),
-                                            ListTile(
-                                              title: Row(
-                                                mainAxisAlignment:
-                                                    MainAxisAlignment
-                                                        .spaceAround,
-                                                children: [
-                                                  Text(
-                                                    'Wednesday:',
-                                                    style: Theme.of(
-                                                      context,
-                                                    ).textTheme.titleMedium,
-                                                  ),
-                                                  Text(
-                                                    placeModel.timeOfDay[4],
-                                                    style: Theme.of(
-                                                      context,
-                                                    ).textTheme.titleMedium,
-                                                  ),
-                                                ],
-                                              ),
-                                            ),
-                                            ListTile(
-                                              title: Row(
-                                                mainAxisAlignment:
-                                                    MainAxisAlignment
-                                                        .spaceAround,
-                                                children: [
-                                                  Text(
-                                                    'Thursday:',
-                                                    style: Theme.of(
-                                                      context,
-                                                    ).textTheme.titleMedium,
-                                                  ),
-                                                  Text(
-                                                    placeModel.timeOfDay[5],
-                                                    style: Theme.of(
-                                                      context,
-                                                    ).textTheme.titleMedium,
-                                                  ),
-                                                ],
-                                              ),
-                                            ),
-                                            ListTile(
-                                              title: Row(
-                                                mainAxisAlignment:
-                                                    MainAxisAlignment
-                                                        .spaceAround,
-                                                children: [
-                                                  Text(
-                                                    'Friday:',
-                                                    style: Theme.of(
-                                                      context,
-                                                    ).textTheme.titleMedium,
-                                                  ),
-                                                  Text(
-                                                    placeModel.timeOfDay[6],
-                                                    style: Theme.of(
-                                                      context,
-                                                    ).textTheme.titleMedium,
-                                                  ),
-                                                ],
-                                              ),
-                                            ),
-                                            TextButton(
-                                              onPressed: () {
-                                                MyDialog.hideDialog(context);
-                                              },
-                                              child: const Text('Close'),
-                                            ),
-                                          ],
+                                          ),
                                         ),
-                                      ),
-                                    );
-                                  },
-                                  padding: const EdgeInsets.all(8),
-                                  icon: const Icon(
-                                    Icons.watch_later_outlined,
-                                    size: 30,
-                                    color: Colors.red,
+                                      );
+                                    },
+                                    padding: const EdgeInsets.all(8),
+                                    icon: Icon(
+                                      Icons.watch_later_outlined,
+                                      size: 30,
+                                      color: Theme.of(
+                                        context,
+                                      ).colorScheme.error,
+                                    ),
                                   ),
-                                ),
-                                Text(
-                                  'Closed',
-                                  textAlign: TextAlign.center,
-                                  style: GoogleFonts.roboto(
-                                    color: Colors.red,
-                                    fontSize: 12,
-                                    fontWeight: FontWeight.w600,
+                                  Text(
+                                    'Closed',
+                                    textAlign: TextAlign.center,
+                                    style: GoogleFonts.outfit(
+                                      color: Theme.of(
+                                        context,
+                                      ).colorScheme.error,
+                                      fontSize: 12,
+                                      fontWeight: FontWeight.w600,
+                                    ),
                                   ),
-                                ),
-                              ],
-                            )
-                          : Column(
-                              children: [
-                                IconButton(
-                                  onPressed: () {},
-                                  padding: const EdgeInsets.all(8),
-                                  icon: const Icon(
-                                    Icons.watch_later_outlined,
-                                    size: 30,
-                                    color: Colors.green,
+                                ],
+                              )
+                            : Column(
+                                children: [
+                                  IconButton(
+                                    onPressed: () {},
+                                    padding: const EdgeInsets.all(8),
+                                    icon: Icon(
+                                      Icons.watch_later_outlined,
+                                      size: 30,
+                                      color: TripColors.success,
+                                    ),
                                   ),
-                                ),
-                                Text(
-                                  'Open',
-                                  textAlign: TextAlign.center,
-                                  style: GoogleFonts.roboto(
-                                    color: Colors.green,
-                                    fontSize: 12,
-                                    fontWeight: FontWeight.w600,
+                                  Text(
+                                    'Open',
+                                    textAlign: TextAlign.center,
+                                    style: GoogleFonts.outfit(
+                                      color: TripColors.success,
+                                      fontSize: 12,
+                                      fontWeight: FontWeight.w600,
+                                    ),
                                   ),
-                                ),
-                              ],
-                            ),
+                                ],
+                              ),
                     ],
                   ),
                 ],

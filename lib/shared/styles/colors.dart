@@ -1,36 +1,49 @@
 import 'package:flutter/material.dart';
 
-/// Sunset Explorer palette — the single source of truth for TRIPSO colours.
-///
-/// Warm travel editorial: sunset orange on sand in the light theme,
-/// deep navy night with sand text in the dark theme. Every other file
-/// should use [TripColors] (or the [ThemeApp] aliases in theme.dart),
-/// never a hardcoded hex.
+/// Atlas Journal tokens. All colour literals belong here.
 class TripColors {
   TripColors._();
 
-  // Brand.
-  static const Color sunset = Color(0xFFFF6B35);
-  static const Color teal = Color(0xFF0F5257);
-  static const Color night = Color(0xFF101820);
-  static const Color nightDeep = Color(0xFF0B1520);
-  static const Color nightCard = Color(0xFF16222E);
-  static const Color sand = Color(0xFFF7EDE2);
-  static const Color warmWhite = Color(0xFFFFF9F2);
-  static const Color gold = Color(0xFFFFB703);
-  static const Color coral = Color(0xFFFF8A65);
+  static const paperCream = Color(0xFFFAF5EC);
+  static const paperWhite = Color(0xFFFFFDF8);
+  static const mapInk = Color(0xFF1B2A41);
+  static const slate = Color(0xFF5B6B7F);
+  static const airmailRed = Color(0xFFD64541);
+  static const mapBlue = Color(0xFF2F5D8A);
+  static const brass = Color(0xFFB98A2F);
+  static const deepInk = Color(0xFF101A2C);
+  static const inkCard = Color(0xFF1A2942);
+  static const paperText = Color(0xFFF2EAD9);
+  static const mutedSand = Color(0xFFA9B4C4);
+  static const darkAirmailRed = Color(0xFFE05A54);
+  static const darkMapBlue = Color(0xFF6E9CC4);
+  static const darkBrass = Color(0xFFD2A94E);
+  static const success = Color(0xFF2E7D5B);
+  static const error = Color(0xFFC0392B);
+  static const white = Color(0xFFFFFFFF);
 
-  // Light theme surfaces.
-  static const Color lightBackground = sand;
-  static const Color lightCard = warmWhite;
-  static const Color lightText = night;
-  static const Color lightTextSecondary = Color(0xFF5C6672);
-  static const Color lightDivider = Color(0xFFE8DCCB);
+  static const lightBackground = paperCream;
+  static const lightCard = paperWhite;
+  static const lightText = mapInk;
+  static const lightTextSecondary = slate;
+  // 12% ink, rounded to the nearest 8-bit alpha value.
+  static const lightDivider = Color(0x1F1B2A41);
+  static const darkBackground = deepInk;
+  static const darkCard = inkCard;
+  static const darkText = paperText;
+  static const darkTextSecondary = mutedSand;
+  static const darkDivider = Color(0x1FF2EAD9);
 
-  // Dark theme surfaces — genuinely dark, not a copy of light.
-  static const Color darkBackground = nightDeep;
-  static const Color darkCard = nightCard;
-  static const Color darkText = sand;
-  static const Color darkTextSecondary = Color(0xFFC9BBA6);
-  static const Color darkDivider = Color(0xFF2A3A48);
+  // Deprecated legacy names: sunset and teal remain for source compatibility.
+  // New UI must use semantic Atlas tokens or the active ColorScheme.
+  static const sunset = airmailRed;
+  static const teal = mapBlue;
+  static const night = deepInk;
+  static const nightDeep = deepInk;
+  static const nightCard = inkCard;
+  static const sand = paperText;
+  static const warmWhite = paperWhite;
+  static const gold = brass;
+  static const coral = darkAirmailRed;
+  static const ink = mapInk;
 }

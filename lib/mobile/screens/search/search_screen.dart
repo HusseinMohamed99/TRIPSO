@@ -3,25 +3,34 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:provider/provider.dart';
-import 'package:tripso/layout/layout.dart';
-import 'package:tripso/model/arg_model.dart';
-import 'package:tripso/model/best_plan_model.dart';
-import 'package:tripso/model/city_model.dart';
-import 'package:tripso/model/place_model.dart';
-import 'package:tripso/model/weather_model.dart';
-import 'package:tripso/shared/adaptive/indicator.dart';
-import 'package:tripso/shared/components/my_divider.dart';
-import 'package:tripso/shared/components/navigator.dart';
-import 'package:tripso/shared/components/sized_box.dart';
-import 'package:tripso/shared/constants/constants.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:tripso/shared/cubit/tripsoCubit/tripso_cubit.dart';
 import 'package:tripso/shared/cubit/tripsoCubit/tripso_state.dart';
-import 'package:tripso/shared/provider/weather_provider.dart';
-import 'package:tripso/shared/service/weather_service.dart';
-import 'package:tripso/shared/styles/asset_path.dart';
-import 'package:tripso/shared/styles/theme.dart';
+import 'package:tripso/shared/styles/colors.dart';
+import 'package:tripso/model/place_model.dart';
+import 'package:tripso/model/trip_budget.dart';
+import 'package:tripso/shared/widget/atlas_widgets.dart';
+import 'package:tripso/shared/widget/filter_chip_row.dart';
+import 'package:tripso/shared/widget/place_card.dart';
+import 'package:tripso/shared/widget/section_header.dart';
 
+/// TRIPSO v3 Search (kept class + route name from the old SearchScreen).
+///
+/// Search field + recent searches (SharedPreferences, max 8, most recent
+/// first) + category and max-ticket-price filter chips + results list.
+///
+/// HONEST SCOPE — read this before "fixing" it: `cubit.searchPlaces`
+/// searches ONLY the places of the currently loaded city. The cubit has
+/// no per-country place lists and there is no cross-city place loading,
+/// so a search can never return places from another city. The caption
+/// under the search field says so ("Searching places in {city}"), and
+/// the empty-results copy repeats it. Do not try to load other cities'
+/// places from here.
+///
+/// Contract (Group D cubit): `cubit.searchPlaces(query: q, category: cat,
+/// maxPrice: price)`; results in `cubit.searchResults` (a list of PlaceModel objects).
+/// Categories passed as 'History', 'Beaches', 'Food', 'Adventure',
+/// 'Nature' or null for All.
 class SearchScreen extends StatefulWidget {
   const SearchScreen({super.key});
   static const String routeName = 'SearchScreen';
@@ -31,212 +40,507 @@ class SearchScreen extends StatefulWidget {
 }
 
 class _SearchScreenState extends State<SearchScreen> {
-  // This list holds the data for the list view
-  List<CityModel> foundCity = [];
+  static const String _recentKey = 'tripso_recent_searches';
+  static const int _maxRecents = 8;
+
+  final TextEditingController _controller = TextEditingController();
+
+  /// Category chip selection: index into [kTripCategories] ('All' = 0).
+  int _selectedCategoryIndex = 0;
+
+  /// Selected max ticket price (null = Any). See [kPriceFilterOptions].
+  double? _selectedMaxPrice;
+
+  List<String> _recents = <String>[];
+
+  /// True once a search has run; false shows recents + hints instead.
+  bool _hasSearched = false;
 
   @override
-  initState() {
-    // at the beginning, all users are shown
-    foundCity = [];
+  void initState() {
     super.initState();
+    _loadRecents();
   }
 
-  void runFilter(String enteredKeyword) {
-    List<CityModel> results = [];
-    if (enteredKeyword.trim().isEmpty) {
-      results = TripsoCubit.get(context).city;
-    } else {
-      results = TripsoCubit.get(context).city
-          .where(
-            (city) =>
-                city.name.toLowerCase().contains(enteredKeyword.toLowerCase()),
-          )
-          .toList();
-    }
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  Future<void> _loadRecents() async {
+    final SharedPreferences prefs = await SharedPreferences.getInstance();
+    if (!mounted) return;
     setState(() {
-      foundCity = results;
+      _recents = prefs.getStringList(_recentKey) ?? <String>[];
     });
+  }
+
+  Future<void> _saveRecent(String query) async {
+    final String text = query.trim();
+    if (text.isEmpty) return;
+    final List<String> updated = <String>[
+      text,
+      ..._recents.where((item) => item.toLowerCase() != text.toLowerCase()),
+    ].take(_maxRecents).toList();
+    setState(() => _recents = updated);
+    final SharedPreferences prefs = await SharedPreferences.getInstance();
+    await prefs.setStringList(_recentKey, updated);
+  }
+
+  Future<void> _removeRecent(String query) async {
+    final List<String> updated = _recents
+        .where((item) => item != query)
+        .toList();
+    setState(() => _recents = updated);
+    final SharedPreferences prefs = await SharedPreferences.getInstance();
+    await prefs.setStringList(_recentKey, updated);
+  }
+
+  Future<void> _clearRecents() async {
+    setState(() => _recents = <String>[]);
+    final SharedPreferences prefs = await SharedPreferences.getInstance();
+    await prefs.remove(_recentKey);
+  }
+
+  String? get _selectedCategory => _selectedCategoryIndex == 0
+      ? null
+      : kTripCategories[_selectedCategoryIndex];
+
+  void _runSearch() {
+    final String query = _controller.text.trim();
+    if (query.isEmpty) return;
+    _saveRecent(query);
+    TripsoCubit.get(context).searchPlaces(
+      query: query,
+      category: _selectedCategory,
+      maxPrice: _selectedMaxPrice,
+    );
+    setState(() => _hasSearched = true);
+  }
+
+  /// Re-runs the current search when a filter changes (only if a search
+  /// has already run — otherwise the chips just arm the next search).
+  void _reRunIfSearched() {
+    if (!_hasSearched || _controller.text.trim().isEmpty) return;
+    TripsoCubit.get(context).searchPlaces(
+      query: _controller.text.trim(),
+      category: _selectedCategory,
+      maxPrice: _selectedMaxPrice,
+    );
   }
 
   @override
   Widget build(BuildContext context) {
+    final cubit = TripsoCubit.get(context);
+    final String? cityName = cubit.cityModel?.name;
+    final theme = Theme.of(context);
     return BlocConsumer<TripsoCubit, TripsoStates>(
+      listener: (context, state) {},
       builder: (context, state) {
-        var cubit = TripsoCubit.get(context);
+        final bool searching = state is SearchPlacesLoadingState;
         return Scaffold(
           appBar: AppBar(
-            backgroundColor: ThemeApp.secondaryColor,
-            centerTitle: false,
-            elevation: 2,
+            backgroundColor: theme.scaffoldBackgroundColor,
+            elevation: 0,
+            scrolledUnderElevation: 0,
             leading: IconButton(
-              icon: const ImageIcon(
-                color: Colors.black,
-                AssetImage(AssetPath.searchImage),
+              tooltip: 'Back',
+              icon: Icon(
+                Icons.arrow_back,
+                color: theme.colorScheme.onSurface,
+                size: 24.sp,
               ),
-              onPressed: () {},
+              onPressed: () => Navigator.pop(context),
             ),
-            actions: [
-              IconButton(
-                icon: Icon(Icons.close, color: Colors.black, size: 25.sp),
-                onPressed: () {
-                  Navigator.pop(context);
-                },
+            title: Text(
+              'Search',
+              style: GoogleFonts.dmSerifDisplay(
+                fontSize: 28.sp,
+                color: theme.colorScheme.onSurface,
               ),
-            ],
-            title: TextFormField(
-              maxLines: 1,
-              autofocus: true,
-              keyboardType: TextInputType.text,
-              enableInteractiveSelection: true,
-              style: GoogleFonts.libreBaskerville(),
-              enableSuggestions: true,
-              scrollPhysics: const BouncingScrollPhysics(),
-              decoration: InputDecoration(
-                focusedBorder: InputBorder.none,
-                disabledBorder: InputBorder.none,
-                border: InputBorder.none,
-                hintText: 'Search',
-                hintStyle: GoogleFonts.roboto(fontSize: 20.sp),
-              ),
-              validator: (value) {
-                if (value!.trim().isEmpty) {
-                  return 'The search can\'t be empty';
-                }
-                return null;
-              },
-              onFieldSubmitted: (value) {},
-              onChanged: (value) {
-                runFilter(value.trim());
-              },
             ),
           ),
-          body: foundCity.isEmpty
-              ? Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    Icon(
-                      Icons.search,
-                      color: ThemeApp.primaryColor,
-                      size: 120.sp,
+          body: SingleChildScrollView(
+            physics: const BouncingScrollPhysics(),
+            child: Padding(
+              padding: EdgeInsets.symmetric(horizontal: 20.w),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  SizedBox(height: 8.h),
+                  Container(
+                    height: 52.h,
+                    padding: EdgeInsets.symmetric(horizontal: 14.w),
+                    decoration: BoxDecoration(
+                      color: theme.cardColor,
+                      border: Border.all(color: theme.dividerColor, width: 1),
+                      borderRadius: BorderRadius.circular(6.r),
                     ),
-                    Text(
-                      "Not found !".toUpperCase(),
-                      textAlign: TextAlign.center,
-                      style: GoogleFonts.roboto(fontSize: 25.sp),
+                    child: Row(
+                      children: [
+                        Icon(
+                          Icons.search,
+                          size: 20.sp,
+                          color: theme.colorScheme.primary,
+                        ),
+                        SizedBox(width: 10.w),
+                        Expanded(
+                          child: TextField(
+                            autofocus: true,
+                            controller: _controller,
+                            onSubmitted: (_) => _runSearch(),
+                            textInputAction: TextInputAction.search,
+                            style: GoogleFonts.outfit(
+                              fontSize: 15.sp,
+                              color: theme.colorScheme.onSurface,
+                            ),
+                            decoration: InputDecoration(
+                              hintText: 'Search places…',
+                              hintStyle: GoogleFonts.ibmPlexMono(
+                                fontSize: 12.sp,
+                                color: theme.colorScheme.onSurfaceVariant,
+                              ),
+                              border: InputBorder.none,
+                              enabledBorder: InputBorder.none,
+                              focusedBorder: InputBorder.none,
+                              contentPadding: EdgeInsets.zero,
+                            ),
+                          ),
+                        ),
+                        GestureDetector(
+                          onTap: _runSearch,
+                          child: Icon(
+                            Icons.arrow_forward_rounded,
+                            size: 20.sp,
+                            color: theme.colorScheme.primary,
+                          ),
+                        ),
+                      ],
                     ),
-                  ],
-                )
-              : ListView.separated(
-                  itemBuilder: (context, index) => singleUserBuilder(
-                    foundCity[index],
-                    context,
-                    cubit.placeModel!,
-                    cubit.bestPLanModel!,
                   ),
-                  separatorBuilder: (context, index) => Padding(
-                    padding: const EdgeInsets.symmetric(vertical: 8.0).r,
-                    child: MyDivider(color: Colors.grey.shade300),
+                  SizedBox(height: 10.h),
+                  // Search still covers only the already-loaded city.
+                  Row(
+                    children: [
+                      Icon(
+                        Icons.info_outline,
+                        size: 14.sp,
+                        color: theme.colorScheme.secondary,
+                      ),
+                      SizedBox(width: 6.w),
+                      Expanded(
+                        child: Text(
+                          cityName == null
+                              ? 'Searching places in your current city — open a destination first to set it.'
+                              : 'Searching places in $cityName',
+                          style: GoogleFonts.outfit(
+                            fontSize: 12.sp,
+                            color: theme.colorScheme.onSurfaceVariant,
+                          ),
+                        ),
+                      ),
+                    ],
                   ),
-                  itemCount: foundCity.length,
-                ),
-        );
-      },
-      listener: (context, state) {},
-    );
-  }
-
-  Widget singleUserBuilder(
-    CityModel city,
-    BuildContext context,
-    PlaceModel placeModel,
-    BestPLanModel bestPLanModel,
-  ) {
-    return InkWell(
-      onTap: () async {
-        final cubit = TripsoCubit.get(context);
-        cubit.getUserData();
-        cubit.getDataPlaces(city.cId);
-        cubit.getPopularPlace(city.cId);
-        cubit.getDataForCity(city.cId);
-        cubit.getAllBestPlan(city.cId);
-
-        navigateTo(
-          context,
-          routeName: HomeLayout.routeName,
-          arguments: ScreenArgs(
-            cityModel: city,
-            placeModel: placeModel,
-            bestPLanModel: bestPLanModel,
-          ),
-        );
-
-        debugPrint('City ID = ${city.cId}');
-
-        WeatherService service = WeatherService();
-        WeatherModel? weather = await service.getWeather(cityName: city.name);
-
-        // ✅ تحقق من أن الـ context لا يزال موجودًا
-        if (!context.mounted) return;
-
-        Provider.of<WeatherProvider>(context, listen: false).cityName =
-            city.name;
-        Provider.of<WeatherProvider>(context, listen: false).weatherData =
-            weather;
-      },
-      child: Container(
-        height: 140.h,
-        margin: const EdgeInsets.all(8).r,
-        decoration: BoxDecoration(
-          border: Border.all(color: Colors.grey.shade500),
-          borderRadius: BorderRadius.circular(20).r,
-        ),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.center,
-          children: [
-            Expanded(
-              child: Padding(
-                padding: const EdgeInsets.all(12.0).r,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.center,
-                  children: [
-                    Text(
-                      city.name,
-                      style: Theme.of(context).textTheme.titleLarge,
-                    ),
-                    Space(height: 10.h, width: 0.w),
-                    Expanded(
+                  SizedBox(height: 18.h),
+                  FilterChipRow(
+                    labels: kTripCategories,
+                    selectedIndex: _selectedCategoryIndex,
+                    onSelected: (index) {
+                      setState(() => _selectedCategoryIndex = index);
+                      _reRunIfSearched();
+                    },
+                  ),
+                  SizedBox(height: 10.h),
+                  PriceFilterChips(
+                    selectedMaxPrice: _selectedMaxPrice,
+                    onSelected: (price) {
+                      setState(() => _selectedMaxPrice = price);
+                      _reRunIfSearched();
+                    },
+                  ),
+                  SizedBox(height: 18.h),
+                  SizedBox(
+                    width: double.infinity,
+                    height: 48.h,
+                    child: ElevatedButton(
+                      onPressed: _runSearch,
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: theme.colorScheme.primary,
+                        foregroundColor: TripColors.white,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(14.r),
+                        ),
+                        elevation: 0,
+                      ),
                       child: Text(
-                        city.history,
-                        maxLines: 5,
-                        overflow: TextOverflow.ellipsis,
-                        style: Theme.of(context).textTheme.titleMedium
-                            ?.copyWith(color: Colors.black54),
+                        'Search',
+                        style: GoogleFonts.outfit(
+                          fontSize: 16.sp,
+                          fontWeight: FontWeight.w600,
+                          color: TripColors.white,
+                        ),
+                      ),
+                    ),
+                  ),
+                  SizedBox(height: 24.h),
+                  if (!_hasSearched) ...[
+                    if (_recents.isNotEmpty) ...[
+                      SectionHeader(
+                        title: 'Recent searches',
+                        actionLabel: 'Clear all',
+                        onActionTap: _clearRecents,
+                      ),
+                      SizedBox(height: 12.h),
+                      const RouteDivider(),
+                      ..._recents.map(
+                        (recent) => Column(
+                          children: [
+                            InkWell(
+                              onTap: () {
+                                _controller.text = recent;
+                                _runSearch();
+                              },
+                              child: Padding(
+                                padding: EdgeInsets.symmetric(
+                                  horizontal: 2.w,
+                                  vertical: 12.h,
+                                ),
+                                child: Row(
+                                  children: [
+                                    Icon(
+                                      Icons.history,
+                                      size: 18.sp,
+                                      color: theme.colorScheme.secondary,
+                                    ),
+                                    SizedBox(width: 10.w),
+                                    Expanded(
+                                      child: Text(
+                                        recent,
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                        style: GoogleFonts.ibmPlexMono(
+                                          fontSize: 14.sp,
+                                          color: theme.colorScheme.onSurface,
+                                        ),
+                                      ),
+                                    ),
+                                    InkWell(
+                                      onTap: () => _removeRecent(recent),
+                                      borderRadius: BorderRadius.circular(
+                                        999.r,
+                                      ),
+                                      child: Padding(
+                                        padding: EdgeInsets.all(4.w),
+                                        child: Icon(
+                                          Icons.close,
+                                          size: 16.sp,
+                                          color: theme
+                                              .colorScheme
+                                              .onSurfaceVariant,
+                                        ),
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ),
+                            const RouteDivider(),
+                          ],
+                        ),
+                      ),
+                    ] else
+                      const _SearchEmptyState(
+                        message:
+                            'Try a place name — e.g. “pyramids” or “beach”. '
+                            'Your recent searches will show up here.',
+                      ),
+                  ] else if (searching)
+                    Padding(
+                      padding: EdgeInsets.only(top: 24.h),
+                      child: Center(
+                        child: CircularProgressIndicator(
+                          color: theme.colorScheme.primary,
+                        ),
+                      ),
+                    )
+                  else if (cubit.searchResults.isEmpty)
+                    _SearchEmptyState(
+                      message: cityName == null
+                          ? 'No places found. Open a destination first, then search its places.'
+                          : 'No places matching “${_controller.text.trim()}” in $cityName. Try another word or a different filter.',
+                    )
+                  else ...[
+                    SectionHeader(
+                      title:
+                          '${cubit.searchResults.length} result${cubit.searchResults.length == 1 ? '' : 's'}',
+                      subtitle: cityName == null ? null : 'In $cityName',
+                    ),
+                    SizedBox(height: 12.h),
+                    Divider(height: 1, thickness: 1, color: theme.dividerColor),
+                    ListView.separated(
+                      shrinkWrap: true,
+                      physics: const NeverScrollableScrollPhysics(),
+                      itemCount: cubit.searchResults.length,
+                      separatorBuilder: (context, index) => Divider(
+                        height: 1,
+                        thickness: 1,
+                        color: theme.dividerColor,
+                      ),
+                      itemBuilder: (context, index) => _JournalResultRow(
+                        place: cubit.searchResults[index],
+                        cityName: cityName,
                       ),
                     ),
                   ],
+                  SizedBox(height: 24.h),
+                ],
+              ),
+            ),
+          ),
+        );
+      },
+    );
+  }
+}
+
+class _SearchEmptyState extends StatelessWidget {
+  const _SearchEmptyState({required this.message});
+  final String message;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 24.h),
+    child: Column(
+      children: [
+        const CompassMark(size: 64),
+        SizedBox(height: 18.h),
+        Text(
+          message,
+          textAlign: TextAlign.center,
+          style: GoogleFonts.outfit(
+            fontSize: 14.sp,
+            height: 1.5,
+            color: Theme.of(context).colorScheme.onSurfaceVariant,
+          ),
+        ),
+      ],
+    ),
+  );
+}
+
+/// Search's journal presentation of PlaceCardRow. The shared navigation helper
+/// and ticket-label rules remain the same; other screens' cards are untouched.
+class _JournalResultRow extends StatelessWidget {
+  const _JournalResultRow({required this.place, this.cityName});
+  final PlaceModel place;
+  final String? cityName;
+
+  String get _ticketLabel {
+    final tickets = place.tickets.trim();
+    if (tickets.isEmpty) return 'Price on site';
+    if (TripBudget.parseTicketPrice(tickets) == 0 &&
+        tickets.toLowerCase().contains('free')) {
+      return 'Free';
+    }
+    return tickets;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final city = cityName ?? TripsoCubit.get(context).cityModel?.name ?? '';
+    return InkWell(
+      onTap: () => openPlaceDetails(context, place, cityName: city),
+      child: Padding(
+        padding: EdgeInsets.symmetric(vertical: 14.h),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            ClipRRect(
+              borderRadius: BorderRadius.circular(6.r),
+              child: SizedBox(
+                width: 88.w,
+                height: 96.h,
+                child: CachedNetworkImage(
+                  imageUrl: place.image,
+                  fit: BoxFit.cover,
+                  placeholder: (_, url) => Center(
+                    child: Icon(
+                      Icons.landscape_outlined,
+                      color: theme.colorScheme.secondary,
+                    ),
+                  ),
+                  errorWidget: (_, url, error) => Center(
+                    child: Icon(
+                      Icons.landscape_outlined,
+                      color: theme.colorScheme.secondary,
+                    ),
+                  ),
                 ),
               ),
             ),
-            Container(
-              clipBehavior: Clip.antiAliasWithSaveLayer,
-              width: 170.w,
-              height: 170.h,
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.only(
-                  bottomRight: const Radius.circular(20).r,
-                  topRight: const Radius.circular(20).r,
-                ),
-              ),
-              child: CachedNetworkImage(
-                imageUrl: city.image,
-                fit: BoxFit.fill,
-                height: 225.h,
-                width: double.infinity,
-                progressIndicatorBuilder: (context, url, downloadProgress) =>
-                    Center(child: AdaptiveIndicator(os: getOs())),
-                errorWidget: (context, url, error) =>
-                    Center(child: AdaptiveIndicator(os: getOs())),
+            SizedBox(width: 14.w),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    place.name.trim(),
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: GoogleFonts.dmSerifDisplay(
+                      fontSize: 18.sp,
+                      height: 1.15,
+                      color: theme.colorScheme.onSurface,
+                    ),
+                  ),
+                  SizedBox(height: 6.h),
+                  Text(
+                    city.isEmpty ? place.address.trim() : city,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: GoogleFonts.outfit(
+                      fontSize: 12.sp,
+                      color: theme.colorScheme.onSurfaceVariant,
+                    ),
+                  ),
+                  SizedBox(height: 8.h),
+                  Wrap(
+                    spacing: 12.w,
+                    runSpacing: 4.h,
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    children: [
+                      if (place.rate.trim().isNotEmpty)
+                        Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Icon(
+                              Icons.star,
+                              size: 14.sp,
+                              color: theme.colorScheme.tertiary,
+                            ),
+                            SizedBox(width: 4.w),
+                            Text(
+                              place.rate.trim(),
+                              style: GoogleFonts.outfit(
+                                fontSize: 12.sp,
+                                color: theme.colorScheme.onSurface,
+                              ),
+                            ),
+                          ],
+                        ),
+                      Text(
+                        _ticketLabel,
+                        style: GoogleFonts.outfit(
+                          fontSize: 12.sp,
+                          fontWeight: FontWeight.w600,
+                          color: theme.colorScheme.primary,
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
               ),
             ),
           ],
