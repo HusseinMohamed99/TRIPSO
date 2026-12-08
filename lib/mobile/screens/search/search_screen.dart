@@ -1,3 +1,4 @@
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -6,7 +7,9 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:tripso/shared/cubit/tripsoCubit/tripso_cubit.dart';
 import 'package:tripso/shared/cubit/tripsoCubit/tripso_state.dart';
 import 'package:tripso/shared/styles/colors.dart';
-import 'package:tripso/shared/widget/app_search_bar.dart';
+import 'package:tripso/model/place_model.dart';
+import 'package:tripso/model/trip_budget.dart';
+import 'package:tripso/shared/widget/atlas_widgets.dart';
 import 'package:tripso/shared/widget/filter_chip_row.dart';
 import 'package:tripso/shared/widget/place_card.dart';
 import 'package:tripso/shared/widget/section_header.dart';
@@ -100,8 +103,9 @@ class _SearchScreenState extends State<SearchScreen> {
     await prefs.remove(_recentKey);
   }
 
-  String? get _selectedCategory =>
-      _selectedCategoryIndex == 0 ? null : kTripCategories[_selectedCategoryIndex];
+  String? get _selectedCategory => _selectedCategoryIndex == 0
+      ? null
+      : kTripCategories[_selectedCategoryIndex];
 
   void _runSearch() {
     final String query = _controller.text.trim();
@@ -130,29 +134,30 @@ class _SearchScreenState extends State<SearchScreen> {
   Widget build(BuildContext context) {
     final cubit = TripsoCubit.get(context);
     final String? cityName = cubit.cityModel?.name;
+    final theme = Theme.of(context);
     return BlocConsumer<TripsoCubit, TripsoStates>(
       listener: (context, state) {},
       builder: (context, state) {
         final bool searching = state is SearchPlacesLoadingState;
         return Scaffold(
           appBar: AppBar(
-            backgroundColor: Colors.transparent,
+            backgroundColor: theme.scaffoldBackgroundColor,
             elevation: 0,
             scrolledUnderElevation: 0,
             leading: IconButton(
+              tooltip: 'Back',
               icon: Icon(
                 Icons.arrow_back,
-                color: Theme.of(context).colorScheme.onSurface,
+                color: theme.colorScheme.onSurface,
                 size: 24.sp,
               ),
               onPressed: () => Navigator.pop(context),
             ),
             title: Text(
               'Search',
-              style: GoogleFonts.fraunces(
-                fontSize: 22.sp,
-                fontWeight: FontWeight.bold,
-                color: Theme.of(context).colorScheme.onSurface,
+              style: GoogleFonts.dmSerifDisplay(
+                fontSize: 28.sp,
+                color: theme.colorScheme.onSurface,
               ),
             ),
           ),
@@ -164,21 +169,64 @@ class _SearchScreenState extends State<SearchScreen> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   SizedBox(height: 8.h),
-                  AppSearchBar(
-                    readOnly: false,
-                    autofocus: true,
-                    controller: _controller,
-                    hintText: 'Search places…',
-                    onSubmitted: (_) => _runSearch(),
+                  Container(
+                    height: 52.h,
+                    padding: EdgeInsets.symmetric(horizontal: 14.w),
+                    decoration: BoxDecoration(
+                      color: theme.cardColor,
+                      border: Border.all(color: theme.dividerColor, width: 1),
+                      borderRadius: BorderRadius.circular(6.r),
+                    ),
+                    child: Row(
+                      children: [
+                        Icon(
+                          Icons.search,
+                          size: 20.sp,
+                          color: theme.colorScheme.primary,
+                        ),
+                        SizedBox(width: 10.w),
+                        Expanded(
+                          child: TextField(
+                            autofocus: true,
+                            controller: _controller,
+                            onSubmitted: (_) => _runSearch(),
+                            textInputAction: TextInputAction.search,
+                            style: GoogleFonts.outfit(
+                              fontSize: 15.sp,
+                              color: theme.colorScheme.onSurface,
+                            ),
+                            decoration: InputDecoration(
+                              hintText: 'Search places…',
+                              hintStyle: GoogleFonts.ibmPlexMono(
+                                fontSize: 12.sp,
+                                color: theme.colorScheme.onSurfaceVariant,
+                              ),
+                              border: InputBorder.none,
+                              enabledBorder: InputBorder.none,
+                              focusedBorder: InputBorder.none,
+                              contentPadding: EdgeInsets.zero,
+                            ),
+                          ),
+                        ),
+                        GestureDetector(
+                          onTap: _runSearch,
+                          child: Icon(
+                            Icons.arrow_forward_rounded,
+                            size: 20.sp,
+                            color: theme.colorScheme.primary,
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
-                  SizedBox(height: 8.h),
-                  // Honest scope: search only covers the current city.
+                  SizedBox(height: 10.h),
+                  // Search still covers only the already-loaded city.
                   Row(
                     children: [
                       Icon(
                         Icons.info_outline,
                         size: 14.sp,
-                        color: TripColors.sunset,
+                        color: theme.colorScheme.secondary,
                       ),
                       SizedBox(width: 6.w),
                       Expanded(
@@ -188,15 +236,13 @@ class _SearchScreenState extends State<SearchScreen> {
                               : 'Searching places in $cityName',
                           style: GoogleFonts.outfit(
                             fontSize: 12.sp,
-                            color: Theme.of(
-                              context,
-                            ).colorScheme.onSurface.withAlpha(160),
+                            color: theme.colorScheme.onSurfaceVariant,
                           ),
                         ),
                       ),
                     ],
                   ),
-                  SizedBox(height: 16.h),
+                  SizedBox(height: 18.h),
                   FilterChipRow(
                     labels: kTripCategories,
                     selectedIndex: _selectedCategoryIndex,
@@ -205,7 +251,7 @@ class _SearchScreenState extends State<SearchScreen> {
                       _reRunIfSearched();
                     },
                   ),
-                  SizedBox(height: 12.h),
+                  SizedBox(height: 10.h),
                   PriceFilterChips(
                     selectedMaxPrice: _selectedMaxPrice,
                     onSelected: (price) {
@@ -213,26 +259,26 @@ class _SearchScreenState extends State<SearchScreen> {
                       _reRunIfSearched();
                     },
                   ),
-                  SizedBox(height: 16.h),
+                  SizedBox(height: 18.h),
                   SizedBox(
                     width: double.infinity,
-                    height: 52.h,
+                    height: 48.h,
                     child: ElevatedButton(
                       onPressed: _runSearch,
                       style: ElevatedButton.styleFrom(
-                        backgroundColor: TripColors.sunset,
-                        foregroundColor: TripColors.warmWhite,
+                        backgroundColor: theme.colorScheme.primary,
+                        foregroundColor: TripColors.white,
                         shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(16.r),
+                          borderRadius: BorderRadius.circular(14.r),
                         ),
-                        elevation: 2,
+                        elevation: 0,
                       ),
                       child: Text(
                         'Search',
                         style: GoogleFonts.outfit(
                           fontSize: 16.sp,
                           fontWeight: FontWeight.w600,
-                          color: TripColors.warmWhite,
+                          color: TripColors.white,
                         ),
                       ),
                     ),
@@ -246,130 +292,102 @@ class _SearchScreenState extends State<SearchScreen> {
                         onActionTap: _clearRecents,
                       ),
                       SizedBox(height: 12.h),
+                      const RouteDivider(),
                       ..._recents.map(
-                        (recent) => Padding(
-                          padding: EdgeInsets.only(bottom: 8.h),
-                          child: InkWell(
-                            borderRadius: BorderRadius.circular(16.r),
-                            onTap: () {
-                              _controller.text = recent;
-                              _runSearch();
-                            },
-                            child: Container(
-                              padding: EdgeInsets.symmetric(
-                                horizontal: 14.w,
-                                vertical: 12.h,
-                              ),
-                              decoration: BoxDecoration(
-                                color: Theme.of(context).cardColor,
-                                borderRadius: BorderRadius.circular(16.r),
-                              ),
-                              child: Row(
-                                children: [
-                                  Icon(
-                                    Icons.history,
-                                    size: 18.sp,
-                                    color: TripColors.sunset,
-                                  ),
-                                  SizedBox(width: 10.w),
-                                  Expanded(
-                                    child: Text(
-                                      recent,
-                                      maxLines: 1,
-                                      overflow: TextOverflow.ellipsis,
-                                      style: GoogleFonts.outfit(
-                                        fontSize: 14.sp,
-                                        color: Theme.of(
-                                          context,
-                                        ).colorScheme.onSurface,
+                        (recent) => Column(
+                          children: [
+                            InkWell(
+                              onTap: () {
+                                _controller.text = recent;
+                                _runSearch();
+                              },
+                              child: Padding(
+                                padding: EdgeInsets.symmetric(
+                                  horizontal: 2.w,
+                                  vertical: 12.h,
+                                ),
+                                child: Row(
+                                  children: [
+                                    Icon(
+                                      Icons.history,
+                                      size: 18.sp,
+                                      color: theme.colorScheme.secondary,
+                                    ),
+                                    SizedBox(width: 10.w),
+                                    Expanded(
+                                      child: Text(
+                                        recent,
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                        style: GoogleFonts.ibmPlexMono(
+                                          fontSize: 14.sp,
+                                          color: theme.colorScheme.onSurface,
+                                        ),
                                       ),
                                     ),
-                                  ),
-                                  InkWell(
-                                    onTap: () => _removeRecent(recent),
-                                    borderRadius: BorderRadius.circular(999.r),
-                                    child: Padding(
-                                      padding: EdgeInsets.all(4.w),
-                                      child: Icon(
-                                        Icons.close,
-                                        size: 16.sp,
-                                        color: Theme.of(context)
-                                            .colorScheme
-                                            .onSurface
-                                            .withAlpha(140),
+                                    InkWell(
+                                      onTap: () => _removeRecent(recent),
+                                      borderRadius: BorderRadius.circular(
+                                        999.r,
+                                      ),
+                                      child: Padding(
+                                        padding: EdgeInsets.all(4.w),
+                                        child: Icon(
+                                          Icons.close,
+                                          size: 16.sp,
+                                          color: theme
+                                              .colorScheme
+                                              .onSurfaceVariant,
+                                        ),
                                       ),
                                     ),
-                                  ),
-                                ],
+                                  ],
+                                ),
                               ),
                             ),
-                          ),
+                            const RouteDivider(),
+                          ],
                         ),
                       ),
                     ] else
-                      Container(
-                        width: double.infinity,
-                        padding: EdgeInsets.all(16.w),
-                        decoration: BoxDecoration(
-                          color: Theme.of(context).cardColor,
-                          borderRadius: BorderRadius.circular(24.r),
-                        ),
-                        child: Text(
-                          'Try a place name — e.g. “pyramids” or “beach”. '
-                          'Your recent searches will show up here.',
-                          style: GoogleFonts.outfit(
-                            fontSize: 14.sp,
-                            color: Theme.of(
-                              context,
-                            ).colorScheme.onSurface.withAlpha(160),
-                          ),
-                        ),
+                      const _SearchEmptyState(
+                        message:
+                            'Try a place name — e.g. “pyramids” or “beach”. '
+                            'Your recent searches will show up here.',
                       ),
                   ] else if (searching)
                     Padding(
                       padding: EdgeInsets.only(top: 24.h),
-                      child: const Center(
+                      child: Center(
                         child: CircularProgressIndicator(
-                          color: TripColors.sunset,
+                          color: theme.colorScheme.primary,
                         ),
                       ),
                     )
                   else if (cubit.searchResults.isEmpty)
-                    Container(
-                      width: double.infinity,
-                      padding: EdgeInsets.all(16.w),
-                      decoration: BoxDecoration(
-                        color: Theme.of(context).cardColor,
-                        borderRadius: BorderRadius.circular(24.r),
-                      ),
-                      child: Text(
-                        cityName == null
-                            ? 'No places found. Open a destination first, then search its places.'
-                            : 'No places matching “${_controller.text.trim()}” in $cityName. Try another word or a different filter.',
-                        style: GoogleFonts.outfit(
-                          fontSize: 14.sp,
-                          color: Theme.of(
-                            context,
-                          ).colorScheme.onSurface.withAlpha(160),
-                        ),
-                      ),
+                    _SearchEmptyState(
+                      message: cityName == null
+                          ? 'No places found. Open a destination first, then search its places.'
+                          : 'No places matching “${_controller.text.trim()}” in $cityName. Try another word or a different filter.',
                     )
                   else ...[
                     SectionHeader(
                       title:
                           '${cubit.searchResults.length} result${cubit.searchResults.length == 1 ? '' : 's'}',
-                      subtitle: cityName == null
-                          ? null
-                          : 'In $cityName',
+                      subtitle: cityName == null ? null : 'In $cityName',
                     ),
                     SizedBox(height: 12.h),
+                    Divider(height: 1, thickness: 1, color: theme.dividerColor),
                     ListView.separated(
                       shrinkWrap: true,
                       physics: const NeverScrollableScrollPhysics(),
                       itemCount: cubit.searchResults.length,
-                      separatorBuilder: (context, index) =>
-                          SizedBox(height: 16.h),
-                      itemBuilder: (context, index) => PlaceCardRow(
+                      separatorBuilder: (context, index) => Divider(
+                        height: 1,
+                        thickness: 1,
+                        color: theme.dividerColor,
+                      ),
+                      itemBuilder: (context, index) => _JournalResultRow(
                         place: cubit.searchResults[index],
                         cityName: cityName,
                       ),
@@ -382,6 +400,152 @@ class _SearchScreenState extends State<SearchScreen> {
           ),
         );
       },
+    );
+  }
+}
+
+class _SearchEmptyState extends StatelessWidget {
+  const _SearchEmptyState({required this.message});
+  final String message;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 24.h),
+    child: Column(
+      children: [
+        const CompassMark(size: 64),
+        SizedBox(height: 18.h),
+        Text(
+          message,
+          textAlign: TextAlign.center,
+          style: GoogleFonts.outfit(
+            fontSize: 14.sp,
+            height: 1.5,
+            color: Theme.of(context).colorScheme.onSurfaceVariant,
+          ),
+        ),
+      ],
+    ),
+  );
+}
+
+/// Search's journal presentation of PlaceCardRow. The shared navigation helper
+/// and ticket-label rules remain the same; other screens' cards are untouched.
+class _JournalResultRow extends StatelessWidget {
+  const _JournalResultRow({required this.place, this.cityName});
+  final PlaceModel place;
+  final String? cityName;
+
+  String get _ticketLabel {
+    final tickets = place.tickets.trim();
+    if (tickets.isEmpty) return 'Price on site';
+    if (TripBudget.parseTicketPrice(tickets) == 0 &&
+        tickets.toLowerCase().contains('free')) {
+      return 'Free';
+    }
+    return tickets;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final city = cityName ?? TripsoCubit.get(context).cityModel?.name ?? '';
+    return InkWell(
+      onTap: () => openPlaceDetails(context, place, cityName: city),
+      child: Padding(
+        padding: EdgeInsets.symmetric(vertical: 14.h),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            ClipRRect(
+              borderRadius: BorderRadius.circular(6.r),
+              child: SizedBox(
+                width: 88.w,
+                height: 96.h,
+                child: CachedNetworkImage(
+                  imageUrl: place.image,
+                  fit: BoxFit.cover,
+                  placeholder: (_, url) => Center(
+                    child: Icon(
+                      Icons.landscape_outlined,
+                      color: theme.colorScheme.secondary,
+                    ),
+                  ),
+                  errorWidget: (_, url, error) => Center(
+                    child: Icon(
+                      Icons.landscape_outlined,
+                      color: theme.colorScheme.secondary,
+                    ),
+                  ),
+                ),
+              ),
+            ),
+            SizedBox(width: 14.w),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    place.name.trim(),
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: GoogleFonts.dmSerifDisplay(
+                      fontSize: 18.sp,
+                      height: 1.15,
+                      color: theme.colorScheme.onSurface,
+                    ),
+                  ),
+                  SizedBox(height: 6.h),
+                  Text(
+                    city.isEmpty ? place.address.trim() : city,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: GoogleFonts.outfit(
+                      fontSize: 12.sp,
+                      color: theme.colorScheme.onSurfaceVariant,
+                    ),
+                  ),
+                  SizedBox(height: 8.h),
+                  Wrap(
+                    spacing: 12.w,
+                    runSpacing: 4.h,
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    children: [
+                      if (place.rate.trim().isNotEmpty)
+                        Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Icon(
+                              Icons.star,
+                              size: 14.sp,
+                              color: theme.colorScheme.tertiary,
+                            ),
+                            SizedBox(width: 4.w),
+                            Text(
+                              place.rate.trim(),
+                              style: GoogleFonts.outfit(
+                                fontSize: 12.sp,
+                                color: theme.colorScheme.onSurface,
+                              ),
+                            ),
+                          ],
+                        ),
+                      Text(
+                        _ticketLabel,
+                        style: GoogleFonts.outfit(
+                          fontSize: 12.sp,
+                          fontWeight: FontWeight.w600,
+                          color: theme.colorScheme.primary,
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
     );
   }
 }
