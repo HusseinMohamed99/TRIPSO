@@ -14,8 +14,7 @@ import 'package:tripso/shared/components/sized_box.dart';
 import 'package:tripso/shared/constants/constants.dart';
 import 'package:tripso/shared/cubit/tripsoCubit/tripso_cubit.dart';
 import 'package:tripso/shared/cubit/tripsoCubit/tripso_state.dart';
-import 'package:tripso/shared/styles/colors.dart';
-import 'package:tripso/shared/styles/theme.dart';
+import 'package:tripso/shared/widget/atlas_widgets.dart';
 import 'package:tripso/shared/theme_mode.dart';
 
 class MyProfileScreen extends StatelessWidget {
@@ -66,55 +65,97 @@ class MyProfileScreen extends StatelessWidget {
             child: Column(
               children: [
                 Space(height: 20.h, width: 0),
-                CircleAvatar(
-                  radius: 70.r,
-                  backgroundColor: TripColors.sand,
-                  child: hasAvatar
-                      ? ClipRRect(
-                          borderRadius: BorderRadius.circular(70).r,
-                          child: CachedNetworkImage(
-                            imageUrl: avatarUrl,
-                            fit: BoxFit.cover,
-                            height: 140.h,
-                            width: 140.w,
-                            progressIndicatorBuilder:
-                                (context, url, downloadProgress) => Center(
-                                  child: AdaptiveIndicator(os: getOs()),
+                Container(
+                  width: double.infinity,
+                  padding: EdgeInsets.all(20.r),
+                  decoration: BoxDecoration(
+                    color: Theme.of(context).cardColor,
+                    border: Border.all(color: Theme.of(context).dividerColor),
+                    borderRadius: BorderRadius.circular(20.r),
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'Traveller’s passport',
+                        style: GoogleFonts.dmSerifDisplay(fontSize: 22.sp),
+                      ),
+                      SizedBox(height: 16.h),
+                      const RouteDivider(),
+                      SizedBox(height: 20.h),
+                      Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Container(
+                            width: 72.r,
+                            height: 88.r,
+                            clipBehavior: Clip.antiAlias,
+                            decoration: BoxDecoration(
+                              border: Border.all(
+                                color: Theme.of(context).dividerColor,
+                              ),
+                              borderRadius: BorderRadius.circular(6.r),
+                            ),
+                            child: hasAvatar
+                                ? CachedNetworkImage(
+                                    imageUrl: avatarUrl,
+                                    fit: BoxFit.cover,
+                                    progressIndicatorBuilder:
+                                        (context, url, progress) => Center(
+                                          child: AdaptiveIndicator(os: getOs()),
+                                        ),
+                                    errorWidget: (context, url, error) => Icon(
+                                      Icons.person_outline,
+                                      size: 40.sp,
+                                      color: Theme.of(
+                                        context,
+                                      ).colorScheme.secondary,
+                                    ),
+                                  )
+                                : Icon(
+                                    Icons.person_outline,
+                                    size: 40.sp,
+                                    color: Theme.of(
+                                      context,
+                                    ).colorScheme.secondary,
+                                  ),
+                          ),
+                          SizedBox(width: 16.w),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  displayName,
+                                  style: GoogleFonts.dmSerifDisplay(
+                                    fontSize: 26.sp,
+                                  ),
                                 ),
-                            errorWidget: (context, url, error) => Icon(
-                              Icons.person,
-                              size: 56.sp,
-                              color: TripColors.teal,
+                                SizedBox(height: 8.h),
+                                if (userModel?.email != null &&
+                                    userModel!.email.isNotEmpty)
+                                  MonoData(userModel.email),
+                                if (userModel != null &&
+                                    userModel.phone.isNotEmpty) ...[
+                                  SizedBox(height: 6.h),
+                                  MonoData(userModel.phone),
+                                ],
+                                if (userModel != null &&
+                                    userModel.address.isNotEmpty) ...[
+                                  SizedBox(height: 6.h),
+                                  Text(
+                                    userModel.address,
+                                    style: GoogleFonts.outfit(fontSize: 14.sp),
+                                  ),
+                                ],
+                              ],
                             ),
                           ),
-                        )
-                      : Icon(
-                          Icons.person,
-                          size: 56.sp,
-                          color: TripColors.teal,
-                        ),
-                ),
-                Space(height: 16.h, width: 0),
-                Text(
-                  displayName,
-                  textAlign: TextAlign.center,
-                  style: GoogleFonts.fraunces(
-                    fontSize: 26.sp,
-                    fontWeight: FontWeight.bold,
-                    color: Theme.of(context).colorScheme.onSurface,
+                        ],
+                      ),
+                    ],
                   ),
                 ),
-                Space(height: 4.h, width: 0),
-                if (userModel?.email != null && userModel!.email.isNotEmpty)
-                  Text(
-                    userModel.email,
-                    style: GoogleFonts.outfit(
-                      fontSize: 14.sp,
-                      color: Theme.of(
-                        context,
-                      ).colorScheme.onSurface.withValues(alpha: 0.65),
-                    ),
-                  ),
                 Space(height: 24.h, width: 0),
                 Row(
                   children: [
@@ -147,11 +188,13 @@ class MyProfileScreen extends StatelessWidget {
                         return _settingRow(
                           context,
                           icon: Icons.dark_mode_outlined,
-                          iconColor: ThemeApp.blueColor,
+                          iconColor: Theme.of(context).colorScheme.secondary,
                           label: 'Dark mode',
                           trailing: Switch(
                             value: mode == ThemeMode.dark,
-                            activeThumbColor: ThemeApp.primaryColor,
+                            activeThumbColor: Theme.of(
+                              context,
+                            ).colorScheme.primary,
                             onChanged: (value) {
                               saveThemeMode(
                                 value ? ThemeMode.dark : ThemeMode.light,
@@ -161,18 +204,15 @@ class MyProfileScreen extends StatelessWidget {
                         );
                       },
                     ),
-                    Divider(
-                      height: 1.h,
-                      color: Theme.of(context).dividerColor,
-                    ),
+                    Divider(height: 1.h, color: Theme.of(context).dividerColor),
                     _settingRow(
                       context,
                       icon: Icons.notifications_outlined,
-                      iconColor: ThemeApp.yellowColor,
+                      iconColor: Theme.of(context).colorScheme.tertiary,
                       label: 'Notifications',
                       trailing: Switch(
                         value: false,
-                        activeThumbColor: ThemeApp.primaryColor,
+                        activeThumbColor: Theme.of(context).colorScheme.primary,
                         onChanged: (_) {
                           showToast(
                             text: 'Notifications coming soon',
@@ -187,7 +227,7 @@ class MyProfileScreen extends StatelessWidget {
                 _menuCard(
                   context,
                   icon: Icons.edit_outlined,
-                  iconColor: ThemeApp.blueColor,
+                  iconColor: Theme.of(context).colorScheme.secondary,
                   label: 'Edit profile',
                   onTap: () {
                     navigateTo(context, routeName: EditProfile.routeName);
@@ -197,7 +237,7 @@ class MyProfileScreen extends StatelessWidget {
                 _menuCard(
                   context,
                   icon: Icons.vpn_key_outlined,
-                  iconColor: ThemeApp.yellowColor,
+                  iconColor: Theme.of(context).colorScheme.tertiary,
                   label: 'Change password',
                   onTap: () {
                     navigateTo(context, routeName: UpdatePassword.routeName);
@@ -230,9 +270,9 @@ class MyProfileScreen extends StatelessWidget {
                 _menuCard(
                   context,
                   icon: Icons.logout,
-                  iconColor: Colors.red,
+                  iconColor: Theme.of(context).colorScheme.error,
                   label: 'Log out',
-                  labelColor: Colors.red,
+                  labelColor: Theme.of(context).colorScheme.error,
                   onTap: () {
                     MyDialog.showMessage(
                       context,
@@ -278,9 +318,10 @@ class MyProfileScreen extends StatelessWidget {
   }) {
     return Expanded(
       child: Card(
-        elevation: 2,
+        elevation: 0,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(24).r,
+          borderRadius: BorderRadius.circular(6).r,
+          side: BorderSide(color: Theme.of(context).dividerColor),
         ),
         child: Padding(
           padding: const EdgeInsets.symmetric(vertical: 16).r,
@@ -288,10 +329,10 @@ class MyProfileScreen extends StatelessWidget {
             children: [
               Text(
                 value,
-                style: GoogleFonts.fraunces(
+                style: GoogleFonts.dmSerifDisplay(
                   fontSize: 24.sp,
                   fontWeight: FontWeight.bold,
-                  color: ThemeApp.primaryColor,
+                  color: Theme.of(context).colorScheme.primary,
                 ),
               ),
               Space(height: 4.h, width: 0),
@@ -314,9 +355,10 @@ class MyProfileScreen extends StatelessWidget {
 
   Widget _settingsCard(BuildContext context, {required List<Widget> children}) {
     return Card(
-      elevation: 2,
+      elevation: 0,
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(24).r,
+        borderRadius: BorderRadius.circular(6).r,
+        side: BorderSide(color: Theme.of(context).dividerColor),
       ),
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 16).r,
@@ -338,7 +380,7 @@ class MyProfileScreen extends StatelessWidget {
         children: [
           CircleAvatar(
             radius: 20.r,
-            backgroundColor: iconColor.withValues(alpha: 0.12),
+            backgroundColor: Theme.of(context).cardColor,
             child: Icon(icon, size: 22.sp, color: iconColor),
           ),
           Space(width: 16.w, height: 0),
@@ -367,10 +409,11 @@ class MyProfileScreen extends StatelessWidget {
     required VoidCallback onTap,
   }) {
     return Card(
-      elevation: 2,
+      elevation: 0,
       clipBehavior: Clip.antiAlias,
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(24).r,
+        borderRadius: BorderRadius.circular(6).r,
+        side: BorderSide(color: Theme.of(context).dividerColor),
       ),
       child: InkWell(
         onTap: onTap,
@@ -380,7 +423,7 @@ class MyProfileScreen extends StatelessWidget {
             children: [
               CircleAvatar(
                 radius: 20.r,
-                backgroundColor: iconColor.withValues(alpha: 0.12),
+                backgroundColor: Theme.of(context).cardColor,
                 child: Icon(icon, size: 22.sp, color: iconColor),
               ),
               Space(width: 16.w, height: 0),
@@ -391,8 +434,7 @@ class MyProfileScreen extends StatelessWidget {
                     fontWeight: FontWeight.w500,
                     fontSize: 16.sp,
                     color:
-                        labelColor ??
-                        Theme.of(context).colorScheme.onSurface,
+                        labelColor ?? Theme.of(context).colorScheme.onSurface,
                   ),
                 ),
               ),

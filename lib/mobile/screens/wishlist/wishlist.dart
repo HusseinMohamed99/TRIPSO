@@ -12,8 +12,7 @@ import 'package:tripso/shared/components/sized_box.dart';
 import 'package:tripso/shared/constants/constants.dart';
 import 'package:tripso/shared/cubit/tripsoCubit/tripso_cubit.dart';
 import 'package:tripso/shared/cubit/tripsoCubit/tripso_state.dart';
-import 'package:tripso/shared/styles/colors.dart';
-import 'package:tripso/shared/styles/theme.dart';
+import 'package:tripso/shared/widget/atlas_widgets.dart';
 
 class WishListScreen extends StatelessWidget {
   const WishListScreen({super.key});
@@ -25,10 +24,7 @@ class WishListScreen extends StatelessWidget {
     return BlocConsumer<TripsoCubit, TripsoStates>(
       listener: (context, state) {
         if (state is UnFavoriteSuccessState) {
-          showToast(
-            text: 'Removed from wishlist',
-            state: ToastStates.success,
-          );
+          showToast(text: 'Removed from wishlist', state: ToastStates.success);
         }
       },
       builder: (context, state) {
@@ -39,20 +35,12 @@ class WishListScreen extends StatelessWidget {
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  CircleAvatar(
-                    radius: 52.r,
-                    backgroundColor: TripColors.sand,
-                    child: Icon(
-                      Icons.favorite_border,
-                      size: 48.sp,
-                      color: ThemeApp.primaryColor,
-                    ),
-                  ),
+                  const CompassMark(size: 104),
                   Space(height: 24.h, width: 0),
                   Text(
                     'No saved places yet',
                     textAlign: TextAlign.center,
-                    style: GoogleFonts.fraunces(
+                    style: GoogleFonts.dmSerifDisplay(
                       fontSize: 26.sp,
                       fontWeight: FontWeight.bold,
                       color: Theme.of(context).colorScheme.onSurface,
@@ -93,8 +81,8 @@ class WishListScreen extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                'Wishlist',
-                style: GoogleFonts.fraunces(
+                'Keepsakes',
+                style: GoogleFonts.dmSerifDisplay(
                   fontSize: 30.sp,
                   fontWeight: FontWeight.bold,
                   color: Theme.of(context).colorScheme.onSurface,
@@ -155,56 +143,81 @@ class WishListScreen extends StatelessWidget {
         : wishListModel.wishListLocation;
     return Card(
       clipBehavior: Clip.antiAlias,
-      elevation: 2,
+      elevation: 0,
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(24).r,
+        borderRadius: BorderRadius.circular(6).r,
+        side: BorderSide(color: Theme.of(context).dividerColor),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Expanded(
-            child: Stack(
-              fit: StackFit.expand,
-              children: [
-                CachedNetworkImage(
-                  imageUrl: wishListModel.wishListImage,
-                  fit: BoxFit.cover,
-                  progressIndicatorBuilder: (context, url, downloadProgress) =>
-                      Center(child: AdaptiveIndicator(os: getOs())),
-                  errorWidget: (context, url, error) => Container(
-                    color: TripColors.sand,
-                    child: Icon(
-                      Icons.image_not_supported_outlined,
-                      size: 28.sp,
-                      color: TripColors.teal,
-                    ),
-                  ),
-                ),
-                Positioned(
-                  top: 8.h,
-                  right: 8.w,
-                  child: CircleAvatar(
-                    radius: 18.r,
-                    backgroundColor: Theme.of(
-                      context,
-                    ).cardColor.withValues(alpha: 0.9),
-                    child: IconButton(
-                      padding: EdgeInsets.zero,
-                      constraints: const BoxConstraints(),
-                      onPressed: () {
-                        TripsoCubit.get(
-                          context,
-                        ).deleteWishList(wishListModel.wishListId);
-                      },
-                      icon: Icon(
-                        Icons.favorite,
-                        size: 18.sp,
-                        color: ThemeApp.primaryColor,
+            child: Padding(
+              padding: EdgeInsets.all(6.r),
+              child: Stack(
+                fit: StackFit.expand,
+                children: [
+                  CachedNetworkImage(
+                    imageUrl: wishListModel.wishListImage,
+                    fit: BoxFit.cover,
+                    progressIndicatorBuilder:
+                        (context, url, downloadProgress) =>
+                            Center(child: AdaptiveIndicator(os: getOs())),
+                    errorWidget: (context, url, error) => Container(
+                      color: Theme.of(context).cardColor,
+                      child: Icon(
+                        Icons.image_not_supported_outlined,
+                        size: 28.sp,
+                        color: Theme.of(context).colorScheme.secondary,
                       ),
                     ),
                   ),
-                ),
-              ],
+                  Positioned(
+                    top: 8.h,
+                    left: 8.w,
+                    child: IgnorePointer(
+                      child: Container(
+                        decoration: BoxDecoration(
+                          color: Theme.of(context).cardColor,
+                          shape: BoxShape.circle,
+                        ),
+                        padding: EdgeInsets.all(2.r),
+                        child: SizedBox.square(
+                          dimension: 58.r,
+                          child: FittedBox(
+                            child: StampBadge(
+                              text: wishListModel.wishListCityID,
+                              size: 88,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                  Positioned(
+                    top: 8.h,
+                    right: 8.w,
+                    child: CircleAvatar(
+                      radius: 18.r,
+                      backgroundColor: Theme.of(context).cardColor,
+                      child: IconButton(
+                        padding: EdgeInsets.zero,
+                        constraints: const BoxConstraints(),
+                        onPressed: () {
+                          TripsoCubit.get(
+                            context,
+                          ).deleteWishList(wishListModel.wishListId);
+                        },
+                        icon: Icon(
+                          Icons.favorite,
+                          size: 18.sp,
+                          color: Theme.of(context).colorScheme.primary,
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
             ),
           ),
           Padding(
@@ -216,7 +229,7 @@ class WishListScreen extends StatelessWidget {
                   wishListModel.wishListName,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: GoogleFonts.fraunces(
+                  style: GoogleFonts.dmSerifDisplay(
                     fontSize: 16.sp,
                     fontWeight: FontWeight.bold,
                     color: Theme.of(context).colorScheme.onSurface,
@@ -228,7 +241,7 @@ class WishListScreen extends StatelessWidget {
                     Icon(
                       Icons.location_on_outlined,
                       size: 13.sp,
-                      color: ThemeApp.primaryColor,
+                      color: Theme.of(context).colorScheme.primary,
                     ),
                     Space(width: 4.w, height: 0),
                     Expanded(
@@ -254,7 +267,7 @@ class WishListScreen extends StatelessWidget {
                   style: GoogleFonts.outfit(
                     fontSize: 13.sp,
                     fontWeight: FontWeight.w600,
-                    color: ThemeApp.primaryColor,
+                    color: Theme.of(context).colorScheme.primary,
                   ),
                 ),
               ],

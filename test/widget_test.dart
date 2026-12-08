@@ -1,15 +1,46 @@
 // Foundation tests for the TRIPSO revamp (Group A).
 //
-// Pure model unit tests only: no Firebase, no widget pumping, no network.
+// Model round-trips plus isolated Atlas Journal form/profile rendering checks.
 // The old default counter test was deleted — the app has no counter and
 // MyApp needs Firebase initialised, so it could never pass.
 
+import 'dart:convert';
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:google_fonts/google_fonts.dart';
+import 'package:google_fonts/src/google_fonts_base.dart' as fonts;
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:tripso/mobile/screens/sign_in/sign_in_screen.dart';
+import 'package:tripso/mobile/screens/sign_up/sign_up_screen.dart';
+import 'package:tripso/mobile/screens/password/forget_password_screen.dart';
+import 'package:tripso/mobile/screens/password/update_password_screen.dart';
+import 'package:tripso/mobile/screens/profile/my_profile.dart';
+import 'package:tripso/mobile/screens/wishlist/wishlist.dart';
+import 'package:tripso/model/user_model.dart';
+import 'package:tripso/shared/cubit/tripsoCubit/tripso_cubit.dart';
+import 'package:tripso/shared/network/cache_helper.dart';
+import 'package:tripso/shared/styles/theme.dart';
+import 'package:tripso/shared/theme_mode.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:tripso/model/city_model.dart';
 import 'package:tripso/model/place_model.dart';
 import 'package:tripso/model/plan_model.dart';
 
+class _JournalFontManifest implements AssetManifest {
+  @override
+  List<String> listAssets() => [
+    for (final family in ['Outfit', 'DMSerifDisplay', 'IBMPlexMono'])
+      for (final weight in ['Regular', 'Medium', 'SemiBold', 'Bold'])
+        'test-fonts/$family-$weight.ttf',
+  ];
+  @override
+  List<AssetMetadata>? getAssetVariants(String key) => null;
+}
+
 void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
   group('CityModel', () {
     test('fromFireStore/toFireStore round-trip', () {
       const data = <String, dynamic>{
@@ -84,8 +115,10 @@ void main() {
       expect(model.planName, 'Giza day trip');
       expect(model.indexOfDays, 1);
       expect(model.dateTime, date);
-      expect(model.dateTime.millisecondsSinceEpoch,
-          date.millisecondsSinceEpoch);
+      expect(
+        model.dateTime.millisecondsSinceEpoch,
+        date.millisecondsSinceEpoch,
+      );
       expect(model.toFireStore(), data);
     });
   });
@@ -100,6 +133,167 @@ void main() {
       expect('Cairo'.compareTo(query) >= 0, isTrue);
       expect('Cairo'.compareTo(upperBound) < 0, isTrue);
       expect('Paris'.compareTo(upperBound) < 0, isFalse);
+    });
+  });
+  group('Atlas Journal forms and passport', () {
+    setUp(() async {
+      GoogleFonts.config.allowRuntimeFetching = false;
+      fonts.assetManifest = _JournalFontManifest();
+      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+          .setMockMessageHandler('flutter/assets', (message) async {
+            final key = utf8.decode(
+              message!.buffer.asUint8List(
+                message.offsetInBytes,
+                message.lengthInBytes,
+              ),
+            );
+            return key.startsWith('test-fonts/') ? ByteData(0) : null;
+          });
+      SharedPreferences.setMockInitialValues({});
+      await CacheHelper.init();
+      appThemeMode.value = ThemeMode.light;
+    });
+    tearDown(() {
+      fonts.clearCache();
+      fonts.assetManifest = null;
+      GoogleFonts.config.allowRuntimeFetching = true;
+      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+          .setMockMessageHandler('flutter/assets', null);
+      appThemeMode.value = ThemeMode.system;
+    });
+    Future<void> pump(
+      WidgetTester tester,
+      Widget child, {
+      bool dark = false,
+    }) async {
+      tester.view.physicalSize = const Size(360, 690);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      await tester.pumpWidget(
+        ScreenUtilInit(
+          designSize: const Size(360, 690),
+          builder: (context, _) => MaterialApp(
+            theme: dark ? ThemeApp.darkTheme : ThemeApp.lightTheme,
+            home: child,
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+    }
+
+    for (final dark in [false, true]) {
+      testWidgets(
+        'sign-in keeps required fields, validation and password toggle, ${dark ? 'dark' : 'light'}',
+        (tester) async {
+          await pump(tester, const SignInScreen(), dark: dark);
+          expect(find.byType(TextFormField), findsNWidgets(2));
+          expect(
+            tester
+                .widget<TextFormField>(find.byType(TextFormField).first)
+                .controller,
+            isNotNull,
+          );
+          expect(
+            tester.widget<TextField>(find.byType(TextField).last).obscureText,
+            isTrue,
+          );
+          await tester.tap(find.byIcon(Icons.visibility_outlined));
+          await tester.pumpAndSettle();
+          expect(
+            tester.widget<TextField>(find.byType(TextField).last).obscureText,
+            isFalse,
+          );
+          await tester.ensureVisible(find.text('Sign in').last);
+          await tester.tap(find.text('Sign in').last);
+          await tester.pumpAndSettle();
+          expect(find.text('Email Address is Required'), findsOneWidget);
+          expect(find.text('Password is Required'), findsOneWidget);
+          expect(tester.takeException(), isNull);
+        },
+      );
+      testWidgets(
+        'sign-up retains all five fields and invalid inputs, ${dark ? 'dark' : 'light'}',
+        (tester) async {
+          await pump(tester, const SignUpScreen(), dark: dark);
+          expect(find.byType(TextFormField), findsNWidgets(5));
+          for (final field in tester.widgetList<TextFormField>(
+            find.byType(TextFormField),
+          )) {
+            expect(field.validator!(''), isNotNull);
+          }
+          expect(tester.takeException(), isNull);
+        },
+      );
+      testWidgets(
+        'recovery and password confirmation retain validation, ${dark ? 'dark' : 'light'}',
+        (tester) async {
+          await pump(tester, const ForgotPassword(), dark: dark);
+          expect(
+            tester.widget<TextFormField>(find.byType(TextFormField)).validator!(
+              '',
+            ),
+            'Email is Required',
+          );
+          expect(tester.takeException(), isNull);
+          await pump(tester, const UpdatePassword(), dark: dark);
+          expect(find.byType(TextFormField), findsNWidgets(2));
+          for (final field in tester.widgetList<TextFormField>(
+            find.byType(TextFormField),
+          )) {
+            expect(field.validator!(''), 'Password is Required');
+          }
+          expect(tester.takeException(), isNull);
+        },
+      );
+    }
+    testWidgets(
+      'passport theme switch persists both choices through the existing notifier',
+      (tester) async {
+        final cubit = TripsoCubit()
+          ..userModel = UserModel(
+            firstName: 'Test',
+            lastName: 'Traveller',
+            email: 'traveller@example.com',
+            phone: '',
+          );
+        addTearDown(cubit.close);
+        await pump(
+          tester,
+          BlocProvider.value(
+            value: cubit,
+            child: const Scaffold(body: MyProfileScreen()),
+          ),
+        );
+        expect(find.text('Traveller’s passport'), findsOneWidget);
+        final toggle = find.byType(Switch).first;
+        await tester.ensureVisible(toggle);
+        await tester.tap(toggle);
+        await tester.pumpAndSettle();
+        expect(appThemeMode.value, ThemeMode.dark);
+        expect(CacheHelper.getData(key: 'tripso_theme_mode'), 'dark');
+        await tester.tap(toggle);
+        await tester.pumpAndSettle();
+        expect(appThemeMode.value, ThemeMode.light);
+        expect(CacheHelper.getData(key: 'tripso_theme_mode'), 'light');
+        expect(tester.takeException(), isNull);
+      },
+    );
+    testWidgets('empty keepsakes preserves the explore affordance', (
+      tester,
+    ) async {
+      final cubit = TripsoCubit();
+      addTearDown(cubit.close);
+      await pump(
+        tester,
+        BlocProvider.value(
+          value: cubit,
+          child: const Scaffold(body: WishListScreen()),
+        ),
+      );
+      expect(find.text('No saved places yet'), findsOneWidget);
+      expect(find.text('Explore destinations'), findsOneWidget);
+      expect(tester.takeException(), isNull);
     });
   });
 }

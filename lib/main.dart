@@ -40,6 +40,7 @@ import 'package:tripso/shared/services/sentry_service.dart';
 import 'package:tripso/shared/provider/weather_provider.dart';
 import 'package:tripso/shared/styles/theme.dart';
 import 'package:tripso/shared/theme_mode.dart';
+import 'package:tripso/shared/widget/atlas_widgets.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -174,30 +175,51 @@ class MaintenanceScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
-      debugShowCheckedModeBanner: false,
-      home: Scaffold(
-        body: Center(
-          child: Padding(
-            padding: const EdgeInsets.all(32),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: const [
-                Icon(Icons.construction, size: 64, color: Colors.orange),
-                SizedBox(height: 24),
-                Text(
-                  'TRIPSO is under maintenance',
-                  textAlign: TextAlign.center,
-                  style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold),
+    // The maintenance gate precedes the normal app's ScreenUtilInit.
+    return ScreenUtilInit(
+      designSize: const Size(360, 690),
+      builder: (context, _) => ValueListenableBuilder<ThemeMode>(
+        valueListenable: appThemeMode,
+        builder: (context, mode, _) => MaterialApp(
+          debugShowCheckedModeBanner: false,
+          theme: ThemeApp.lightTheme,
+          darkTheme: ThemeApp.darkTheme,
+          themeMode: mode,
+          home: Builder(
+            builder: (context) => Scaffold(
+              body: SafeArea(
+                child: Center(
+                  child: SingleChildScrollView(
+                    padding: EdgeInsets.all(32.r),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        const CompassMark(size: 104),
+                        SizedBox(height: 24.h),
+                        SizedBox(width: 140.w, child: const RouteDivider()),
+                        SizedBox(height: 24.h),
+                        Text(
+                          'TRIPSO is under maintenance',
+                          textAlign: TextAlign.center,
+                          style: Theme.of(context).textTheme.displayMedium,
+                        ),
+                        SizedBox(height: 12.h),
+                        Text(
+                          'We are improving your travel experience. '
+                          'Please close the app and try again in a little while.',
+                          textAlign: TextAlign.center,
+                          style: Theme.of(context).textTheme.bodyMedium
+                              ?.copyWith(
+                                color: Theme.of(context)
+                                    .colorScheme
+                                    .onSurfaceVariant,
+                              ),
+                        ),
+                      ],
+                    ),
+                  ),
                 ),
-                SizedBox(height: 12),
-                Text(
-                  'We are improving your travel experience. '
-                  'Please close the app and try again in a little while.',
-                  textAlign: TextAlign.center,
-                  style: TextStyle(fontSize: 15, color: Colors.grey),
-                ),
-              ],
+              ),
             ),
           ),
         ),
