@@ -1,4 +1,4 @@
-import 'package:cached_network_image/cached_network_image.dart';
+import 'package:tripso/shared/widget/atlas_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -53,17 +53,11 @@ class CityDetailsScreen extends StatelessWidget {
               children: [
                 ClipRRect(
                   borderRadius: BorderRadius.circular(20.r),
-                  child: CachedNetworkImage(
+                  child: AtlasNetworkImage(
                     imageUrl: city.image,
                     width: double.infinity,
                     height: 180.h,
                     fit: BoxFit.cover,
-                    errorWidget: (_, url, error) => SizedBox(
-                      height: 180.h,
-                      child: const Center(
-                        child: Icon(Icons.landscape_outlined),
-                      ),
-                    ),
                   ),
                 ),
                 SizedBox(height: 16.h),

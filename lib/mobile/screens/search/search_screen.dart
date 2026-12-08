@@ -1,4 +1,4 @@
-import 'package:cached_network_image/cached_network_image.dart';
+import 'package:tripso/shared/widget/atlas_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -462,21 +462,9 @@ class _JournalResultRow extends StatelessWidget {
               child: SizedBox(
                 width: 88.w,
                 height: 96.h,
-                child: CachedNetworkImage(
+                child: AtlasNetworkImage(
                   imageUrl: place.image,
                   fit: BoxFit.cover,
-                  placeholder: (_, url) => Center(
-                    child: Icon(
-                      Icons.landscape_outlined,
-                      color: theme.colorScheme.secondary,
-                    ),
-                  ),
-                  errorWidget: (_, url, error) => Center(
-                    child: Icon(
-                      Icons.landscape_outlined,
-                      color: theme.colorScheme.secondary,
-                    ),
-                  ),
                 ),
               ),
             ),

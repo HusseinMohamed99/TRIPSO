@@ -1,4 +1,6 @@
 class WishListModel {
+  // Read-only presentation state; never included in Firestore writes.
+  String? unavailableReason;
   String uId;
   String wishListCityID;
   String wishListName;
@@ -14,6 +16,7 @@ class WishListModel {
   bool isWishList;
 
   WishListModel({
+    this.unavailableReason,
     required this.uId,
     required this.wishListCityID,
     required this.wishListName,
@@ -31,19 +34,21 @@ class WishListModel {
 
   WishListModel.fromFireStore(Map data)
     : this(
-        uId: data['uId'],
-        wishListCityID: data['wishListCityID'],
-        wishListName: data['wishListName'],
-        wishListImage: data['wishListImage'],
-        wishListHistory: data['wishListHistory'],
-        wishListLocation: data['wishListLocation'],
-        wishListTimeOfDay: List.from(data['wishListTimeOfDay']),
-        wishListTickets: data['wishListTickets'],
-        wishListId: data['wishListId'],
-        wishListIsPopular: data['wishListIsPopular'],
-        wishListAddress: data['wishListAddress'],
-        wishListRate: data['wishListRate'],
-        isWishList: data['isWishList'],
+        uId: (data['uId'] as String?) ?? '',
+        wishListCityID: (data['wishListCityID'] as String?) ?? '',
+        wishListName: (data['wishListName'] as String?) ?? '',
+        wishListImage: (data['wishListImage'] as String?) ?? '',
+        wishListHistory: (data['wishListHistory'] as String?) ?? '',
+        wishListLocation: (data['wishListLocation'] as String?) ?? '',
+        wishListTimeOfDay: (data['wishListTimeOfDay'] is List
+            ? (data['wishListTimeOfDay'] as List).whereType<String>().toList()
+            : <String>[]),
+        wishListTickets: (data['wishListTickets'] as String?) ?? '',
+        wishListId: (data['wishListId'] as String?) ?? '',
+        wishListIsPopular: (data['wishListIsPopular'] as bool?) ?? false,
+        wishListAddress: (data['wishListAddress'] as String?) ?? '',
+        wishListRate: (data['wishListRate'] as String?) ?? '',
+        isWishList: (data['isWishList'] as bool?) ?? true,
       );
 
   Map<String, dynamic> toFireStore() {

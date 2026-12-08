@@ -1,15 +1,13 @@
-import 'package:cached_network_image/cached_network_image.dart';
+import 'package:tripso/shared/widget/atlas_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:tripso/mobile/screens/home/home_screen.dart';
 import 'package:tripso/model/wishlist_model.dart';
-import 'package:tripso/shared/adaptive/indicator.dart';
 import 'package:tripso/shared/components/navigator.dart';
 import 'package:tripso/shared/components/show_toast.dart';
 import 'package:tripso/shared/components/sized_box.dart';
-import 'package:tripso/shared/constants/constants.dart';
 import 'package:tripso/shared/cubit/tripsoCubit/tripso_cubit.dart';
 import 'package:tripso/shared/cubit/tripsoCubit/tripso_state.dart';
 import 'package:tripso/shared/widget/atlas_widgets.dart';
@@ -178,21 +176,13 @@ class WishListScreen extends StatelessWidget {
               child: Stack(
                 fit: StackFit.expand,
                 children: [
-                  CachedNetworkImage(
-                    imageUrl: wishListModel.wishListImage,
-                    fit: BoxFit.cover,
-                    progressIndicatorBuilder:
-                        (context, url, downloadProgress) =>
-                            Center(child: AdaptiveIndicator(os: getOs())),
-                    errorWidget: (context, url, error) => Container(
-                      color: Theme.of(context).cardColor,
-                      child: Icon(
-                        Icons.image_not_supported_outlined,
-                        size: 28.sp,
-                        color: Theme.of(context).colorScheme.secondary,
-                      ),
+                  if (wishListModel.unavailableReason != null)
+                    const AtlasImageFallback()
+                  else
+                    AtlasNetworkImage(
+                      imageUrl: wishListModel.wishListImage,
+                      fit: BoxFit.cover,
                     ),
-                  ),
                   Positioned(
                     top: 8.h,
                     left: 8.w,
@@ -247,7 +237,9 @@ class WishListScreen extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  wishListModel.wishListName,
+                  wishListModel.wishListName.trim().isEmpty
+                      ? 'Saved place'
+                      : wishListModel.wishListName,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: GoogleFonts.dmSerifDisplay(
@@ -282,7 +274,9 @@ class WishListScreen extends StatelessWidget {
                 ),
                 Space(height: 6.h, width: 0),
                 Text(
-                  wishListModel.wishListTickets,
+                  wishListModel.unavailableReason == null
+                      ? wishListModel.wishListTickets
+                      : 'Unavailable',
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: GoogleFonts.outfit(

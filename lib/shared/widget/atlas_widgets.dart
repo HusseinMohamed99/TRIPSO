@@ -23,9 +23,12 @@ class MonoData extends StatelessWidget {
 
 /// The journal's one bold motif, drawn at any size without image assets.
 class CompassMark extends StatelessWidget {
-  const CompassMark({super.key, this.size = 100});
+  const CompassMark({super.key, this.size = 100, this.scaleWithScreen = true});
 
   final double size;
+
+  /// Fixed image frames already supply logical pixels and need no global scaler.
+  final bool scaleWithScreen;
 
   @override
   Widget build(BuildContext context) {
@@ -34,7 +37,7 @@ class CompassMark extends StatelessWidget {
       label: 'Compass',
       image: true,
       child: SizedBox.square(
-        dimension: size.r,
+        dimension: scaleWithScreen ? size.r : size,
         child: CustomPaint(
           painter: _CompassPainter(
             ink: theme.colorScheme.onSurface,

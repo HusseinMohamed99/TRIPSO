@@ -97,7 +97,7 @@ class DayTimelineWidget extends StatelessWidget {
                       SizedBox(
                         width: 82.w,
                         child: Text(
-                          stop.timeOfDay,
+                          stop.unavailableReason == null ? stop.timeOfDay : '—',
                           style: GoogleFonts.ibmPlexMono(
                             fontSize: 12.sp,
                             fontWeight: FontWeight.w600,
@@ -150,7 +150,8 @@ class DayTimelineWidget extends StatelessWidget {
                               ),
                               SizedBox(height: 2.h),
                               Text(
-                                '${_formatDuration(stop.durationMinutes)}\nTickets ${stop.ticketPrice}',
+                                stop.unavailableReason ??
+                                    '${_formatDuration(stop.durationMinutes)}\nTickets ${stop.ticketPrice}',
                                 style: GoogleFonts.outfit(
                                   fontSize: 12.sp,
                                   color: Theme.of(context).colorScheme.onSurface

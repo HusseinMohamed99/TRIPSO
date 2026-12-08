@@ -1,6 +1,6 @@
 import 'dart:io';
 
-import 'package:cached_network_image/cached_network_image.dart';
+import 'package:tripso/shared/widget/atlas_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:tripso/shared/widget/atlas_widgets.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -140,29 +140,11 @@ class _EditProfileState extends State<EditProfile> {
                                             borderRadius: BorderRadius.circular(
                                               65,
                                             ).r,
-                                            child: CachedNetworkImage(
+                                            child: AtlasNetworkImage(
                                               imageUrl: cubit.userModel!.image!,
                                               fit: BoxFit.fill,
                                               height: 200.h,
                                               width: double.infinity,
-                                              progressIndicatorBuilder:
-                                                  (
-                                                    context,
-                                                    url,
-                                                    downloadProgress,
-                                                  ) => Center(
-                                                    child: AdaptiveIndicator(
-                                                      os: getOs(),
-                                                    ),
-                                                  ),
-                                              errorWidget:
-                                                  (context, url, error) =>
-                                                      Center(
-                                                        child:
-                                                            AdaptiveIndicator(
-                                                              os: getOs(),
-                                                            ),
-                                                      ),
                                             ),
                                           )
                                         : ClipRRect(

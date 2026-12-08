@@ -1,4 +1,4 @@
-import 'package:cached_network_image/cached_network_image.dart';
+import 'package:tripso/shared/widget/atlas_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -12,7 +12,7 @@ import 'package:tripso/shared/widget/atlas_widgets.dart';
 import 'package:tripso/shared/widget/destination_card.dart'
     show fallbackBestPlanModel, fallbackCityModel;
 
-/// Category filter heuristic — [PlaceModel] has NO category field, so the
+/// Category filter heuristic — Legacy places may omit category, so the
 /// category of a place is inferred from keywords in its name + history +
 /// location (all lowercased). Keep this in sync with the category list the
 /// cubit search uses ('History', 'Beaches', 'Food', 'Adventure', 'Nature'
@@ -115,15 +115,7 @@ String _ticketLabel(PlaceModel place) {
 }
 
 Widget _placeImage(BuildContext context, String imageUrl) {
-  final color = Theme.of(context).colorScheme.secondary;
-  return CachedNetworkImage(
-    imageUrl: imageUrl,
-    fit: BoxFit.cover,
-    placeholder: (_, url) =>
-        Center(child: Icon(Icons.landscape_outlined, color: color)),
-    errorWidget: (_, url, error) =>
-        Center(child: Icon(Icons.landscape_outlined, color: color)),
-  );
+  return AtlasNetworkImage(imageUrl: imageUrl, fit: BoxFit.cover);
 }
 
 /// Photo sheet, shared by every vertical place-card presentation.

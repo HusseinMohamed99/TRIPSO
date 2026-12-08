@@ -1,4 +1,4 @@
-import 'package:cached_network_image/cached_network_image.dart';
+import 'package:tripso/shared/widget/atlas_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -9,9 +9,7 @@ import 'package:tripso/mobile/screens/plans/select_date_screen.dart';
 import 'package:tripso/model/city_model.dart';
 import 'package:tripso/model/plan_model.dart';
 import 'package:tripso/model/trip_budget.dart';
-import 'package:tripso/shared/adaptive/indicator.dart';
 import 'package:tripso/shared/components/navigator.dart';
-import 'package:tripso/shared/constants/constants.dart';
 import 'package:tripso/shared/cubit/tripsoCubit/tripso_cubit.dart';
 import 'package:tripso/shared/cubit/tripsoCubit/tripso_state.dart';
 import 'package:tripso/shared/widget/atlas_widgets.dart';
@@ -192,6 +190,9 @@ class _MyPlansScreenState extends State<MyPlansScreen> {
                               total.truncateToDouble() == total;
                           return _TripCard(
                             city: city,
+                            hasUnavailablePlaces: trip.plans.any(
+                              (plan) => plan.unavailableReason != null,
+                            ),
                             cityId: trip.cityId,
                             daysCount: trip.days.length,
                             stopsCount: trip.plans.length,
@@ -233,12 +234,14 @@ class _TripCard extends StatelessWidget {
   const _TripCard({
     required this.city,
     required this.cityId,
+    required this.hasUnavailablePlaces,
     required this.daysCount,
     required this.stopsCount,
     required this.totalText,
     required this.onTap,
   });
 
+  final bool hasUnavailablePlaces;
   final CityModel? city;
   final String cityId;
   final int daysCount;
@@ -272,17 +275,9 @@ class _TripCard extends StatelessWidget {
                 child: SizedBox(
                   height: 120.h,
                   width: double.infinity,
-                  child: CachedNetworkImage(
+                  child: AtlasNetworkImage(
                     imageUrl: city!.image,
                     fit: BoxFit.cover,
-                    progressIndicatorBuilder: (context, url, progress) =>
-                        Center(child: AdaptiveIndicator(os: getOs())),
-                    errorWidget: (context, url, error) => Center(
-                      child: Icon(
-                        Icons.map_outlined,
-                        color: Theme.of(context).colorScheme.secondary,
-                      ),
-                    ),
                   ),
                 ),
               ),
@@ -290,6 +285,8 @@ class _TripCard extends StatelessWidget {
               Text(city!.country),
             ],
             SizedBox(height: 8.h),
+            if (city == null) const Text('Destination unavailable'),
+            if (hasUnavailablePlaces) const Text('Contains unavailable places'),
             Wrap(
               spacing: 16.w,
               runSpacing: 8.h,

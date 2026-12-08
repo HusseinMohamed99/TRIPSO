@@ -38,6 +38,7 @@ dependencies:
   provider: ^6.1.5
   sentry_flutter: ^9.0.0
   shared_preferences: ^2.5.3
+  shimmer: ^3.0.0
   simple_animations: ^5.2.0
   smooth_page_indicator: ^1.2.1
   supercharged: ^2.1.1

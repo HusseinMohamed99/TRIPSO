@@ -42,6 +42,7 @@ class BestPLanModel {
 }
 
 class Best {
+  String category;
   String name;
   String image;
   String history;
@@ -54,6 +55,7 @@ class Best {
   bool isPopular;
 
   Best({
+    this.category = '',
     required this.name,
     required this.history,
     required this.timeOfDay,
@@ -66,20 +68,28 @@ class Best {
     required this.rate,
   });
 
-  Best.fromFireStore(Map data)
-    : name = data['name'],
-      image = data['image'],
-      history = data['history'],
-      location = data['location'],
-      timeOfDay = List.from(data['timeOfDay']),
-      tickets = data['tickets'],
-      pId = data['pId'],
-      isPopular = data['isPopular'],
-      address = data['address'],
-      rate = data['rate'];
+  Best.fromFireStore(Map data, {String? documentId})
+    : name = data['name'] as String? ?? '',
+      image = data['image'] as String? ?? '',
+      history = data['history'] as String? ?? '',
+      location = data['location'] as String? ?? '',
+      category = data['category'] is String ? data['category'] as String : '',
+      timeOfDay = data['timeOfDay'] is List
+          ? (data['timeOfDay'] as List)
+                .map((value) => value is String ? value : '')
+                .toList()
+          : <String>[],
+      tickets = data['tickets']?.toString() ?? '',
+      pId = (data['pId'] is String && (data['pId'] as String).trim().isNotEmpty)
+          ? data['pId'] as String
+          : documentId ?? '',
+      isPopular = data['isPopular'] is bool ? data['isPopular'] as bool : false,
+      address = data['address'] is String ? data['address'] as String : '',
+      rate = data['rate']?.toString() ?? '';
 
   Map<String, dynamic> toFireStore() {
     return {
+      if (category.trim().isNotEmpty) 'category': category,
       'name': name,
       'image': image,
       'history': history,

@@ -15,14 +15,19 @@ class CityModel {
     required this.isPopular,
   });
 
-  CityModel.fromFireStore(Map<String, dynamic> data)
+  CityModel.fromFireStore(Map<String, dynamic> data, {String? documentId})
     : this(
-        name: data['name'],
-        image: data['image'],
-        cId: data['cId'],
-        history: data['history'],
-        country: data['country'],
-        isPopular: data['isPopular'],
+        name: data['name'] as String? ?? '',
+        image: data['image'] as String? ?? '',
+        cId:
+            (data['cId'] is String && (data['cId'] as String).trim().isNotEmpty)
+            ? data['cId'] as String
+            : documentId ?? '',
+        history: data['history'] is String ? data['history'] as String : '',
+        country: data['country'] is String ? data['country'] as String : '',
+        isPopular: data['isPopular'] is bool
+            ? data['isPopular'] as bool
+            : false,
       );
 
   Map<String, dynamic> toFireStore() {
