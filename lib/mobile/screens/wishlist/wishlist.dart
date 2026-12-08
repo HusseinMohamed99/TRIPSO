@@ -28,6 +28,27 @@ class WishListScreen extends StatelessWidget {
         }
       },
       builder: (context, state) {
+        if (cubit.wishListError != null) {
+          return Center(
+            child: Padding(
+              padding: EdgeInsets.all(20.r),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const Text('Could not load your keepsakes.'),
+                  Text(cubit.wishListError!, textAlign: TextAlign.center),
+                  TextButton(
+                    onPressed: () => cubit.getWishListData(
+                      cubit.cityModel?.cId,
+                      cubit.userModel?.uId,
+                    ),
+                    child: const Text('Retry'),
+                  ),
+                ],
+              ),
+            ),
+          );
+        }
         if (cubit.wishList.isEmpty) {
           return Padding(
             padding: const EdgeInsets.symmetric(horizontal: 20).r,

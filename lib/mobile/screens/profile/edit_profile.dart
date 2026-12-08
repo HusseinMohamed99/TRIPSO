@@ -17,26 +17,60 @@ import 'package:tripso/shared/cubit/tripsoCubit/tripso_cubit.dart';
 import 'package:tripso/shared/cubit/tripsoCubit/tripso_state.dart';
 import 'package:tripso/shared/widget/select_photo_options.dart';
 
-class EditProfile extends StatelessWidget {
-  EditProfile({super.key});
+class EditProfile extends StatefulWidget {
+  const EditProfile({super.key});
   static const String routeName = 'EditProfile';
+
+  @override
+  State<EditProfile> createState() => _EditProfileState();
+}
+
+class _EditProfileState extends State<EditProfile> {
   final firstnameController = TextEditingController();
   final lastnameController = TextEditingController();
   final phoneController = TextEditingController();
   final emailController = TextEditingController();
   final addressController = TextEditingController();
 
+  final formKey = GlobalKey<FormState>();
+  bool _initialized = false;
+
+  // Updating attached controllers during build can notify FormFieldState and
+  // schedule a frame while layout is still in progress. Populate before the
+  // fields mount, or from the cubit listener when profile data arrives.
+  void _initializeControllers() {
+    if (_initialized) return;
+    final user = TripsoCubit.get(context).userModel;
+    if (user == null) return;
+    firstnameController.text = user.firstName;
+    lastnameController.text = user.lastName;
+    phoneController.text = user.phone;
+    emailController.text = user.email;
+    addressController.text = user.address;
+    _initialized = true;
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _initializeControllers();
+  }
+
+  @override
+  void dispose() {
+    firstnameController.dispose();
+    lastnameController.dispose();
+    phoneController.dispose();
+    emailController.dispose();
+    addressController.dispose();
+    super.dispose();
+  }
+
   @override
   Widget build(BuildContext context) {
-    var tripsoCubit = TripsoCubit.get(context).userModel;
-    firstnameController.text = tripsoCubit!.firstName;
-    lastnameController.text = tripsoCubit.lastName;
-    phoneController.text = tripsoCubit.phone;
-    emailController.text = tripsoCubit.email;
-    addressController.text = tripsoCubit.address;
-    var formKey = GlobalKey<FormState>();
     return BlocConsumer<TripsoCubit, TripsoStates>(
       listener: (context, state) {
+        _initializeControllers();
         if (state is UpdateUserSuccessState) {
           showToast(
             text: 'Update Data Successfully',
@@ -45,6 +79,11 @@ class EditProfile extends StatelessWidget {
         }
       },
       builder: (context, state) {
+        if (!_initialized) {
+          return Scaffold(
+            body: Center(child: AdaptiveIndicator(os: getOs())),
+          );
+        }
         var cubit = TripsoCubit.get(context);
         File? profileImage = TripsoCubit.get(context).profileImage;
         return Scaffold(
@@ -102,7 +141,7 @@ class EditProfile extends StatelessWidget {
                                               65,
                                             ).r,
                                             child: CachedNetworkImage(
-                                              imageUrl: tripsoCubit.image!,
+                                              imageUrl: cubit.userModel!.image!,
                                               fit: BoxFit.fill,
                                               height: 200.h,
                                               width: double.infinity,
