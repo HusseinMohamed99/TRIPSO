@@ -14,6 +14,15 @@ then new features, then docs and tests.
 > or tested here**. The first `flutter run` on your machine is the real
 > test — please send back any build error and it will be fixed.
 
+## 2.1.0 Atlas Journal (2.1.0+3)
+
+- Paper-and-ink light/dark themes use DM Serif Display, Outfit, and mono data text.
+- A compass splash and app icon accompany the three-page onboarding.
+- Unified Home, recent searches, and city/sight details retain live weather.
+- Ticket-style plans include the departure countdown, packing checklist, and budget ledger.
+- Keepsakes, passport-style profiles, and journal auth forms share the new tokens.
+- Regression tests cover plan loading, incomplete hours, narrow layouts, and profile edits.
+
 ## Features
 
 - **Explore cities** — browse cities by country (Egypt, Italy, France,
