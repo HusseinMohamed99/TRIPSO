@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:io';
+import 'package:tripso/shared/services/content_quality.dart';
 
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
@@ -32,10 +33,83 @@ class TripsoCubit extends Cubit<TripsoStates> {
   TripsoCubit({
     FirebaseFirestore? firestore,
     String? Function()? authenticatedUid,
-  }) : _ownerFirestore = firestore,
+    ContentFilter? contentFilter,
+  }) : _contentFilter = contentFilter ?? ContentFilter(),
+       _ownerFirestore = firestore,
        _authenticatedUid =
            authenticatedUid ?? (() => FirebaseAuth.instance.currentUser?.uid),
        super(TripsoInitialState());
+
+  final ContentFilter _contentFilter;
+  int _citiesRequest = 0;
+  int _placesRequest = 0;
+  int _placesRevision = 0;
+  String? unavailablePlaceName;
+
+  Future<List<QueryDocumentSnapshot<Map<String, dynamic>>>> _completeDocuments(
+    List<QueryDocumentSnapshot<Map<String, dynamic>>> docs, {
+    required bool city,
+  }) async {
+    final accepted = await Future.wait(
+      docs.map((doc) => _contentFilter.accepts(doc.data(), city: city)),
+    );
+    return [
+      for (var i = 0; i < docs.length; i++)
+        if (accepted[i]) docs[i],
+    ];
+  }
+
+  Future<String?> _savedEntryIssue(
+    Map<String, dynamic> data,
+    String prefix,
+  ) async {
+    final cityId = data['${prefix}CityID'];
+    final placeId = data['${prefix}Id'];
+    if (cityId is! String ||
+        cityId.trim().isEmpty ||
+        placeId is! String ||
+        placeId.trim().isEmpty) {
+      return 'Place unavailable';
+    }
+    try {
+      final city = await _ownerStore.collection('cities').doc(cityId).get();
+      if (!await _contentFilter.accepts(city.data(), city: true)) {
+        return 'Destination unavailable';
+      }
+      final place = await _ownerStore
+          .collection('cities')
+          .doc(cityId)
+          .collection('places')
+          .doc(placeId)
+          .get();
+      final current = place.data();
+      if (!await _contentFilter.accepts(current, city: false)) {
+        return 'Place unavailable';
+      }
+      final saved = <String, dynamic>{
+        'category': current!['category'],
+        'pId': placeId,
+        for (final field in [
+          'name',
+          'image',
+          'history',
+          'location',
+          'address',
+          'tickets',
+          'rate',
+          'timeOfDay',
+          'isPopular',
+        ])
+          field: data['$prefix${field[0].toUpperCase()}${field.substring(1)}'],
+      };
+      if (ContentQuality.issues(saved, city: false).isNotEmpty) {
+        return 'Saved details unavailable';
+      }
+      return null;
+    } catch (_) {
+      return 'Place unavailable';
+    }
+  }
 
   final FirebaseFirestore? _ownerFirestore;
   final String? Function() _authenticatedUid;
@@ -51,7 +125,9 @@ class TripsoCubit extends Cubit<TripsoStates> {
   String? wishListError;
 
   void _planReadFailed(Object error) {
-    if (isClosed) return;
+    if (isClosed) {
+      return;
+    }
     plansLoading = false;
     plansError = error.toString();
     allPlan = [];
@@ -61,7 +137,9 @@ class TripsoCubit extends Cubit<TripsoStates> {
   }
 
   void _emptyPlans() {
-    if (isClosed) return;
+    if (isClosed) {
+      return;
+    }
     plansLoading = false;
     plansError = null;
     allPlan = [];
@@ -200,49 +278,98 @@ class TripsoCubit extends Cubit<TripsoStates> {
   CityModel? cityModel;
 
   void getDataForCity(String? cId) async {
+    if (cId == null || cId.trim().isEmpty) {
+      return;
+    }
     emit(GetCityDataLoadingState());
-    await FirebaseFirestore.instance
-        .collection('cities')
-        .doc(cId)
-        .get()
-        .then((value) {
-          cityModel = CityModel.fromFireStore(value.data()!);
-          emit(GetCityDataSuccessState());
-          if (kDebugMode) {
-            print(value.data());
-          }
-        })
-        .catchError((error) {
-          debugPrint(error.toString());
-          emit(GetCityDataErrorState(error.toString()));
-        });
+    try {
+      final doc = await _ownerStore.collection('cities').doc(cId).get();
+      final data = doc.data();
+      final accepted = await _contentFilter.accepts(data, city: true);
+      if (isClosed) {
+        return;
+      }
+      cityModel = accepted
+          ? CityModel.fromFireStore(data!, documentId: doc.id)
+          : null;
+      emit(
+        accepted
+            ? GetCityDataSuccessState()
+            : GetCityDataErrorState('Destination unavailable'),
+      );
+    } catch (error) {
+      if (isClosed) {
+        return;
+      }
+      cityModel = null;
+      emit(GetCityDataErrorState(error.toString()));
+    }
   }
 
   List<CityModel> city = [];
   List<String> cId = [];
 
   Future<void> getCityData() async {
+    final request = ++_citiesRequest;
     debugPrint('Firestore cities read started (timeout=15s)');
     emit(GetCityDataLoadingState());
     try {
-      final value = await FirebaseFirestore.instance
+      final value = await _ownerStore
           .collection('cities')
           .get()
           .timeout(const Duration(seconds: 15));
+      if (isClosed || request != _citiesRequest) {
+        return;
+      }
       city = [];
       cId = [];
-      for (var element in value.docs) {
-        city.add(CityModel.fromFireStore(element.data()));
-        cId.add(element.id);
-        //print("City Model = ${element.data()}");
+      final accepted = <int, QueryDocumentSnapshot<Map<String, dynamic>>>{};
+      await Future.wait(
+        value.docs.asMap().entries.map((entry) async {
+          if (!await _contentFilter.accepts(entry.value.data(), city: true)) {
+            return;
+          }
+          if (isClosed || request != _citiesRequest) {
+            return;
+          }
+          accepted[entry.key] = entry.value;
+          final ordered = accepted.keys.toList()..sort();
+          city = [
+            for (final i in ordered)
+              CityModel.fromFireStore(
+                accepted[i]!.data(),
+                documentId: accepted[i]!.id,
+              ),
+          ];
+          cId = [for (final i in ordered) accepted[i]!.id];
+          // Publish only validated records; slow hosts cannot hold back healthy cities.
+          emit(GetCityDataSuccessState());
+        }),
+      );
+      if (isClosed || request != _citiesRequest) {
+        return;
       }
-      if (kDebugMode) {
-        debugPrint('Firestore cities read succeeded: ${city.length} documents');
+      if (cityModel != null &&
+          !city.any((item) => item.cId == cityModel!.cId)) {
+        cityModel = null;
+        place = [];
+        popularPlace = [];
+        searchResults = [];
       }
-      emit(GetCityDataSuccessState());
+      debugPrint(
+        'Firestore cities accepted: ${city.length} of ${value.docs.length}',
+      );
+      emit(
+        city.isEmpty && value.docs.isNotEmpty
+            ? GetCityDataErrorState(
+                'No complete destinations with available photos. Please retry later.',
+              )
+            : GetCityDataSuccessState(),
+      );
     } catch (error) {
-      debugPrint('Firestore cities read failed: $error');
-      emit(GetCityDataErrorState(error.toString()));
+      if (!isClosed && request == _citiesRequest) {
+        emit(GetCityDataErrorState(error.toString()));
+      }
     }
   }
 
@@ -254,11 +381,16 @@ class TripsoCubit extends Cubit<TripsoStates> {
         .collection('cities')
         .where("country", isEqualTo: 'Egypt')
         .get()
-        .then((value) {
+        .then((value) async {
           cityEG = [];
           cIdEG = [];
-          for (var element in value.docs) {
-            cityEG.add(CityModel.fromFireStore(element.data()));
+          for (final element in await _completeDocuments(
+            value.docs,
+            city: true,
+          )) {
+            cityEG.add(
+              CityModel.fromFireStore(element.data(), documentId: element.id),
+            );
             cIdEG.add(element.id);
           }
         });
@@ -272,11 +404,16 @@ class TripsoCubit extends Cubit<TripsoStates> {
         .collection('cities')
         .where("country", isEqualTo: "Italy")
         .get()
-        .then((value) {
+        .then((value) async {
           cityIT = [];
           cIdIT = [];
-          for (var element in value.docs) {
-            cityIT.add(CityModel.fromFireStore(element.data()));
+          for (final element in await _completeDocuments(
+            value.docs,
+            city: true,
+          )) {
+            cityIT.add(
+              CityModel.fromFireStore(element.data(), documentId: element.id),
+            );
             cIdIT.add(element.id);
           }
         });
@@ -290,11 +427,16 @@ class TripsoCubit extends Cubit<TripsoStates> {
         .collection('cities')
         .where("country", isEqualTo: "France")
         .get()
-        .then((value) {
+        .then((value) async {
           cityFR = [];
           cIdFR = [];
-          for (var element in value.docs) {
-            cityFR.add(CityModel.fromFireStore(element.data()));
+          for (final element in await _completeDocuments(
+            value.docs,
+            city: true,
+          )) {
+            cityFR.add(
+              CityModel.fromFireStore(element.data(), documentId: element.id),
+            );
             cIdFR.add(element.id);
           }
         });
@@ -308,11 +450,16 @@ class TripsoCubit extends Cubit<TripsoStates> {
         .collection('cities')
         .where("isPopular", isEqualTo: true)
         .get()
-        .then((value) {
+        .then((value) async {
           cityPopular = [];
           cIdPopular = [];
-          for (var element in value.docs) {
-            cityPopular.add(CityModel.fromFireStore(element.data()));
+          for (final element in await _completeDocuments(
+            value.docs,
+            city: true,
+          )) {
+            cityPopular.add(
+              CityModel.fromFireStore(element.data(), documentId: element.id),
+            );
             cIdPopular.add(element.id);
           }
         });
@@ -326,11 +473,16 @@ class TripsoCubit extends Cubit<TripsoStates> {
         .collection('cities')
         .where("country", isEqualTo: "UAE")
         .get()
-        .then((value) {
+        .then((value) async {
           cityUAE = [];
           cIdUAE = [];
-          for (var element in value.docs) {
-            cityUAE.add(CityModel.fromFireStore(element.data()));
+          for (final element in await _completeDocuments(
+            value.docs,
+            city: true,
+          )) {
+            cityUAE.add(
+              CityModel.fromFireStore(element.data(), documentId: element.id),
+            );
             cIdUAE.add(element.id);
           }
         });
@@ -339,45 +491,45 @@ class TripsoCubit extends Cubit<TripsoStates> {
   PlaceModel? placeModel;
 
   void getDataForPlace({String? cId, String? pId}) {
-    // No hard-coded place any more: callers must pass the city/place ids.
-    // Called with no arguments (e.g. from main.dart) this is a safe no-op.
-    if (cId == null || pId == null) return;
-    emit(GetPlaceDataLoadingState());
-    FirebaseFirestore.instance
-        .collection('cities')
-        .doc(cId)
-        .collection('places')
-        .doc(pId)
-        .get()
-        .then((value) {
-          placeModel = PlaceModel.fromFireStore(value.data()!);
-          emit(GetPlaceDataSuccessState());
-        })
-        .catchError((error) {
-          debugPrint(error.toString());
-          emit(GetPlaceDataErrorState(error.toString()));
-        });
+    if (cId == null || pId == null) {
+      return;
+    }
+    getDataPlace(cId, pId);
   }
 
-  void getDataPlace(String? cId, String? pId) {
+  void getDataPlace(String? cId, String? pId) async {
+    if (cId == null || pId == null) {
+      return;
+    }
+    placeModel = null;
     emit(GetPlaceDataLoadingState());
-    FirebaseFirestore.instance
-        .collection('cities')
-        .doc(cId)
-        .collection('places')
-        .doc(pId)
-        .get()
-        .then((value) {
-          placeModel = PlaceModel.fromFireStore(value.data()!);
-          emit(GetPlaceDataSuccessState());
-          if (kDebugMode) {
-            print(value.data());
-          }
-        })
-        .catchError((error) {
-          debugPrint(error.toString());
-          emit(GetPlaceDataErrorState(error.toString()));
-        });
+    try {
+      final doc = await _ownerStore
+          .collection('cities')
+          .doc(cId)
+          .collection('places')
+          .doc(pId)
+          .get();
+      final data = doc.data();
+      final accepted = await _contentFilter.accepts(data, city: false);
+      if (isClosed) {
+        return;
+      }
+      if (!accepted) {
+        unavailablePlaceName = data?['name'] is String
+            ? data!['name'] as String
+            : pId;
+        emit(GetPlaceDataErrorState('Place unavailable'));
+        return;
+      }
+      placeModel = PlaceModel.fromFireStore(data!, documentId: doc.id);
+      unavailablePlaceName = null;
+      emit(GetPlaceDataSuccessState());
+    } catch (error) {
+      if (!isClosed) {
+        emit(GetPlaceDataErrorState(error.toString()));
+      }
+    }
   }
 
   List<PlaceModel> place = [];
@@ -388,33 +540,57 @@ class TripsoCubit extends Cubit<TripsoStates> {
 
   void getDataPlaces(String? cId) {
     _placesSubscription?.cancel();
+    final request = ++_placesRequest;
     final selectedCityId = cId ?? 'Aswan';
     placesCityId = selectedCityId;
     placesLoading = true;
     placesError = null;
     place = [];
     pId = [];
+    popularPlace = [];
+    popularPlaceId = [];
+    searchResults = [];
     emit(GetPlaceDataLoadingState());
-    _placesSubscription = FirebaseFirestore.instance
+    _placesSubscription = _ownerStore
         .collection('cities')
         .doc(selectedCityId)
         .collection('places')
         .snapshots()
         .listen(
           (value) async {
-            if (isClosed || placesCityId != selectedCityId) return;
-            place = [];
-            pId = [];
-            for (var element in value.docs) {
-              place.add(PlaceModel.fromFireStore(element.data()));
-              pId.add(element.id);
+            final revision = ++_placesRevision;
+            try {
+              final docs = await _completeDocuments(value.docs, city: false);
+              if (isClosed ||
+                  request != _placesRequest ||
+                  revision != _placesRevision) {
+                return;
+              }
+              place = docs
+                  .map(
+                    (doc) => PlaceModel.fromFireStore(
+                      doc.data(),
+                      documentId: doc.id,
+                    ),
+                  )
+                  .toList();
+              pId = docs.map((doc) => doc.id).toList();
+              placesLoading = false;
+              placesError = null;
+              emit(GetPlacesSuccessState());
+            } catch (error) {
+              if (isClosed || request != _placesRequest) {
+                return;
+              }
+              placesLoading = false;
+              placesError = error.toString();
+              emit(GetPlacesErrorState(error.toString()));
             }
-            placesLoading = false;
-            placesError = null;
-            emit(GetPlacesSuccessState());
           },
           onError: (Object error) {
-            if (isClosed || placesCityId != selectedCityId) return;
+            if (isClosed || request != _placesRequest) {
+              return;
+            }
             placesLoading = false;
             placesError = error.toString();
             emit(GetPlacesErrorState(error.toString()));
@@ -432,11 +608,16 @@ class TripsoCubit extends Cubit<TripsoStates> {
         .collection('places')
         .where('isPopular', isEqualTo: true)
         .get()
-        .then((value) {
+        .then((value) async {
           popularPlace = [];
           popularPlaceId = [];
-          for (var element in value.docs) {
-            popularPlace.add(PlaceModel.fromFireStore(element.data()));
+          for (final element in await _completeDocuments(
+            value.docs,
+            city: false,
+          )) {
+            popularPlace.add(
+              PlaceModel.fromFireStore(element.data(), documentId: element.id),
+            );
             popularPlaceId.add(element.id);
           }
         });
@@ -447,7 +628,9 @@ class TripsoCubit extends Cubit<TripsoStates> {
       await FirebaseAuth.instance.currentUser!.delete();
       await FirebaseFirestore.instance.collection('users').doc(uId).delete();
       await CacheHelper.removeData(key: 'uId');
-      if (!context.mounted) return;
+      if (!context.mounted) {
+        return;
+      }
       navigateAndFinish(context, routeName: OnBoard.routeName);
     } catch (e) {
       debugPrint('Delete account error: $e');
@@ -467,12 +650,13 @@ class TripsoCubit extends Cubit<TripsoStates> {
         .collection('cities')
         .where('name', isEqualTo: query)
         .get()
-        .then((value) {
+        .then((value) async {
           if (value.docs.isEmpty) {
             search = null;
             return;
           }
-          search = value.docs[0].data();
+          final docs = await _completeDocuments(value.docs, city: true);
+          search = docs.isEmpty ? null : docs.first.data();
         })
         .catchError((error) {});
   }
@@ -490,10 +674,15 @@ class TripsoCubit extends Cubit<TripsoStates> {
         .where('name', isGreaterThanOrEqualTo: text)
         .where('name', isLessThanOrEqualTo: '$text\uf8ff')
         .get()
-        .then((value) {
+        .then((value) async {
           searchList = [];
-          for (var element in value.docs) {
-            searchList.add(CityModel.fromFireStore(element.data()));
+          for (final element in await _completeDocuments(
+            value.docs,
+            city: true,
+          )) {
+            searchList.add(
+              CityModel.fromFireStore(element.data(), documentId: element.id),
+            );
           }
         })
         .catchError((error) {});
@@ -518,7 +707,9 @@ class TripsoCubit extends Cubit<TripsoStates> {
     CroppedFile? croppedImage = await ImageCropper().cropImage(
       sourcePath: imageFile.path,
     );
-    if (croppedImage == null) return null;
+    if (croppedImage == null) {
+      return null;
+    }
     return File(croppedImage.path);
   }
 
@@ -644,7 +835,9 @@ class TripsoCubit extends Cubit<TripsoStates> {
       return;
     }
     void fail(Object error) {
-      if (isClosed) return;
+      if (isClosed) {
+        return;
+      }
       wishList = [];
       wishListError = error.toString();
       emit(GetWishListErrorState(wishListError!));
@@ -657,16 +850,31 @@ class TripsoCubit extends Cubit<TripsoStates> {
           .collection('yourWishList')
           .where('wishListCityID', isEqualTo: cId)
           .snapshots()
-          .listen((event) {
-            if (isClosed || _authenticatedUid() != uid) return;
-            wishList = [];
-            for (var element in event.docs) {
-              if (element.data()['uId'] == uid) {
-                wishList.add(WishListModel.fromFireStore(element.data()));
-              }
+          .listen((event) async {
+            if (isClosed || _authenticatedUid() != uid) {
+              return;
             }
-            wishListError = null;
-            emit(GetWishListSuccessState());
+            final entries = <WishListModel>[];
+            try {
+              for (var element in event.docs) {
+                if (element.data()['uId'] == uid) {
+                  final entry = WishListModel.fromFireStore(element.data());
+                  entry.unavailableReason = await _savedEntryIssue(
+                    element.data(),
+                    'wishList',
+                  );
+                  entries.add(entry);
+                }
+              }
+              if (isClosed || _authenticatedUid() != uid) {
+                return;
+              }
+              wishList = entries;
+              wishListError = null;
+              emit(GetWishListSuccessState());
+            } catch (error) {
+              fail(error);
+            }
           }, onError: fail);
     } catch (error) {
       fail(error);
@@ -762,15 +970,30 @@ class TripsoCubit extends Cubit<TripsoStates> {
           .collection('Day$indexOfMyPlan')
           .where('planCityID', isEqualTo: cId)
           .snapshots()
-          .listen((event) {
-            if (isClosed || _planUid != uid) return;
-            allPlan = [];
-            for (var element in event.docs) {
-              if (element.data()['uId'] == uid) {
-                allPlan.add(PlanModel.fromFireStore(element.data()));
-              }
+          .listen((event) async {
+            if (isClosed || _planUid != uid) {
+              return;
             }
-            emit(LoadAllPlanDaysSuccessState());
+            final entries = <PlanModel>[];
+            try {
+              for (var element in event.docs) {
+                if (element.data()['uId'] == uid) {
+                  final entry = PlanModel.fromFireStore(element.data());
+                  entry.unavailableReason = await _savedEntryIssue(
+                    element.data(),
+                    'plan',
+                  );
+                  entries.add(entry);
+                }
+              }
+              if (isClosed || _planUid != uid) {
+                return;
+              }
+              allPlan = entries;
+              emit(LoadAllPlanDaysSuccessState());
+            } catch (error) {
+              _planReadFailed(error);
+            }
           }, onError: _planReadFailed);
     } catch (error) {
       _planReadFailed(error);
@@ -811,7 +1034,9 @@ class TripsoCubit extends Cubit<TripsoStates> {
         .snapshots()
         .listen(
           (value) async {
-            if (isClosed || bestPlansCityId != selectedCityId) return;
+            if (isClosed || bestPlansCityId != selectedCityId) {
+              return;
+            }
             bestPlan = [];
             bestPlanId = [];
             for (var element in value.docs) {
@@ -823,7 +1048,9 @@ class TripsoCubit extends Cubit<TripsoStates> {
             emit(GetBestPlanSuccessState());
           },
           onError: (Object error) {
-            if (isClosed || bestPlansCityId != selectedCityId) return;
+            if (isClosed || bestPlansCityId != selectedCityId) {
+              return;
+            }
             bestPlansLoading = false;
             bestPlansError = error.toString();
             emit(GetBestPlanErrorState(error.toString()));
@@ -836,7 +1063,9 @@ class TripsoCubit extends Cubit<TripsoStates> {
   void getBestPlan({String? cId, String? planId}) {
     // No hard-coded plan any more: callers must pass the city/plan ids.
     // Called with no arguments (e.g. from main.dart) this is a safe no-op.
-    if (cId == null || planId == null) return;
+    if (cId == null || planId == null) {
+      return;
+    }
     emit(GetBestPlanLoadingState());
     FirebaseFirestore.instance
         .collection('cities')
@@ -856,25 +1085,40 @@ class TripsoCubit extends Cubit<TripsoStates> {
 
   Best? best;
 
-  void getDataPlaceForBestPlan(String cId, String pId) {
+  void getDataPlaceForBestPlan(String cId, String pId) async {
+    best = null;
+    unavailablePlaceName = null;
     emit(GetPlaceDataLoadingState());
-    FirebaseFirestore.instance
-        .collection('cities')
-        .doc(cId)
-        .collection('places')
-        .doc(pId)
-        .get()
-        .then((value) {
-          best = Best.fromFireStore(value.data()!);
-          emit(GetPlaceDataSuccessState());
-          if (kDebugMode) {
-            print(value.data());
-          }
-        })
-        .catchError((error) {
-          debugPrint(error.toString());
-          emit(GetPlaceDataErrorState(error.toString()));
-        });
+    try {
+      final doc = await _ownerStore
+          .collection('cities')
+          .doc(cId)
+          .collection('places')
+          .doc(pId)
+          .get();
+      final data = doc.data();
+      final accepted = await _contentFilter.accepts(data, city: false);
+      if (isClosed) {
+        return;
+      }
+      if (!accepted) {
+        unavailablePlaceName = data?['name'] is String
+            ? data!['name'] as String
+            : pId;
+        emit(
+          GetPlaceDataErrorState(
+            'Place unavailable; the plan entry is retained.',
+          ),
+        );
+        return;
+      }
+      best = Best.fromFireStore(data!, documentId: doc.id);
+      emit(GetPlaceDataSuccessState());
+    } catch (error) {
+      if (!isClosed) {
+        emit(GetPlaceDataErrorState(error.toString()));
+      }
+    }
   }
 
   // void getMyPlan(
@@ -908,7 +1152,7 @@ class TripsoCubit extends Cubit<TripsoStates> {
 
   /// Category keyword sets shared with the home category pills: a place
   /// matches a category when any keyword appears in its name, history or
-  /// location (PlaceModel has no category field of its own).
+  /// location (including legacy places without category metadata).
   static const Map<String, List<String>> _searchCategoryKeywords = {
     'History': [
       'pyramid',
@@ -938,13 +1182,19 @@ class TripsoCubit extends Cubit<TripsoStates> {
   };
 
   bool _matchesCategory(PlaceModel item, String? category) {
-    if (category == null) return true;
+    if (category == null) {
+      return true;
+    }
     final String normalized = category.trim();
-    if (normalized.isEmpty || normalized.toLowerCase() == 'all') return true;
+    if (normalized.isEmpty || normalized.toLowerCase() == 'all') {
+      return true;
+    }
     final String key =
         normalized[0].toUpperCase() + normalized.substring(1).toLowerCase();
     final List<String>? keywords = _searchCategoryKeywords[key];
-    if (keywords == null) return true;
+    if (keywords == null) {
+      return true;
+    }
     final String haystack = '${item.name} ${item.history} ${item.location}'
         .toLowerCase();
     return keywords.any(haystack.contains);
@@ -1039,13 +1289,17 @@ class TripsoCubit extends Cubit<TripsoStates> {
           query = query.where('planCityID', isEqualTo: cId);
         }
         final QuerySnapshot<Map<String, dynamic>> snapshot = await query.get();
-        if (isClosed || _planUid != uid) return;
+        if (isClosed || _planUid != uid) {
+          return;
+        }
         final List<PlanModel> plans = <PlanModel>[];
         for (final QueryDocumentSnapshot<Map<String, dynamic>> doc
             in snapshot.docs) {
           final Map<String, dynamic> data = doc.data();
           if (data['uId'] != uid) continue;
-          plans.add(PlanModel.fromFireStore(data));
+          final entry = PlanModel.fromFireStore(data);
+          entry.unavailableReason = await _savedEntryIssue(data, 'plan');
+          plans.add(entry);
           if (day == 1 && foundStartDate == null) {
             final Object? rawStartDate = data['startDate'];
             if (rawStartDate is Timestamp) {

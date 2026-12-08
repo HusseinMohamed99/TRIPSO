@@ -1,0 +1,86 @@
+import 'package:cached_network_image/cached_network_image.dart';
+import 'package:flutter/material.dart';
+import 'package:shimmer/shimmer.dart';
+import 'package:tripso/shared/styles/colors.dart';
+import 'package:tripso/shared/widget/atlas_widgets.dart';
+
+/// One loading/error treatment without changing the caller's frame or clipping.
+class AtlasNetworkImage extends StatelessWidget {
+  const AtlasNetworkImage({
+    super.key,
+    required this.imageUrl,
+    this.width,
+    this.height,
+    this.fit = BoxFit.cover,
+  });
+
+  final String imageUrl;
+  final double? width;
+  final double? height;
+  final BoxFit fit;
+
+  @override
+  Widget build(BuildContext context) {
+    if (imageUrl.trim().isEmpty) {
+      return SizedBox(
+        width: width,
+        height: height,
+        child: const AtlasImageFallback(),
+      );
+    }
+    return CachedNetworkImage(
+      imageUrl: imageUrl.trim(),
+      width: width,
+      height: height,
+      fit: fit,
+      imageBuilder: (_, provider) =>
+          Image(image: provider, width: width, height: height, fit: fit),
+      fadeInDuration: Duration.zero,
+      fadeOutDuration: Duration.zero,
+      placeholder: (_, url) => const AtlasImagePlaceholder(),
+      errorWidget: (_, url, error) => const AtlasImageFallback(),
+    );
+  }
+}
+
+class AtlasImagePlaceholder extends StatelessWidget {
+  const AtlasImagePlaceholder({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final dark = Theme.of(context).brightness == Brightness.dark;
+    return Semantics(
+      label: 'Loading image',
+      child: Shimmer.fromColors(
+        enabled: !MediaQuery.disableAnimationsOf(context),
+        baseColor: dark ? TripColors.deepInk : TripColors.paperCream,
+        highlightColor: dark ? TripColors.inkCard : TripColors.paperWhite,
+        child: const ColoredBox(
+          color: TripColors.paperWhite,
+          child: SizedBox.expand(),
+        ),
+      ),
+    );
+  }
+}
+
+class AtlasImageFallback extends StatelessWidget {
+  const AtlasImageFallback({super.key});
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+    label: 'Image unavailable',
+    child: ColoredBox(
+      color: Theme.of(context).cardColor,
+      child: const Center(
+        child: Padding(
+          padding: EdgeInsets.all(4),
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            child: CompassMark(size: 48, scaleWithScreen: false),
+          ),
+        ),
+      ),
+    ),
+  );
+}

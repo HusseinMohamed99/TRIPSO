@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:tripso/shared/widget/atlas_network_image.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:provider/provider.dart';
 import 'package:tripso/mobile/screens/city/city_details_screen.dart';
@@ -145,17 +146,7 @@ class DestinationCard extends StatelessWidget {
                 child: Stack(
                   fit: StackFit.expand,
                   children: [
-                    CustomPaint(
-                      painter: _DestinationScenePainter(
-                        city: city.name.toLowerCase(),
-                        paper: theme.scaffoldBackgroundColor,
-                        ink: theme.colorScheme.onSurface,
-                        blue: theme.colorScheme.secondary,
-                        red: theme.colorScheme.primary,
-                        brass: theme.colorScheme.tertiary,
-                        divider: theme.dividerColor,
-                      ),
-                    ),
+                    AtlasNetworkImage(imageUrl: city.image, fit: BoxFit.cover),
                     if (isHero)
                       Positioned(
                         right: 12.w,
@@ -241,155 +232,4 @@ class DestinationCard extends StatelessWidget {
       ),
     );
   }
-}
-
-/// Subject-specific ink sketches for the preview's cities; other destinations
-/// use an abstract route drawing rather than inventing a local landmark.
-class _DestinationScenePainter extends CustomPainter {
-  const _DestinationScenePainter({
-    required this.city,
-    required this.paper,
-    required this.ink,
-    required this.blue,
-    required this.red,
-    required this.brass,
-    required this.divider,
-  });
-  final String city;
-  final Color paper, ink, blue, red, brass, divider;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    canvas.drawColor(paper, BlendMode.src);
-    canvas.save();
-    canvas.scale(size.width / 320, size.height / 150);
-    final line = Paint()
-      ..color = ink
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 2;
-    final fill = Paint()..color = ink;
-    if (city == 'luxor') {
-      canvas.drawCircle(const Offset(235, 32), 18, Paint()..color = brass);
-      canvas.drawRect(const Rect.fromLTWH(30, 42, 110, 8), fill);
-      for (double x = 38; x < 132; x += 23) {
-        canvas.drawRect(Rect.fromLTWH(x, 50, 10, 64), fill);
-      }
-      canvas.drawRect(const Rect.fromLTWH(30, 114, 110, 6), fill);
-      canvas.drawPath(
-        Path()
-          ..moveTo(186, 122)
-          ..lineTo(186, 82)
-          ..lineTo(218, 122)
-          ..close(),
-        Paint()..color = red,
-      );
-      canvas.drawPath(
-        Path()
-          ..moveTo(177, 125)
-          ..lineTo(226, 125)
-          ..lineTo(216, 134)
-          ..lineTo(187, 134)
-          ..close(),
-        fill,
-      );
-      canvas.drawPath(
-        Path()
-          ..moveTo(0, 142)
-          ..quadraticBezierTo(70, 134, 150, 141)
-          ..quadraticBezierTo(235, 147, 320, 138),
-        line..color = blue,
-      );
-    } else if (city == 'cairo' || city == 'giza') {
-      canvas.drawCircle(const Offset(235, 30), 15, Paint()..color = brass);
-      canvas.drawPath(
-        Path()
-          ..moveTo(20, 124)
-          ..lineTo(85, 35)
-          ..lineTo(150, 124)
-          ..close(),
-        fill,
-      );
-      canvas.drawPath(
-        Path()
-          ..moveTo(110, 124)
-          ..lineTo(160, 58)
-          ..lineTo(210, 124)
-          ..close(),
-        line,
-      );
-      canvas.drawLine(const Offset(0, 130), const Offset(320, 130), line);
-    } else if (city == 'paris') {
-      canvas.drawPath(
-        Path()
-          ..moveTo(120, 18)
-          ..lineTo(82, 131)
-          ..moveTo(120, 18)
-          ..lineTo(158, 131)
-          ..moveTo(95, 91)
-          ..lineTo(145, 91)
-          ..moveTo(106, 61)
-          ..lineTo(134, 61)
-          ..moveTo(73, 131)
-          ..lineTo(168, 131),
-        line,
-      );
-      canvas.drawCircle(const Offset(120, 16), 3, Paint()..color = red);
-    } else if (city == 'rome') {
-      canvas.drawRect(const Rect.fromLTWH(24, 35, 160, 8), fill);
-      for (double x = 32; x < 180; x += 48) {
-        canvas.drawPath(
-          Path()
-            ..moveTo(x, 124)
-            ..lineTo(x, 75)
-            ..arcToPoint(Offset(x + 32, 75), radius: const Radius.circular(16))
-            ..lineTo(x + 32, 124),
-          line,
-        );
-      }
-      canvas.drawLine(const Offset(18, 126), const Offset(191, 126), line);
-    } else {
-      final contour = Paint()
-        ..color = divider
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 1;
-      for (double y = 15; y < 150; y += 28) {
-        canvas.drawPath(
-          Path()
-            ..moveTo(0, y)
-            ..cubicTo(65, y - 30, 130, y + 45, 200, y)
-            ..quadraticBezierTo(255, y - 30, 320, y + 8),
-          contour,
-        );
-      }
-      final route = Path()
-        ..moveTo(32, 112)
-        ..cubicTo(78, 128, 68, 36, 128, 46)
-        ..quadraticBezierTo(172, 52, 198, 25);
-      final routePaint = Paint()
-        ..color = blue
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 2;
-      for (final metric in route.computeMetrics()) {
-        for (double x = 0; x < metric.length; x += 12) {
-          canvas.drawPath(
-            metric.extractPath(x, (x + 6).clamp(0, metric.length)),
-            routePaint,
-          );
-        }
-      }
-      canvas.drawCircle(const Offset(32, 112), 4, Paint()..color = red);
-      canvas.drawCircle(const Offset(198, 25), 4, Paint()..color = brass);
-    }
-    canvas.restore();
-  }
-
-  @override
-  bool shouldRepaint(_DestinationScenePainter old) =>
-      city != old.city ||
-      paper != old.paper ||
-      ink != old.ink ||
-      blue != old.blue ||
-      red != old.red ||
-      brass != old.brass ||
-      divider != old.divider;
 }

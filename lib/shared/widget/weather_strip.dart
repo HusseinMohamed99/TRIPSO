@@ -1,4 +1,4 @@
-import 'package:cached_network_image/cached_network_image.dart';
+import 'package:tripso/shared/widget/atlas_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -122,14 +122,9 @@ class WeatherStrip extends StatelessWidget {
                     SizedBox(
                       width: 36.w,
                       height: 36.h,
-                      child: CachedNetworkImage(
+                      child: AtlasNetworkImage(
                         imageUrl: _iconUrl(day.image),
                         fit: BoxFit.contain,
-                        errorWidget: (_, url, error) => Icon(
-                          Icons.cloud_outlined,
-                          size: 28.sp,
-                          color: theme.colorScheme.secondary,
-                        ),
                       ),
                     ),
                     SizedBox(width: 10.w),

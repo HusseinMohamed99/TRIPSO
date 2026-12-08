@@ -1,4 +1,4 @@
-import 'package:cached_network_image/cached_network_image.dart';
+import 'package:tripso/shared/widget/atlas_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -306,29 +306,11 @@ class _SightDetailsScreenState extends State<SightDetailsScreen> {
               children: [
                 ClipRRect(
                   borderRadius: BorderRadius.circular(20.r),
-                  child: CachedNetworkImage(
+                  child: AtlasNetworkImage(
                     imageUrl: screenArgs.placeModel.image,
                     height: 200.h,
                     width: double.infinity,
                     fit: BoxFit.cover,
-                    placeholder: (_, url) => SizedBox(
-                      height: 200.h,
-                      child: Center(
-                        child: Icon(
-                          Icons.landscape_outlined,
-                          color: theme.colorScheme.secondary,
-                        ),
-                      ),
-                    ),
-                    errorWidget: (_, url, error) => SizedBox(
-                      height: 200.h,
-                      child: Center(
-                        child: Icon(
-                          Icons.landscape_outlined,
-                          color: theme.colorScheme.secondary,
-                        ),
-                      ),
-                    ),
                   ),
                 ),
                 SizedBox(height: 18.h),
@@ -345,18 +327,20 @@ class _SightDetailsScreenState extends State<SightDetailsScreen> {
                         ),
                       ),
                     ),
-                    SizedBox(width: 12.w),
-                    Theme(
-                      data: theme.copyWith(
-                        colorScheme: theme.colorScheme.copyWith(
-                          primary: theme.colorScheme.tertiary,
+                    if (screenArgs.placeModel.rate.trim().isNotEmpty) ...[
+                      SizedBox(width: 12.w),
+                      Theme(
+                        data: theme.copyWith(
+                          colorScheme: theme.colorScheme.copyWith(
+                            primary: theme.colorScheme.tertiary,
+                          ),
+                        ),
+                        child: StampBadge(
+                          text: '★\n${screenArgs.placeModel.rate}',
+                          size: 74,
                         ),
                       ),
-                      child: StampBadge(
-                        text: '★\n${screenArgs.placeModel.rate}',
-                        size: 74,
-                      ),
-                    ),
+                    ],
                   ],
                 ),
                 SizedBox(height: 14.h),

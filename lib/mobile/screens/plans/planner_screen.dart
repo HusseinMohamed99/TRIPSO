@@ -1,6 +1,6 @@
 import 'dart:convert';
 
-import 'package:cached_network_image/cached_network_image.dart';
+import 'package:tripso/shared/widget/atlas_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -11,9 +11,7 @@ import 'package:tripso/model/city_model.dart';
 import 'package:tripso/model/day_timeline.dart';
 import 'package:tripso/model/plan_model.dart';
 import 'package:tripso/model/trip_budget.dart';
-import 'package:tripso/shared/adaptive/indicator.dart';
 import 'package:tripso/shared/components/navigator.dart';
-import 'package:tripso/shared/constants/constants.dart';
 import 'package:tripso/shared/cubit/tripsoCubit/tripso_cubit.dart';
 import 'package:tripso/shared/cubit/tripsoCubit/tripso_state.dart';
 import 'package:tripso/shared/styles/colors.dart';
@@ -242,7 +240,10 @@ class _PlannerScreenState extends State<PlannerScreen> {
                   ? plan.planTimeOfDay.first
                   : '09:00';
               return DayStop(
-                name: plan.planName,
+                name: plan.planName.trim().isEmpty
+                    ? 'Saved place'
+                    : plan.planName,
+                unavailableReason: plan.unavailableReason,
                 timeOfDay: time,
                 ticketPrice: plan.planTickets,
               );
@@ -298,15 +299,9 @@ class _PlannerScreenState extends State<PlannerScreen> {
                           child: SizedBox(
                             height: 200.h,
                             width: double.infinity,
-                            child: CachedNetworkImage(
+                            child: AtlasNetworkImage(
                               imageUrl: city.image,
                               fit: BoxFit.cover,
-                              progressIndicatorBuilder:
-                                  (context, url, downloadProgress) => Center(
-                                    child: AdaptiveIndicator(os: getOs()),
-                                  ),
-                              errorWidget: (context, url, error) =>
-                                  Center(child: AdaptiveIndicator(os: getOs())),
                             ),
                           ),
                         ),
@@ -318,6 +313,16 @@ class _PlannerScreenState extends State<PlannerScreen> {
                           fontWeight: FontWeight.bold,
                         ),
                       ),
+                      if (city == null)
+                        const Text(
+                          'Destination unavailable; your trip is retained.',
+                        ),
+                      if (tripDays.values
+                          .expand((plans) => plans)
+                          .any((plan) => plan.unavailableReason != null))
+                        const Text(
+                          'Some saved places are unavailable. Stored ticket amounts are retained.',
+                        ),
                       if (city != null)
                         Text(
                           '${city.country}\n${tripDays.length} day${tripDays.length == 1 ? '' : 's'}, $stopCount stop${stopCount == 1 ? '' : 's'}',

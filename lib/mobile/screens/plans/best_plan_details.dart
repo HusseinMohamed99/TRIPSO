@@ -1,4 +1,4 @@
-import 'package:cached_network_image/cached_network_image.dart';
+import 'package:tripso/shared/widget/atlas_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -32,14 +32,20 @@ class BestPlanDetailsScreen extends StatelessWidget {
             best == null ||
             best.pId != pId.trim()) {
           return Scaffold(
-            appBar: AppBar(title: const Text('Place details')),
+            appBar: AppBar(
+              title: Text(cubit.unavailablePlaceName ?? 'Place details'),
+            ),
             body: Center(
               child: error == null
                   ? AdaptiveIndicator(os: getOs())
                   : Column(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        const Text('Could not load this place.'),
+                        Text(
+                          cubit.unavailablePlaceName == null
+                              ? 'Could not load this place.'
+                              : 'Place unavailable. Your plan entry is retained.',
+                        ),
                         Text(error),
                         TextButton(
                           onPressed: () =>
@@ -75,15 +81,11 @@ class BestPlanDetailsScreen extends StatelessWidget {
                 children: [
                   ClipRRect(
                     borderRadius: BorderRadius.circular(20.r),
-                    child: CachedNetworkImage(
+                    child: AtlasNetworkImage(
                       imageUrl: best.image,
                       fit: BoxFit.cover,
                       height: 240.h,
                       width: double.infinity,
-                      progressIndicatorBuilder: (context, url, progress) =>
-                          Center(child: AdaptiveIndicator(os: getOs())),
-                      errorWidget: (context, url, error) =>
-                          Center(child: AdaptiveIndicator(os: getOs())),
                     ),
                   ),
                   SizedBox(height: 20.h),

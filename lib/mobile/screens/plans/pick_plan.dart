@@ -1,4 +1,4 @@
-import 'package:cached_network_image/cached_network_image.dart';
+import 'package:tripso/shared/widget/atlas_network_image.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -182,16 +182,11 @@ class GridPlans extends StatelessWidget {
                 SizedBox(
                   height: 130.h,
                   width: 400.w,
-                  child: CachedNetworkImage(
+                  child: AtlasNetworkImage(
                     imageUrl: placeModel.image,
                     fit: BoxFit.fill,
                     height: 200.h,
                     width: double.infinity,
-                    progressIndicatorBuilder:
-                        (context, url, downloadProgress) =>
-                            Center(child: AdaptiveIndicator(os: getOs())),
-                    errorWidget: (context, url, error) =>
-                        Center(child: AdaptiveIndicator(os: getOs())),
                   ),
                 ),
                 Padding(

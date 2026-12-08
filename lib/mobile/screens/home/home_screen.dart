@@ -1,6 +1,6 @@
 import 'dart:math';
 
-import 'package:cached_network_image/cached_network_image.dart';
+import 'package:tripso/shared/widget/atlas_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -461,23 +461,10 @@ class _TrendingPlaceCard extends StatelessWidget {
           children: [
             SizedBox(
               height: 84.h,
-              child: place.image.isEmpty
-                  ? Icon(
-                      Icons.landscape_outlined,
-                      color: theme.colorScheme.secondary,
-                    )
-                  : CachedNetworkImage(
-                      imageUrl: place.image,
-                      fit: BoxFit.cover,
-                      placeholder: (_, url) => Icon(
-                        Icons.landscape_outlined,
-                        color: theme.colorScheme.secondary,
-                      ),
-                      errorWidget: (_, url, error) => Icon(
-                        Icons.landscape_outlined,
-                        color: theme.colorScheme.secondary,
-                      ),
-                    ),
+              child: AtlasNetworkImage(
+                imageUrl: place.image,
+                fit: BoxFit.cover,
+              ),
             ),
             Expanded(
               child: Padding(

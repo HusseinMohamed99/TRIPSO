@@ -1,4 +1,4 @@
-import 'package:cached_network_image/cached_network_image.dart';
+import 'package:tripso/shared/widget/atlas_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -97,13 +97,11 @@ class HomeLayout extends StatelessWidget {
     );
     if (imageUrl == null || imageUrl.isEmpty) return fallback;
     return ClipOval(
-      child: CachedNetworkImage(
+      child: AtlasNetworkImage(
         imageUrl: imageUrl,
         fit: BoxFit.cover,
         height: 16.r,
         width: 16.r,
-        placeholder: (_, url) => fallback,
-        errorWidget: (_, url, error) => fallback,
       ),
     );
   }

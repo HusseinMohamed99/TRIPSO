@@ -1,4 +1,6 @@
 class PlanModel {
+  // Read-only presentation state; never included in Firestore writes.
+  String? unavailableReason;
   String uId;
   String planCityID;
   String planName;
@@ -16,6 +18,7 @@ class PlanModel {
   DateTime dateTime;
 
   PlanModel({
+    this.unavailableReason,
     required this.uId,
     required this.planCityID,
     required this.planName,
@@ -35,19 +38,21 @@ class PlanModel {
 
   PlanModel.fromFireStore(Map<String, dynamic> data)
     : this(
-        uId: data['uId'],
-        planCityID: data['planCityID'],
-        planName: data['planName'],
-        planImage: data['planImage'],
-        planHistory: data['planHistory'],
-        planLocation: data['planLocation'],
-        planTimeOfDay: List.from(data['planTimeOfDay']),
-        planTickets: data['planTickets'],
-        planId: data['planId'],
-        planIsPopular: data['planIsPopular'],
-        planAddress: data['planAddress'],
-        planRate: data['planRate'],
-        planAdded: data['planAdded'],
+        uId: (data['uId'] as String?) ?? '',
+        planCityID: (data['planCityID'] as String?) ?? '',
+        planName: (data['planName'] as String?) ?? '',
+        planImage: (data['planImage'] as String?) ?? '',
+        planHistory: (data['planHistory'] as String?) ?? '',
+        planLocation: (data['planLocation'] as String?) ?? '',
+        planTimeOfDay: (data['planTimeOfDay'] is List
+            ? (data['planTimeOfDay'] as List).whereType<String>().toList()
+            : <String>[]),
+        planTickets: (data['planTickets'] as String?) ?? '',
+        planId: (data['planId'] as String?) ?? '',
+        planIsPopular: (data['planIsPopular'] as bool?) ?? false,
+        planAddress: (data['planAddress'] as String?) ?? '',
+        planRate: (data['planRate'] as String?) ?? '',
+        planAdded: (data['planAdded'] as bool?) ?? true,
         indexOfDays: data['indexOfDays'],
         dateTime: DateTime.fromMillisecondsSinceEpoch(data['dateTime']),
       );

@@ -8,12 +8,16 @@
 /// (e.g. "09:00") because that is what the UI collects; they are only
 /// used for ordering, never for date arithmetic.
 library;
+
 import 'trip_budget.dart';
 
 /// One stop on a day's timeline: a place to visit at a given time.
 class DayStop {
   /// Place name, e.g. "Pyramids of Giza".
   final String name;
+
+  /// Presentation only; retained saved stops still contribute their stored totals.
+  final String? unavailableReason;
 
   /// Planned visit time as "HH:MM", e.g. "09:00". Anything that does not
   /// look like a 24-hour time is kept as-is but sorts last.
@@ -26,6 +30,7 @@ class DayStop {
   final String ticketPrice;
 
   const DayStop({
+    this.unavailableReason,
     required this.name,
     required this.timeOfDay,
     this.durationMinutes = 60,
