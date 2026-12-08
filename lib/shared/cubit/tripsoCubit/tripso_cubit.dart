@@ -9,7 +9,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:image_cropper/image_cropper.dart';
 import 'package:image_picker/image_picker.dart';
-import 'package:tripso/mobile/screens/explore/explore.dart';
+import 'package:tripso/mobile/screens/home/home_screen.dart';
 import 'package:tripso/mobile/screens/on_boarding/on_boarding_screen.dart';
 import 'package:tripso/mobile/screens/plans/my_plans.dart';
 import 'package:tripso/mobile/screens/profile/my_profile.dart';
@@ -50,7 +50,7 @@ class TripsoCubit extends Cubit<TripsoStates> {
 
   int currentIndex = 0;
   List<Widget> screens = [
-    const ExploreScreen(),
+    const HomeFeed(),
     const MyPlansScreen(),
     const WishListScreen(),
     const MyProfileScreen(),

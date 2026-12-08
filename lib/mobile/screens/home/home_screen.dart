@@ -1,9 +1,14 @@
+import 'dart:math';
+
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
+import 'package:tripso/layout/layout.dart';
 import 'package:tripso/mobile/screens/plans/top_plans.dart';
 import 'package:tripso/mobile/screens/search/search_screen.dart';
 import 'package:tripso/model/arg_model.dart';
@@ -12,29 +17,22 @@ import 'package:tripso/model/city_model.dart';
 import 'package:tripso/model/place_model.dart';
 import 'package:tripso/model/trip_budget.dart';
 import 'package:tripso/shared/adaptive/indicator.dart';
-import 'package:tripso/shared/components/app_bar.dart';
 import 'package:tripso/shared/components/log_out.dart';
 import 'package:tripso/shared/components/navigator.dart';
 import 'package:tripso/shared/constants/constants.dart';
 import 'package:tripso/shared/cubit/tripsoCubit/tripso_cubit.dart';
 import 'package:tripso/shared/cubit/tripsoCubit/tripso_state.dart';
 import 'package:tripso/shared/provider/weather_provider.dart';
-import 'package:tripso/shared/styles/colors.dart';
 import 'package:tripso/shared/widget/app_search_bar.dart';
+import 'package:tripso/shared/widget/atlas_widgets.dart';
 import 'package:tripso/shared/widget/destination_card.dart';
 import 'package:tripso/shared/widget/filter_chip_row.dart';
 import 'package:tripso/shared/widget/place_card.dart';
 import 'package:tripso/shared/widget/section_header.dart';
 
-/// TRIPSO v3 Home — the entry feed after the splash (kept class + route
-/// name from the old CitiesScreen).
-///
-/// Greeting + avatar → big search bar → "Destination of the day" hero →
-/// category pills (filter the trending row) → "Trending places" →
-/// "Curated plans".
+/// Existing entry route; all entries now open the same four-tab shell.
 class CitiesScreen extends StatefulWidget {
   static const String routeName = 'CitiesScreen';
-
   const CitiesScreen({super.key});
 
   @override
@@ -42,11 +40,27 @@ class CitiesScreen extends StatefulWidget {
 }
 
 class _CitiesScreenState extends State<CitiesScreen> {
-  /// Category pill selection: index into [kTripCategories] ('All' = 0).
-  int _selectedCategoryIndex = 0;
+  @override
+  void initState() {
+    super.initState();
+    // Entering the Home route selects Explore, including from Wishlist's CTA.
+    // This is shell selection only; loading remains owned by the cubit.
+    TripsoCubit.get(context).currentIndex = 0;
+  }
 
-  // Render cached/live content immediately. Request failures use the existing
-  // inline error and retry state instead of an unrelated reachability probe.
+  @override
+  Widget build(BuildContext context) => const HomeLayout();
+}
+
+/// The single Home feed, used by tab zero without recursively creating a shell.
+class HomeFeed extends StatefulWidget {
+  const HomeFeed({super.key});
+  @override
+  State<HomeFeed> createState() => _HomeFeedState();
+}
+
+class _HomeFeedState extends State<HomeFeed> {
+  int _selectedCategoryIndex = 0;
 
   String _greeting() {
     final int hour = DateTime.now().hour;
@@ -110,380 +124,410 @@ class _CitiesScreenState extends State<CitiesScreen> {
     return matched ? total : null;
   }
 
+  void _surpriseMe() {
+    final cubit = TripsoCubit.get(context);
+    if (cubit.city.isEmpty) return;
+    final city = cubit.city[Random().nextInt(cubit.city.length)];
+    openCityDetails(
+      context,
+      city,
+      placeModel: cubit.placeModel,
+      bestPLanModel: cubit.bestPLanModel,
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final cubit = TripsoCubit.get(context);
-    final weatherProvider = Provider.of<WeatherProvider>(context);
+    final weather = Provider.of<WeatherProvider>(context);
+    final theme = Theme.of(context);
     return BlocConsumer<TripsoCubit, TripsoStates>(
       listener: (context, state) {},
       builder: (context, state) {
         if (cubit.city.isEmpty) {
-          return Scaffold(
-            appBar: thirdAppBar(),
-            body: Center(
-              child: state is GetCityDataLoadingState
-                  ? AdaptiveIndicator(os: getOs())
-                  : Padding(
-                      padding: const EdgeInsets.all(24),
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Text(
-                            state is GetCityDataErrorState
-                                ? 'Unable to load destinations. Please check your connection and try again.'
-                                : 'No destinations available yet.',
-                            textAlign: TextAlign.center,
+          return Center(
+            child: state is GetCityDataLoadingState
+                ? AdaptiveIndicator(os: getOs())
+                : Padding(
+                    padding: EdgeInsets.all(24.w),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(
+                          state is GetCityDataErrorState
+                              ? 'Unable to load destinations. Please check your connection and try again.'
+                              : 'No destinations available yet.',
+                          textAlign: TextAlign.center,
+                          style: GoogleFonts.outfit(
+                            fontSize: 16.sp,
+                            color: theme.colorScheme.onSurface,
                           ),
-                          const SizedBox(height: 12),
-                          TextButton(
-                            onPressed: cubit.getCityData,
-                            child: const Text('Retry'),
-                          ),
-                        ],
-                      ),
+                        ),
+                        SizedBox(height: 12.h),
+                        TextButton(
+                          onPressed: cubit.getCityData,
+                          child: const Text('Retry'),
+                        ),
+                      ],
                     ),
-            ),
+                  ),
           );
         }
-
-        final CityModel heroCity = _destinationOfTheDay(cubit.city);
-        // The weather provider holds the weather for the LAST city the
-        // user opened — only show its temperature on the hero when it is
-        // actually this city's weather; otherwise hide the temp.
-        final double? heroTemp =
-            weatherProvider.weatherData != null &&
-                weatherProvider.cityName == heroCity.name
-            ? weatherProvider.weatherData!.temp
+        final heroCity = _destinationOfTheDay(cubit.city);
+        final heroTemperature = weather.cityName == heroCity.name
+            ? weather.weatherData?.temp
             : null;
-        final List<PlaceModel> trending = _trendingPlaces(cubit);
-        final String firstName =
-            cubit.userModel?.firstName.trim().isNotEmpty == true
+        final trending = _trendingPlaces(cubit);
+        final firstName = cubit.userModel?.firstName.trim().isNotEmpty == true
             ? cubit.userModel!.firstName.trim()
             : 'traveller';
-        final String? avatarUrl = cubit.userModel?.image;
-
-        return Scaffold(
-          appBar: thirdAppBar(),
-          body: SingleChildScrollView(
-            physics: const BouncingScrollPhysics(),
-            child: Padding(
-              padding: EdgeInsets.symmetric(horizontal: 20.w),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  SizedBox(height: 8.h),
-                  Row(
-                    children: [
-                      CircleAvatar(
-                        radius: 24.r,
-                        backgroundColor: TripColors.sunset.withAlpha(30),
-                        child: avatarUrl != null && avatarUrl.isNotEmpty
-                            ? ClipOval(
-                                child: CachedNetworkImage(
-                                  imageUrl: avatarUrl,
-                                  width: 48.w,
-                                  height: 48.h,
-                                  fit: BoxFit.cover,
-                                  progressIndicatorBuilder:
-                                      (context, url, downloadProgress) =>
-                                          Center(
-                                            child: AdaptiveIndicator(
-                                              os: getOs(),
-                                            ),
-                                          ),
-                                  errorWidget: (context, url, error) => Icon(
-                                    Icons.person,
-                                    color: TripColors.sunset,
-                                    size: 24.sp,
-                                  ),
-                                ),
-                              )
-                            : Text(
-                                firstName[0].toUpperCase(),
-                                style: GoogleFonts.fraunces(
-                                  fontSize: 20.sp,
-                                  fontWeight: FontWeight.bold,
-                                  color: TripColors.sunset,
-                                ),
-                              ),
-                      ),
-                      SizedBox(width: 12.w),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              '${_greeting()},',
-                              style: GoogleFonts.outfit(
-                                fontSize: 13.sp,
-                                color: Theme.of(
-                                  context,
-                                ).colorScheme.onSurface.withAlpha(160),
-                              ),
+        return CustomScrollView(
+          physics: const BouncingScrollPhysics(),
+          slivers: [
+            SliverPadding(
+              padding: EdgeInsets.fromLTRB(20.w, 16.h, 20.w, 0),
+              sliver: SliverToBoxAdapter(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Expanded(
+                          child: Text(
+                            '${_greeting()},\n$firstName.',
+                            style: GoogleFonts.dmSerifDisplay(
+                              fontSize: 28.sp,
+                              height: 1.12,
+                              color: theme.colorScheme.onSurface,
                             ),
-                            Text(
-                              firstName,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: GoogleFonts.fraunces(
-                                fontSize: 22.sp,
-                                fontWeight: FontWeight.bold,
-                                color: Theme.of(context).colorScheme.onSurface,
-                              ),
-                            ),
-                          ],
+                          ),
                         ),
+                        IconButton(
+                          tooltip: 'Log out',
+                          onPressed: () => logOut(context),
+                          icon: Icon(
+                            Icons.logout_rounded,
+                            size: 20.sp,
+                            color: theme.colorScheme.primary,
+                          ),
+                        ),
+                      ],
+                    ),
+                    SizedBox(height: 10.h),
+                    Text(
+                      DateFormat('EEEE, d MMMM').format(DateTime.now()),
+                      style: GoogleFonts.outfit(
+                        fontSize: 14.sp,
+                        color: theme.colorScheme.onSurfaceVariant,
                       ),
-                      IconButton(
-                        tooltip: 'Log out',
-                        onPressed: () => logOut(context),
-                        icon: Icon(
-                          Icons.logout_rounded,
-                          color: TripColors.sunset,
-                          size: 22.sp,
+                    ),
+                    if (weather.weatherData != null &&
+                        weather.cityName?.isNotEmpty == true) ...[
+                      SizedBox(height: 4.h),
+                      Text(
+                        '${weather.cityName}, ${weather.weatherData!.temp.round()}° and ${weather.weatherData!.weatherStateName.toLowerCase()}',
+                        style: GoogleFonts.outfit(
+                          fontSize: 14.sp,
+                          color: theme.colorScheme.onSurfaceVariant,
                         ),
                       ),
                     ],
-                  ),
-                  SizedBox(height: 20.h),
-                  AppSearchBar(
-                    onTap: () =>
-                        navigateTo(context, routeName: SearchScreen.routeName),
-                  ),
-                  SizedBox(height: 24.h),
-                  SectionHeader(
-                    title: 'Destination of the day',
-                    subtitle: 'A new place to dream about, every day',
-                  ),
-                  SizedBox(height: 12.h),
-                  DestinationCard(
-                    city: heroCity,
-                    isHero: true,
-                    temperature: heroTemp,
-                    onTap: () => openCityDetails(
-                      context,
-                      heroCity,
-                      placeModel: cubit.placeModel,
-                      bestPLanModel: cubit.bestPLanModel,
-                    ),
-                  ),
-                  SizedBox(height: 24.h),
-                  SectionHeader(title: 'Trending places'),
-                  SizedBox(height: 12.h),
-                  FilterChipRow(
-                    labels: kTripCategories,
-                    selectedIndex: _selectedCategoryIndex,
-                    onSelected: (index) {
-                      setState(() => _selectedCategoryIndex = index);
-                    },
-                  ),
-                  SizedBox(height: 16.h),
-                  if (trending.isEmpty)
-                    Container(
-                      width: double.infinity,
-                      padding: EdgeInsets.all(16.w),
-                      decoration: BoxDecoration(
-                        color: Theme.of(context).cardColor,
-                        borderRadius: BorderRadius.circular(24.r),
-                      ),
-                      child: Text(
-                        cubit.cityModel == null
-                            ? 'Open a destination to see its trending places.'
-                            : 'No trending places match this filter right now.',
-                        style: GoogleFonts.outfit(
+                    SizedBox(height: 14.h),
+                    OutlinedButton.icon(
+                      onPressed: _surpriseMe,
+                      icon: FaIcon(FontAwesomeIcons.dice, size: 16.sp),
+                      label: const Text('Surprise me'),
+                      style: OutlinedButton.styleFrom(
+                        foregroundColor: theme.colorScheme.primary,
+                        side: BorderSide(color: theme.dividerColor, width: 1),
+                        textStyle: GoogleFonts.outfit(
                           fontSize: 14.sp,
-                          color: Theme.of(
-                            context,
-                          ).colorScheme.onSurface.withAlpha(160),
+                          fontWeight: FontWeight.w600,
                         ),
-                      ),
-                    )
-                  else
-                    SizedBox(
-                      height: 236.h,
-                      child: ListView.separated(
-                        scrollDirection: Axis.horizontal,
-                        physics: const BouncingScrollPhysics(),
-                        itemCount: trending.length,
-                        separatorBuilder: (context, index) =>
-                            SizedBox(width: 16.w),
-                        itemBuilder: (context, index) => PlaceCard(
-                          place: trending[index],
-                          cityName: cubit.cityModel?.name,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(14.r),
                         ),
                       ),
                     ),
-                  SizedBox(height: 24.h),
-                  if (cubit.bestPlan.isNotEmpty) ...[
-                    SectionHeader(
-                      title: 'Curated plans',
-                      subtitle: 'Ready-made itineraries from the locals',
-                      actionLabel: 'See all',
-                      onActionTap: () {
-                        final BestPLanModel first = cubit.bestPlan.first;
-                        navigateTo(
-                          context,
-                          routeName: TopPlansScreen.routeName,
-                          arguments: ScreenArgs(
-                            cityModel:
-                                cubit.cityModel ??
-                                fallbackCityModel(name: first.city),
-                            placeModel:
-                                cubit.placeModel ?? fallbackPlaceModel(),
-                            bestPLanModel: first,
+                    SizedBox(height: 16.h),
+                    AppSearchBar(
+                      onTap: () => navigateTo(
+                        context,
+                        routeName: SearchScreen.routeName,
+                      ),
+                    ),
+                    SizedBox(height: 24.h),
+                    const SectionHeader(title: 'Destination of the day'),
+                    SizedBox(height: 12.h),
+                    DestinationCard(
+                      city: heroCity,
+                      isHero: true,
+                      temperature: heroTemperature,
+                    ),
+                    SizedBox(height: 24.h),
+                    const SectionHeader(title: 'Trending places'),
+                    SizedBox(height: 12.h),
+                    FilterChipRow(
+                      labels: kTripCategories,
+                      selectedIndex: _selectedCategoryIndex,
+                      onSelected: (index) =>
+                          setState(() => _selectedCategoryIndex = index),
+                    ),
+                    SizedBox(height: 14.h),
+                    if (trending.isEmpty)
+                      Padding(
+                        padding: EdgeInsets.symmetric(vertical: 10.h),
+                        child: Text(
+                          cubit.cityModel == null
+                              ? 'Open a destination to see its trending places.'
+                              : 'No trending places match this filter right now.',
+                          style: GoogleFonts.outfit(
+                            fontSize: 14.sp,
+                            color: theme.colorScheme.onSurfaceVariant,
                           ),
-                        );
-                      },
+                        ),
+                      )
+                    else
+                      SizedBox(
+                        height: 206.h,
+                        child: ListView.separated(
+                          scrollDirection: Axis.horizontal,
+                          physics: const BouncingScrollPhysics(),
+                          itemCount: trending.length,
+                          separatorBuilder: (_, index) => SizedBox(width: 12.w),
+                          itemBuilder: (context, index) => SizedBox(
+                            width: (index == 0 ? 196 : 168).w,
+                            child: _TrendingPlaceCard(
+                              place: trending[index],
+                              cityName: cubit.cityModel?.name,
+                            ),
+                          ),
+                        ),
+                      ),
+                    if (cubit.bestPlan.isNotEmpty) ...[
+                      SizedBox(height: 24.h),
+                      SectionHeader(
+                        title: 'Curated plans',
+                        actionLabel: 'See all',
+                        onActionTap: () =>
+                            _openPlan(context, cubit.bestPlan.first),
+                      ),
+                      SizedBox(height: 12.h),
+                      for (final plan in cubit.bestPlan) ...[
+                        InkWell(
+                          borderRadius: BorderRadius.circular(6.r),
+                          onTap: () => _openPlan(context, plan),
+                          child: TicketCard(
+                            route: MonoData('${plan.city} / ${plan.country}'),
+                            title: Text(plan.name),
+                            subtitle: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  plan.days == null || plan.days!.isEmpty
+                                      ? 'Flexible itinerary'
+                                      : '${plan.days!.length} ${plan.days!.length == 1 ? 'day' : 'days'}',
+                                ),
+                                SizedBox(height: 6.h),
+                                Text(
+                                  _budgetLabel(plan, cubit.place),
+                                  style: TextStyle(
+                                    color: theme.colorScheme.primary,
+                                  ),
+                                ),
+                                SizedBox(height: 6.h),
+                                Text(
+                                  'View plan',
+                                  style: TextStyle(
+                                    color: theme.colorScheme.primary,
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                        SizedBox(height: 12.h),
+                      ],
+                    ],
+                    SizedBox(height: 24.h),
+                    SectionHeader(
+                      title: 'Destinations',
+                      subtitle:
+                          '${cubit.city.length} ${cubit.city.length == 1 ? 'destination' : 'destinations'} waiting for you',
                     ),
                     SizedBox(height: 12.h),
-                    ListView.separated(
-                      shrinkWrap: true,
-                      physics: const NeverScrollableScrollPhysics(),
-                      itemCount: cubit.bestPlan.length,
-                      separatorBuilder: (context, index) =>
-                          SizedBox(height: 16.h),
-                      itemBuilder: (context, index) => _CuratedPlanCard(
-                        plan: cubit.bestPlan[index],
-                        estimatedBudget: _estimatedPlanBudget(
-                          cubit.bestPlan[index],
-                          cubit.place,
-                        ),
-                      ),
-                    ),
                   ],
-                  SizedBox(height: 24.h),
-                ],
+                ),
               ),
             ),
-          ),
+            SliverPadding(
+              padding: EdgeInsets.fromLTRB(20.w, 0, 20.w, 24.h),
+              sliver: SliverGrid(
+                key: const ValueKey('destination-grid'),
+                gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                  crossAxisCount: 2,
+                  crossAxisSpacing: 12.w,
+                  mainAxisSpacing: 12.h,
+                  mainAxisExtent: 190.h,
+                ),
+                delegate: SliverChildBuilderDelegate(
+                  (context, index) =>
+                      DestinationCard(city: cubit.city[index], height: 190.h),
+                  childCount: cubit.city.length,
+                ),
+              ),
+            ),
+          ],
         );
       },
     );
   }
-}
 
-class _CuratedPlanCard extends StatelessWidget {
-  const _CuratedPlanCard({required this.plan, required this.estimatedBudget});
-
-  final BestPLanModel plan;
-  final double? estimatedBudget;
-
-  @override
-  Widget build(BuildContext context) {
+  void _openPlan(BuildContext context, BestPLanModel plan) {
     final cubit = TripsoCubit.get(context);
-    final int daysCount = plan.days?.length ?? 0;
     CityModel? planCity;
-    for (final CityModel city in cubit.city) {
+    for (final city in cubit.city) {
       if (city.name == plan.city) {
         planCity = city;
         break;
       }
     }
-    return InkWell(
-      borderRadius: BorderRadius.circular(24.r),
-      onTap: () {
-        navigateTo(
-          context,
-          routeName: TopPlansScreen.routeName,
-          arguments: ScreenArgs(
-            cityModel:
-                planCity ??
-                cubit.cityModel ??
-                fallbackCityModel(name: plan.city),
-            placeModel: cubit.placeModel ?? fallbackPlaceModel(),
-            bestPLanModel: plan,
-          ),
-        );
-      },
-      child: Card(
-        clipBehavior: Clip.antiAliasWithSaveLayer,
-        elevation: 2,
-        margin: EdgeInsets.zero,
-        color: Theme.of(context).cardColor,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(24.r),
-        ),
-        child: Row(
-          children: [
-            if (planCity != null)
-              SizedBox(
-                width: 96.w,
-                height: 96.h,
-                child: CachedNetworkImage(
-                  imageUrl: planCity.image,
-                  fit: BoxFit.cover,
-                  progressIndicatorBuilder: (context, url, downloadProgress) =>
-                      Center(child: AdaptiveIndicator(os: getOs())),
-                  errorWidget: (context, url, error) => Icon(
-                    Icons.map_outlined,
-                    color: TripColors.sunset,
-                    size: 28.sp,
-                  ),
-                ),
+    navigateTo(
+      context,
+      routeName: TopPlansScreen.routeName,
+      arguments: ScreenArgs(
+        cityModel:
+            planCity ?? cubit.cityModel ?? fallbackCityModel(name: plan.city),
+        placeModel: cubit.placeModel ?? fallbackPlaceModel(),
+        bestPLanModel: plan,
+      ),
+    );
+  }
+
+  String _budgetLabel(BestPLanModel plan, List<PlaceModel> places) {
+    final estimate = _estimatedPlanBudget(plan, places);
+    if (estimate == null) return 'Ticket prices vary by stop';
+    final ids = (plan.days ?? const <String>[])
+        .expand((day) => day.split(','))
+        .map((id) => id.trim())
+        .toSet();
+    final stops = places.where((place) => ids.contains(place.pId)).toList();
+    if (estimate == 0) {
+      return stops.isNotEmpty &&
+              stops.every(
+                (place) => place.tickets.toLowerCase().contains('free'),
               )
-            else
-              Container(
-                width: 96.w,
-                height: 96.h,
-                color: TripColors.teal,
-                alignment: Alignment.center,
-                child: Icon(
-                  Icons.map_outlined,
-                  color: TripColors.warmWhite,
-                  size: 28.sp,
-                ),
-              ),
+          ? 'Free tickets'
+          : 'Ticket prices vary by stop';
+    }
+    final units = <String>{};
+    for (final stop in stops) {
+      if (TripBudget.parseTicketPrice(stop.tickets) <= 0) continue;
+      final match = RegExp(
+        r'([A-Z]{1,3}\$|[A-Z]{3}|[€£$¥₹₺฿])',
+      ).firstMatch(stop.tickets);
+      units.add(match?.group(0) ?? '');
+    }
+    final amount = NumberFormat('#,##0.##').format(estimate);
+    // Preserve the existing estimate; never invent dollars or convert currencies.
+    return units.length == 1 && units.single.isNotEmpty
+        ? 'Estimated tickets ${units.single} $amount'
+        : 'Estimated tickets $amount in listed units';
+  }
+}
+
+class _TrendingPlaceCard extends StatelessWidget {
+  const _TrendingPlaceCard({required this.place, this.cityName});
+  final PlaceModel place;
+  final String? cityName;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return InkWell(
+      onTap: () => openPlaceDetails(context, place, cityName: cityName),
+      borderRadius: BorderRadius.circular(20.r),
+      child: Container(
+        clipBehavior: Clip.antiAlias,
+        decoration: BoxDecoration(
+          color: theme.cardColor,
+          border: Border.all(color: theme.dividerColor, width: 1),
+          borderRadius: BorderRadius.circular(20.r),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            SizedBox(
+              height: 84.h,
+              child: place.image.isEmpty
+                  ? Icon(
+                      Icons.landscape_outlined,
+                      color: theme.colorScheme.secondary,
+                    )
+                  : CachedNetworkImage(
+                      imageUrl: place.image,
+                      fit: BoxFit.cover,
+                      placeholder: (_, url) => Icon(
+                        Icons.landscape_outlined,
+                        color: theme.colorScheme.secondary,
+                      ),
+                      errorWidget: (_, url, error) => Icon(
+                        Icons.landscape_outlined,
+                        color: theme.colorScheme.secondary,
+                      ),
+                    ),
+            ),
             Expanded(
               child: Padding(
-                padding: EdgeInsets.symmetric(horizontal: 14.w, vertical: 12.h),
+                padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 10.h),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      plan.name,
+                      place.name.trim(),
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
-                      style: GoogleFonts.fraunces(
+                      style: GoogleFonts.dmSerifDisplay(
                         fontSize: 17.sp,
-                        fontWeight: FontWeight.bold,
-                        color: Theme.of(context).colorScheme.onSurface,
+                        height: 1.12,
+                        color: theme.colorScheme.onSurface,
                       ),
                     ),
-                    SizedBox(height: 4.h),
-                    Text(
-                      '${plan.city} · ${daysCount == 0 ? 'Flexible' : '$daysCount-day'} plan',
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: GoogleFonts.outfit(
-                        fontSize: 13.sp,
-                        color: Theme.of(
-                          context,
-                        ).colorScheme.onSurface.withAlpha(160),
+                    if (cityName?.isNotEmpty == true) ...[
+                      SizedBox(height: 4.h),
+                      Text(
+                        cityName!,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: GoogleFonts.outfit(
+                          fontSize: 12.sp,
+                          color: theme.colorScheme.onSurfaceVariant,
+                        ),
                       ),
-                    ),
-                    SizedBox(height: 6.h),
-                    Text(
-                      estimatedBudget == null
-                          ? 'Ticket prices vary by stop'
-                          : estimatedBudget! > 0
-                          ? '≈ \$${estimatedBudget!.toStringAsFixed(0)} in tickets'
-                          : 'Free tickets',
-                      style: GoogleFonts.outfit(
-                        fontSize: 13.sp,
-                        fontWeight: FontWeight.w600,
-                        color: TripColors.sunset,
+                    ],
+                    const Spacer(),
+                    if (place.rate.trim().isNotEmpty)
+                      Row(
+                        children: [
+                          Icon(
+                            Icons.star,
+                            size: 14.sp,
+                            color: theme.colorScheme.tertiary,
+                          ),
+                          SizedBox(width: 4.w),
+                          Text(
+                            place.rate.trim(),
+                            style: GoogleFonts.outfit(
+                              fontSize: 12.sp,
+                              color: theme.colorScheme.onSurface,
+                            ),
+                          ),
+                        ],
                       ),
-                    ),
                   ],
                 ),
-              ),
-            ),
-            Padding(
-              padding: EdgeInsets.only(right: 12.w),
-              child: Icon(
-                Icons.arrow_forward_ios,
-                size: 14.sp,
-                color: TripColors.sunset,
               ),
             ),
           ],
