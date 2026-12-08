@@ -1,8 +1,30 @@
+import 'dart:convert';
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:google_fonts/google_fonts.dart';
+import 'package:google_fonts/src/google_fonts_base.dart' as fonts;
+import 'package:tripso/shared/styles/theme.dart';
+import 'package:tripso/shared/widget/budget_card.dart';
+import 'package:tripso/shared/widget/day_timeline_widget.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:tripso/model/day_timeline.dart';
 import 'package:tripso/model/trip_budget.dart';
 
+class _PlannerFontManifest implements AssetManifest {
+  @override
+  List<String> listAssets() => [
+    for (final family in ['Outfit', 'DMSerifDisplay', 'IBMPlexMono'])
+      for (final weight in ['Regular', 'Medium', 'SemiBold', 'Bold'])
+        'test-fonts/$family-$weight.ttf',
+  ];
+  @override
+  List<AssetMetadata>? getAssetVariants(String key) => null;
+}
+
 void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+
   group('TripBudget.parseTicketPrice', () {
     test('parses a plain number and a dollar amount', () {
       expect(TripBudget.parseTicketPrice('20'), 20);
@@ -121,5 +143,94 @@ void main() {
 
       expect(timeline.totalTickets(), 35.5);
     });
+  });
+  group('Atlas planner layout', () {
+    setUp(() {
+      GoogleFonts.config.allowRuntimeFetching = false;
+      fonts.assetManifest = _PlannerFontManifest();
+      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+          .setMockMessageHandler('flutter/assets', (message) async {
+            final key = utf8.decode(
+              message!.buffer.asUint8List(
+                message.offsetInBytes,
+                message.lengthInBytes,
+              ),
+            );
+            return key.startsWith('test-fonts/') ? ByteData(0) : null;
+          });
+    });
+    tearDown(() {
+      fonts.clearCache();
+      fonts.assetManifest = null;
+      GoogleFonts.config.allowRuntimeFetching = true;
+      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+          .setMockMessageHandler('flutter/assets', null);
+    });
+    for (final dark in [false, true]) {
+      testWidgets(
+        'ledger and long route data wrap at 360x690, ${dark ? 'dark' : 'light'}',
+        (tester) async {
+          tester.view.physicalSize = const Size(360, 690);
+          tester.view.devicePixelRatio = 1;
+          addTearDown(tester.view.resetPhysicalSize);
+          addTearDown(tester.view.resetDevicePixelRatio);
+          await tester.pumpWidget(
+            ScreenUtilInit(
+              designSize: const Size(360, 690),
+              builder: (context, child) => MaterialApp(
+                theme: dark ? ThemeApp.darkTheme : ThemeApp.lightTheme,
+                home: MediaQuery(
+                  data: const MediaQueryData(
+                    size: Size(360, 690),
+                    textScaler: TextScaler.linear(1.5),
+                  ),
+                  child: Scaffold(
+                    body: SingleChildScrollView(
+                      child: Column(
+                        children: [
+                          BudgetCard(
+                            summary: TripBudgetSummary.summarize({
+                              1: ['600 EGP'],
+                              2: ['500 EGP'],
+                            }),
+                          ),
+                          DayTimelineWidget(
+                            timeline: DayTimeline(
+                              dayIndex: 2,
+                              date: DateTime(2026, 12, 11),
+                              stops: const [
+                                DayStop(
+                                  name: 'A long temple name that must wrap',
+                                  timeOfDay: '6:00 AM - 5:00 PM',
+                                  ticketPrice: '600 EGP',
+                                ),
+                                DayStop(
+                                  name: 'Luxor Temple',
+                                  timeOfDay: '09:00',
+                                  ticketPrice: '500 EGP',
+                                ),
+                              ],
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          );
+          await tester.pumpAndSettle();
+          expect(find.text('Day 1'), findsOneWidget);
+          expect(find.text('Day 2'), findsNWidgets(2));
+          expect(find.text('\$1100'), findsOneWidget);
+          expect(
+            find.text('A long temple name that must wrap'),
+            findsOneWidget,
+          );
+          expect(tester.takeException(), isNull);
+        },
+      );
+    }
   });
 }
