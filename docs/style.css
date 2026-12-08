@@ -23,3 +23,13 @@
 .features strong{font-size:19px}
 .honesty-sheet{border-radius:20px;padding:36px clamp(22px,4vw,44px)}
 @media(max-width:640px){.wrap{padding-inline:22px}.gallery{padding-inline:22px}.banner-tagline{font-size:30px}.features li{padding:18px}}
+
+/* first-visitor polish */
+.nav-download{background:var(--red);color:#FFFDF8!important;border-radius:999px;padding:8px 18px;font-weight:700}
+.hero-chips{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 24px}
+.hero-chips span{background:var(--card);border:1px solid var(--hairline);border-radius:999px;padding:4px 14px;font-size:12px}
+.final-cta{text-align:center;background:linear-gradient(135deg,#1B2A41,#2F5D8A);color:#FAF5EC;border-radius:28px;margin-block:20px;padding-inline:clamp(22px,5vw,56px)}
+.final-cta h2{color:#FAF5EC}
+.final-cta p{max-width:560px;margin-inline:auto}
+.small{color:#46586E}
+@media(max-width:640px){.masthead nav a:not(.nav-download){display:none}.hero h1{font-size:64px}.tagline{font-size:34px}.cover-icon{width:120px}.release-ticket{padding:24px 20px 18px}}
