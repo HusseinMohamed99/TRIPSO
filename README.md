@@ -4,17 +4,11 @@
 follow ready-made "best plans", build your own multi-day trip plan, and
 keep the places you love in a wishlist.
 
-This README describes the **Sunset Explorer revamp (v2.0.0)** — a staged
-rebuild of the original 2022–2025 codebase in the same expert, multi-commit
-style as the BodyLab revamp: fix the foundation first, then the design,
-then new features, then docs and tests.
+Current release: **2.1.0+3** — landing page: https://husseinmohamed99.github.io/TRIPSO/ · Android APK: https://github.com/HusseinMohamed99/TRIPSO/releases/download/v2.1.0/tripso-2.1.0.apk
 
-> **Status note:** the code in this repo was prepared and reviewed without
-> a Flutter/Dart SDK in the working environment, so it is **not compiled
-> or tested here**. The first `flutter run` on your machine is the real
-> test — please send back any build error and it will be fixed.
+The app currently displays 72 cities and 549 places from live content, with 59 ready-made plans. Network images are cached with shimmer placeholders and a compass fallback; content with definitively dead images or missing essential data is filtered out.
 
-## 2.1.0 Atlas Journal (2.1.0+3)
+## What's new in 2.1.0
 
 - Paper-and-ink light/dark themes use DM Serif Display, Outfit, and mono data text.
 - A compass splash and app icon accompany the three-page onboarding.
@@ -25,8 +19,7 @@ then new features, then docs and tests.
 
 ## Features
 
-- **Explore cities** — browse cities by country (Egypt, Italy, France,
-  UAE) and by popularity, with a hero carousel and city cards.
+- **Explore cities** — browse 72 cities and by popularity, with a hero carousel and city cards.
 - **Sights** — sights per city with photos, history, opening hours,
   ticket prices and ratings; tap to hear the description read aloud
   (text-to-speech).
@@ -37,7 +30,7 @@ then new features, then docs and tests.
   add sights to Day 1, Day 2, ... and manage them from My Plans.
 - **Wishlist** — save sights you want to visit later.
 - **Search** — find a city by name.
-- **Weather** — 7-day forecast for the city you are exploring
+- **Weather** — live weather for the city you are exploring
   (WeatherAPI).
 - **Profile** — edit your name, photo and details; change password;
   delete account.
