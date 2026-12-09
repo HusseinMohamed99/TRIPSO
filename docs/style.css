@@ -50,3 +50,7 @@
 h1,h2,h3,p,dd,dt,figcaption{overflow-wrap:break-word}
 .gallery{max-width:100%}
 @media(max-width:640px){.hero,.app-banner,.features,.specs,.honesty-grid{grid-template-columns:minmax(0,1fr)}.catalogue{gap:18px}}
+
+/* audit fix: uniform screenshots + no horizontal scroll */
+html,body{overflow-x:clip}
+.shot img,.gal img,.phone img,.screens img,.gallery img{aspect-ratio:9/19.5;object-fit:cover;object-position:top center}
