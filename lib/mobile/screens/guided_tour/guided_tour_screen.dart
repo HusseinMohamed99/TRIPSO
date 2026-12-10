@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_tts/flutter_tts.dart';
 import 'package:geolocator/geolocator.dart';
-import 'package:tripso/shared/localization/app_locale.dart';
 import 'package:tripso/shared/services/guided_tour.dart';
 
 /// Location-guided tour of verified Giza points: nearest point, its
