@@ -1213,11 +1213,11 @@ class TripsoCubit extends Cubit<TripsoStates> {
   /// places). Optional category filter (keyword sets above) and max ticket
   /// price filter ([TripBudget.parseTicketPrice], 'Free' parses to 0).
   /// Emits a loading state, then success — even when nothing matches.
-  void searchPlaces({
+  Future<void> searchPlaces({
     required String query,
     String? category,
     double? maxPrice,
-  }) {
+  }) async {
     emit(SearchPlacesLoadingState());
     try {
       final String text = query.trim().toLowerCase();
@@ -1227,6 +1227,27 @@ class TripsoCubit extends Cubit<TripsoStates> {
       }
       for (final PlaceModel item in popularPlace) {
         loaded[item.pId] = item;
+      }
+      // Global search: every city's places, content-filtered so nothing
+      // without an image or essential data is ever shown. Falls back to
+      // already-loaded places when offline.
+      try {
+        final snapshot = await FirebaseFirestore.instance
+            .collectionGroup('places')
+            .get();
+        for (final doc in snapshot.docs) {
+          if (loaded.containsKey(doc.id)) continue;
+          if (!await _contentFilter.accepts(doc.data(), city: false)) {
+            continue;
+          }
+          final model = PlaceModel.fromFireStore(
+            doc.data(),
+            documentId: doc.id,
+          );
+          loaded[model.pId] = model;
+        }
+      } catch (_) {
+        // Offline: search what is already loaded/cached.
       }
 
       final List<PlaceModel> results = <PlaceModel>[];
