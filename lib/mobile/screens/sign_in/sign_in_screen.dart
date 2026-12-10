@@ -241,27 +241,25 @@ class SignInScreen extends StatelessWidget {
                                 padding: const EdgeInsets.symmetric(
                                   horizontal: 20,
                                 ).r,
-                                child: Wrap(
-                                  alignment: WrapAlignment.end,
-                                  children: [
-                                    TextButton(
-                                      onPressed: () {
-                                        navigateTo(
+                                child: Align(
+                                  alignment: AlignmentDirectional.centerEnd,
+                                  child: TextButton(
+                                    onPressed: () {
+                                      navigateTo(
+                                        context,
+                                        routeName: ForgotPassword.routeName,
+                                      );
+                                    },
+                                    child: Text(
+                                      'Forgot Password ?',
+                                      style: GoogleFonts.outfit(
+                                        color: Theme.of(
                                           context,
-                                          routeName: ForgotPassword.routeName,
-                                        );
-                                      },
-                                      child: Text(
-                                        'Forgot Password ?',
-                                        style: GoogleFonts.outfit(
-                                          color: Theme.of(
-                                            context,
-                                          ).colorScheme.primary,
-                                          fontSize: 15.sp,
-                                        ),
+                                        ).colorScheme.primary,
+                                        fontSize: 15.sp,
                                       ),
                                     ),
-                                  ],
+                                  ),
                                 ),
                               ),
                             ],
