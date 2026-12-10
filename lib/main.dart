@@ -165,6 +165,8 @@ class MyApp extends StatelessWidget {
                             SearchScreen.routeName: (_) => const SearchScreen(),
                             PhotoIdScreen.routeName: (_) =>
                                 const PhotoIdScreen(),
+                            PlanIdeasScreen.routeName: (_) =>
+                                const PlanIdeasScreen(),
                             GuidedTourScreen.routeName: (_) =>
                                 const GuidedTourScreen(),
                             MyProfileScreen.routeName: (_) =>
