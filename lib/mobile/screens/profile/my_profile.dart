@@ -14,6 +14,7 @@ import 'package:tripso/shared/cubit/tripsoCubit/tripso_cubit.dart';
 import 'package:tripso/shared/cubit/tripsoCubit/tripso_state.dart';
 import 'package:tripso/shared/widget/atlas_widgets.dart';
 import 'package:tripso/shared/theme_mode.dart';
+import 'package:tripso/shared/localization/app_locale.dart';
 
 class MyProfileScreen extends StatelessWidget {
   const MyProfileScreen({super.key});
@@ -161,7 +162,7 @@ class MyProfileScreen extends StatelessWidget {
                     _statCard(
                       context,
                       value: '${cubit.city.length}',
-                      label: 'Cities explored',
+                      label: context.tr('cities_explored'),
                     ),
                   ],
                 ),
@@ -176,7 +177,7 @@ class MyProfileScreen extends StatelessWidget {
                           context,
                           icon: Icons.dark_mode_outlined,
                           iconColor: Theme.of(context).colorScheme.secondary,
-                          label: 'Dark mode',
+                          label: context.tr('dark_mode'),
                           trailing: Switch(
                             value: mode == ThemeMode.dark,
                             activeThumbColor: Theme.of(
@@ -196,17 +197,38 @@ class MyProfileScreen extends StatelessWidget {
                       context,
                       icon: Icons.notifications_outlined,
                       iconColor: Theme.of(context).colorScheme.tertiary,
-                      label: 'Notifications',
+                      label: context.tr('notifications'),
                       trailing: Switch(
                         value: false,
                         activeThumbColor: Theme.of(context).colorScheme.primary,
                         onChanged: (_) {
                           showToast(
-                            text: 'Notifications coming soon',
+                            text: context.tr('notifications_soon'),
                             state: ToastStates.warning,
                           );
                         },
                       ),
+                    ),
+                    Divider(height: 1.h, color: Theme.of(context).dividerColor),
+                    ValueListenableBuilder<Locale>(
+                      valueListenable: appLocale,
+                      builder: (context, locale, _) {
+                        return _settingRow(
+                          context,
+                          icon: Icons.language_outlined,
+                          iconColor: Theme.of(context).colorScheme.primary,
+                          label: context.tr('language'),
+                          trailing: Switch(
+                            value: locale.languageCode == 'ar',
+                            activeThumbColor: Theme.of(
+                              context,
+                            ).colorScheme.primary,
+                            onChanged: (value) {
+                              saveAppLocale(Locale(value ? 'ar' : 'en'));
+                            },
+                          ),
+                        );
+                      },
                     ),
                   ],
                 ),
@@ -215,7 +237,7 @@ class MyProfileScreen extends StatelessWidget {
                   context,
                   icon: Icons.edit_outlined,
                   iconColor: Theme.of(context).colorScheme.secondary,
-                  label: 'Edit profile',
+                  label: context.tr('edit_profile'),
                   onTap: () {
                     navigateTo(context, routeName: EditProfile.routeName);
                   },
@@ -225,7 +247,7 @@ class MyProfileScreen extends StatelessWidget {
                   context,
                   icon: Icons.vpn_key_outlined,
                   iconColor: Theme.of(context).colorScheme.tertiary,
-                  label: 'Change password',
+                  label: context.tr('change_password'),
                   onTap: () {
                     navigateTo(context, routeName: UpdatePassword.routeName);
                   },
@@ -235,21 +257,27 @@ class MyProfileScreen extends StatelessWidget {
                   context,
                   icon: Icons.delete_forever,
                   iconColor: Theme.of(context).colorScheme.onSurface,
-                  label: 'Delete account',
+                  label: context.tr('delete_account'),
                   onTap: () {
                     MyDialog.showMessage(
                       context,
-                      'Are you sure Delete account?',
-                      posActionTitle: 'Yes',
+                      context.tr('confirm_delete'),
+                      posActionTitle: context.tr('yes'),
                       posAction: () {
-                        MyDialog.showLoadingDialog(context, 'Loading');
+                        MyDialog.showLoadingDialog(
+                          context,
+                          context.tr('loading'),
+                        );
                         cubit.deleteAccount(context);
-                        MyDialog.showLoadingDialog(context, 'Loading');
+                        MyDialog.showLoadingDialog(
+                          context,
+                          context.tr('loading'),
+                        );
                         MyDialog.hideDialog(context);
                         cubit.currentIndex = 0;
                         MyDialog.hideDialog(context);
                       },
-                      negActionTitle: 'Cancel',
+                      negActionTitle: context.tr('cancel'),
                     );
                   },
                 ),
@@ -258,23 +286,29 @@ class MyProfileScreen extends StatelessWidget {
                   context,
                   icon: Icons.logout,
                   iconColor: Theme.of(context).colorScheme.error,
-                  label: 'Log out',
+                  label: context.tr('log_out'),
                   labelColor: Theme.of(context).colorScheme.error,
                   onTap: () {
                     MyDialog.showMessage(
                       context,
-                      'Are you sure logOut?',
-                      posActionTitle: 'Yes',
+                      context.tr('confirm_logout'),
+                      posActionTitle: context.tr('yes'),
                       posAction: () {
-                        MyDialog.showLoadingDialog(context, 'Loading');
+                        MyDialog.showLoadingDialog(
+                          context,
+                          context.tr('loading'),
+                        );
                         logOut(context);
                         cubit.currentIndex = 0;
-                        MyDialog.showLoadingDialog(context, 'Loading');
+                        MyDialog.showLoadingDialog(
+                          context,
+                          context.tr('loading'),
+                        );
                         MyDialog.hideDialog(context);
                         cubit.currentIndex = 0;
                         MyDialog.hideDialog(context);
                       },
-                      negActionTitle: 'Cancel',
+                      negActionTitle: context.tr('cancel'),
                     );
                   },
                 ),

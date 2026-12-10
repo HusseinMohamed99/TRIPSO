@@ -3,6 +3,8 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:tripso/shared/localization/app_locale.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:provider/provider.dart';
 import 'package:tripso/firebase_options.dart';
@@ -53,6 +55,7 @@ void main() async {
   await CacheHelper.init();
 
   await loadThemeMode();
+  await loadAppLocale();
 
   await reconcileAuthIdentity();
 
@@ -120,45 +123,64 @@ class MyApp extends StatelessWidget {
                 child: ValueListenableBuilder<ThemeMode>(
                   valueListenable: appThemeMode,
                   builder: (context, mode, _) {
-                    return MaterialApp(
-                      debugShowCheckedModeBanner: false,
-                      theme: ThemeApp.lightTheme,
-                      darkTheme: ThemeApp.darkTheme,
-                      themeMode: mode,
-                      routes: {
-                        PrefScreen.routeName: (_) => const PrefScreen(),
-                        OnBoard.routeName: (_) => const OnBoard(),
-                        SplashScreen.routeName: (_) => const SplashScreen(),
-                        CitiesScreen.routeName: (_) => const CitiesScreen(),
-                        HomeLayout.routeName: (_) => const HomeLayout(),
-                        CityDetailsScreen.routeName: (_) =>
-                            const CityDetailsScreen(),
-                        SignInScreen.routeName: (_) => const SignInScreen(),
-                        SignUpScreen.routeName: (_) => const SignUpScreen(),
-                        ForgotPassword.routeName: (_) => const ForgotPassword(),
-                        UpdatePassword.routeName: (_) => const UpdatePassword(),
-                        SearchScreen.routeName: (_) => const SearchScreen(),
-                        MyProfileScreen.routeName: (_) =>
-                            const MyProfileScreen(),
-                        WishListScreen.routeName: (_) => const WishListScreen(),
-                        'ExploreScreen': (_) => const CitiesScreen(),
-                        MyPlansScreen.routeName: (_) => const MyPlansScreen(),
-                        PlannerScreen.routeName: (_) => const PlannerScreen(),
-                        TopPlansScreen.routeName: (_) => const TopPlansScreen(),
-                        HistoricalCity.routeName: (_) => const HistoricalCity(),
-                        SightsScreen.routeName: (_) => const SightsScreen(),
-                        SightDetailsScreen.routeName: (_) =>
-                            const SightDetailsScreen(),
-                        PopularSightsScreen.routeName: (_) =>
-                            const PopularSightsScreen(),
-                        EditProfile.routeName: (_) => EditProfile(),
-                        PickPlans.routeName: (_) => const PickPlans(),
-                        CreateCustomizePlan.routeName: (_) =>
-                            const CreateCustomizePlan(),
-                        SelectDateScreen.routeName: (_) =>
-                            const SelectDateScreen(),
+                    return ValueListenableBuilder<Locale>(
+                      valueListenable: appLocale,
+                      builder: (context, locale, _) {
+                        return MaterialApp(
+                          locale: locale,
+                          supportedLocales: supportedLocales,
+                          localizationsDelegates: const [
+                            GlobalMaterialLocalizations.delegate,
+                            GlobalWidgetsLocalizations.delegate,
+                            GlobalCupertinoLocalizations.delegate,
+                          ],
+                          debugShowCheckedModeBanner: false,
+                          theme: ThemeApp.lightTheme,
+                          darkTheme: ThemeApp.darkTheme,
+                          themeMode: mode,
+                          routes: {
+                            PrefScreen.routeName: (_) => const PrefScreen(),
+                            OnBoard.routeName: (_) => const OnBoard(),
+                            SplashScreen.routeName: (_) => const SplashScreen(),
+                            CitiesScreen.routeName: (_) => const CitiesScreen(),
+                            HomeLayout.routeName: (_) => const HomeLayout(),
+                            CityDetailsScreen.routeName: (_) =>
+                                const CityDetailsScreen(),
+                            SignInScreen.routeName: (_) => const SignInScreen(),
+                            SignUpScreen.routeName: (_) => const SignUpScreen(),
+                            ForgotPassword.routeName: (_) =>
+                                const ForgotPassword(),
+                            UpdatePassword.routeName: (_) =>
+                                const UpdatePassword(),
+                            SearchScreen.routeName: (_) => const SearchScreen(),
+                            MyProfileScreen.routeName: (_) =>
+                                const MyProfileScreen(),
+                            WishListScreen.routeName: (_) =>
+                                const WishListScreen(),
+                            'ExploreScreen': (_) => const CitiesScreen(),
+                            MyPlansScreen.routeName: (_) =>
+                                const MyPlansScreen(),
+                            PlannerScreen.routeName: (_) =>
+                                const PlannerScreen(),
+                            TopPlansScreen.routeName: (_) =>
+                                const TopPlansScreen(),
+                            HistoricalCity.routeName: (_) =>
+                                const HistoricalCity(),
+                            SightsScreen.routeName: (_) => const SightsScreen(),
+                            SightDetailsScreen.routeName: (_) =>
+                                const SightDetailsScreen(),
+                            PopularSightsScreen.routeName: (_) =>
+                                const PopularSightsScreen(),
+                            EditProfile.routeName: (_) => EditProfile(),
+                            PickPlans.routeName: (_) => const PickPlans(),
+                            CreateCustomizePlan.routeName: (_) =>
+                                const CreateCustomizePlan(),
+                            SelectDateScreen.routeName: (_) =>
+                                const SelectDateScreen(),
+                          },
+                          initialRoute: SplashScreen.routeName,
+                        );
                       },
-                      initialRoute: SplashScreen.routeName,
                     );
                   },
                 ),
