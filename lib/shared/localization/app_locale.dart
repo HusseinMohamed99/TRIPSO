@@ -90,7 +90,7 @@ const Map<String, Map<String, String>> _strings = {
 
 extension AppStrings on BuildContext {
   String tr(String key) {
-    final lang = Localizations.localeOf(this).languageCode;
+    final lang = Localizations.maybeLocaleOf(this)?.languageCode ?? appLocale.value.languageCode;
     return _strings[lang]?[key] ?? _strings['en']?[key] ?? key;
   }
 }
