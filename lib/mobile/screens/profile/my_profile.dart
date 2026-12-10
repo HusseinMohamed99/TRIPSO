@@ -15,6 +15,7 @@ import 'package:tripso/shared/cubit/tripsoCubit/tripso_state.dart';
 import 'package:tripso/shared/widget/atlas_widgets.dart';
 import 'package:tripso/shared/theme_mode.dart';
 import 'package:tripso/shared/localization/app_locale.dart';
+import 'package:tripso/shared/services/notification_service.dart';
 
 class MyProfileScreen extends StatelessWidget {
   const MyProfileScreen({super.key});
@@ -198,15 +199,24 @@ class MyProfileScreen extends StatelessWidget {
                       icon: Icons.notifications_outlined,
                       iconColor: Theme.of(context).colorScheme.tertiary,
                       label: context.tr('notifications'),
-                      trailing: Switch(
-                        value: false,
-                        activeThumbColor: Theme.of(context).colorScheme.primary,
-                        onChanged: (_) {
-                          showToast(
-                            text: context.tr('notifications_soon'),
-                            state: ToastStates.warning,
-                          );
-                        },
+                      trailing: StatefulBuilder(
+                        builder: (context, setLocal) => Switch(
+                          value: NotificationService.instance.enabled,
+                          activeThumbColor: Theme.of(
+                            context,
+                          ).colorScheme.primary,
+                          onChanged: (value) async {
+                            final ok = await NotificationService.instance
+                                .setEnabled(value);
+                            if (!ok && context.mounted) {
+                              showToast(
+                                text: context.tr('notifications_soon'),
+                                state: ToastStates.warning,
+                              );
+                            }
+                            setLocal(() {});
+                          },
+                        ),
                       ),
                     ),
                     Divider(height: 1.h, color: Theme.of(context).dividerColor),

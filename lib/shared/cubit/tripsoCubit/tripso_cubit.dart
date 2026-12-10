@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:io';
 import 'package:tripso/shared/services/content_quality.dart';
+import 'package:tripso/shared/services/notification_service.dart';
 
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
@@ -932,6 +933,10 @@ class TripsoCubit extends Cubit<TripsoStates> {
     // part of PlanModel.toFireStore().
     if (startDate != null && indexOfDay == 1) {
       planData['startDate'] = Timestamp.fromDate(startDate);
+      NotificationService.instance.scheduleTripReminder(
+        cityName: planCityID,
+        startDate: startDate,
+      );
     }
     FirebaseFirestore.instance
         .collection("customizePlan")
