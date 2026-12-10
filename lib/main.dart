@@ -12,6 +12,7 @@ import 'package:tripso/firebase_options.dart';
 import 'package:tripso/layout/layout.dart';
 import 'package:tripso/mobile/screens/city/city_details_screen.dart';
 import 'package:tripso/mobile/screens/historical_city/historical_city.dart';
+import 'package:tripso/mobile/screens/guided_tour/guided_tour_screen.dart';
 import 'package:tripso/mobile/screens/home/home_screen.dart';
 import 'package:tripso/mobile/screens/on_boarding/on_boarding_screen.dart';
 import 'package:tripso/mobile/screens/on_boarding/pref_screen.dart';
@@ -160,6 +161,8 @@ class MyApp extends StatelessWidget {
                             UpdatePassword.routeName: (_) =>
                                 const UpdatePassword(),
                             SearchScreen.routeName: (_) => const SearchScreen(),
+                            GuidedTourScreen.routeName: (_) =>
+                                const GuidedTourScreen(),
                             MyProfileScreen.routeName: (_) =>
                                 const MyProfileScreen(),
                             WishListScreen.routeName: (_) =>

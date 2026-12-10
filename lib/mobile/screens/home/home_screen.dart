@@ -10,6 +10,7 @@ import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import 'package:tripso/layout/layout.dart';
 import 'package:tripso/mobile/screens/plans/top_plans.dart';
+import 'package:tripso/mobile/screens/guided_tour/guided_tour_screen.dart';
 import 'package:tripso/mobile/screens/search/search_screen.dart';
 import 'package:tripso/model/arg_model.dart';
 import 'package:tripso/model/best_plan_model.dart';
@@ -224,20 +225,49 @@ class _HomeFeedState extends State<HomeFeed> {
                       ),
                     ],
                     SizedBox(height: 14.h),
-                    OutlinedButton.icon(
-                      onPressed: _surpriseMe,
-                      icon: FaIcon(FontAwesomeIcons.dice, size: 16.sp),
-                      label: const Text('Surprise me'),
-                      style: OutlinedButton.styleFrom(
-                        foregroundColor: theme.colorScheme.primary,
-                        side: BorderSide(color: theme.dividerColor, width: 1),
-                        textStyle: GoogleFonts.outfit(
-                          fontSize: 14.sp,
-                          fontWeight: FontWeight.w600,
-                        ),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(14.r),
-                        ),
+                    SingleChildScrollView(
+                      scrollDirection: Axis.horizontal,
+                      child: Row(
+                        children: [
+                          OutlinedButton.icon(
+                            onPressed: _surpriseMe,
+                            icon: FaIcon(FontAwesomeIcons.dice, size: 16.sp),
+                            label: const Text('Surprise me'),
+                            style: OutlinedButton.styleFrom(
+                              foregroundColor: theme.colorScheme.primary,
+                              side: BorderSide(
+                                color: theme.dividerColor,
+                                width: 1,
+                              ),
+                              textStyle: GoogleFonts.outfit(
+                                fontSize: 14.sp,
+                                fontWeight: FontWeight.w600,
+                              ),
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(14.r),
+                              ),
+                            ),
+                          ),
+                          SizedBox(width: 10.w),
+                          OutlinedButton.icon(
+                            onPressed: () => navigateTo(
+                              context,
+                              routeName: GuidedTourScreen.routeName,
+                            ),
+                            icon: Icon(Icons.explore_outlined, size: 16.sp),
+                            label: const Text('Guided tour'),
+                            style: OutlinedButton.styleFrom(
+                              foregroundColor: theme.colorScheme.primary,
+                              side: BorderSide(
+                                color: theme.dividerColor,
+                                width: 1,
+                              ),
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(14.r),
+                              ),
+                            ),
+                          ),
+                        ],
                       ),
                     ),
                     SizedBox(height: 16.h),
