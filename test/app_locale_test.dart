@@ -16,6 +16,7 @@ void main() {
         localizationsDelegates: const [
           GlobalMaterialLocalizations.delegate,
           GlobalWidgetsLocalizations.delegate,
+          GlobalCupertinoLocalizations.delegate,
         ],
         home: Builder(
           builder: (context) {
@@ -26,6 +27,7 @@ void main() {
         ),
       ),
     );
+    await tester.pump();
     expect(explore, 'استكشف');
     expect(direction, TextDirection.rtl);
   });
