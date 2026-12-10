@@ -241,27 +241,30 @@ class SignInScreen extends StatelessWidget {
                                 padding: const EdgeInsets.symmetric(
                                   horizontal: 20,
                                 ).r,
-                                child: Row(
-                                  mainAxisAlignment: MainAxisAlignment.end,
-                                  children: [
-                                    TextButton(
-                                      onPressed: () {
-                                        navigateTo(
-                                          context,
-                                          routeName: ForgotPassword.routeName,
-                                        );
-                                      },
-                                      child: Text(
-                                        'Forgot Password ?',
-                                        style: GoogleFonts.outfit(
-                                          color: Theme.of(
+                                child: Align(
+                                  alignment: AlignmentDirectional.centerEnd,
+                                  child: Row(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      TextButton(
+                                        onPressed: () {
+                                          navigateTo(
                                             context,
-                                          ).colorScheme.primary,
-                                          fontSize: 15.sp,
+                                            routeName: ForgotPassword.routeName,
+                                          );
+                                        },
+                                        child: Text(
+                                          'Forgot Password ?',
+                                          style: GoogleFonts.outfit(
+                                            color: Theme.of(
+                                              context,
+                                            ).colorScheme.primary,
+                                            fontSize: 15.sp,
+                                          ),
                                         ),
                                       ),
-                                    ),
-                                  ],
+                                    ],
+                                  ),
                                 ),
                               ),
                             ],
