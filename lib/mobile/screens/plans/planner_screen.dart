@@ -6,6 +6,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:share_plus/share_plus.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:tripso/model/city_model.dart';
 import 'package:tripso/model/day_timeline.dart';
@@ -266,6 +267,29 @@ class _PlannerScreenState extends State<PlannerScreen> {
               style: GoogleFonts.dmSerifDisplay(fontWeight: FontWeight.bold),
             ),
             centerTitle: true,
+            actions: [
+              IconButton(
+                tooltip: 'Share plan',
+                icon: const Icon(Icons.share_outlined),
+                onPressed: tripDays.isEmpty
+                    ? null
+                    : () {
+                        final buffer = StringBuffer(
+                          'My TRIPSO plan: ${city?.name ?? 'My trip'}\n',
+                        );
+                        final days = tripDays.keys.toList()..sort();
+                        for (final day in days) {
+                          buffer.writeln('Day $day:');
+                          for (final plan in tripDays[day]!) {
+                            buffer.writeln(
+                              '- ${plan.planName} (${plan.planTickets})',
+                            );
+                          }
+                        }
+                        Share.share(buffer.toString());
+                      },
+              ),
+            ],
           ),
           body: cubit.plansError != null
               ? Center(
