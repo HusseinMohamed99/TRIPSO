@@ -9,6 +9,7 @@ import 'package:tripso/mobile/screens/city/city_details_screen.dart';
 import 'package:tripso/shared/cubit/tripsoCubit/tripso_cubit.dart';
 import 'package:tripso/shared/cubit/tripsoCubit/tripso_state.dart';
 import 'package:tripso/shared/styles/colors.dart';
+import 'package:tripso/shared/localization/app_locale.dart';
 
 class HomeLayout extends StatelessWidget {
   static const String routeName = 'home_layout';
@@ -65,16 +66,19 @@ class HomeLayout extends StatelessWidget {
                       color: TripColors.paperText,
                     ),
                     tabs: [
-                      GButton(icon: Icons.explore, text: cubit.titles[0]),
-                      GButton(icon: Icons.map_outlined, text: cubit.titles[1]),
+                      GButton(icon: Icons.explore, text: context.tr('explore')),
+                      GButton(
+                        icon: Icons.map_outlined,
+                        text: context.tr('plan'),
+                      ),
                       GButton(
                         icon: Icons.favorite_border,
-                        text: cubit.titles[2],
+                        text: context.tr('wishlist'),
                       ),
                       GButton(
                         icon: Icons.person,
                         leading: _profileAvatar(cubit.userModel?.image),
-                        text: cubit.titles[3],
+                        text: context.tr('profile'),
                       ),
                     ],
                     selectedIndex: cubit.currentIndex,

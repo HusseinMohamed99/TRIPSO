@@ -1,0 +1,96 @@
+import 'dart:ui' as ui;
+import 'package:flutter/material.dart';
+import 'package:tripso/shared/network/cache_helper.dart';
+
+/// App language: device language by default, Profile toggle persisted.
+/// Content data (city/place names, history) stays as stored; UI strings
+/// translate via [tr]. Arabic gives full RTL through MaterialApp locale.
+ValueNotifier<Locale> appLocale = ValueNotifier(const Locale('en'));
+const String _localeKey = 'tripso_locale';
+const List<Locale> supportedLocales = [Locale('en'), Locale('ar')];
+
+Future<void> loadAppLocale() async {
+  final stored = CacheHelper.getData(key: _localeKey) as String?;
+  if (stored == 'ar' || stored == 'en') {
+    appLocale.value = Locale(stored!);
+    return;
+  }
+  final device = ui.PlatformDispatcher.instance.locale.languageCode;
+  appLocale.value = Locale(device == 'ar' ? 'ar' : 'en');
+}
+
+Future<void> saveAppLocale(Locale locale) async {
+  await CacheHelper.saveData(key: _localeKey, value: locale.languageCode);
+  appLocale.value = locale;
+}
+
+const Map<String, Map<String, String>> _strings = {
+  'en': {
+    'explore': 'Explore',
+    'plan': 'Plan',
+    'wishlist': 'Wishlist',
+    'profile': 'Profile',
+    'dark_mode': 'Dark mode',
+    'notifications': 'Notifications',
+    'language': 'Language',
+    'edit_profile': 'Edit profile',
+    'change_password': 'Change password',
+    'delete_account': 'Delete account',
+    'log_out': 'Log out',
+    'cities_explored': 'Cities explored',
+    'yes': 'Yes',
+    'cancel': 'Cancel',
+    'loading': 'Loading',
+    'forgot_password': 'Forgot Password ?',
+    'sign_in': 'Sign in',
+    'sign_up': 'Sign up',
+    'search': 'Search',
+    'surprise_me': 'Surprise me',
+    'best_plans': 'Best plans',
+    'my_plans': 'My plans',
+    'keepsakes': 'Keepsakes',
+    'notifications_soon': 'Notifications coming soon',
+    'confirm_logout': 'Are you sure logOut?',
+    'confirm_delete': 'Are you sure Delete account?',
+    'maintenance_title': 'TRIPSO is under maintenance',
+    'maintenance_body':
+        'We are improving your travel experience. Please close the app and try again in a little while.',
+  },
+  'ar': {
+    'explore': 'استكشف',
+    'plan': 'خطتي',
+    'wishlist': 'المفضلة',
+    'profile': 'حسابي',
+    'dark_mode': 'الوضع الليلي',
+    'notifications': 'الإشعارات',
+    'language': 'اللغة',
+    'edit_profile': 'تعديل الحساب',
+    'change_password': 'تغيير كلمة السر',
+    'delete_account': 'حذف الحساب',
+    'log_out': 'تسجيل الخروج',
+    'cities_explored': 'مدينة للاستكشاف',
+    'yes': 'نعم',
+    'cancel': 'إلغاء',
+    'loading': 'جار التحميل',
+    'forgot_password': 'نسيت كلمة السر؟',
+    'sign_in': 'تسجيل الدخول',
+    'sign_up': 'حساب جديد',
+    'search': 'بحث',
+    'surprise_me': 'فاجئني',
+    'best_plans': 'خطط جاهزة',
+    'my_plans': 'خططي',
+    'keepsakes': 'أماكني المحفوظة',
+    'notifications_soon': 'الإشعارات قريبًا',
+    'confirm_logout': 'متأكد إنك عاوز تسجل خروج؟',
+    'confirm_delete': 'متأكد إنك عاوز تحذف الحساب؟',
+    'maintenance_title': 'التطبيق تحت الصيانة',
+    'maintenance_body': 'بنحسّن تجربة سفرك. اقفل التطبيق وحاول بعد شوية.',
+  },
+};
+
+extension AppStrings on BuildContext {
+  String tr(String key) {
+    final lang = Localizations.localeOf(this).languageCode;
+    return _strings[lang]?[key] ?? _strings['en']?[key] ?? key;
+  }
+}
