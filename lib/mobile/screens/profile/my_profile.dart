@@ -16,6 +16,7 @@ import 'package:tripso/shared/widget/atlas_widgets.dart';
 import 'package:tripso/shared/theme_mode.dart';
 import 'package:tripso/shared/localization/app_locale.dart';
 import 'package:tripso/shared/services/notification_service.dart';
+import 'package:tripso/shared/services/trip_extras.dart';
 
 class MyProfileScreen extends StatelessWidget {
   const MyProfileScreen({super.key});
@@ -239,6 +240,25 @@ class MyProfileScreen extends StatelessWidget {
                           ),
                         );
                       },
+                    ),
+                    Divider(height: 1.h, color: Theme.of(context).dividerColor),
+                    _settingRow(
+                      context,
+                      icon: Icons.data_saver_on_outlined,
+                      iconColor: Theme.of(context).colorScheme.secondary,
+                      label: 'Data saver',
+                      trailing: StatefulBuilder(
+                        builder: (context, setLocal) => Switch(
+                          value: TripExtras.dataSaver,
+                          activeThumbColor: Theme.of(
+                            context,
+                          ).colorScheme.primary,
+                          onChanged: (value) async {
+                            await TripExtras.setDataSaver(value);
+                            setLocal(() {});
+                          },
+                        ),
+                      ),
                     ),
                   ],
                 ),
