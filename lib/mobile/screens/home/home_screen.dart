@@ -11,6 +11,7 @@ import 'package:provider/provider.dart';
 import 'package:tripso/layout/layout.dart';
 import 'package:tripso/mobile/screens/plans/top_plans.dart';
 import 'package:tripso/mobile/screens/guided_tour/guided_tour_screen.dart';
+import 'package:tripso/mobile/screens/photo_id/photo_id_screen.dart';
 import 'package:tripso/mobile/screens/search/search_screen.dart';
 import 'package:tripso/model/arg_model.dart';
 import 'package:tripso/model/best_plan_model.dart';
@@ -256,6 +257,28 @@ class _HomeFeedState extends State<HomeFeed> {
                             ),
                             icon: Icon(Icons.explore_outlined, size: 16.sp),
                             label: const Text('Guided tour'),
+                            style: OutlinedButton.styleFrom(
+                              foregroundColor: theme.colorScheme.primary,
+                              side: BorderSide(
+                                color: theme.dividerColor,
+                                width: 1,
+                              ),
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(14.r),
+                              ),
+                            ),
+                          ),
+                          SizedBox(width: 10.w),
+                          OutlinedButton.icon(
+                            onPressed: () => navigateTo(
+                              context,
+                              routeName: PhotoIdScreen.routeName,
+                            ),
+                            icon: Icon(
+                              Icons.photo_camera_outlined,
+                              size: 16.sp,
+                            ),
+                            label: const Text('What is this?'),
                             style: OutlinedButton.styleFrom(
                               foregroundColor: theme.colorScheme.primary,
                               side: BorderSide(
