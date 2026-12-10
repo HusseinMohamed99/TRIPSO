@@ -7,6 +7,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:share_plus/share_plus.dart';
+import 'package:tripso/shared/services/trip_extras.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:tripso/model/city_model.dart';
 import 'package:tripso/model/day_timeline.dart';
@@ -288,6 +289,16 @@ class _PlannerScreenState extends State<PlannerScreen> {
                         }
                         Share.share(buffer.toString());
                       },
+              ),
+              IconButton(
+                tooltip: 'Export plan file',
+                icon: const Icon(Icons.file_download_outlined),
+                onPressed: tripDays.isEmpty
+                    ? null
+                    : () => TripExtras.exportPlanFile(
+                        city?.name ?? 'My trip',
+                        tripDays,
+                      ),
               ),
             ],
           ),
