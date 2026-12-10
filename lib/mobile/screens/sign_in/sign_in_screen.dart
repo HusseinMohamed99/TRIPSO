@@ -241,8 +241,8 @@ class SignInScreen extends StatelessWidget {
                                 padding: const EdgeInsets.symmetric(
                                   horizontal: 20,
                                 ).r,
-                                child: Wrap(
-                                  alignment: WrapAlignment.end,
+                                child: Row(
+                                  mainAxisAlignment: MainAxisAlignment.end,
                                   children: [
                                     TextButton(
                                       onPressed: () {

@@ -17,7 +17,6 @@ import 'package:tripso/model/city_model.dart';
 import 'package:tripso/model/place_model.dart';
 import 'package:tripso/model/trip_budget.dart';
 import 'package:tripso/shared/adaptive/indicator.dart';
-import 'package:tripso/shared/components/log_out.dart';
 import 'package:tripso/shared/components/navigator.dart';
 import 'package:tripso/shared/constants/constants.dart';
 import 'package:tripso/shared/cubit/tripsoCubit/tripso_cubit.dart';
@@ -201,15 +200,6 @@ class _HomeFeedState extends State<HomeFeed> {
                               height: 1.12,
                               color: theme.colorScheme.onSurface,
                             ),
-                          ),
-                        ),
-                        IconButton(
-                          tooltip: 'Log out',
-                          onPressed: () => logOut(context),
-                          icon: Icon(
-                            Icons.logout_rounded,
-                            size: 20.sp,
-                            color: theme.colorScheme.primary,
                           ),
                         ),
                       ],
