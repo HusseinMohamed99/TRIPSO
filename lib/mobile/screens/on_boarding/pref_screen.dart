@@ -119,7 +119,7 @@ class _PrefScreenState extends State<PrefScreen> {
               SizedBox(height: 16.h),
               SizedBox(
                 width: double.infinity,
-                height: 48.h,
+                height: 48,
                 child: ElevatedButton(
                   onPressed: () {
                     if (isLast) {

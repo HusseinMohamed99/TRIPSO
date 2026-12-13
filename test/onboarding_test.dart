@@ -86,6 +86,20 @@ void main() {
     'Next and swipe advance slides; Skip persists completion and opens Home',
     (tester) async {
       await showIntro(tester);
+      // Rule: Next/Get Started height is exactly 48 logical px on any
+      // screen (not ScreenUtil-scaled 48.h, which grew to 66dp on tall
+      // devices).
+      expect(
+        tester
+            .getSize(
+              find.ancestor(
+                of: find.text('Next'),
+                matching: find.byType(ElevatedButton),
+              ),
+            )
+            .height,
+        48,
+      );
       final pageView = tester.widget<PageView>(find.byType(PageView));
       expect(pageView.controller!.page, 0);
       expect(pageView.childrenDelegate.estimatedChildCount, 3);
@@ -124,6 +138,17 @@ void main() {
       await tester.tap(find.text('Next'));
       await tester.pumpAndSettle();
     }
+    expect(
+      tester
+          .getSize(
+            find.ancestor(
+              of: find.text('Get Started'),
+              matching: find.byType(ElevatedButton),
+            ),
+          )
+          .height,
+      48,
+    );
     await tester.tap(find.text('Get Started'));
     await tester.pumpAndSettle();
     expect(CacheHelper.getData(key: 'Pref'), isTrue);
