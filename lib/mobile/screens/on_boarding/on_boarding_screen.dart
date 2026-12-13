@@ -96,7 +96,7 @@ class OnBoard extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         SizedBox(
-          height: 48.h,
+          height: 48,
           child: ElevatedButton(
             onPressed: () {
               navigateAndFinish(context, routeName: SignInScreen.routeName);
@@ -116,7 +116,7 @@ class OnBoard extends StatelessWidget {
         ),
         SizedBox(height: 12.h),
         SizedBox(
-          height: 48.h,
+          height: 48,
           child: OutlinedButton(
             onPressed: () {
               navigateTo(context, routeName: SignUpScreen.routeName);
