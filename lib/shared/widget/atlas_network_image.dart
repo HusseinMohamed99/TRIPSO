@@ -1,6 +1,9 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:shimmer/shimmer.dart';
+import 'dart:io';
+
+import 'package:tripso/shared/services/offline_pack.dart';
 import 'package:tripso/shared/styles/colors.dart';
 import 'package:tripso/shared/widget/atlas_widgets.dart';
 
@@ -21,6 +24,17 @@ class AtlasNetworkImage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // Downloaded offline-pack images render from disk, no connection needed.
+    final localPath = OfflinePackStore.localImagePath(imageUrl);
+    if (localPath != null) {
+      return Image.file(
+        File(localPath),
+        width: width,
+        height: height,
+        fit: fit,
+        errorBuilder: (_, _, _) => const AtlasImageFallback(),
+      );
+    }
     if (imageUrl.trim().isEmpty) {
       return SizedBox(
         width: width,

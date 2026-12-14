@@ -5,6 +5,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:tripso/mobile/screens/plans/top_plans.dart';
 import 'package:tripso/mobile/screens/city_map/city_map_screen.dart';
+import 'package:tripso/mobile/screens/offline_packs/offline_packs_screen.dart';
 import 'package:tripso/shared/components/navigator.dart';
 import 'package:tripso/shared/localization/app_locale.dart';
 import 'package:tripso/mobile/screens/sights/sight_details_screen.dart';
@@ -101,6 +102,11 @@ class CityDetailsScreen extends StatelessWidget {
                   style: OutlinedButton.styleFrom(
                     minimumSize: const Size.fromHeight(48),
                   ),
+                ),
+                SizedBox(height: 16.h),
+                OfflinePackCard(
+                  city: city,
+                  places: selectedPlaces ? cubit.place : const [],
                 ),
                 SizedBox(height: 24.h),
                 SectionHeader(title: 'Weather', subtitle: city.name),
