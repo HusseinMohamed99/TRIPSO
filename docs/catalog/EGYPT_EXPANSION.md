@@ -1,10 +1,18 @@
 # Egypt-first expansion candidates + image-rights inventory (draft)
 
-Status: **partially published 2026-12-14 (owner approved).** 11 fully sourced
-places in 4 destinations (Sharm El Sheikh 3, Dahab 1, Marsa Alam 2,
-Fayoum 5) ship via local static catalog; El Gouna excluded until a place
-is fully sourced. 66/87 unknown-rights Egypt images replaced with licensed
-Commons images at display layer; 21 remain flagged. No Firestore writes.
+Status: **published 2026-12-14, completed 2026-12-15 (stage 13).** 13 fully
+sourced places in 5 destinations (Sharm El Sheikh 3, Dahab 1, Marsa Alam 2,
+Fayoum 5, El Gouna 2) ship via local static catalog. El Gouna's Abu Tig
+Marina and Zeytouna Beach are sourced from OpenStreetMap coordinates (ODbL,
+way IDs recorded in code) with licensed Commons images; Downtown El Gouna,
+Mangroovy Beach and Tamr Henna Square remain unpublished (no verified
+source found 2026-12-15). 78/87 unknown-rights Egypt images replaced with
+licensed Commons images at display layer; 9 remain flagged with the
+replacement attempt recorded per record in the inventory. The 28 existing
+Wikimedia Egypt images were license-verified per file 2026-12-15 (all
+CC/CC0, author/license in inventory). Non-Egypt image inventory:
+`image-rights-non-egypt-inventory.json` (542 records: 311 Wikimedia
+check-license, 124 Google-collected, 107 third-party). No Firestore writes.
 
 ## Files
 

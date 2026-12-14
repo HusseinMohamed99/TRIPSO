@@ -32,11 +32,28 @@ docs/CATALOG_DESIGN.md).
   Italy -> Vatican City (helper ready; stored under Rome, still discoverable
   from Rome).
 
-## Not yet done (needs verification / owner approval)
+## Semantic duplicates (verified 2026-12-15, stage 13)
 
-- ~33 semantic duplicate candidates (Egyptian Museum variants, Karnak
-  variants, Notre-Dame variants, ...) — verify individually with IDs,
-  location and sources before merging.
+Checked every same-city name pair in the live catalogue (591 places) for
+token similarity; 37 candidate pairs reviewed individually. 13 groups are
+the same site under two names and now share one canonical display name
+(hidden in lists only, best record kept, IDs untouched): Egyptian Museum /
+The Egyptian Museum, Uffizi Gallery variants, Temple of Hatshepsut /
+Mortuary Temple of Hatshepsut, Ponte Vecchio / Ponte Vecchio Bridge,
+Philae Temple / Philae temple complex, Saint Mark's / St Mark's Basilica,
+Temple of Umm Ubayd / Umm Ubayda Temple, Santa Maria Maggiore variants,
+Karnak / Karnak Temple, Saqqara / Saqqara Necropolis, Pyramids / Pyramids
+of Giza, Rouen Botanical Garden / botanical garden, Gallo-Roman Museum of
+Lyon-Fourvière / roman museum.
+
+Reviewed and deliberately NOT merged (distinct places): Petra / Little
+Petra / Petra Museum, Machu Picchu / Machu Picchu Mountain, Acropolis /
+Acropolis Museum, Delphi site / museum, St Mark's Campanile vs Basilica,
+Sharjah's three museums, Gallerie vs Ponte dell'Accademia, Cours Saleya
+vs its flower market, Egyptian Museum vs National Museum of Egyptian
+Civilization, Abu Dhabi malls/museums, Ferrari vs Warner Bros World.
+
+## Not yet done (needs verification / owner approval)
 - Abu Simbel / Edfu / Kom Ombo / Versailles / Neuschwanstein etc. as
   separate destinations with nearby/day-trip relations.
 - Static catalog JSON migration (manifest step 1 in docs/catalog/).

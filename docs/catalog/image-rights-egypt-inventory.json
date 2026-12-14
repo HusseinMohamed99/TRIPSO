@@ -1,7 +1,7 @@
 {
  "scope": "Egypt places currently in Firestore catalogue",
  "generatedAt": "2026-12-14",
- "status": "inventory_only_no_production_change",
+ "status": "replacements_applied_display_layer_9_flagged",
  "totals": {
   "places": 115,
   "byDomain": {
@@ -75,10 +75,17 @@
    "imageUrl": "https://lh3.googleusercontent.com/p/AF1QipNAl6gZXVE5OPtymOi1Fv3myOyv3gAY6QEGcFMU=s1360-w1360-h1020",
    "domain": "lh3.googleusercontent.com",
    "classification": "google_collected_rights_unknown_replace",
-   "replacementCandidate": null,
-   "license": null,
-   "author": null,
-   "status": "needs_review"
+   "replacementCandidate": {
+    "file": "File:Qaed Ibrahim Mosque in Alexandria in 2021 from north-east.jpg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8c/Qaed_Ibrahim_Mosque_in_Alexandria_in_2021_from_north-east.jpg/1280px-Qaed_Ibrahim_Mosque_in_Alexandria_in_2021_from_north-east.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "page": "https://commons.wikimedia.org/wiki/File:Qaed_Ibrahim_Mosque_in_Alexandria_in_2021_from_north-east.jpg",
+    "license": "CC BY 4.0",
+    "author": "Marsupium"
+   },
+   "license": "CC BY 4.0",
+   "author": "Marsupium",
+   "status": "replacement_applied_display_layer",
+   "replacedAt": "2026-12-15"
   },
   {
    "city": "Alexandria",
@@ -122,10 +129,17 @@
    "imageUrl": "https://dynamic-media-cdn.tripadvisor.com/media/photo-o/08/53/ba/23/photo4jpg.jpg?w=1200&h=-1&s=1",
    "domain": "dynamic-media-cdn.tripadvisor.com",
    "classification": "third_party_site_rights_unknown_replace",
-   "replacementCandidate": null,
-   "license": null,
-   "author": null,
-   "status": "needs_review"
+   "replacementCandidate": {
+    "file": "File:Bibliotheca Alexandrina GLAM EGY 02.jpg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/53/Bibliotheca_Alexandrina_GLAM_EGY_02.jpg/1280px-Bibliotheca_Alexandrina_GLAM_EGY_02.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "page": "https://commons.wikimedia.org/wiki/File:Bibliotheca_Alexandrina_GLAM_EGY_02.jpg",
+    "license": "Public domain",
+    "author": "Hassan Hamdy wahidy"
+   },
+   "license": "Public domain",
+   "author": "Hassan Hamdy wahidy",
+   "status": "replacement_applied_display_layer",
+   "replacedAt": "2026-12-15"
   },
   {
    "city": "Alexandria",
@@ -152,9 +166,11 @@
    "domain": "upload.wikimedia.org",
    "classification": "wikimedia_commons_check_license_per_file",
    "replacementCandidate": null,
-   "license": null,
-   "author": null,
-   "status": "needs_review"
+   "license": "CC BY-SA 3.0",
+   "author": "Jerrye & Roy Klotz, MD",
+   "status": "wikimedia_license_verified",
+   "licenseVerifiedAt": "2026-12-15",
+   "commonsPage": "https://commons.wikimedia.org/wiki/File:113KOM_EL_SHOQAFA_CATACOMBS.jpg"
   },
   {
    "city": "Alexandria",
@@ -183,7 +199,8 @@
    "replacementCandidate": null,
    "license": null,
    "author": null,
-   "status": "needs_review"
+   "status": "needs_review",
+   "replacementAttempt20261215": "Commons search 2026-12-15 (EN/AR variants): no exact licensed image found."
   },
   {
    "city": "Alexandria",
@@ -192,9 +209,11 @@
    "domain": "upload.wikimedia.org",
    "classification": "wikimedia_commons_check_license_per_file",
    "replacementCandidate": null,
-   "license": null,
-   "author": null,
-   "status": "needs_review"
+   "license": "CC BY-SA 4.0",
+   "author": "ASaber91",
+   "status": "wikimedia_license_verified",
+   "licenseVerifiedAt": "2026-12-15",
+   "commonsPage": "https://commons.wikimedia.org/wiki/File:Alexandria-MontazahPalace.jpg"
   },
   {
    "city": "Alexandria",
@@ -293,9 +312,11 @@
    "domain": "upload.wikimedia.org",
    "classification": "wikimedia_commons_check_license_per_file",
    "replacementCandidate": null,
-   "license": null,
-   "author": null,
-   "status": "needs_review"
+   "license": "CC BY-SA 4.0",
+   "author": "Diego Delso",
+   "status": "wikimedia_license_verified",
+   "licenseVerifiedAt": "2026-12-15",
+   "commonsPage": "https://commons.wikimedia.org/wiki/File:Templo_de_Nefertari,_Abu_Simbel,_Egipto,_2022-04-02,_DD_128-130_HDR.jpg"
   },
   {
    "city": "Aswan",
@@ -322,9 +343,11 @@
    "domain": "upload.wikimedia.org",
    "classification": "wikimedia_commons_check_license_per_file",
    "replacementCandidate": null,
-   "license": null,
-   "author": null,
-   "status": "needs_review"
+   "license": "CC BY-SA 4.0",
+   "author": "Silar",
+   "status": "wikimedia_license_verified",
+   "licenseVerifiedAt": "2026-12-15",
+   "commonsPage": "https://commons.wikimedia.org/wiki/File:02010_05878_Aswan_High_Dam.jpg"
   },
   {
    "city": "Aswan",
@@ -333,9 +356,11 @@
    "domain": "upload.wikimedia.org",
    "classification": "wikimedia_commons_check_license_per_file",
    "replacementCandidate": null,
-   "license": null,
+   "license": "CC BY-SA 3.0",
    "author": null,
-   "status": "needs_review"
+   "status": "wikimedia_license_verified",
+   "licenseVerifiedAt": "2026-12-15",
+   "commonsPage": "https://commons.wikimedia.org/wiki/File:IlhaElefantina.jpg"
   },
   {
    "city": "Aswan",
@@ -343,10 +368,17 @@
    "imageUrl": "https://lh3.googleusercontent.com/p/AF1QipMZ-Rocp7v5YUf-S-_EzB2U77-nuIkn3f8iFpSH=s1360-w1360-h1020",
    "domain": "lh3.googleusercontent.com",
    "classification": "google_collected_rights_unknown_replace",
-   "replacementCandidate": null,
-   "license": null,
-   "author": null,
-   "status": "needs_review"
+   "replacementCandidate": {
+    "file": "File:0016 Qubbet el-Hawa, linkes Nilufer, Aswan 2010.jpg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/27/0016_Qubbet_el-Hawa%2C_linkes_Nilufer%2C_Aswan_2010.jpg/1280px-0016_Qubbet_el-Hawa%2C_linkes_Nilufer%2C_Aswan_2010.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "page": "https://commons.wikimedia.org/wiki/File:0016_Qubbet_el-Hawa,_linkes_Nilufer,_Aswan_2010.jpg",
+    "license": "CC BY-SA 3.0",
+    "author": "Silar"
+   },
+   "license": "CC BY-SA 3.0",
+   "author": "Silar",
+   "status": "replacement_applied_display_layer",
+   "replacedAt": "2026-12-15"
   },
   {
    "city": "Aswan",
@@ -372,10 +404,17 @@
    "imageUrl": "https://dynamic-media-cdn.tripadvisor.com/media/photo-o/0f/0f/03/90/kitchner-s-island.jpg?w=1200&h=-1&s=1",
    "domain": "dynamic-media-cdn.tripadvisor.com",
    "classification": "third_party_site_rights_unknown_replace",
-   "replacementCandidate": null,
-   "license": null,
-   "author": null,
-   "status": "needs_review"
+   "replacementCandidate": {
+    "file": "File:Aswan Kitchener Island R01.jpg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/bf/Aswan_Kitchener_Island_R01.jpg/1280px-Aswan_Kitchener_Island_R01.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "page": "https://commons.wikimedia.org/wiki/File:Aswan_Kitchener_Island_R01.jpg",
+    "license": "CC BY 3.0",
+    "author": "Marc Ryckaert (MJJR)"
+   },
+   "license": "CC BY 3.0",
+   "author": "Marc Ryckaert (MJJR)",
+   "status": "replacement_applied_display_layer",
+   "replacedAt": "2026-12-15"
   },
   {
    "city": "Aswan",
@@ -474,9 +513,11 @@
    "domain": "upload.wikimedia.org",
    "classification": "wikimedia_commons_check_license_per_file",
    "replacementCandidate": null,
-   "license": null,
-   "author": null,
-   "status": "needs_review"
+   "license": "CC BY 3.0",
+   "author": "Marc Ryckaert",
+   "status": "wikimedia_license_verified",
+   "licenseVerifiedAt": "2026-12-15",
+   "commonsPage": "https://commons.wikimedia.org/wiki/File:Philae_Temple_R01.jpg"
   },
   {
    "city": "Aswan",
@@ -485,9 +526,11 @@
    "domain": "upload.wikimedia.org",
    "classification": "wikimedia_commons_check_license_per_file",
    "replacementCandidate": null,
-   "license": null,
-   "author": null,
-   "status": "needs_review"
+   "license": "CC BY-SA 4.0",
+   "author": "Diego Delso",
+   "status": "wikimedia_license_verified",
+   "licenseVerifiedAt": "2026-12-15",
+   "commonsPage": "https://commons.wikimedia.org/wiki/File:File,_Asu%C3%A1n,_Egipto,_2022-04-01,_DD_93.jpg"
   },
   {
    "city": "Aswan",
@@ -514,9 +557,11 @@
    "domain": "upload.wikimedia.org",
    "classification": "wikimedia_commons_check_license_per_file",
    "replacementCandidate": null,
-   "license": null,
-   "author": null,
-   "status": "needs_review"
+   "license": "CC BY-SA 3.0",
+   "author": "Patrick.reb",
+   "status": "wikimedia_license_verified",
+   "licenseVerifiedAt": "2026-12-15",
+   "commonsPage": "https://commons.wikimedia.org/wiki/File:Temple_Edfou_Egypte.jpg"
   },
   {
    "city": "Aswan",
@@ -525,9 +570,11 @@
    "domain": "upload.wikimedia.org",
    "classification": "wikimedia_commons_check_license_per_file",
    "replacementCandidate": null,
-   "license": null,
-   "author": null,
-   "status": "needs_review"
+   "license": "CC BY 3.0",
+   "author": "Olaf Tausch",
+   "status": "wikimedia_license_verified",
+   "licenseVerifiedAt": "2026-12-15",
+   "commonsPage": "https://commons.wikimedia.org/wiki/File:Assuan_Unvollendeter_Obelisk_34.jpg"
   },
   {
    "city": "Cairo",
@@ -535,10 +582,17 @@
    "imageUrl": "https://www.arabcont.com/Images/ProjectImage/abdeen1.jpg",
    "domain": "www.arabcont.com",
    "classification": "third_party_site_rights_unknown_replace",
-   "replacementCandidate": null,
-   "license": null,
-   "author": null,
-   "status": "needs_review"
+   "replacementCandidate": {
+    "file": "File:Abdeen Palace Cairo (52886181378).jpg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/24/Abdeen_Palace_Cairo_%2852886181378%29.jpg/1280px-Abdeen_Palace_Cairo_%2852886181378%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "page": "https://commons.wikimedia.org/wiki/File:Abdeen_Palace_Cairo_(52886181378).jpg",
+    "license": "CC BY 2.0",
+    "author": "Gary Bembridge from London, UK"
+   },
+   "license": "CC BY 2.0",
+   "author": "Gary Bembridge from London, UK",
+   "status": "replacement_applied_display_layer",
+   "replacedAt": "2026-12-15"
   },
   {
    "city": "Cairo",
@@ -547,9 +601,11 @@
    "domain": "upload.wikimedia.org",
    "classification": "wikimedia_commons_check_license_per_file",
    "replacementCandidate": null,
-   "license": null,
-   "author": null,
-   "status": "needs_review"
+   "license": "CC BY 4.0",
+   "author": "Виктор Пинчук",
+   "status": "wikimedia_license_verified",
+   "licenseVerifiedAt": "2026-12-15",
+   "commonsPage": "https://commons.wikimedia.org/wiki/File:Al-Azhar_Mosque_(Cairo).jpg"
   },
   {
    "city": "Cairo",
@@ -612,9 +668,11 @@
    "domain": "upload.wikimedia.org",
    "classification": "wikimedia_commons_check_license_per_file",
    "replacementCandidate": null,
-   "license": null,
-   "author": null,
-   "status": "needs_review"
+   "license": "CC0",
+   "author": "Gary Todd from Xinzheng, China",
+   "status": "wikimedia_license_verified",
+   "licenseVerifiedAt": "2026-12-15",
+   "commonsPage": "https://commons.wikimedia.org/wiki/File:Mosque_of_Muhammad_Ali,_Selah-Al-Din_(Saladin)_Citadel,_Cairo_(9797499944).jpg"
   },
   {
    "city": "Cairo",
@@ -623,9 +681,11 @@
    "domain": "upload.wikimedia.org",
    "classification": "wikimedia_commons_check_license_per_file",
    "replacementCandidate": null,
-   "license": null,
-   "author": null,
-   "status": "needs_review"
+   "license": "CC BY-SA 3.0",
+   "author": "Diego Delso",
+   "status": "wikimedia_license_verified",
+   "licenseVerifiedAt": "2026-12-15",
+   "commonsPage": "https://commons.wikimedia.org/wiki/File:Facade_of_the_Egyptian_Museum,_Tahrir_Square,_Cairo,_Egypt1.jpg"
   },
   {
    "city": "Cairo",
@@ -634,9 +694,11 @@
    "domain": "upload.wikimedia.org",
    "classification": "wikimedia_commons_check_license_per_file",
    "replacementCandidate": null,
-   "license": null,
-   "author": null,
-   "status": "needs_review"
+   "license": "CC BY-SA 2.0",
+   "author": "Jon Gudorf Photography",
+   "status": "wikimedia_license_verified",
+   "licenseVerifiedAt": "2026-12-15",
+   "commonsPage": "https://commons.wikimedia.org/wiki/File:Cairo_-_Khan_al-Khalili_spice_market_1994.jpg"
   },
   {
    "city": "Cairo",
@@ -645,9 +707,11 @@
    "domain": "upload.wikimedia.org",
    "classification": "wikimedia_commons_check_license_per_file",
    "replacementCandidate": null,
-   "license": null,
-   "author": null,
-   "status": "needs_review"
+   "license": "CC BY-SA 4.0",
+   "author": "Heba otefy",
+   "status": "wikimedia_license_verified",
+   "licenseVerifiedAt": "2026-12-15",
+   "commonsPage": "https://commons.wikimedia.org/wiki/File:%D8%AE%D8%A7%D9%86_%D8%A7%D9%84%D8%AE%D9%84%D9%8A%D9%84%D9%8A_1.jpg"
   },
   {
    "city": "Cairo",
@@ -673,10 +737,17 @@
    "imageUrl": "https://mosqpedia.org/img/cache/largeimage/jNggyc8wRoeaNFLCnPL3FKZVxdkWIIhjqBaGJW5f",
    "domain": "mosqpedia.org",
    "classification": "third_party_site_rights_unknown_replace",
-   "replacementCandidate": null,
-   "license": null,
-   "author": null,
-   "status": "needs_review"
+   "replacementCandidate": {
+    "file": "File:Cairo, Cairo Citadel, Muhammad Ali Mosque, Egypt.jpg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/17/Cairo%2C_Cairo_Citadel%2C_Muhammad_Ali_Mosque%2C_Egypt.jpg/1280px-Cairo%2C_Cairo_Citadel%2C_Muhammad_Ali_Mosque%2C_Egypt.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "page": "https://commons.wikimedia.org/wiki/File:Cairo,_Cairo_Citadel,_Muhammad_Ali_Mosque,_Egypt.jpg",
+    "license": "CC BY 4.0",
+    "author": "Vyacheslav Argenberg"
+   },
+   "license": "CC BY 4.0",
+   "author": "Vyacheslav Argenberg",
+   "status": "replacement_applied_display_layer",
+   "replacedAt": "2026-12-15"
   },
   {
    "city": "Cairo",
@@ -865,9 +936,11 @@
    "domain": "upload.wikimedia.org",
    "classification": "wikimedia_commons_check_license_per_file",
    "replacementCandidate": null,
-   "license": null,
-   "author": null,
-   "status": "needs_review"
+   "license": "CC0",
+   "author": "Warren LeMay from Chicago, IL, United States",
+   "status": "wikimedia_license_verified",
+   "licenseVerifiedAt": "2026-12-15",
+   "commonsPage": "https://commons.wikimedia.org/wiki/File:Grand_Egyptian_Museum,_Giza,_GG,_EGY_(40936067253).jpg"
   },
   {
    "city": "Giza",
@@ -876,9 +949,11 @@
    "domain": "upload.wikimedia.org",
    "classification": "wikimedia_commons_check_license_per_file",
    "replacementCandidate": null,
-   "license": null,
-   "author": null,
-   "status": "needs_review"
+   "license": "CC BY-SA 4.0",
+   "author": "Petar Milošević",
+   "status": "wikimedia_license_verified",
+   "licenseVerifiedAt": "2026-12-15",
+   "commonsPage": "https://commons.wikimedia.org/wiki/File:Great_Sphinx_(%D8%A3%D8%A8%D9%88_%D8%A7%D9%84%D9%87%D9%88%D9%84).jpg"
   },
   {
    "city": "Giza",
@@ -886,10 +961,17 @@
    "imageUrl": "https://lh3.googleusercontent.com/p/AF1QipPr-OdU50K8uZPiYe1Xx_b8ATSrG7oGrcoEkd4=s1360-w1360-h1020",
    "domain": "lh3.googleusercontent.com",
    "classification": "google_collected_rights_unknown_replace",
-   "replacementCandidate": null,
-   "license": null,
-   "author": null,
-   "status": "needs_review"
+   "replacementCandidate": {
+    "file": "File:مول مصر.jpg",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/d/df/%D9%85%D9%88%D9%84_%D9%85%D8%B5%D8%B1.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+    "page": "https://commons.wikimedia.org/wiki/File:%D9%85%D9%88%D9%84_%D9%85%D8%B5%D8%B1.jpg",
+    "license": "CC BY-SA 4.0",
+    "author": "Mohamedhelal93"
+   },
+   "license": "CC BY-SA 4.0",
+   "author": "Mohamedhelal93",
+   "status": "replacement_applied_display_layer",
+   "replacedAt": "2026-12-15"
   },
   {
    "city": "Giza",
@@ -897,10 +979,17 @@
    "imageUrl": "https://lh3.googleusercontent.com/p/AF1QipPgPfpBK-4Lym6_2xDHhFL-hBZTktOgHC3PyI8E=s1360-w1360-h1020",
    "domain": "lh3.googleusercontent.com",
    "classification": "google_collected_rights_unknown_replace",
-   "replacementCandidate": null,
-   "license": null,
-   "author": null,
-   "status": "needs_review"
+   "replacementCandidate": {
+    "file": "File:Mostafa Mahmoud Mosque.jpg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/42/Mostafa_Mahmoud_Mosque.jpg/1280px-Mostafa_Mahmoud_Mosque.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "page": "https://commons.wikimedia.org/wiki/File:Mostafa_Mahmoud_Mosque.jpg",
+    "license": "CC BY-SA 3.0",
+    "author": "Mohamed Ouda"
+   },
+   "license": "CC BY-SA 3.0",
+   "author": "Mohamed Ouda",
+   "status": "replacement_applied_display_layer",
+   "replacedAt": "2026-12-15"
   },
   {
    "city": "Giza",
@@ -963,9 +1052,11 @@
    "domain": "upload.wikimedia.org",
    "classification": "wikimedia_commons_check_license_per_file",
    "replacementCandidate": null,
-   "license": null,
-   "author": null,
-   "status": "needs_review"
+   "license": "CC BY-SA 2.0",
+   "author": "Ricardo Liberato",
+   "status": "wikimedia_license_verified",
+   "licenseVerifiedAt": "2026-12-15",
+   "commonsPage": "https://commons.wikimedia.org/wiki/File:All_Gizah_Pyramids.jpg"
   },
   {
    "city": "Giza",
@@ -976,7 +1067,8 @@
    "replacementCandidate": null,
    "license": null,
    "author": null,
-   "status": "needs_review"
+   "status": "needs_review",
+   "replacementAttempt20261215": "Commons search 2026-12-15: no exact licensed image found."
   },
   {
    "city": "Giza",
@@ -985,9 +1077,11 @@
    "domain": "upload.wikimedia.org",
    "classification": "wikimedia_commons_check_license_per_file",
    "replacementCandidate": null,
-   "license": null,
-   "author": null,
-   "status": "needs_review"
+   "license": "CC BY 3.0",
+   "author": "Berthold Werner",
+   "status": "wikimedia_license_verified",
+   "licenseVerifiedAt": "2026-12-15",
+   "commonsPage": "https://commons.wikimedia.org/wiki/File:Saqqara_BW_5.jpg"
   },
   {
    "city": "Giza",
@@ -996,9 +1090,11 @@
    "domain": "upload.wikimedia.org",
    "classification": "wikimedia_commons_check_license_per_file",
    "replacementCandidate": null,
-   "license": null,
-   "author": null,
-   "status": "needs_review"
+   "license": "CC BY 4.0",
+   "author": "Vyacheslav Argenberg",
+   "status": "wikimedia_license_verified",
+   "licenseVerifiedAt": "2026-12-15",
+   "commonsPage": "https://commons.wikimedia.org/wiki/File:Saqqara,_Pyramid_of_Djoser,_Ancient_Egypt.jpg"
   },
   {
    "city": "Giza",
@@ -1027,7 +1123,8 @@
    "replacementCandidate": null,
    "license": null,
    "author": null,
-   "status": "needs_review"
+   "status": "needs_review",
+   "replacementAttempt20261215": "Commons search 2026-12-15: only Four Seasons/First Residence hotel images, not the mall itself; rejected as wrong subject."
   },
   {
    "city": "Giza",
@@ -1071,10 +1168,17 @@
    "imageUrl": "https://www.seamemorieshurghada.com/wp-content/uploads/2018/04/giftun-island-hurghada-2.jpg",
    "domain": "www.seamemorieshurghada.com",
    "classification": "third_party_site_rights_unknown_replace",
-   "replacementCandidate": null,
-   "license": null,
-   "author": null,
-   "status": "needs_review"
+   "replacementCandidate": {
+    "file": "File:Giftun island, Hurghada, Egypt - Explore - Flickr - cattan2011.jpg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e9/Giftun_island%2C_Hurghada%2C_Egypt_-_Explore_-_Flickr_-_cattan2011.jpg/1280px-Giftun_island%2C_Hurghada%2C_Egypt_-_Explore_-_Flickr_-_cattan2011.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "page": "https://commons.wikimedia.org/wiki/File:Giftun_island,_Hurghada,_Egypt_-_Explore_-_Flickr_-_cattan2011.jpg",
+    "license": "CC BY 2.0",
+    "author": "cattan2011"
+   },
+   "license": "CC BY 2.0",
+   "author": "cattan2011",
+   "status": "replacement_applied_display_layer",
+   "replacedAt": "2026-12-15"
   },
   {
    "city": "Hurghada",
@@ -1103,7 +1207,8 @@
    "replacementCandidate": null,
    "license": null,
    "author": null,
-   "status": "needs_review"
+   "status": "needs_review",
+   "replacementAttempt20261215": "Commons search 2026-12-15: no exact licensed image found (only unrelated aquapark)."
   },
   {
    "city": "Hurghada",
@@ -1147,10 +1252,17 @@
    "imageUrl": "https://static21.com-hotel.com/uploads/hotel/59634/photo/alf-leila-wa-leila-hotel_15296251161.jpg",
    "domain": "static21.com-hotel.com",
    "classification": "third_party_site_rights_unknown_replace",
-   "replacementCandidate": null,
-   "license": null,
-   "author": null,
-   "status": "needs_review"
+   "replacementCandidate": {
+    "file": "File:Entree Hotel Alf Leila Wa Leila , Hurghada - panoramio.jpg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5e/Entree_Hotel_Alf_Leila_Wa_Leila_%2C_Hurghada_-_panoramio.jpg/1280px-Entree_Hotel_Alf_Leila_Wa_Leila_%2C_Hurghada_-_panoramio.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "page": "https://commons.wikimedia.org/wiki/File:Entree_Hotel_Alf_Leila_Wa_Leila_,_Hurghada_-_panoramio.jpg",
+    "license": "CC BY 3.0",
+    "author": "E v Schoonhoven"
+   },
+   "license": "CC BY 3.0",
+   "author": "E v Schoonhoven",
+   "status": "replacement_applied_display_layer",
+   "replacedAt": "2026-12-15"
   },
   {
    "city": "Hurghada",
@@ -1179,7 +1291,8 @@
    "replacementCandidate": null,
    "license": null,
    "author": null,
-   "status": "needs_review"
+   "status": "needs_review",
+   "replacementAttempt20261215": "Commons search 2026-12-15: only Makadi Bay/hotel images, not the aqua park; rejected as wrong subject."
   },
   {
    "city": "Hurghada",
@@ -1226,7 +1339,8 @@
    "replacementCandidate": null,
    "license": null,
    "author": null,
-   "status": "needs_review"
+   "status": "needs_review",
+   "replacementAttempt20261215": "Commons search 2026-12-15: no exact licensed image found."
   },
   {
    "city": "Hurghada",
@@ -1255,7 +1369,8 @@
    "replacementCandidate": null,
    "license": null,
    "author": null,
-   "status": "needs_review"
+   "status": "needs_review",
+   "replacementAttempt20261215": "Commons search 2026-12-15: no exact licensed image found."
   },
   {
    "city": "Luxor",
@@ -1264,9 +1379,11 @@
    "domain": "upload.wikimedia.org",
    "classification": "wikimedia_commons_check_license_per_file",
    "replacementCandidate": null,
-   "license": null,
-   "author": null,
-   "status": "needs_review"
+   "license": "CC BY 3.0",
+   "author": "Marc Ryckaert",
+   "status": "wikimedia_license_verified",
+   "licenseVerifiedAt": "2026-12-15",
+   "commonsPage": "https://commons.wikimedia.org/wiki/File:Abu_el-Haggag_R01.jpg"
   },
   {
    "city": "Luxor",
@@ -1275,9 +1392,11 @@
    "domain": "upload.wikimedia.org",
    "classification": "wikimedia_commons_check_license_per_file",
    "replacementCandidate": null,
-   "license": null,
-   "author": null,
-   "status": "needs_review"
+   "license": "CC BY-SA 4.0",
+   "author": "MusikAnimal",
+   "status": "wikimedia_license_verified",
+   "licenseVerifiedAt": "2026-12-15",
+   "commonsPage": "https://commons.wikimedia.org/wiki/File:Colossi_of_Memnon_May_2015_2.JPG"
   },
   {
    "city": "Luxor",
@@ -1304,9 +1423,11 @@
    "domain": "upload.wikimedia.org",
    "classification": "wikimedia_commons_check_license_per_file",
    "replacementCandidate": null,
-   "license": null,
-   "author": null,
-   "status": "needs_review"
+   "license": "CC BY-SA 4.0",
+   "author": "René Hourdry",
+   "status": "wikimedia_license_verified",
+   "licenseVerifiedAt": "2026-12-15",
+   "commonsPage": "https://commons.wikimedia.org/wiki/File:Temple_de_Louxor_68.jpg"
   },
   {
    "city": "Luxor",
@@ -1315,9 +1436,11 @@
    "domain": "upload.wikimedia.org",
    "classification": "wikimedia_commons_check_license_per_file",
    "replacementCandidate": null,
-   "license": null,
-   "author": null,
-   "status": "needs_review"
+   "license": "CC BY 3.0",
+   "author": "Marc Ryckaert (MJJR)",
+   "status": "wikimedia_license_verified",
+   "licenseVerifiedAt": "2026-12-15",
+   "commonsPage": "https://commons.wikimedia.org/wiki/File:Karnak_Khonsu_Temple_R01.jpg"
   },
   {
    "city": "Luxor",
@@ -1344,9 +1467,11 @@
    "domain": "upload.wikimedia.org",
    "classification": "wikimedia_commons_check_license_per_file",
    "replacementCandidate": null,
-   "license": null,
-   "author": null,
-   "status": "needs_review"
+   "license": "CC BY 3.0",
+   "author": "Marc Ryckaert",
+   "status": "wikimedia_license_verified",
+   "licenseVerifiedAt": "2026-12-15",
+   "commonsPage": "https://commons.wikimedia.org/wiki/File:Luxor_Temple_R04.jpg"
   },
   {
    "city": "Luxor",
@@ -1354,10 +1479,17 @@
    "imageUrl": "https://admin.ask-aladdin.com/storage/luxor-temple-1-1669902258Xbpuc.jpg",
    "domain": "admin.ask-aladdin.com",
    "classification": "third_party_site_rights_unknown_replace",
-   "replacementCandidate": null,
-   "license": null,
-   "author": null,
-   "status": "needs_review"
+   "replacementCandidate": {
+    "file": "File:Luxor Temple R04.jpg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e0/Luxor_Temple_R04.jpg/1280px-Luxor_Temple_R04.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "page": "https://commons.wikimedia.org/wiki/File:Luxor_Temple_R04.jpg",
+    "license": "CC BY 3.0",
+    "author": "Marc Ryckaert"
+   },
+   "license": "CC BY 3.0",
+   "author": "Marc Ryckaert",
+   "status": "replacement_applied_display_layer",
+   "replacedAt": "2026-12-15"
   },
   {
    "city": "Luxor",
@@ -1366,9 +1498,11 @@
    "domain": "upload.wikimedia.org",
    "classification": "wikimedia_commons_check_license_per_file",
    "replacementCandidate": null,
-   "license": null,
-   "author": null,
-   "status": "needs_review"
+   "license": "CC BY-SA 4.0",
+   "author": "Mohammed Moussa",
+   "status": "wikimedia_license_verified",
+   "licenseVerifiedAt": "2026-12-15",
+   "commonsPage": "https://commons.wikimedia.org/wiki/File:Temple_of_Ramesses_III_-_Luxor.jpg"
   },
   {
    "city": "Luxor",
@@ -1377,9 +1511,11 @@
    "domain": "upload.wikimedia.org",
    "classification": "wikimedia_commons_check_license_per_file",
    "replacementCandidate": null,
-   "license": null,
-   "author": null,
-   "status": "needs_review"
+   "license": "CC BY-SA 4.0",
+   "author": "Diego Delso",
+   "status": "wikimedia_license_verified",
+   "licenseVerifiedAt": "2026-12-15",
+   "commonsPage": "https://commons.wikimedia.org/wiki/File:Templo_funerario_de_Hatshepsut,_Luxor,_Egipto,_2022-04-03,_DD_13.jpg"
   },
   {
    "city": "Luxor",
@@ -1442,9 +1578,11 @@
    "domain": "upload.wikimedia.org",
    "classification": "wikimedia_commons_check_license_per_file",
    "replacementCandidate": null,
-   "license": null,
-   "author": null,
-   "status": "needs_review"
+   "license": "CC BY-SA 4.0",
+   "author": "Diego Delso",
+   "status": "wikimedia_license_verified",
+   "licenseVerifiedAt": "2026-12-15",
+   "commonsPage": "https://commons.wikimedia.org/wiki/File:Templo_funerario_de_Hatshepsut,_Luxor,_Egipto,_2022-04-03,_DD_06.jpg"
   },
   {
    "city": "Luxor",
@@ -1489,9 +1627,11 @@
    "domain": "upload.wikimedia.org",
    "classification": "wikimedia_commons_check_license_per_file",
    "replacementCandidate": null,
-   "license": null,
-   "author": null,
-   "status": "needs_review"
+   "license": "CC BY-SA 4.0",
+   "author": "Marc Ryckaert",
+   "status": "wikimedia_license_verified",
+   "licenseVerifiedAt": "2026-12-15",
+   "commonsPage": "https://commons.wikimedia.org/wiki/File:Luxor_Valley_of_the_Kings_R01.jpg"
   },
   {
    "city": "Luxor",
@@ -1607,10 +1747,17 @@
    "imageUrl": "https://lh3.googleusercontent.com/p/AF1QipOWUjPQ7pr7PyskoCWF7jxzU4zImdXxl01aAyns=s1360-w1360-h1020",
    "domain": "lh3.googleusercontent.com",
    "classification": "google_collected_rights_unknown_replace",
-   "replacementCandidate": null,
-   "license": null,
-   "author": null,
-   "status": "needs_review"
+   "replacementCandidate": {
+    "file": "File:SiwaDakrurGebel2.jpg",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/1/1d/SiwaDakrurGebel2.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+    "page": "https://commons.wikimedia.org/wiki/File:SiwaDakrurGebel2.jpg",
+    "license": "CC BY-SA 3.0",
+    "author": "Roland Unger"
+   },
+   "license": "CC BY-SA 3.0",
+   "author": "Roland Unger",
+   "status": "replacement_applied_display_layer",
+   "replacedAt": "2026-12-15"
   },
   {
    "city": "Siwa",
@@ -1621,7 +1768,8 @@
    "replacementCandidate": null,
    "license": null,
    "author": null,
-   "status": "needs_review"
+   "status": "needs_review",
+   "replacementAttempt20261215": "Commons search 2026-12-15: no exact licensed image found."
   },
   {
    "city": "Siwa",
@@ -1686,7 +1834,8 @@
    "replacementCandidate": null,
    "license": null,
    "author": null,
-   "status": "needs_review"
+   "status": "needs_review",
+   "replacementAttempt20261215": "Commons search 2026-12-15: only generic Siwa Oasis images, none verified as the protected area; rejected as unverified subject."
   },
   {
    "city": "Siwa",
@@ -1781,8 +1930,10 @@
  ],
  "replacementSummary": {
   "unknownRights": 87,
-  "replaced": 66,
-  "remainingFlagged": 21,
-  "generatedAt": "2026-12-14"
+  "replaced": 78,
+  "remainingFlagged": 9,
+  "wikimediaLicenseVerified": 28,
+  "generatedAt": "2026-12-15",
+  "note": "Stage 13: +12 exact licensed Commons replacements; 28 existing Wikimedia images license-verified per file (all CC/CC0); 9 remain flagged, attempt recorded per record."
  }
 }

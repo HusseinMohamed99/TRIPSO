@@ -10,7 +10,8 @@ class CatalogCleanup {
     'hashish': 'Hasheesh',
   };
 
-  /// Canonical display names for the 7 deterministic duplicate groups.
+  /// Canonical display names for duplicate groups (7 deterministic +
+  /// semantic groups verified 2026-12-15, see CLEANUP_DRY_RUN.md).
   static const canonicalNames = <String, String>{
     'khan el khalili': 'Khan el-Khalili',
     'khan elkhalili': 'Khan el-Khalili',
@@ -20,6 +21,35 @@ class CatalogCleanup {
     'pantheon': 'Pantheon',
     'rialto bridge': 'Rialto Bridge',
     'burj khalifa': 'Burj Khalifa',
+    // Semantic duplicates verified 2026-12-15 (stage 13) against the live
+    // catalogue: same site under two names, hidden in lists only.
+    'egyptian museum': 'The Egyptian Museum',
+    'the egyptian museum': 'The Egyptian Museum',
+    'the uffizi gallery': 'Uffizi Gallery',
+    'uffizi gallery': 'Uffizi Gallery',
+    'temple of hatshepsut': 'Mortuary Temple of Hatshepsut',
+    'mortuary temple of hatshepsut': 'Mortuary Temple of Hatshepsut',
+    'ponte vecchio bridge': 'Ponte Vecchio',
+    'ponte vecchio': 'Ponte Vecchio',
+    'philae temple complex': 'Philae Temple',
+    'philae temple': 'Philae Temple',
+    "saint mark's basilica": "St Mark's Basilica",
+    "st mark's basilica": "St Mark's Basilica",
+    'umm ubayda temple': 'Temple of Umm Ubayd',
+    'temple of umm ubayd': 'Temple of Umm Ubayd',
+    'basilica papale di santa maria maggiore': 'Santa Maria Maggiore',
+    'santa maria maggiore': 'Santa Maria Maggiore',
+    'karnak': 'Karnak Temple',
+    'karnak temple': 'Karnak Temple',
+    'saqqara': 'Saqqara Necropolis',
+    'saqqara necropolis': 'Saqqara Necropolis',
+    'pyramids': 'Pyramids of Giza',
+    'pyramids of giza': 'Pyramids of Giza',
+    'botanical garden': 'Rouen Botanical Garden',
+    'rouen botanical garden': 'Rouen Botanical Garden',
+    'roman museum': 'Gallo-Roman Museum of Lyon-Fourvière',
+    'gallo-roman museum of lyon-fourvière':
+        'Gallo-Roman Museum of Lyon-Fourvière',
   };
 
   /// Places physically in Vatican City, currently stored under Rome.

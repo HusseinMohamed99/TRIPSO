@@ -1,1 +1,17 @@
-{"catalogVersion":1,"counts":{"bestPlans":59,"citiesDisplayed":72,"countriesRaw":20,"destinationsRaw":73,"placesDisplayed":549,"placesRaw":591},"generatedAt":"2026-12-14","notes":"Step 1 of versioned static catalog (docs/CATALOG_DESIGN.md). Full catalog JSON, sha256 and app conditional fetch land after cleanup + provenance + image-rights inventory and owner approval of the publish step. No production records deleted or IDs changed.","source":"Firestore tripso-ac883 snapshot (names only)","status":"dry-run"}
+{
+ "catalogVersion": 1,
+ "counts": {
+  "bestPlans": 59,
+  "citiesDisplayed": 77,
+  "countriesRaw": 20,
+  "destinationsRaw": 73,
+  "placesDisplayed": 560,
+  "placesRaw": 591,
+  "expansionCities": 5,
+  "expansionPlaces": 13
+ },
+ "generatedAt": "2026-12-15",
+ "notes": "Counts recomputed 2026-12-15 (stage 13) from live Firestore read: displayed = raw minus verified image-failure exclusions (verified_image_failures.dart), places deduped per city by CatalogCleanup canonical names, plus Egypt expansion catalog (5 cities/13 places incl. El Gouna). Live image availability can still drop individual records at runtime. Full catalog JSON migration still pending owner-approved publish step. No production records deleted or IDs changed.",
+ "source": "Firestore tripso-ac883 live read 2026-12-15 + EgyptExpansionCatalog",
+ "status": "dry-run"
+}

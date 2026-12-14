@@ -1,6 +1,8 @@
 // Licensed Wikimedia Commons replacements for Egypt catalogue images
 // whose original rights were unknown (Google-collected / third-party).
-// Generated 2026-12-14 from docs/catalog/image-rights-egypt-inventory.json;
+// Generated 2026-12-14, extended 2026-12-15 (stage 13: +12 licensed
+// replacements for the remaining flagged Egypt images; 9 still flagged
+// in the inventory with no exact licensed Commons match found) from docs/catalog/image-rights-egypt-inventory.json;
 // every entry records author + license there. Display-layer only:
 // no Firestore records are changed.
 class EgyptImageOverrides {
@@ -137,6 +139,32 @@ class EgyptImageOverrides {
         'https://upload.wikimedia.org/wikipedia/commons/8/83/SiwaMuseumRoom.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled',
     'siwa|umm ubayda temple':
         'https://thumb.wikimedia.org/wikipedia/commons/thumb/4/45/02010_05758_Karnak_temple_of_Amun-Ra.jpg/1280px-02010_05758_Karnak_temple_of_Amun-Ra.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail',
+    'alexandria|al qaaed ibrahim basha mosque':
+        'https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8c/Qaed_Ibrahim_Mosque_in_Alexandria_in_2021_from_north-east.jpg/1280px-Qaed_Ibrahim_Mosque_in_Alexandria_in_2021_from_north-east.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail',
+    'alexandria|bibliotheca alexandria':
+        'https://thumb.wikimedia.org/wikipedia/commons/thumb/5/53/Bibliotheca_Alexandrina_GLAM_EGY_02.jpg/1280px-Bibliotheca_Alexandrina_GLAM_EGY_02.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail',
+    'aswan|dome of abu al-hawa':
+        'https://thumb.wikimedia.org/wikipedia/commons/thumb/2/27/0016_Qubbet_el-Hawa%2C_linkes_Nilufer%2C_Aswan_2010.jpg/1280px-0016_Qubbet_el-Hawa%2C_linkes_Nilufer%2C_Aswan_2010.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail',
+    'aswan|el nabatat island':
+        'https://thumb.wikimedia.org/wikipedia/commons/thumb/b/bf/Aswan_Kitchener_Island_R01.jpg/1280px-Aswan_Kitchener_Island_R01.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail',
+    'cairo|abdeen palace museum':
+        'https://thumb.wikimedia.org/wikipedia/commons/thumb/2/24/Abdeen_Palace_Cairo_%2852886181378%29.jpg/1280px-Abdeen_Palace_Cairo_%2852886181378%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail',
+    'cairo|mosque of muhammad ali':
+        'https://thumb.wikimedia.org/wikipedia/commons/thumb/1/17/Cairo%2C_Cairo_Citadel%2C_Muhammad_Ali_Mosque%2C_Egypt.jpg/1280px-Cairo%2C_Cairo_Citadel%2C_Muhammad_Ali_Mosque%2C_Egypt.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail',
+    'giza|mall of egypt':
+        'https://upload.wikimedia.org/wikipedia/commons/d/df/%D9%85%D9%88%D9%84_%D9%85%D8%B5%D8%B1.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled',
+    'giza|mustafa mahmoud mosque':
+        'https://thumb.wikimedia.org/wikipedia/commons/thumb/4/42/Mostafa_Mahmoud_Mosque.jpg/1280px-Mostafa_Mahmoud_Mosque.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail',
+    'hurghada|giftun islands':
+        'https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e9/Giftun_island%2C_Hurghada%2C_Egypt_-_Explore_-_Flickr_-_cattan2011.jpg/1280px-Giftun_island%2C_Hurghada%2C_Egypt_-_Explore_-_Flickr_-_cattan2011.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail',
+    'hurghada|albatros alf leila wa leila hotel hurghada':
+        'https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5e/Entree_Hotel_Alf_Leila_Wa_Leila_%2C_Hurghada_-_panoramio.jpg/1280px-Entree_Hotel_Alf_Leila_Wa_Leila_%2C_Hurghada_-_panoramio.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail',
+    'luxor|luxor temple':
+        'https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e0/Luxor_Temple_R04.jpg/1280px-Luxor_Temple_R04.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail',
+    'siwa|gabal dakrur':
+        'https://upload.wikimedia.org/wikipedia/commons/1/1d/SiwaDakrurGebel2.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled',
+    'giza|pyramids of giza':
+        'https://thumb.wikimedia.org/wikipedia/commons/thumb/a/af/All_Gizah_Pyramids.jpg/1280px-All_Gizah_Pyramids.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail',
   };
 
   static String? lookup(String city, String place) =>
