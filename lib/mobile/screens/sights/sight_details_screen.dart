@@ -25,6 +25,7 @@ import 'package:tripso/shared/widget/section_header.dart';
 import 'package:tripso/model/ticket_prices.dart';
 import 'package:tripso/shared/localization/app_locale.dart';
 import 'package:tripso/shared/services/ticket_catalog.dart';
+import 'package:tripso/shared/services/arabic_content.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 /// Atlas Journal sight details. ScreenArgs, narration, map, wishlist and trip
@@ -323,7 +324,10 @@ class _SightDetailsScreenState extends State<SightDetailsScreen> {
                   children: [
                     Expanded(
                       child: Text(
-                        screenArgs.placeModel.name,
+                        ArabicContent.placeName(
+                          screenArgs.placeModel,
+                          Localizations.localeOf(context).languageCode,
+                        ),
                         style: GoogleFonts.dmSerifDisplay(
                           fontSize: 28.sp,
                           height: 1.12,
@@ -360,7 +364,16 @@ class _SightDetailsScreenState extends State<SightDetailsScreen> {
                   children: [
                     Expanded(
                       child: ElevatedButton.icon(
-                        onPressed: () => speak(screenArgs.placeModel.history),
+                        onPressed: () => speak(
+                          ArabicContent.displayHistory(
+                            name: screenArgs.placeModel.name,
+                            history: screenArgs.placeModel.history,
+                            historyAr: screenArgs.placeModel.historyAr,
+                            languageCode: Localizations.localeOf(
+                              context,
+                            ).languageCode,
+                          ).text,
+                        ),
                         icon: FaIcon(FontAwesomeIcons.circlePlay, size: 18.sp),
                         label: const Text('Listen'),
                         style: ElevatedButton.styleFrom(
@@ -403,7 +416,12 @@ class _SightDetailsScreenState extends State<SightDetailsScreen> {
                 const SectionHeader(title: 'Field notes'),
                 SizedBox(height: 10.h),
                 Text(
-                  screenArgs.placeModel.history.trim(),
+                  ArabicContent.displayHistory(
+                    name: screenArgs.placeModel.name,
+                    history: screenArgs.placeModel.history,
+                    historyAr: screenArgs.placeModel.historyAr,
+                    languageCode: Localizations.localeOf(context).languageCode,
+                  ).text,
                   maxLines: _aboutExpanded ? null : 5,
                   overflow: _aboutExpanded
                       ? TextOverflow.visible
@@ -429,6 +447,30 @@ class _SightDetailsScreenState extends State<SightDetailsScreen> {
                     '${screenArgs.placeModel.verifiedAt!.month.toString().padLeft(2, '0')}-'
                     '${screenArgs.placeModel.verifiedAt!.day.toString().padLeft(2, '0')}'
                     '${screenArgs.placeModel.source != null ? ' · ${screenArgs.placeModel.source}' : ''}',
+                    style: GoogleFonts.outfit(
+                      fontSize: 12.sp,
+                      fontStyle: FontStyle.italic,
+                      color: theme.colorScheme.onSurfaceVariant,
+                    ),
+                  ),
+                if (ArabicContent.displayHistory(
+                      name: screenArgs.placeModel.name,
+                      history: screenArgs.placeModel.history,
+                      historyAr: screenArgs.placeModel.historyAr,
+                      languageCode: Localizations.localeOf(
+                        context,
+                      ).languageCode,
+                    ).attribution !=
+                    null)
+                  Text(
+                    ArabicContent.displayHistory(
+                      name: screenArgs.placeModel.name,
+                      history: screenArgs.placeModel.history,
+                      historyAr: screenArgs.placeModel.historyAr,
+                      languageCode: Localizations.localeOf(
+                        context,
+                      ).languageCode,
+                    ).attribution!,
                     style: GoogleFonts.outfit(
                       fontSize: 12.sp,
                       fontStyle: FontStyle.italic,
