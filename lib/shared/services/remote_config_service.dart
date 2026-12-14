@@ -47,11 +47,9 @@ class RemoteConfigService {
     }
   }
 
-  String get featuredCityId =>
-      _rc?.getString(featuredCityIdKey) ?? '';
+  String get featuredCityId => _rc?.getString(featuredCityIdKey) ?? '';
 
-  bool get maintenanceMode =>
-      _rc?.getBool(maintenanceModeKey) ?? false;
+  bool get maintenanceMode => _rc?.getBool(maintenanceModeKey) ?? false;
 
   String get minSupportedVersion =>
       _rc?.getString(minSupportedVersionKey) ?? '2.0.0';

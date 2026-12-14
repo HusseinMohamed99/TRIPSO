@@ -21,17 +21,14 @@ class SentryService {
       await appRunner();
       return;
     }
-    await SentryFlutter.init(
-      (options) {
-        options.dsn = dsn;
-        options.environment = 'production';
-        options.tracesSampleRate = 0.2;
-        options.release = const String.fromEnvironment(
-          'APP_VERSION',
-          defaultValue: 'tripso@2.0.0+2',
-        );
-      },
-      appRunner: appRunner,
-    );
+    await SentryFlutter.init((options) {
+      options.dsn = dsn;
+      options.environment = 'production';
+      options.tracesSampleRate = 0.2;
+      options.release = const String.fromEnvironment(
+        'APP_VERSION',
+        defaultValue: 'tripso@2.0.0+2',
+      );
+    }, appRunner: appRunner);
   }
 }
