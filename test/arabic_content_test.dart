@@ -16,7 +16,7 @@ void main() {
       }
     });
 
-    test('expansion places covered except unsourced Wadi el Gamal', () {
+    test('expansion places covered except unsourced Arabic summaries', () {
       final places = EgyptExpansionCatalog.placesByCity().values.expand(
         (e) => e,
       );
@@ -24,6 +24,13 @@ void main() {
         if (place.name == 'Wadi el Gamal National Park') {
           // No Arabic Wikipedia summary verified — honest fallback.
           expect(ArabicContent.entryFor(place.name), isNull);
+          continue;
+        }
+        if (place.name == 'Abu Tig Marina' || place.name == 'Zeytouna Beach') {
+          // Arabic name only; no sourced Arabic summary — honest fallback.
+          final entry = ArabicContent.entryFor(place.name);
+          expect(entry?.nameAr, isNotEmpty, reason: place.name);
+          expect(entry?.summaryAr, isNull, reason: place.name);
           continue;
         }
         final entry = ArabicContent.entryFor(place.name);

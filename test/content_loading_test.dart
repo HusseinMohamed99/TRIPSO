@@ -159,6 +159,7 @@ void main() {
         'Dahab',
         'Marsa Alam',
         'Fayoum',
+        'El Gouna',
       ]);
       expect(c.cId, [
         'Luxor',
@@ -166,6 +167,7 @@ void main() {
         'Dahab',
         'Marsa Alam',
         'Fayoum',
+        'El Gouna',
       ]);
       expect(c.city.length, c.cId.length);
       await c.close();

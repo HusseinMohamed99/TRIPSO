@@ -61,6 +61,28 @@ class ArabicContent {
       sourceUrl:
           'https://ar.wikipedia.org/wiki/%D8%A7%D9%84%D9%81%D9%8A%D9%88%D9%85',
     ),
+    'el gouna': ArabicEntry(
+      nameAr: 'الجونة',
+      summaryAr:
+          'منتجع سياحي يقع بمدينة الغردقة على ساحل البحر الأحمر. تعود نشأة المنتجع إلى عام 1990 حين طورته شركة أوراسكوم للفنادق والتنمية على مجموعة من الجزر كأحد مشروعاتها السياحية. تبعد الجونة عن مطار الغردقة الدولي 22 كم إلى الشمال.',
+      sourceTitle: 'الجونة',
+      sourceUrl:
+          'https://ar.wikipedia.org/wiki/%D8%A7%D9%84%D8%AC%D9%88%D9%86%D8%A9',
+    ),
+    // El Gouna places: Arabic names only — no sourced Arabic summary
+    // verified, so summaryAr stays null and UI falls back honestly.
+    'abu tig marina': ArabicEntry(
+      nameAr: 'مارينا أبو تيج',
+      sourceTitle: 'الجونة',
+      sourceUrl:
+          'https://ar.wikipedia.org/wiki/%D8%A7%D9%84%D8%AC%D9%88%D9%86%D8%A9',
+    ),
+    'zeytouna beach': ArabicEntry(
+      nameAr: 'شاطئ الزيتونة',
+      sourceTitle: 'الجونة',
+      sourceUrl:
+          'https://ar.wikipedia.org/wiki/%D8%A7%D9%84%D8%AC%D9%88%D9%86%D8%A9',
+    ),
     // Egypt expansion places.
     'al-sahaba mosque': ArabicEntry(
       nameAr: 'مسجد الصحابة',

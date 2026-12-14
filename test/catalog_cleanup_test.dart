@@ -51,6 +51,32 @@ void main() {
     expect(result.first.isPopular, isTrue);
   });
 
+  test('semantic duplicates verified 2026-12-15 share one canonical name', () {
+    expect(CatalogCleanup.cleanName('Egyptian Museum'), 'The Egyptian Museum');
+    expect(CatalogCleanup.cleanName('Karnak'), 'Karnak Temple');
+    expect(CatalogCleanup.cleanName('Philae temple complex'), 'Philae Temple');
+    expect(CatalogCleanup.cleanName('Pyramids'), 'Pyramids of Giza');
+    expect(
+      CatalogCleanup.cleanName("Saint Mark's Basilica"),
+      "St Mark's Basilica",
+    );
+    // Distinct neighbours must NOT merge.
+    expect(
+      CatalogCleanup.duplicateKey('Petra'),
+      isNot(CatalogCleanup.duplicateKey('Little Petra')),
+    );
+    expect(
+      CatalogCleanup.duplicateKey("St Mark's Campanile"),
+      isNot(CatalogCleanup.duplicateKey("St Mark's Basilica")),
+    );
+    final result = CatalogCleanup.dedupePlaces(
+      [place('Karnak'), place('Karnak Temple', popular: true)],
+      nameOf: (p) => p.name,
+      scoreOf: (p) => p.isPopular ? 1 : 0,
+    );
+    expect(result.length, 1);
+  });
+
   test('geography labels: Monaco and Vatican City', () {
     expect(CatalogCleanup.displayCountry('Monaco', 'France'), 'Monaco');
     expect(CatalogCleanup.displayCountry('Paris', 'France'), 'France');

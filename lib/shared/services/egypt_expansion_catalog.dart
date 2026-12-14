@@ -6,7 +6,9 @@ import 'package:tripso/model/place_model.dart';
 // recorded), history summary from Wikipedia (CC BY-SA, source recorded).
 // Ticket prices/hours were not verified from an official source, so they
 // stay empty and the UI shows them as unavailable — never invented.
-// El Gouna is excluded until at least one place is fully sourced.
+// El Gouna joined 2026-12-15 with 2 places sourced via OpenStreetMap
+// coordinates (ODbL) + licensed Commons images; its other candidates
+// (Downtown, Mangroovy, Tamr Henna) remain unpublished, unsourced.
 class EgyptExpansionCatalog {
   static final DateTime verifiedAt = DateTime(2026, 12, 14);
 
@@ -69,6 +71,20 @@ class EgyptExpansionCatalog {
       license: 'CC BY-SA 3.0',
       imageAuthor: 'Roland Unger',
       verifiedAt: verifiedAt,
+    ),
+    CityModel(
+      name: 'El Gouna',
+      cId: 'El Gouna',
+      image:
+          'https://upload.wikimedia.org/wikipedia/commons/4/46/El_Gouna_02.jpg',
+      history:
+          'El Gouna is an Egyptian city located on the Red Sea in the Red Sea Governorate, Egypt. It is located 20 kilometres north of Hurghada. It is part of the Red Sea Riviera, and a host city of the El Gouna Film Festival. It was created in 1990.',
+      country: 'Egypt',
+      isPopular: false,
+      source: 'https://commons.wikimedia.org/wiki/File:El_Gouna_02.jpg',
+      license: 'CC BY-SA 2.5',
+      imageAuthor: 'Marc Ryckaert',
+      verifiedAt: DateTime(2026, 12, 15),
     ),
   ];
 
@@ -277,6 +293,48 @@ class EgyptExpansionCatalog {
         license: 'CC BY-SA 3.0',
         imageAuthor: 'Roland Unger',
         verifiedAt: verifiedAt,
+      ),
+    ],
+    'El Gouna': [
+      PlaceModel(
+        name: 'Abu Tig Marina',
+        history:
+            'Abu Tig Marina is the marina of El Gouna on the Red Sea coast in the Red Sea Governorate, Egypt. Coordinates from OpenStreetMap (way 1551285474, ODbL); photo from Wikimedia Commons with license recorded. Ticket prices and opening hours are not verified, so they are shown as unavailable.',
+        timeOfDay: const [],
+        image:
+            'https://upload.wikimedia.org/wikipedia/commons/2/2d/Abu_Tig_Marina_%E2%80%93_El_Gouna_2023-07-20_a3e9a74c455e.jpg',
+        location: 'El Gouna, Egypt (27.4078505, 33.6759840)',
+        tickets: '',
+        pId: 'Abu Tig Marina',
+        isPopular: false,
+        address: 'El Gouna, Egypt',
+        rate: '',
+        latitude: 27.4078505,
+        longitude: 33.6759840,
+        source: 'https://www.openstreetmap.org/way/1551285474',
+        license: 'CC BY 4.0',
+        imageAuthor: 'Krille von Stralau',
+        verifiedAt: DateTime(2026, 12, 15),
+      ),
+      PlaceModel(
+        name: 'Zeytouna Beach',
+        history:
+            'Zeytouna Beach is a beach in El Gouna on the Red Sea coast in the Red Sea Governorate, Egypt. Coordinates from OpenStreetMap (way 1551305127, ODbL); photo from Wikimedia Commons with license recorded. Ticket prices and opening hours are not verified, so they are shown as unavailable.',
+        timeOfDay: const [],
+        image:
+            'https://upload.wikimedia.org/wikipedia/commons/5/55/Zeytouna_Beach_Bar_%26_Restaurant_2024-03-27_47aad284be48.jpg',
+        location: 'El Gouna, Egypt (27.4010790, 33.6825167)',
+        tickets: '',
+        pId: 'Zeytouna Beach',
+        isPopular: false,
+        address: 'El Gouna, Egypt',
+        rate: '',
+        latitude: 27.4010790,
+        longitude: 33.6825167,
+        source: 'https://www.openstreetmap.org/way/1551305127',
+        license: 'CC BY 4.0',
+        imageAuthor: 'Krille von Stralau',
+        verifiedAt: DateTime(2026, 12, 15),
       ),
     ],
   };
