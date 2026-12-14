@@ -12,7 +12,6 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:image_cropper/image_cropper.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:tripso/mobile/screens/home/home_screen.dart';
-import 'package:tripso/mobile/screens/on_boarding/on_boarding_screen.dart';
 import 'package:tripso/mobile/screens/plans/my_plans.dart';
 import 'package:tripso/mobile/screens/profile/my_profile.dart';
 import 'package:tripso/mobile/screens/wishlist/wishlist.dart';
@@ -23,7 +22,6 @@ import 'package:tripso/model/plan_model.dart';
 import 'package:tripso/model/trip_budget.dart';
 import 'package:tripso/model/user_model.dart';
 import 'package:tripso/model/wishlist_model.dart';
-import 'package:tripso/shared/components/navigator.dart';
 import 'package:tripso/shared/components/show_toast.dart';
 import 'package:tripso/shared/constants/constants.dart';
 import 'package:tripso/shared/cubit/tripsoCubit/tripso_state.dart';
@@ -624,17 +622,62 @@ class TripsoCubit extends Cubit<TripsoStates> {
         });
   }
 
-  void deleteAccount(BuildContext context) async {
+  /// Deletes ALL account data: wishlist, custom plans (Day1..Day7),
+  /// user doc, then the Auth user. Re-authenticates with [password] first
+  /// when provided (Firebase requires a recent login for deletion).
+  /// Returns null on success, or an honest error message — never silent.
+  Future<String?> deleteAccount({String? password}) async {
+    final user = FirebaseAuth.instance.currentUser;
+    final uid = user?.uid ?? uId;
+    if (user == null || uid == null || uid.isEmpty) {
+      return 'No signed-in account to delete.';
+    }
     try {
-      await FirebaseAuth.instance.currentUser!.delete();
-      await FirebaseFirestore.instance.collection('users').doc(uId).delete();
-      await CacheHelper.removeData(key: 'uId');
-      if (!context.mounted) {
-        return;
+      if (password != null && password.isNotEmpty && user.email != null) {
+        await user.reauthenticateWithCredential(
+          EmailAuthProvider.credential(email: user.email!, password: password),
+        );
       }
-      navigateAndFinish(context, routeName: OnBoard.routeName);
+      final store = FirebaseFirestore.instance;
+      final batch = store.batch();
+      final wish = await store
+          .collection('wishList')
+          .doc(uid)
+          .collection('yourWishList')
+          .get();
+      for (final doc in wish.docs) {
+        batch.delete(doc.reference);
+      }
+      for (int day = 1; day <= 7; day++) {
+        final plans = await store
+            .collection('customizePlan')
+            .doc(uid)
+            .collection('Day$day')
+            .get();
+        for (final doc in plans.docs) {
+          batch.delete(doc.reference);
+        }
+      }
+      batch.delete(store.collection('wishList').doc(uid));
+      batch.delete(store.collection('customizePlan').doc(uid));
+      batch.delete(store.collection('users').doc(uid));
+      await batch.commit();
+      await user.delete();
+      await CacheHelper.removeData(key: 'uId');
+      uId = null;
+      userModel = null;
+      return null;
+    } on FirebaseAuthException catch (e) {
+      if (e.code == 'requires-recent-login') {
+        return 'For security, enter your password to confirm deletion.';
+      }
+      if (e.code == 'wrong-password' || e.code == 'invalid-credential') {
+        return 'Incorrect password. Account was not deleted.';
+      }
+      return 'Account deletion failed (${e.code}). Nothing was hidden: please try again.';
     } catch (e) {
       debugPrint('Delete account error: $e');
+      return 'Account deletion failed. Please check your connection and try again.';
     }
   }
 
