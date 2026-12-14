@@ -22,6 +22,10 @@ import 'package:tripso/shared/styles/colors.dart';
 import 'package:tripso/shared/widget/weather_strip.dart';
 import 'package:tripso/shared/widget/atlas_widgets.dart';
 import 'package:tripso/shared/widget/section_header.dart';
+import 'package:tripso/model/ticket_prices.dart';
+import 'package:tripso/shared/localization/app_locale.dart';
+import 'package:tripso/shared/services/ticket_catalog.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 /// Atlas Journal sight details. ScreenArgs, narration, map, wishlist and trip
 /// actions retain their existing contracts. Weather remains independent, with
@@ -451,13 +455,10 @@ class _SightDetailsScreenState extends State<SightDetailsScreen> {
                 SizedBox(height: 24.h),
                 TicketCard(
                   route: MonoData(screenArgs.placeModel.pId),
-                  title: const Text('Admission'),
-                  subtitle: Text(
-                    screenArgs.placeModel.tickets,
-                    style: GoogleFonts.outfit(
-                      fontSize: 16.sp,
-                      color: theme.colorScheme.primary,
-                    ),
+                  title: Text(context.tr('admission')),
+                  subtitle: _AdmissionPrices(
+                    prices: TicketCatalog.forPlace(screenArgs.placeModel),
+                    legacyTickets: screenArgs.placeModel.tickets,
                   ),
                 ),
                 SizedBox(height: 24.h),
@@ -585,6 +586,108 @@ class _Chip extends StatelessWidget {
           ),
         ],
       ),
+    );
+  }
+}
+
+/// Ticket categories (Egyptian / foreigner / student) from an official
+/// source with provenance, or an honest unavailable state. The legacy
+/// free-form ticket string is only shown when no official categories
+/// are verified, and never dressed up as official.
+class _AdmissionPrices extends StatelessWidget {
+  const _AdmissionPrices({required this.prices, required this.legacyTickets});
+
+  final TicketPriceCategories? prices;
+  final String legacyTickets;
+
+  String _format(num? value, String currency, BuildContext context) {
+    if (value == null) {
+      return Localizations.localeOf(context).languageCode == 'ar'
+          ? 'غير متاح'
+          : 'Unavailable';
+    }
+    final text = value % 1 == 0 ? '${value.toInt()}' : '$value';
+    return '$text $currency';
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final ar = Localizations.localeOf(context).languageCode == 'ar';
+    final p = prices;
+    if (p == null) {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(context.tr('ticket_unavailable')),
+          if (legacyTickets.trim().isNotEmpty) ...[
+            SizedBox(height: 6.h),
+            Text(
+              legacyTickets.trim(),
+              style: GoogleFonts.outfit(
+                fontSize: 16.sp,
+                color: theme.colorScheme.primary,
+              ),
+            ),
+          ],
+        ],
+      );
+    }
+    final rows = <(String, num?)>[
+      (context.tr('ticket_egyptian'), p.egyptian),
+      (context.tr('ticket_egyptian_student'), p.egyptianStudent),
+      (context.tr('ticket_foreigner'), p.foreigner),
+      (context.tr('ticket_foreigner_student'), p.foreignerStudent),
+    ];
+    final verified = p.verifiedAt == null
+        ? ''
+        : ' · ${p.verifiedAt!.year}-${p.verifiedAt!.month.toString().padLeft(2, '0')}-${p.verifiedAt!.day.toString().padLeft(2, '0')}';
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        for (final (label, value) in rows)
+          Padding(
+            padding: EdgeInsets.symmetric(vertical: 3.h),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Expanded(child: Text(label)),
+                Text(
+                  _format(value, p.currency, context),
+                  style: GoogleFonts.outfit(
+                    fontSize: 15.sp,
+                    fontWeight: FontWeight.w600,
+                    color: value == null
+                        ? theme.colorScheme.onSurfaceVariant
+                        : theme.colorScheme.primary,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        if (p.note != null) ...[SizedBox(height: 6.h), Text(p.note!)],
+        SizedBox(height: 8.h),
+        Text(
+          '${ar ? 'المصدر' : 'Source'}: ${p.sourceName}$verified',
+          style: GoogleFonts.outfit(
+            fontSize: 12.sp,
+            fontStyle: FontStyle.italic,
+          ),
+        ),
+        Text(
+          context.tr('ticket_check_official'),
+          style: GoogleFonts.outfit(fontSize: 12.sp),
+        ),
+        if (p.sourceUrl != null)
+          TextButton(
+            onPressed: () => launchUrl(
+              Uri.parse(p.sourceUrl!),
+              mode: LaunchMode.externalApplication,
+            ),
+            style: TextButton.styleFrom(minimumSize: const Size(0, 48)),
+            child: Text(ar ? 'المصدر الرسمي' : 'Official source'),
+          ),
+      ],
     );
   }
 }
