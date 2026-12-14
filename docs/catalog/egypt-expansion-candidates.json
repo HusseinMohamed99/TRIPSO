@@ -1,0 +1,697 @@
+{
+  "catalog": "egypt-expansion-candidates",
+  "status": "draft",
+  "generatedAt": "2026-12-14",
+  "warning": "Research candidates only. Nothing here is published to Firestore or the app. Every record needs owner review; ticket/hours are unavailable until sourced officially.",
+  "destinations": [
+    {
+      "destination": "Sharm El Sheikh",
+      "countryCode": "EG",
+      "status": "draft",
+      "verificationStatus": "needs_review",
+      "wikidataId": "Q644",
+      "nameAr": "شرم الشيخ",
+      "coordinates": {
+        "lat": 27.851944444444445,
+        "lon": 34.305,
+        "source": "https://www.wikidata.org/wiki/Q644#P625"
+      },
+      "imageCandidate": {
+        "file": "Sharm El Sheikh aerial.jpg",
+        "url": "https://upload.wikimedia.org/wikipedia/commons/6/6e/Sharm_El_Sheikh_aerial.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+        "descriptionUrl": "https://commons.wikimedia.org/wiki/File:Sharm_El_Sheikh_aerial.jpg",
+        "license": "CC BY 4.0",
+        "artist": "Michael Botros"
+      },
+      "places": [
+        {
+          "nameEn": "Naama Bay Hotel & Resort",
+          "nameAr": "فندق نعمة باي",
+          "status": "draft",
+          "verificationStatus": "needs_review",
+          "wikidataId": "Q131424428",
+          "sources": [
+            "https://www.wikidata.org/wiki/Q131424428"
+          ],
+          "coordinates": {
+            "lat": 27.90836181283202,
+            "lon": 34.323781113719875,
+            "source": "https://www.wikidata.org/wiki/Q131424428#P625"
+          },
+          "imageCandidate": null,
+          "ticket": "unavailable",
+          "hours": "unavailable",
+          "notes": "Ticket/hours not sourced from an official page yet — do not publish values until verified."
+        },
+        {
+          "nameEn": "Al-Sahaba Mosque",
+          "nameAr": "مسجد الصحابة",
+          "status": "draft",
+          "verificationStatus": "needs_review",
+          "wikidataId": "Q29513942",
+          "sources": [
+            "https://www.wikidata.org/wiki/Q29513942",
+            "https://en.wikipedia.org/wiki/Al-Sahaba_Mosque_(Sharm_el-Sheikh)",
+            "https://ar.wikipedia.org/wiki/مسجد_الصحابة"
+          ],
+          "coordinates": {
+            "lat": 27.866521,
+            "lon": 34.295233,
+            "source": "https://www.wikidata.org/wiki/Q29513942#P625"
+          },
+          "imageCandidate": {
+            "file": "Al Sahaba Moschee .jpg",
+            "url": "https://upload.wikimedia.org/wikipedia/commons/6/6c/Al_Sahaba_Moschee_.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+            "descriptionUrl": "https://commons.wikimedia.org/wiki/File:Al_Sahaba_Moschee_.jpg",
+            "license": "CC BY-SA 4.0",
+            "artist": "Conny van der Vorst-Schick"
+          },
+          "ticket": "unavailable",
+          "hours": "unavailable",
+          "notes": "Ticket/hours not sourced from an official page yet — do not publish values until verified."
+        },
+        {
+          "nameEn": "SOHO Square",
+          "status": "needs_review",
+          "rejectedMatch": "Wikidata match was Soho Square, London (Q2705335) — wrong entity, rejected; needs manual sourcing",
+          "ticket": "unavailable",
+          "hours": "unavailable"
+        },
+        {
+          "nameEn": "Sharm El Sheikh Museum",
+          "nameAr": "متحف شرم الشيخ",
+          "status": "draft",
+          "verificationStatus": "needs_review",
+          "wikidataId": "Q64744327",
+          "sources": [
+            "https://www.wikidata.org/wiki/Q64744327",
+            "https://ar.wikipedia.org/wiki/متحف_شرم_الشيخ"
+          ],
+          "coordinates": {
+            "lat": 27.931858,
+            "lon": 34.34545,
+            "source": "https://www.wikidata.org/wiki/Q64744327#P625"
+          },
+          "imageCandidate": null,
+          "ticket": "unavailable",
+          "hours": "unavailable",
+          "notes": "Ticket/hours not sourced from an official page yet — do not publish values until verified."
+        },
+        {
+          "nameEn": "Shark’s Bay",
+          "nameAr": "خليج القرش",
+          "status": "draft",
+          "verificationStatus": "needs_review",
+          "wikidataId": "Q9335929",
+          "sources": [
+            "https://www.wikidata.org/wiki/Q9335929"
+          ],
+          "coordinates": {
+            "lat": 27.9472,
+            "lon": 34.3889,
+            "source": "https://www.wikidata.org/wiki/Q9335929#P625"
+          },
+          "imageCandidate": {
+            "file": "SharmElSheikhEgypt-SharksBay byDanielCsorfoly.JPG",
+            "url": "https://upload.wikimedia.org/wikipedia/commons/6/69/SharmElSheikhEgypt-SharksBay_byDanielCsorfoly.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+            "descriptionUrl": "https://commons.wikimedia.org/wiki/File:SharmElSheikhEgypt-SharksBay_byDanielCsorfoly.JPG",
+            "license": "Public domain",
+            "artist": "Daniel Csörföly"
+          },
+          "ticket": "unavailable",
+          "hours": "unavailable",
+          "notes": "Ticket/hours not sourced from an official page yet — do not publish values until verified."
+        },
+        {
+          "nameEn": "Nabq Reserve",
+          "nameAr": "محمية نبق",
+          "status": "draft",
+          "verificationStatus": "needs_review",
+          "wikidataId": "Q4311219",
+          "sources": [
+            "https://www.wikidata.org/wiki/Q4311219",
+            "https://en.wikipedia.org/wiki/Nabq_Protected_Area",
+            "https://ar.wikipedia.org/wiki/محمية_نبق"
+          ],
+          "coordinates": {
+            "lat": 28.278,
+            "lon": 34.38,
+            "source": "https://www.wikidata.org/wiki/Q4311219#P625"
+          },
+          "imageCandidate": {
+            "file": "Avicennia marina - Nabq by Hatem Moushir 15.JPG",
+            "url": "https://upload.wikimedia.org/wikipedia/commons/d/d9/Avicennia_marina_-_Nabq_by_Hatem_Moushir_15.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+            "descriptionUrl": "https://commons.wikimedia.org/wiki/File:Avicennia_marina_-_Nabq_by_Hatem_Moushir_15.JPG",
+            "license": "CC BY-SA 3.0",
+            "artist": "Hatem Moushir"
+          },
+          "ticket": "unavailable",
+          "hours": "unavailable",
+          "notes": "Ticket/hours not sourced from an official page yet — do not publish values until verified."
+        },
+        {
+          "nameEn": "Ras Muhammad National Park",
+          "nameAr": "محمية رأس محمد",
+          "status": "draft",
+          "verificationStatus": "needs_review",
+          "wikidataId": "Q1028367",
+          "sources": [
+            "https://www.wikidata.org/wiki/Q1028367",
+            "https://en.wikipedia.org/wiki/Ras_Muhammad_National_Park",
+            "https://ar.wikipedia.org/wiki/محمية_رأس_محمد"
+          ],
+          "coordinates": {
+            "lat": 27.769444444444446,
+            "lon": 34.209722222222226,
+            "source": "https://www.wikidata.org/wiki/Q1028367#P625"
+          },
+          "imageCandidate": {
+            "file": "Ras Mohammed Mangrovie.JPG",
+            "url": "https://upload.wikimedia.org/wikipedia/commons/0/0f/Ras_Mohammed_Mangrovie.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+            "descriptionUrl": "https://commons.wikimedia.org/wiki/File:Ras_Mohammed_Mangrovie.JPG",
+            "license": "CC BY-SA 3.0",
+            "artist": null
+          },
+          "ticket": "unavailable",
+          "hours": "unavailable",
+          "notes": "Ticket/hours not sourced from an official page yet — do not publish values until verified."
+        },
+        {
+          "nameEn": "Old Market",
+          "status": "draft",
+          "verificationStatus": "needs_review",
+          "wikidataId": null,
+          "sources": [],
+          "coordinates": null,
+          "imageCandidate": null,
+          "ticket": "unavailable",
+          "hours": "unavailable",
+          "notes": "No verified Wikidata entity found in this pass; manual sourcing required before any data is added."
+        }
+      ]
+    },
+    {
+      "destination": "El Gouna",
+      "countryCode": "EG",
+      "status": "draft",
+      "verificationStatus": "needs_review",
+      "wikidataId": "Q286510",
+      "nameAr": "الجونة",
+      "coordinates": {
+        "lat": 27.385,
+        "lon": 33.679166666667,
+        "source": "https://www.wikidata.org/wiki/Q286510#P625"
+      },
+      "imageCandidate": {
+        "file": "El Gouna 02.jpg",
+        "url": "https://upload.wikimedia.org/wikipedia/commons/4/46/El_Gouna_02.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+        "descriptionUrl": "https://commons.wikimedia.org/wiki/File:El_Gouna_02.jpg",
+        "license": "CC BY-SA 2.5",
+        "artist": "Marc Ryckaert"
+      },
+      "places": [
+        {
+          "nameEn": "Abu Tig Marina",
+          "status": "draft",
+          "verificationStatus": "needs_review",
+          "wikidataId": null,
+          "sources": [],
+          "coordinates": null,
+          "imageCandidate": null,
+          "ticket": "unavailable",
+          "hours": "unavailable",
+          "notes": "No verified Wikidata entity found in this pass; manual sourcing required before any data is added."
+        },
+        {
+          "nameEn": "Downtown El Gouna",
+          "status": "draft",
+          "verificationStatus": "needs_review",
+          "wikidataId": null,
+          "sources": [],
+          "coordinates": null,
+          "imageCandidate": null,
+          "ticket": "unavailable",
+          "hours": "unavailable",
+          "notes": "No verified Wikidata entity found in this pass; manual sourcing required before any data is added."
+        },
+        {
+          "nameEn": "Mangroovy Beach",
+          "status": "draft",
+          "verificationStatus": "needs_review",
+          "wikidataId": null,
+          "sources": [],
+          "coordinates": null,
+          "imageCandidate": null,
+          "ticket": "unavailable",
+          "hours": "unavailable",
+          "notes": "No verified Wikidata entity found in this pass; manual sourcing required before any data is added."
+        },
+        {
+          "nameEn": "Zeytouna Beach",
+          "status": "draft",
+          "verificationStatus": "needs_review",
+          "wikidataId": null,
+          "sources": [],
+          "coordinates": null,
+          "imageCandidate": null,
+          "ticket": "unavailable",
+          "hours": "unavailable",
+          "notes": "No verified Wikidata entity found in this pass; manual sourcing required before any data is added."
+        },
+        {
+          "nameEn": "Tamr Henna Square",
+          "status": "draft",
+          "verificationStatus": "needs_review",
+          "wikidataId": null,
+          "sources": [],
+          "coordinates": null,
+          "imageCandidate": null,
+          "ticket": "unavailable",
+          "hours": "unavailable",
+          "notes": "No verified Wikidata entity found in this pass; manual sourcing required before any data is added."
+        }
+      ]
+    },
+    {
+      "destination": "Dahab",
+      "countryCode": "EG",
+      "status": "draft",
+      "verificationStatus": "needs_review",
+      "wikidataId": "Q370495",
+      "nameAr": "دهب",
+      "coordinates": {
+        "lat": 28.493055555556,
+        "lon": 34.504722222222,
+        "source": "https://www.wikidata.org/wiki/Q370495#P625"
+      },
+      "imageCandidate": {
+        "file": "Dahab evening 01.JPG",
+        "url": "https://upload.wikimedia.org/wikipedia/commons/6/64/Dahab_evening_01.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+        "descriptionUrl": "https://commons.wikimedia.org/wiki/File:Dahab_evening_01.JPG",
+        "license": "CC BY-SA 3.0",
+        "artist": null
+      },
+      "places": [
+        {
+          "nameEn": "Abu Gallum",
+          "nameAr": "محمية أبو جالوم",
+          "status": "draft",
+          "verificationStatus": "needs_review",
+          "wikidataId": "Q12241331",
+          "sources": [
+            "https://www.wikidata.org/wiki/Q12241331",
+            "https://ar.wikipedia.org/wiki/محمية_أبو_جالوم"
+          ],
+          "coordinates": {
+            "lat": 28.873611,
+            "lon": 34.458611,
+            "source": "https://www.wikidata.org/wiki/Q12241331#P625"
+          },
+          "imageCandidate": {
+            "file": "Blue Lagoon South Sinai.jpg",
+            "url": "https://upload.wikimedia.org/wikipedia/commons/f/f4/Blue_Lagoon_South_Sinai.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+            "descriptionUrl": "https://commons.wikimedia.org/wiki/File:Blue_Lagoon_South_Sinai.jpg",
+            "license": "CC BY-SA 4.0",
+            "artist": "Mohamed3171979"
+          },
+          "ticket": "unavailable",
+          "hours": "unavailable",
+          "notes": "Ticket/hours not sourced from an official page yet — do not publish values until verified."
+        },
+        {
+          "nameEn": "Blue Hole",
+          "status": "draft",
+          "verificationStatus": "needs_review",
+          "wikidataId": null,
+          "sources": [],
+          "coordinates": null,
+          "imageCandidate": null,
+          "ticket": "unavailable",
+          "hours": "unavailable",
+          "notes": "No verified Wikidata entity found in this pass; manual sourcing required before any data is added."
+        },
+        {
+          "nameEn": "Lighthouse Reef",
+          "status": "draft",
+          "verificationStatus": "needs_review",
+          "wikidataId": null,
+          "sources": [],
+          "coordinates": null,
+          "imageCandidate": null,
+          "ticket": "unavailable",
+          "hours": "unavailable",
+          "notes": "No verified Wikidata entity found in this pass; manual sourcing required before any data is added."
+        },
+        {
+          "nameEn": "Dahab Lagoon",
+          "status": "draft",
+          "verificationStatus": "needs_review",
+          "wikidataId": null,
+          "sources": [],
+          "coordinates": null,
+          "imageCandidate": null,
+          "ticket": "unavailable",
+          "hours": "unavailable",
+          "notes": "No verified Wikidata entity found in this pass; manual sourcing required before any data is added."
+        },
+        {
+          "nameEn": "Eel Garden",
+          "status": "draft",
+          "verificationStatus": "needs_review",
+          "wikidataId": null,
+          "sources": [],
+          "coordinates": null,
+          "imageCandidate": null,
+          "ticket": "unavailable",
+          "hours": "unavailable",
+          "notes": "No verified Wikidata entity found in this pass; manual sourcing required before any data is added."
+        },
+        {
+          "nameEn": "Three Pools",
+          "status": "draft",
+          "verificationStatus": "needs_review",
+          "wikidataId": null,
+          "sources": [],
+          "coordinates": null,
+          "imageCandidate": null,
+          "ticket": "unavailable",
+          "hours": "unavailable",
+          "notes": "No verified Wikidata entity found in this pass; manual sourcing required before any data is added."
+        }
+      ]
+    },
+    {
+      "destination": "Marsa Alam",
+      "countryCode": "EG",
+      "status": "draft",
+      "verificationStatus": "needs_review",
+      "wikidataId": "Q1001901",
+      "nameAr": "مرسى علم",
+      "coordinates": {
+        "lat": 25.066666666667,
+        "lon": 34.9,
+        "source": "https://www.wikidata.org/wiki/Q1001901#P625"
+      },
+      "imageCandidate": {
+        "file": "Marsa Alam, Egypt 2007feb08 byDanielCsorfoly.JPG",
+        "url": "https://upload.wikimedia.org/wikipedia/commons/1/1e/Marsa_Alam%2C_Egypt_2007feb08_byDanielCsorfoly.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+        "descriptionUrl": "https://commons.wikimedia.org/wiki/File:Marsa_Alam,_Egypt_2007feb08_byDanielCsorfoly.JPG",
+        "license": "Public domain",
+        "artist": "Daniel Csörföly"
+      },
+      "places": [
+        {
+          "nameEn": "Marsa Abu Dabbab",
+          "nameAr": "أبو دباب‎",
+          "status": "draft",
+          "verificationStatus": "needs_review",
+          "wikidataId": "Q14548758",
+          "sources": [
+            "https://www.wikidata.org/wiki/Q14548758"
+          ],
+          "coordinates": {
+            "lat": 25.338889,
+            "lon": 34.737222,
+            "source": "https://www.wikidata.org/wiki/Q14548758#P625"
+          },
+          "imageCandidate": {
+            "file": "Marsa Murena Halfterfische.JPG",
+            "url": "https://upload.wikimedia.org/wikipedia/commons/6/65/Marsa_Murena_Halfterfische.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+            "descriptionUrl": "https://commons.wikimedia.org/wiki/File:Marsa_Murena_Halfterfische.JPG",
+            "license": "CC BY-SA 3.0",
+            "artist": "Wusel007"
+          },
+          "ticket": "unavailable",
+          "hours": "unavailable",
+          "notes": "Ticket/hours not sourced from an official page yet — do not publish values until verified."
+        },
+        {
+          "nameEn": "Port Ghalib",
+          "nameAr": "بورت غالب",
+          "status": "draft",
+          "verificationStatus": "needs_review",
+          "wikidataId": "Q12199863",
+          "sources": [
+            "https://www.wikidata.org/wiki/Q12199863",
+            "https://ar.wikipedia.org/wiki/بورت_غالب"
+          ],
+          "coordinates": {
+            "lat": 25.534166666667,
+            "lon": 34.637222222222,
+            "source": "https://www.wikidata.org/wiki/Q12199863#P625"
+          },
+          "imageCandidate": {
+            "file": "PortGhalibMarina.jpg",
+            "url": "https://upload.wikimedia.org/wikipedia/commons/2/29/PortGhalibMarina.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+            "descriptionUrl": "https://commons.wikimedia.org/wiki/File:PortGhalibMarina.jpg",
+            "license": "CC BY-SA 3.0",
+            "artist": "Roland Unger"
+          },
+          "ticket": "unavailable",
+          "hours": "unavailable",
+          "notes": "Ticket/hours not sourced from an official page yet — do not publish values until verified."
+        },
+        {
+          "nameEn": "Wadi el Gamal National Park",
+          "nameAr": "محمية وادي الجمال وجبل حماطة",
+          "status": "draft",
+          "verificationStatus": "needs_review",
+          "wikidataId": "Q2538716",
+          "sources": [
+            "https://www.wikidata.org/wiki/Q2538716",
+            "https://en.wikipedia.org/wiki/Wadi_El_Gemal_National_Park",
+            "https://ar.wikipedia.org/wiki/محمية_وادي_الجمال_وجبل_حماطة"
+          ],
+          "coordinates": {
+            "lat": 24.43333333,
+            "lon": 34.86666667,
+            "source": "https://www.wikidata.org/wiki/Q2538716#P625"
+          },
+          "imageCandidate": {
+            "file": "Wadi el Gemal National Red Sea.jpg",
+            "url": "https://upload.wikimedia.org/wikipedia/commons/f/f3/Wadi_el_Gemal_National_Red_Sea.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+            "descriptionUrl": "https://commons.wikimedia.org/wiki/File:Wadi_el_Gemal_National_Red_Sea.jpg",
+            "license": "CC BY-SA 3.0",
+            "artist": "Wusel007"
+          },
+          "ticket": "unavailable",
+          "hours": "unavailable",
+          "notes": "Ticket/hours not sourced from an official page yet — do not publish values until verified."
+        },
+        {
+          "nameEn": "Samadai Reef",
+          "status": "draft",
+          "verificationStatus": "needs_review",
+          "wikidataId": null,
+          "sources": [],
+          "coordinates": null,
+          "imageCandidate": null,
+          "ticket": "unavailable",
+          "hours": "unavailable",
+          "notes": "No verified Wikidata entity found in this pass; manual sourcing required before any data is added."
+        },
+        {
+          "nameEn": "Marsa Mubarak",
+          "status": "draft",
+          "verificationStatus": "needs_review",
+          "wikidataId": null,
+          "sources": [],
+          "coordinates": null,
+          "imageCandidate": null,
+          "ticket": "unavailable",
+          "hours": "unavailable",
+          "notes": "No verified Wikidata entity found in this pass; manual sourcing required before any data is added."
+        }
+      ]
+    },
+    {
+      "destination": "Fayoum",
+      "countryCode": "EG",
+      "status": "draft",
+      "verificationStatus": "needs_review",
+      "wikidataId": "Q203299",
+      "nameAr": "الفيوم",
+      "coordinates": {
+        "lat": 29.3,
+        "lon": 30.833333333333,
+        "source": "https://www.wikidata.org/wiki/Q203299#P625"
+      },
+      "imageCandidate": {
+        "file": "MadinatFayyumWaterWheel.jpg",
+        "url": "https://upload.wikimedia.org/wikipedia/commons/c/c7/MadinatFayyumWaterWheel.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+        "descriptionUrl": "https://commons.wikimedia.org/wiki/File:MadinatFayyumWaterWheel.jpg",
+        "license": "CC BY-SA 3.0",
+        "artist": "Roland Unger"
+      },
+      "places": [
+        {
+          "nameEn": "Wadi Elrayan",
+          "nameAr": "محمية وادي الريان",
+          "status": "draft",
+          "verificationStatus": "needs_review",
+          "wikidataId": "Q6562520",
+          "sources": [
+            "https://www.wikidata.org/wiki/Q6562520",
+            "https://en.wikipedia.org/wiki/Wadi_El_Rayan",
+            "https://ar.wikipedia.org/wiki/محمية_وادي_الريان"
+          ],
+          "coordinates": {
+            "lat": 29.179444444444,
+            "lon": 30.440555555556,
+            "source": "https://www.wikidata.org/wiki/Q6562520#P625"
+          },
+          "imageCandidate": {
+            "file": "وادى الريان الفيوم.jpg",
+            "url": "https://upload.wikimedia.org/wikipedia/commons/6/6b/%D9%88%D8%A7%D8%AF%D9%89_%D8%A7%D9%84%D8%B1%D9%8A%D8%A7%D9%86_%D8%A7%D9%84%D9%81%D9%8A%D9%88%D9%85.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+            "descriptionUrl": "https://commons.wikimedia.org/wiki/File:%D9%88%D8%A7%D8%AF%D9%89_%D8%A7%D9%84%D8%B1%D9%8A%D8%A7%D9%86_%D8%A7%D9%84%D9%81%D9%8A%D9%88%D9%85.jpg",
+            "license": "CC BY-SA 4.0",
+            "artist": "Rowaydaabdelgwad"
+          },
+          "ticket": "unavailable",
+          "hours": "unavailable",
+          "notes": "Ticket/hours not sourced from an official page yet — do not publish values until verified."
+        },
+        {
+          "nameEn": "Wadi Al-Hitan",
+          "nameAr": "وادي الحيتان",
+          "status": "draft",
+          "verificationStatus": "needs_review",
+          "wikidataId": "Q501833",
+          "sources": [
+            "https://www.wikidata.org/wiki/Q501833",
+            "https://en.wikipedia.org/wiki/Wadi_al_Hitan",
+            "https://ar.wikipedia.org/wiki/وادي_الحيتان"
+          ],
+          "coordinates": {
+            "lat": 29.270833333333,
+            "lon": 30.043888888889,
+            "source": "https://www.wikidata.org/wiki/Q501833#P625"
+          },
+          "imageCandidate": {
+            "file": "WadiHitanRock.jpg",
+            "url": "https://upload.wikimedia.org/wikipedia/commons/7/74/WadiHitanRock.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+            "descriptionUrl": "https://commons.wikimedia.org/wiki/File:WadiHitanRock.jpg",
+            "license": "CC BY-SA 3.0",
+            "artist": "Roland Unger"
+          },
+          "ticket": "unavailable",
+          "hours": "unavailable",
+          "notes": "Ticket/hours not sourced from an official page yet — do not publish values until verified."
+        },
+        {
+          "nameEn": "Lake Qarun Protected Area",
+          "nameAr": "محمية قارون",
+          "status": "draft",
+          "verificationStatus": "needs_review",
+          "wikidataId": "Q4119367",
+          "sources": [
+            "https://www.wikidata.org/wiki/Q4119367",
+            "https://ar.wikipedia.org/wiki/محمية_قارون"
+          ],
+          "coordinates": {
+            "lat": 29.4667,
+            "lon": 30.6333,
+            "source": "https://www.wikidata.org/wiki/Q4119367#P625"
+          },
+          "imageCandidate": {
+            "file": "Lake qarun protected area by Hatem Moushir 2.JPG",
+            "url": "https://upload.wikimedia.org/wikipedia/commons/6/6f/Lake_qarun_protected_area_by_Hatem_Moushir_2.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+            "descriptionUrl": "https://commons.wikimedia.org/wiki/File:Lake_qarun_protected_area_by_Hatem_Moushir_2.JPG",
+            "license": "CC BY-SA 3.0",
+            "artist": "Hatem Moushir"
+          },
+          "ticket": "unavailable",
+          "hours": "unavailable",
+          "notes": "Ticket/hours not sourced from an official page yet — do not publish values until verified."
+        },
+        {
+          "nameEn": "Karanis",
+          "nameAr": "كوم أوشيم",
+          "status": "draft",
+          "verificationStatus": "needs_review",
+          "wikidataId": "Q657455",
+          "sources": [
+            "https://www.wikidata.org/wiki/Q657455",
+            "https://en.wikipedia.org/wiki/Karanis",
+            "https://ar.wikipedia.org/wiki/كارنيس"
+          ],
+          "coordinates": {
+            "lat": 29.518088888889,
+            "lon": 30.902930555556,
+            "source": "https://www.wikidata.org/wiki/Q657455#P625"
+          },
+          "imageCandidate": {
+            "file": "KaranisLandscape.jpg",
+            "url": "https://upload.wikimedia.org/wikipedia/commons/3/3b/KaranisLandscape.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+            "descriptionUrl": "https://commons.wikimedia.org/wiki/File:KaranisLandscape.jpg",
+            "license": "CC BY-SA 3.0",
+            "artist": "Roland Unger"
+          },
+          "ticket": "unavailable",
+          "hours": "unavailable",
+          "notes": "Ticket/hours not sourced from an official page yet — do not publish values until verified."
+        },
+        {
+          "nameEn": "Qasr Qarun",
+          "nameAr": "قصر قارون",
+          "status": "draft",
+          "verificationStatus": "needs_review",
+          "wikidataId": "Q11944146",
+          "sources": [
+            "https://www.wikidata.org/wiki/Q11944146",
+            "https://en.wikipedia.org/wiki/Qasr_Qarun",
+            "https://ar.wikipedia.org/wiki/قصر_قارون"
+          ],
+          "coordinates": {
+            "lat": 29.405630555556,
+            "lon": 30.418288888889,
+            "source": "https://www.wikidata.org/wiki/Q11944146#P625"
+          },
+          "imageCandidate": {
+            "file": "QasrQarunFacade.jpg",
+            "url": "https://upload.wikimedia.org/wikipedia/commons/f/f6/QasrQarunFacade.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+            "descriptionUrl": "https://commons.wikimedia.org/wiki/File:QasrQarunFacade.jpg",
+            "license": "CC BY-SA 3.0",
+            "artist": "Roland Unger"
+          },
+          "ticket": "unavailable",
+          "hours": "unavailable",
+          "notes": "Ticket/hours not sourced from an official page yet — do not publish values until verified."
+        },
+        {
+          "nameEn": "Tunis",
+          "nameAr": "تونس",
+          "status": "draft",
+          "verificationStatus": "needs_review",
+          "wikidataId": "Q14222206",
+          "sources": [
+            "https://www.wikidata.org/wiki/Q14222206",
+            "https://en.wikipedia.org/wiki/Tunis,_Faiyum_Governorate",
+            "https://ar.wikipedia.org/wiki/تونس_(الفيوم)"
+          ],
+          "coordinates": {
+            "lat": 29.397361111111,
+            "lon": 30.492119444444,
+            "source": "https://www.wikidata.org/wiki/Q14222206#P625"
+          },
+          "imageCandidate": null,
+          "ticket": "unavailable",
+          "hours": "unavailable",
+          "notes": "Ticket/hours not sourced from an official page yet — do not publish values until verified."
+        },
+        {
+          "nameEn": "Magic Lake",
+          "status": "draft",
+          "verificationStatus": "needs_review",
+          "wikidataId": null,
+          "sources": [],
+          "coordinates": null,
+          "imageCandidate": null,
+          "ticket": "unavailable",
+          "hours": "unavailable",
+          "notes": "No verified Wikidata entity found in this pass; manual sourcing required before any data is added."
+        }
+      ]
+    }
+  ]
+}
