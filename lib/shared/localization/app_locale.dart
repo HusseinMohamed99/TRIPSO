@@ -51,7 +51,9 @@ const Map<String, Map<String, String>> _strings = {
     'keepsakes': 'Keepsakes',
     'notifications_soon': 'Notifications coming soon',
     'confirm_logout': 'Are you sure logOut?',
-    'confirm_delete': 'Are you sure Delete account?',
+    'confirm_delete':
+        'This permanently deletes your account, wishlist and plans. Enter your password to confirm.',
+    'password': 'Password',
     'maintenance_title': 'TRIPSO is under maintenance',
     'maintenance_body':
         'We are improving your travel experience. Please close the app and try again in a little while.',
@@ -82,7 +84,9 @@ const Map<String, Map<String, String>> _strings = {
     'keepsakes': 'أماكني المحفوظة',
     'notifications_soon': 'الإشعارات قريبًا',
     'confirm_logout': 'متأكد إنك عاوز تسجل خروج؟',
-    'confirm_delete': 'متأكد إنك عاوز تحذف الحساب؟',
+    'confirm_delete':
+        'ده هيحذف حسابك والمفضلة والخطط نهائيًا. دخّل كلمة السر للتأكيد.',
+    'password': 'كلمة السر',
     'maintenance_title': 'التطبيق تحت الصيانة',
     'maintenance_body': 'بنحسّن تجربة سفرك. اقفل التطبيق وحاول بعد شوية.',
   },
@@ -90,7 +94,9 @@ const Map<String, Map<String, String>> _strings = {
 
 extension AppStrings on BuildContext {
   String tr(String key) {
-    final lang = Localizations.maybeLocaleOf(this)?.languageCode ?? appLocale.value.languageCode;
+    final lang =
+        Localizations.maybeLocaleOf(this)?.languageCode ??
+        appLocale.value.languageCode;
     return _strings[lang]?[key] ?? _strings['en']?[key] ?? key;
   }
 }

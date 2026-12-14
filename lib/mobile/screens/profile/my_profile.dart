@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:tripso/mobile/screens/on_boarding/on_boarding_screen.dart';
 import 'package:tripso/mobile/screens/password/update_password_screen.dart';
 import 'package:tripso/mobile/screens/profile/edit_profile.dart';
 import 'package:tripso/shared/adaptive/dialog.dart';
@@ -288,27 +289,52 @@ class MyProfileScreen extends StatelessWidget {
                   icon: Icons.delete_forever,
                   iconColor: Theme.of(context).colorScheme.onSurface,
                   label: context.tr('delete_account'),
-                  onTap: () {
-                    MyDialog.showMessage(
-                      context,
-                      context.tr('confirm_delete'),
-                      posActionTitle: context.tr('yes'),
-                      posAction: () {
-                        MyDialog.showLoadingDialog(
-                          context,
-                          context.tr('loading'),
-                        );
-                        cubit.deleteAccount(context);
-                        MyDialog.showLoadingDialog(
-                          context,
-                          context.tr('loading'),
-                        );
-                        MyDialog.hideDialog(context);
-                        cubit.currentIndex = 0;
-                        MyDialog.hideDialog(context);
-                      },
-                      negActionTitle: context.tr('cancel'),
+                  onTap: () async {
+                    final passwordController = TextEditingController();
+                    final confirmed = await showDialog<bool>(
+                      context: context,
+                      builder: (dialogContext) => AlertDialog(
+                        title: Text(context.tr('delete_account')),
+                        content: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Text(context.tr('confirm_delete')),
+                            const SizedBox(height: 12),
+                            TextField(
+                              controller: passwordController,
+                              obscureText: true,
+                              decoration: InputDecoration(
+                                labelText: context.tr('password'),
+                              ),
+                            ),
+                          ],
+                        ),
+                        actions: [
+                          TextButton(
+                            onPressed: () =>
+                                Navigator.pop(dialogContext, false),
+                            child: Text(context.tr('cancel')),
+                          ),
+                          TextButton(
+                            onPressed: () => Navigator.pop(dialogContext, true),
+                            child: Text(context.tr('yes')),
+                          ),
+                        ],
+                      ),
                     );
+                    if (confirmed != true || !context.mounted) return;
+                    final error = await cubit.deleteAccount(
+                      password: passwordController.text,
+                    );
+                    if (!context.mounted) return;
+                    if (error != null) {
+                      ScaffoldMessenger.of(
+                        context,
+                      ).showSnackBar(SnackBar(content: Text(error)));
+                      return;
+                    }
+                    cubit.currentIndex = 0;
+                    navigateAndFinish(context, routeName: OnBoard.routeName);
                   },
                 ),
                 Space(height: 16.h, width: 0),
