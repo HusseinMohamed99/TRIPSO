@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:io';
+import 'package:tripso/shared/services/catalog_cleanup.dart';
 import 'package:tripso/shared/services/content_quality.dart';
 import 'package:tripso/shared/services/notification_service.dart';
 
@@ -495,15 +496,20 @@ class TripsoCubit extends Cubit<TripsoStates> {
                   revision != _placesRevision) {
                 return;
               }
-              place = docs
-                  .map(
-                    (doc) => PlaceModel.fromFireStore(
-                      doc.data(),
-                      documentId: doc.id,
-                    ),
-                  )
-                  .toList();
-              pId = docs.map((doc) => doc.id).toList();
+              place = CatalogCleanup.dedupePlaces(
+                docs
+                    .map(
+                      (doc) => PlaceModel.fromFireStore(
+                        doc.data(),
+                        documentId: doc.id,
+                      ),
+                    )
+                    .toList(),
+                nameOf: (p) => p.name,
+                scoreOf: (p) =>
+                    (p.isPopular ? 2 : 0) + (p.rate.trim().isNotEmpty ? 1 : 0),
+              );
+              pId = place.map((p) => p.pId).toList();
               placesLoading = false;
               placesError = null;
               emit(GetPlacesSuccessState());
@@ -1250,7 +1256,13 @@ class TripsoCubit extends Cubit<TripsoStates> {
         }
         results.add(item);
       }
-      searchResults = results;
+      searchResults = CatalogCleanup.dedupePlaces(
+        results,
+        nameOf: (p) => p.name,
+        scoreOf: (p) =>
+            (p.isPopular ? 2 : 0) + (p.rate.trim().isNotEmpty ? 1 : 0),
+        scopeOf: (p) => p.location.trim().toLowerCase(),
+      );
       emit(SearchPlacesSuccessState());
     } catch (error) {
       debugPrint(error.toString());

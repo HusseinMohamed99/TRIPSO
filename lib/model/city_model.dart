@@ -1,3 +1,5 @@
+import 'package:tripso/shared/services/catalog_cleanup.dart';
+
 class CityModel {
   String cId;
   String image;
@@ -25,14 +27,17 @@ class CityModel {
 
   CityModel.fromFireStore(Map<String, dynamic> data, {String? documentId})
     : this(
-        name: data['name'] as String? ?? '',
+        name: CatalogCleanup.cleanName(data['name'] as String? ?? ''),
         image: data['image'] as String? ?? '',
         cId:
             (data['cId'] is String && (data['cId'] as String).trim().isNotEmpty)
             ? data['cId'] as String
             : documentId ?? '',
         history: data['history'] is String ? data['history'] as String : '',
-        country: data['country'] is String ? data['country'] as String : '',
+        country: CatalogCleanup.displayCountry(
+          data['name'] as String? ?? '',
+          data['country'] is String ? data['country'] as String : '',
+        ),
         isPopular: data['isPopular'] is bool
             ? data['isPopular'] as bool
             : false,
