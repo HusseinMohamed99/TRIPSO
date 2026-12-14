@@ -7,6 +7,7 @@ class WeatherModel {
   double minTemp;
   String weatherStateName;
   String image;
+  DateTime? fetchedAt;
 
   WeatherModel({
     required this.date,
@@ -15,6 +16,7 @@ class WeatherModel {
     required this.minTemp,
     required this.weatherStateName,
     required this.image,
+    this.fetchedAt,
   });
 
   factory WeatherModel.fromJson(dynamic data) {

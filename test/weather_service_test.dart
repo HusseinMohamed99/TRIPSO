@@ -7,6 +7,7 @@ import 'package:http/testing.dart';
 import 'package:tripso/shared/service/weather_service.dart';
 
 void main() {
+  setUp(WeatherService.clearCacheForTest);
   const testKey = 'test-key-not-a-real-credential';
   Map<String, dynamic> forecast() => {
     'current': {
@@ -28,7 +29,7 @@ void main() {
     () async {
       final client = MockClient((request) async {
         expect(request.url.queryParameters['q'], 'Luxor City');
-        expect(request.url.queryParameters['days'], '7');
+        expect(request.url.queryParameters['days'], '1');
         return http.Response(jsonEncode(forecast()), 200);
       });
       addTearDown(client.close);
@@ -123,5 +124,35 @@ void main() {
         ),
       ),
     );
+  });
+
+  test('second same-day open of a city uses cache, zero network', () async {
+    var calls = 0;
+    final client = MockClient((request) async {
+      calls++;
+      return http.Response(jsonEncode(forecast()), 200);
+    });
+    addTearDown(client.close);
+    final fixed = DateTime(2026, 12, 14, 10);
+    final a = await WeatherService(
+      client: client,
+      apiKey: testKey,
+      now: () => fixed,
+    ).getWeather(cityName: 'Luxor');
+    final b = await WeatherService(
+      client: client,
+      apiKey: testKey,
+      now: () => fixed,
+    ).getWeather(cityName: ' luxor ');
+    expect(calls, 1);
+    expect(identical(a, b), isTrue);
+    expect(b.fetchedAt, fixed);
+    // Next calendar day refetches.
+    await WeatherService(
+      client: client,
+      apiKey: testKey,
+      now: () => fixed.add(const Duration(days: 1)),
+    ).getWeather(cityName: 'Luxor');
+    expect(calls, 2);
   });
 }

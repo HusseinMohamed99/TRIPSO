@@ -18,12 +18,21 @@ class WeatherService {
     http.Client? client,
     String? apiKey,
     this.requestTimeout = const Duration(seconds: 10),
+    DateTime Function()? now,
   }) : _client = client,
+       _now = now ?? DateTime.now,
        _apiKey = apiKey ?? WeatherService.apiKey;
 
   final http.Client? _client;
   final String _apiKey;
   final Duration requestTimeout;
+  final DateTime Function() _now;
+
+  // Per-city same-day cache shared across the many short-lived
+  // WeatherService instances created by widgets. A second open of the
+  // same city on the same calendar day makes zero network calls.
+  static final Map<String, WeatherModel> _cache = {};
+  static void clearCacheForTest() => _cache.clear();
   String baseUrl = 'https://api.weatherapi.com/v1';
 
   // No API key in source any more. Pass it at build/run time:
@@ -36,6 +45,15 @@ class WeatherService {
   );
 
   Future<WeatherModel> getWeather({required String cityName}) async {
+    final cacheKey = cityName.trim().toLowerCase();
+    final cached = _cache[cacheKey];
+    final now = _now();
+    if (cached?.fetchedAt != null &&
+        cached!.fetchedAt!.year == now.year &&
+        cached.fetchedAt!.month == now.month &&
+        cached.fetchedAt!.day == now.day) {
+      return cached;
+    }
     if (_apiKey.isEmpty) {
       throw const WeatherException(
         'Missing WeatherAPI key. Run with '
@@ -44,7 +62,7 @@ class WeatherService {
     }
     final url = Uri.parse(
       '$baseUrl/forecast.json',
-    ).replace(queryParameters: {'key': _apiKey, 'q': cityName, 'days': '7'});
+    ).replace(queryParameters: {'key': _apiKey, 'q': cityName, 'days': '1'});
     final client = _client ?? http.Client();
     debugPrint(
       'Weather fetch started: city=$cityName, timeout=${requestTimeout.inSeconds}s',
@@ -64,7 +82,8 @@ class WeatherService {
       if (data is! Map<String, dynamic> || data.containsKey('error')) {
         throw const WeatherException('Invalid weather response');
       }
-      final weather = WeatherModel.fromJson(data);
+      final weather = WeatherModel.fromJson(data)..fetchedAt = _now();
+      _cache[cacheKey] = weather;
       debugPrint('Weather fetch succeeded: city=$cityName');
       return weather;
     } on TimeoutException {

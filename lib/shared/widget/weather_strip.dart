@@ -170,7 +170,9 @@ class WeatherStrip extends StatelessWidget {
         if (days.length == 1) ...[
           SizedBox(height: 8.h),
           Text(
-            'Live forecast for today — the weather service returns one day at a time.',
+            days.first.fetchedAt == null
+                ? 'Forecast for today — the weather service returns one day at a time.'
+                : 'Forecast for today, fetched ${days.first.fetchedAt!.hour.toString().padLeft(2, '0')}:${days.first.fetchedAt!.minute.toString().padLeft(2, '0')} — cached for the rest of today.',
             style: GoogleFonts.outfit(
               fontSize: 12.sp,
               fontStyle: FontStyle.italic,
