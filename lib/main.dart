@@ -128,9 +128,13 @@ class MyApp extends StatelessWidget {
             splitScreenMode: true,
             builder: (context, child) {
               return MediaQuery(
-                data: MediaQuery.of(
-                  context,
-                ).copyWith(textScaler: const TextScaler.linear(1.0)),
+                data: MediaQuery.of(context).copyWith(
+                  // Respect system font scaling, clamped so fixed-height
+                  // Atlas layouts stay safe at very large settings.
+                  textScaler: MediaQuery.textScalerOf(
+                    context,
+                  ).clamp(minScaleFactor: 0.8, maxScaleFactor: 1.6),
+                ),
                 child: ValueListenableBuilder<ThemeMode>(
                   valueListenable: appThemeMode,
                   builder: (context, mode, _) {

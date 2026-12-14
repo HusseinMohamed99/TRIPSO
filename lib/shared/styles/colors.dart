@@ -10,7 +10,9 @@ class TripColors {
   static const slate = Color(0xFF5B6B7F);
   static const airmailRed = Color(0xFFD64541);
   static const mapBlue = Color(0xFF2F5D8A);
-  static const brass = Color(0xFFB98A2F);
+  static const brass = Color(0xFFB98A2F); // decoration/stars only (2.87:1)
+  // Brass dark enough for text on paperCream: 4.94:1 (WCAG AA normal text).
+  static const brassText = Color(0xFF8A6414);
   static const deepInk = Color(0xFF101A2C);
   static const inkCard = Color(0xFF1A2942);
   static const paperText = Color(0xFFF2EAD9);

@@ -41,7 +41,7 @@ class ThemeApp {
           onSecondary: TripColors.white,
           secondaryContainer: surface,
           onSecondaryContainer: ink,
-          tertiary: dark ? TripColors.darkBrass : TripColors.brass,
+          tertiary: dark ? TripColors.darkBrass : TripColors.brassText,
           onTertiary: background,
           tertiaryContainer: surface,
           onTertiaryContainer: ink,
