@@ -67,6 +67,9 @@ const Map<String, Map<String, String>> _strings = {
         'Official ticket prices unavailable for this place yet.',
     'ticket_check_official':
         'Prices can change — check the official source before you go.',
+    'trip_tools': 'Packing & expenses',
+    'packing_list': 'Packing list',
+    'expenses': 'Expenses',
     'best_plans': 'Best plans',
     'my_plans': 'My plans',
     'keepsakes': 'Keepsakes',
@@ -120,6 +123,9 @@ const Map<String, Map<String, String>> _strings = {
     'ticket_unavailable': 'أسعار التذاكر الرسمية غير متاحة لهذا المكان بعد.',
     'ticket_check_official':
         'الأسعار قد تتغير — راجع المصدر الرسمي قبل الذهاب.',
+    'trip_tools': 'التجهيز والمصاريف',
+    'packing_list': 'قائمة التجهيز',
+    'expenses': 'المصاريف',
     'best_plans': 'خطط جاهزة',
     'my_plans': 'خططي',
     'keepsakes': 'أماكني المحفوظة',
