@@ -2,10 +2,6 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
-	<key>CLIENT_ID</key>
-	<string>536479207520-atp51lgm4hpnfcp2b4ce1gd28rpq5gfp.apps.googleusercontent.com</string>
-	<key>REVERSED_CLIENT_ID</key>
-	<string>com.googleusercontent.apps.536479207520-atp51lgm4hpnfcp2b4ce1gd28rpq5gfp</string>
 	<key>API_KEY</key>
 	<string>AIzaSyBy099suu_7NhRApL9iD5BVjseZHVxJyJo</string>
 	<key>GCM_SENDER_ID</key>
@@ -13,7 +9,7 @@
 	<key>PLIST_VERSION</key>
 	<string>1</string>
 	<key>BUNDLE_ID</key>
-	<string>com.example.tripso</string>
+	<string>com.hsmsoftware.tripso</string>
 	<key>PROJECT_ID</key>
 	<string>tripso-ac883</string>
 	<key>STORAGE_BUCKET</key>
@@ -29,6 +25,6 @@
 	<key>IS_SIGNIN_ENABLED</key>
 	<true></true>
 	<key>GOOGLE_APP_ID</key>
-	<string>1:536479207520:ios:52150d462528a67df0b305</string>
+	<string>1:536479207520:ios:10155de56252e754f0b305</string>
 </dict>
 </plist>
