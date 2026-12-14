@@ -15,6 +15,7 @@ import 'package:tripso/mobile/screens/photo_id/photo_id_screen.dart';
 import 'package:tripso/mobile/screens/passport/passport_screen.dart';
 import 'package:tripso/mobile/screens/plan_ideas/plan_ideas_screen.dart';
 import 'package:tripso/mobile/screens/trip_mode/trip_mode_screen.dart';
+import 'package:tripso/mobile/screens/near_me/near_me_screen.dart';
 import 'package:tripso/shared/localization/app_locale.dart';
 import 'package:tripso/mobile/screens/search/search_screen.dart';
 import 'package:tripso/model/arg_model.dart';
@@ -263,6 +264,26 @@ class _HomeFeedState extends State<HomeFeed> {
                             label: Text(context.tr('start_my_trip')),
                             style: FilledButton.styleFrom(
                               minimumSize: const Size(0, 48),
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(14.r),
+                              ),
+                            ),
+                          ),
+                          SizedBox(width: 10.w),
+                          OutlinedButton.icon(
+                            onPressed: () => navigateTo(
+                              context,
+                              routeName: NearMeScreen.routeName,
+                            ),
+                            icon: Icon(Icons.near_me_outlined, size: 16.sp),
+                            label: Text(context.tr('near_me')),
+                            style: OutlinedButton.styleFrom(
+                              minimumSize: const Size(0, 48),
+                              foregroundColor: theme.colorScheme.primary,
+                              side: BorderSide(
+                                color: theme.dividerColor,
+                                width: 1,
+                              ),
                               shape: RoundedRectangleBorder(
                                 borderRadius: BorderRadius.circular(14.r),
                               ),

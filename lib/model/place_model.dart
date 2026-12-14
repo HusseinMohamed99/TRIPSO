@@ -15,6 +15,10 @@ class PlaceModel {
   // Provenance (optional, backward compatible): documented source/license
   // for image & facts, and when they were last verified. Null = unknown,
   // never displayed as verified.
+  // Verified coordinates (optional). Only meaningful together with
+  // [verifiedAt]; Near Me / City Map ignore places without both.
+  double? latitude;
+  double? longitude;
   String? source;
   String? license;
   String? imageAuthor;
@@ -32,6 +36,8 @@ class PlaceModel {
     required this.isPopular,
     required this.address,
     required this.rate,
+    this.latitude,
+    this.longitude,
     this.source,
     this.license,
     this.imageAuthor,
@@ -56,6 +62,8 @@ class PlaceModel {
       isPopular = data['isPopular'] is bool ? data['isPopular'] as bool : false,
       address = data['address'] is String ? data['address'] as String : '',
       rate = data['rate']?.toString() ?? '',
+      latitude = _coordinate(data['latitude'], -90, 90),
+      longitude = _coordinate(data['longitude'], -180, 180),
       source = data['source'] is String ? data['source'] as String : null,
       license = data['license'] is String ? data['license'] as String : null,
       imageAuthor = data['imageAuthor'] is String
@@ -64,6 +72,18 @@ class PlaceModel {
       verifiedAt = data['verifiedAt'] is String
           ? DateTime.tryParse(data['verifiedAt'] as String)
           : null;
+
+  /// Parses a stored coordinate (number or numeric string); anything
+  /// unparseable or out of range becomes null — never a guessed point.
+  static double? _coordinate(Object? value, double min, double max) {
+    final parsed = value is num
+        ? value.toDouble()
+        : value is String
+        ? double.tryParse(value.trim())
+        : null;
+    if (parsed == null || parsed < min || parsed > max) return null;
+    return parsed;
+  }
 
   Map<String, dynamic> toFireStore() {
     return {
@@ -78,6 +98,8 @@ class PlaceModel {
       'isPopular': isPopular,
       'address': address,
       'rate': rate,
+      if (latitude != null) 'latitude': latitude,
+      if (longitude != null) 'longitude': longitude,
       if (source != null) 'source': source,
       if (license != null) 'license': license,
       if (imageAuthor != null) 'imageAuthor': imageAuthor,
