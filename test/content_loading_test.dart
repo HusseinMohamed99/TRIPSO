@@ -173,6 +173,7 @@ void main() {
           {
             ...place(),
             'pId': 'short-hours',
+            'name': 'Luxor Temple',
             'timeOfDay': ['Closed'],
           },
           {...place(), 'image': 'https://photos.example/dead.jpg'},
@@ -181,12 +182,12 @@ void main() {
       await Future<void>.delayed(Duration.zero);
       expect(actual.place.map((p) => p.name), [
         'Karnak Temple',
-        'Karnak Temple',
+        'Luxor Temple',
       ]);
       expect(actual.place.last.timeOfDay, ['Closed']);
       expect(actual.pId.length, 2);
       actual.searchPlaces(query: 'Karnak');
-      expect(actual.searchResults.length, 2);
+      expect(actual.searchResults.length, 1);
       await actual.close();
       await store.events.close();
     },
