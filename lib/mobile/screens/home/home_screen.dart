@@ -14,6 +14,8 @@ import 'package:tripso/mobile/screens/guided_tour/guided_tour_screen.dart';
 import 'package:tripso/mobile/screens/photo_id/photo_id_screen.dart';
 import 'package:tripso/mobile/screens/passport/passport_screen.dart';
 import 'package:tripso/mobile/screens/plan_ideas/plan_ideas_screen.dart';
+import 'package:tripso/mobile/screens/trip_mode/trip_mode_screen.dart';
+import 'package:tripso/shared/localization/app_locale.dart';
 import 'package:tripso/mobile/screens/search/search_screen.dart';
 import 'package:tripso/model/arg_model.dart';
 import 'package:tripso/model/best_plan_model.dart';
@@ -232,6 +234,21 @@ class _HomeFeedState extends State<HomeFeed> {
                       scrollDirection: Axis.horizontal,
                       child: Row(
                         children: [
+                          FilledButton.icon(
+                            onPressed: () => navigateTo(
+                              context,
+                              routeName: TripModeScreen.routeName,
+                            ),
+                            icon: Icon(Icons.flag_outlined, size: 16.sp),
+                            label: Text(context.tr('start_my_trip')),
+                            style: FilledButton.styleFrom(
+                              minimumSize: const Size(0, 48),
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(14.r),
+                              ),
+                            ),
+                          ),
+                          SizedBox(width: 10.w),
                           OutlinedButton.icon(
                             onPressed: _surpriseMe,
                             icon: FaIcon(FontAwesomeIcons.dice, size: 16.sp),
