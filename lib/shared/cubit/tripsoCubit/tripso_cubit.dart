@@ -1,6 +1,9 @@
 import 'dart:async';
 import 'dart:io';
+
 import 'package:tripso/shared/services/catalog_cleanup.dart';
+import 'package:tripso/shared/services/egypt_expansion_catalog.dart';
+import 'package:tripso/shared/services/egypt_image_overrides.dart';
 import 'package:tripso/shared/services/content_quality.dart';
 import 'package:tripso/shared/services/notification_service.dart';
 
@@ -282,6 +285,14 @@ class TripsoCubit extends Cubit<TripsoStates> {
       return;
     }
     emit(GetCityDataLoadingState());
+    final staticCity = EgyptExpansionCatalog.cities()
+        .where((item) => item.cId == cId)
+        .firstOrNull;
+    if (staticCity != null) {
+      cityModel = staticCity;
+      emit(GetCityDataSuccessState());
+      return;
+    }
     try {
       final doc = await _ownerStore.collection('cities').doc(cId).get();
       final data = doc.data();
@@ -359,6 +370,12 @@ class TripsoCubit extends Cubit<TripsoStates> {
       debugPrint(
         'Firestore cities accepted: ${city.length} of ${value.docs.length}',
       );
+      for (final extra in EgyptExpansionCatalog.cities()) {
+        if (!city.any((item) => item.cId == extra.cId)) {
+          city.add(extra);
+          cId.add(extra.cId);
+        }
+      }
       _deriveCitySubsets();
       emit(
         city.isEmpty && value.docs.isNotEmpty
@@ -473,6 +490,15 @@ class TripsoCubit extends Cubit<TripsoStates> {
     final request = ++_placesRequest;
     final selectedCityId = cId ?? 'Aswan';
     placesCityId = selectedCityId;
+    final staticPlaces = EgyptExpansionCatalog.placesByCity()[selectedCityId];
+    if (staticPlaces != null) {
+      place = staticPlaces;
+      pId = place.map((p) => p.pId).toList();
+      placesLoading = false;
+      placesError = null;
+      emit(GetPlacesSuccessState());
+      return;
+    }
     placesLoading = true;
     placesError = null;
     place = [];
@@ -497,14 +523,18 @@ class TripsoCubit extends Cubit<TripsoStates> {
                 return;
               }
               place = CatalogCleanup.dedupePlaces(
-                docs
-                    .map(
-                      (doc) => PlaceModel.fromFireStore(
-                        doc.data(),
-                        documentId: doc.id,
-                      ),
-                    )
-                    .toList(),
+                docs.map((doc) {
+                  final model = PlaceModel.fromFireStore(
+                    doc.data(),
+                    documentId: doc.id,
+                  );
+                  final override = EgyptImageOverrides.lookup(
+                    selectedCityId,
+                    model.name,
+                  );
+                  if (override != null) model.image = override;
+                  return model;
+                }).toList(),
                 nameOf: (p) => p.name,
                 scoreOf: (p) =>
                     (p.isPopular ? 2 : 0) + (p.rate.trim().isNotEmpty ? 1 : 0),

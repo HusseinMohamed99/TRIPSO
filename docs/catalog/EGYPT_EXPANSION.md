@@ -1,7 +1,10 @@
 # Egypt-first expansion candidates + image-rights inventory (draft)
 
-Status: **draft / needs_review — nothing published.** No Firestore writes, no
-app changes. Owner approval required before any publish step.
+Status: **partially published 2026-12-14 (owner approved).** 11 fully sourced
+places in 4 destinations (Sharm El Sheikh 3, Dahab 1, Marsa Alam 2,
+Fayoum 5) ship via local static catalog; El Gouna excluded until a place
+is fully sourced. 66/87 unknown-rights Egypt images replaced with licensed
+Commons images at display layer; 21 remain flagged. No Firestore writes.
 
 ## Files
 
