@@ -1,3 +1,5 @@
+import 'package:tripso/shared/services/catalog_cleanup.dart';
+
 class PlaceModel {
   String category;
   String name;
@@ -37,7 +39,7 @@ class PlaceModel {
   });
 
   PlaceModel.fromFireStore(Map data, {String? documentId})
-    : name = data['name'] as String? ?? '',
+    : name = CatalogCleanup.cleanName(data['name'] as String? ?? ''),
       image = data['image'] as String? ?? '',
       history = data['history'] as String? ?? '',
       location = data['location'] as String? ?? '',
