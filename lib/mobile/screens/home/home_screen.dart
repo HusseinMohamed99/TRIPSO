@@ -234,21 +234,6 @@ class _HomeFeedState extends State<HomeFeed> {
                       scrollDirection: Axis.horizontal,
                       child: Row(
                         children: [
-                          FilledButton.icon(
-                            onPressed: () => navigateTo(
-                              context,
-                              routeName: TripModeScreen.routeName,
-                            ),
-                            icon: Icon(Icons.flag_outlined, size: 16.sp),
-                            label: Text(context.tr('start_my_trip')),
-                            style: FilledButton.styleFrom(
-                              minimumSize: const Size(0, 48),
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(14.r),
-                              ),
-                            ),
-                          ),
-                          SizedBox(width: 10.w),
                           OutlinedButton.icon(
                             onPressed: _surpriseMe,
                             icon: FaIcon(FontAwesomeIcons.dice, size: 16.sp),
@@ -263,6 +248,21 @@ class _HomeFeedState extends State<HomeFeed> {
                                 fontSize: 14.sp,
                                 fontWeight: FontWeight.w600,
                               ),
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(14.r),
+                              ),
+                            ),
+                          ),
+                          SizedBox(width: 10.w),
+                          FilledButton.icon(
+                            onPressed: () => navigateTo(
+                              context,
+                              routeName: TripModeScreen.routeName,
+                            ),
+                            icon: Icon(Icons.flag_outlined, size: 16.sp),
+                            label: Text(context.tr('start_my_trip')),
+                            style: FilledButton.styleFrom(
+                              minimumSize: const Size(0, 48),
                               shape: RoundedRectangleBorder(
                                 borderRadius: BorderRadius.circular(14.r),
                               ),
