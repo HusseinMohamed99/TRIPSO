@@ -443,7 +443,7 @@ class _HomeFeedState extends State<HomeFeed> {
                               routeName: PassportScreen.routeName,
                             ),
                             icon: Icon(Icons.badge_outlined, size: 16.sp),
-                            label: const Text('Passport'),
+                            label: Text(context.tr('living_passport')),
                             style: OutlinedButton.styleFrom(
                               foregroundColor: theme.colorScheme.primary,
                               side: BorderSide(
