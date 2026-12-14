@@ -144,6 +144,7 @@ class _PassportScreenState extends State<PassportScreen> {
                   ),
                   IconButton(
                     icon: const Icon(Icons.add_circle_outline),
+                    tooltip: 'Add memory',
                     onPressed: () async {
                       if (_memory.text.trim().isEmpty) return;
                       await PassportStore.addMemory(_memory.text.trim());
