@@ -4,6 +4,9 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:tripso/mobile/screens/plans/top_plans.dart';
+import 'package:tripso/mobile/screens/city_map/city_map_screen.dart';
+import 'package:tripso/shared/components/navigator.dart';
+import 'package:tripso/shared/localization/app_locale.dart';
 import 'package:tripso/mobile/screens/sights/sight_details_screen.dart';
 import 'package:tripso/model/arg_model.dart';
 import 'package:tripso/model/weather_model.dart';
@@ -87,6 +90,19 @@ class CityDetailsScreen extends StatelessWidget {
                   ),
                 ],
                 SizedBox(height: 20.h),
+                OutlinedButton.icon(
+                  onPressed: () => navigateTo(
+                    context,
+                    routeName: CityMapScreen.routeName,
+                    arguments: city.name,
+                  ),
+                  icon: const Icon(Icons.map_outlined),
+                  label: Text(context.tr('city_map')),
+                  style: OutlinedButton.styleFrom(
+                    minimumSize: const Size.fromHeight(48),
+                  ),
+                ),
+                SizedBox(height: 24.h),
                 SectionHeader(title: 'Weather', subtitle: city.name),
                 SizedBox(height: 12.h),
                 if (sameWeatherCity && weather.isLoading)
