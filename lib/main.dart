@@ -17,6 +17,7 @@ import 'package:tripso/mobile/screens/photo_id/photo_id_screen.dart';
 import 'package:tripso/mobile/screens/passport/passport_screen.dart';
 import 'package:tripso/mobile/screens/plan_ideas/plan_ideas_screen.dart';
 import 'package:tripso/mobile/screens/trip_mode/trip_mode_screen.dart';
+import 'package:tripso/mobile/screens/near_me/near_me_screen.dart';
 import 'package:tripso/mobile/screens/home/home_screen.dart';
 import 'package:tripso/mobile/screens/on_boarding/on_boarding_screen.dart';
 import 'package:tripso/mobile/screens/on_boarding/pref_screen.dart';
@@ -172,6 +173,7 @@ class MyApp extends StatelessWidget {
                                 const GuidedTourScreen(),
                             TripModeScreen.routeName: (_) =>
                                 const TripModeScreen(),
+                            NearMeScreen.routeName: (_) => const NearMeScreen(),
                             MyProfileScreen.routeName: (_) =>
                                 const MyProfileScreen(),
                             WishListScreen.routeName: (_) =>

@@ -29,6 +29,8 @@
 		<string>sms</string>
 		<string>tel</string>
 	</array>
+	<key>NSLocationWhenInUseUsageDescription</key>
+	<string>TRIPSO uses your location only to rank verified places by distance and guide you at the Pyramids. It is never stored or shared.</string>
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
 	<key>UIApplicationSceneManifest</key>
