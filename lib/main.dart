@@ -13,7 +13,7 @@ import 'package:tripso/layout/layout.dart';
 import 'package:tripso/mobile/screens/city/city_details_screen.dart';
 import 'package:tripso/mobile/screens/historical_city/historical_city.dart';
 import 'package:tripso/mobile/screens/guided_tour/guided_tour_screen.dart';
-import 'package:tripso/mobile/screens/photo_id/photo_id_screen.dart';
+import 'package:tripso/mobile/screens/landmark_lens/landmark_lens_screen.dart';
 import 'package:tripso/mobile/screens/passport/passport_screen.dart';
 import 'package:tripso/mobile/screens/plan_ideas/plan_ideas_screen.dart';
 import 'package:tripso/mobile/screens/trip_mode/trip_mode_screen.dart';
@@ -169,8 +169,8 @@ class MyApp extends StatelessWidget {
                             UpdatePassword.routeName: (_) =>
                                 const UpdatePassword(),
                             SearchScreen.routeName: (_) => const SearchScreen(),
-                            PhotoIdScreen.routeName: (_) =>
-                                const PhotoIdScreen(),
+                            LandmarkLensScreen.routeName: (_) =>
+                                const LandmarkLensScreen(),
                             PassportScreen.routeName: (_) =>
                                 const PassportScreen(),
                             PlanIdeasScreen.routeName: (_) =>
