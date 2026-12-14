@@ -102,14 +102,7 @@ class MyApp extends StatelessWidget {
         BlocProvider(
           create: (context) => TripsoCubit()
             ..getUserData()
-            ..getCityData()
-            ..getDataForPlace()
-            ..getITData()
-            ..getEGData()
-            ..getFRData()
-            ..getUAEData()
-            ..getPopularData()
-            ..getBestPlan(),
+            ..getCityData(),
         ),
       ],
       child: BlocConsumer<TripsoCubit, TripsoStates>(
