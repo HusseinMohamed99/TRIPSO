@@ -1,3 +1,4 @@
+import 'package:tripso/model/ticket_prices.dart';
 import 'package:tripso/shared/services/catalog_cleanup.dart';
 
 class PlaceModel {
@@ -23,6 +24,9 @@ class PlaceModel {
   String? license;
   String? imageAuthor;
   DateTime? verifiedAt;
+  // Official ticket categories with provenance (optional). Null = not
+  // verified; the curated TicketCatalog may still match by name.
+  TicketPriceCategories? ticketPrices;
 
   PlaceModel({
     this.category = '',
@@ -42,6 +46,7 @@ class PlaceModel {
     this.license,
     this.imageAuthor,
     this.verifiedAt,
+    this.ticketPrices,
   });
 
   PlaceModel.fromFireStore(Map data, {String? documentId})
@@ -71,7 +76,8 @@ class PlaceModel {
           : null,
       verifiedAt = data['verifiedAt'] is String
           ? DateTime.tryParse(data['verifiedAt'] as String)
-          : null;
+          : null,
+      ticketPrices = TicketPriceCategories.fromMap(data['ticketPrices']);
 
   /// Parses a stored coordinate (number or numeric string); anything
   /// unparseable or out of range becomes null — never a guessed point.
@@ -104,6 +110,7 @@ class PlaceModel {
       if (license != null) 'license': license,
       if (imageAuthor != null) 'imageAuthor': imageAuthor,
       if (verifiedAt != null) 'verifiedAt': verifiedAt!.toIso8601String(),
+      if (ticketPrices != null) 'ticketPrices': ticketPrices!.toMap(),
     };
   }
 }
