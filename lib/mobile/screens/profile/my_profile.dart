@@ -18,6 +18,7 @@ import 'package:tripso/shared/theme_mode.dart';
 import 'package:tripso/shared/localization/app_locale.dart';
 import 'package:tripso/shared/services/notification_service.dart';
 import 'package:tripso/shared/services/trip_extras.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 class MyProfileScreen extends StatelessWidget {
   const MyProfileScreen({super.key});
@@ -281,6 +282,21 @@ class MyProfileScreen extends StatelessWidget {
                   label: context.tr('change_password'),
                   onTap: () {
                     navigateTo(context, routeName: UpdatePassword.routeName);
+                  },
+                ),
+                Space(height: 16.h, width: 0),
+                _menuCard(
+                  context,
+                  icon: Icons.privacy_tip_outlined,
+                  iconColor: Theme.of(context).colorScheme.secondary,
+                  label: context.tr('privacy_policy'),
+                  onTap: () async {
+                    await launchUrl(
+                      Uri.parse(
+                        'https://husseinmohamed99.github.io/privacy/tripso/',
+                      ),
+                      mode: LaunchMode.externalApplication,
+                    );
                   },
                 ),
                 Space(height: 16.h, width: 0),
