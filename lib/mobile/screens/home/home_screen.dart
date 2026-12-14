@@ -11,7 +11,7 @@ import 'package:provider/provider.dart';
 import 'package:tripso/layout/layout.dart';
 import 'package:tripso/mobile/screens/plans/top_plans.dart';
 import 'package:tripso/mobile/screens/guided_tour/guided_tour_screen.dart';
-import 'package:tripso/mobile/screens/photo_id/photo_id_screen.dart';
+import 'package:tripso/mobile/screens/landmark_lens/landmark_lens_screen.dart';
 import 'package:tripso/mobile/screens/passport/passport_screen.dart';
 import 'package:tripso/mobile/screens/plan_ideas/plan_ideas_screen.dart';
 import 'package:tripso/mobile/screens/trip_mode/trip_mode_screen.dart';
@@ -444,14 +444,15 @@ class _HomeFeedState extends State<HomeFeed> {
                           OutlinedButton.icon(
                             onPressed: () => navigateTo(
                               context,
-                              routeName: PhotoIdScreen.routeName,
+                              routeName: LandmarkLensScreen.routeName,
                             ),
                             icon: Icon(
                               Icons.photo_camera_outlined,
                               size: 16.sp,
                             ),
-                            label: const Text('What is this?'),
+                            label: Text(context.tr('landmark_lens')),
                             style: OutlinedButton.styleFrom(
+                              minimumSize: const Size(0, 48),
                               foregroundColor: theme.colorScheme.primary,
                               side: BorderSide(
                                 color: theme.dividerColor,
