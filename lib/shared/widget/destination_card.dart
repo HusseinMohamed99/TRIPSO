@@ -10,6 +10,7 @@ import 'package:tripso/model/place_model.dart';
 import 'package:tripso/shared/components/navigator.dart';
 import 'package:tripso/shared/cubit/tripsoCubit/tripso_cubit.dart';
 import 'package:tripso/shared/provider/weather_provider.dart';
+import 'package:tripso/shared/services/arabic_content.dart';
 import 'package:tripso/shared/service/weather_service.dart';
 import 'package:tripso/shared/widget/atlas_widgets.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -185,7 +186,10 @@ class DestinationCard extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      city.name,
+                      ArabicContent.cityName(
+                        city,
+                        Localizations.localeOf(context).languageCode,
+                      ),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: GoogleFonts.dmSerifDisplay(

@@ -27,6 +27,8 @@ class PlaceModel {
   // Official ticket categories with provenance (optional). Null = not
   // verified; the curated TicketCatalog may still match by name.
   TicketPriceCategories? ticketPrices;
+  String? nameAr;
+  String? historyAr;
 
   PlaceModel({
     this.category = '',
@@ -47,6 +49,8 @@ class PlaceModel {
     this.imageAuthor,
     this.verifiedAt,
     this.ticketPrices,
+    this.nameAr,
+    this.historyAr,
   });
 
   PlaceModel.fromFireStore(Map data, {String? documentId})
@@ -77,7 +81,11 @@ class PlaceModel {
       verifiedAt = data['verifiedAt'] is String
           ? DateTime.tryParse(data['verifiedAt'] as String)
           : null,
-      ticketPrices = TicketPriceCategories.fromMap(data['ticketPrices']);
+      ticketPrices = TicketPriceCategories.fromMap(data['ticketPrices']),
+      nameAr = data['nameAr'] is String ? data['nameAr'] as String : null,
+      historyAr = data['historyAr'] is String
+          ? data['historyAr'] as String
+          : null;
 
   /// Parses a stored coordinate (number or numeric string); anything
   /// unparseable or out of range becomes null — never a guessed point.
@@ -111,6 +119,8 @@ class PlaceModel {
       if (imageAuthor != null) 'imageAuthor': imageAuthor,
       if (verifiedAt != null) 'verifiedAt': verifiedAt!.toIso8601String(),
       if (ticketPrices != null) 'ticketPrices': ticketPrices!.toMap(),
+      if (nameAr != null) 'nameAr': nameAr,
+      if (historyAr != null) 'historyAr': historyAr,
     };
   }
 }

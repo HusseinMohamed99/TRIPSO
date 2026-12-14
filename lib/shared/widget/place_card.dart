@@ -8,6 +8,7 @@ import 'package:tripso/model/place_model.dart';
 import 'package:tripso/model/trip_budget.dart';
 import 'package:tripso/shared/components/navigator.dart';
 import 'package:tripso/shared/cubit/tripsoCubit/tripso_cubit.dart';
+import 'package:tripso/shared/services/arabic_content.dart';
 import 'package:tripso/shared/widget/atlas_widgets.dart';
 import 'package:tripso/shared/widget/destination_card.dart'
     show fallbackBestPlanModel, fallbackCityModel;
@@ -204,10 +205,22 @@ class PlaceCardRow extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   _PlaceCaption(place: place, city: city),
-                  if (place.history.trim().isNotEmpty) ...[
+                  if (ArabicContent.displayHistory(
+                    name: place.name,
+                    history: place.history,
+                    historyAr: place.historyAr,
+                    languageCode: Localizations.localeOf(context).languageCode,
+                  ).text.isNotEmpty) ...[
                     SizedBox(height: 6.h),
                     Text(
-                      place.history.trim(),
+                      ArabicContent.displayHistory(
+                        name: place.name,
+                        history: place.history,
+                        historyAr: place.historyAr,
+                        languageCode: Localizations.localeOf(
+                          context,
+                        ).languageCode,
+                      ).text,
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                       style: GoogleFonts.outfit(
@@ -239,7 +252,10 @@ class _PlaceCaption extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          place.name.trim(),
+          ArabicContent.placeName(
+            place,
+            Localizations.localeOf(context).languageCode,
+          ),
           maxLines: 2,
           overflow: TextOverflow.ellipsis,
           style: GoogleFonts.dmSerifDisplay(

@@ -8,6 +8,7 @@ import 'package:tripso/mobile/screens/city_map/city_map_screen.dart';
 import 'package:tripso/mobile/screens/offline_packs/offline_packs_screen.dart';
 import 'package:tripso/shared/components/navigator.dart';
 import 'package:tripso/shared/localization/app_locale.dart';
+import 'package:tripso/shared/services/arabic_content.dart';
 import 'package:tripso/mobile/screens/sights/sight_details_screen.dart';
 import 'package:tripso/model/arg_model.dart';
 import 'package:tripso/model/weather_model.dart';
@@ -66,7 +67,10 @@ class CityDetailsScreen extends StatelessWidget {
                 ),
                 SizedBox(height: 16.h),
                 Text(
-                  city.name,
+                  ArabicContent.cityName(
+                    city,
+                    Localizations.localeOf(context).languageCode,
+                  ),
                   style: GoogleFonts.dmSerifDisplay(
                     fontSize: 28.sp,
                     height: 1.12,
@@ -81,14 +85,50 @@ class CityDetailsScreen extends StatelessWidget {
                     color: Theme.of(context).colorScheme.onSurfaceVariant,
                   ),
                 ),
-                if (city.history.trim().isNotEmpty) ...[
+                if (ArabicContent.displayHistory(
+                  name: city.name,
+                  history: city.history,
+                  historyAr: city.historyAr,
+                  languageCode: Localizations.localeOf(context).languageCode,
+                ).text.isNotEmpty) ...[
                   SizedBox(height: 12.h),
                   Text(
-                    city.history.trim(),
+                    ArabicContent.displayHistory(
+                      name: city.name,
+                      history: city.history,
+                      historyAr: city.historyAr,
+                      languageCode: Localizations.localeOf(
+                        context,
+                      ).languageCode,
+                    ).text,
                     maxLines: 3,
                     overflow: TextOverflow.ellipsis,
                     style: GoogleFonts.outfit(fontSize: 14.sp, height: 1.5),
                   ),
+                  if (ArabicContent.displayHistory(
+                        name: city.name,
+                        history: city.history,
+                        historyAr: city.historyAr,
+                        languageCode: Localizations.localeOf(
+                          context,
+                        ).languageCode,
+                      ).attribution !=
+                      null)
+                    Text(
+                      ArabicContent.displayHistory(
+                        name: city.name,
+                        history: city.history,
+                        historyAr: city.historyAr,
+                        languageCode: Localizations.localeOf(
+                          context,
+                        ).languageCode,
+                      ).attribution!,
+                      style: GoogleFonts.outfit(
+                        fontSize: 12.sp,
+                        fontStyle: FontStyle.italic,
+                        color: Theme.of(context).colorScheme.onSurfaceVariant,
+                      ),
+                    ),
                 ],
                 SizedBox(height: 20.h),
                 OutlinedButton.icon(

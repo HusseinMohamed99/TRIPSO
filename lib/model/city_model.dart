@@ -11,6 +11,8 @@ class CityModel {
   String? license;
   String? imageAuthor;
   DateTime? verifiedAt;
+  String? nameAr;
+  String? historyAr;
 
   CityModel({
     required this.name,
@@ -23,6 +25,8 @@ class CityModel {
     this.license,
     this.imageAuthor,
     this.verifiedAt,
+    this.nameAr,
+    this.historyAr,
   });
 
   CityModel.fromFireStore(Map<String, dynamic> data, {String? documentId})
@@ -49,6 +53,10 @@ class CityModel {
         verifiedAt: data['verifiedAt'] is String
             ? DateTime.tryParse(data['verifiedAt'] as String)
             : null,
+        nameAr: data['nameAr'] is String ? data['nameAr'] as String : null,
+        historyAr: data['historyAr'] is String
+            ? data['historyAr'] as String
+            : null,
       );
 
   Map<String, dynamic> toFireStore() {
@@ -63,6 +71,8 @@ class CityModel {
       if (license != null) 'license': license,
       if (imageAuthor != null) 'imageAuthor': imageAuthor,
       if (verifiedAt != null) 'verifiedAt': verifiedAt!.toIso8601String(),
+      if (nameAr != null) 'nameAr': nameAr,
+      if (historyAr != null) 'historyAr': historyAr,
     };
   }
 }
