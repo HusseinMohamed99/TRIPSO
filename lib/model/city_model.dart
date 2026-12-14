@@ -5,6 +5,10 @@ class CityModel {
   String history;
   String country;
   bool isPopular;
+  String? source;
+  String? license;
+  String? imageAuthor;
+  DateTime? verifiedAt;
 
   CityModel({
     required this.name,
@@ -13,6 +17,10 @@ class CityModel {
     required this.history,
     required this.country,
     required this.isPopular,
+    this.source,
+    this.license,
+    this.imageAuthor,
+    this.verifiedAt,
   });
 
   CityModel.fromFireStore(Map<String, dynamic> data, {String? documentId})
@@ -28,6 +36,14 @@ class CityModel {
         isPopular: data['isPopular'] is bool
             ? data['isPopular'] as bool
             : false,
+        source: data['source'] is String ? data['source'] as String : null,
+        license: data['license'] is String ? data['license'] as String : null,
+        imageAuthor: data['imageAuthor'] is String
+            ? data['imageAuthor'] as String
+            : null,
+        verifiedAt: data['verifiedAt'] is String
+            ? DateTime.tryParse(data['verifiedAt'] as String)
+            : null,
       );
 
   Map<String, dynamic> toFireStore() {
@@ -38,6 +54,10 @@ class CityModel {
       'history': history,
       'country': country,
       'isPopular': isPopular,
+      if (source != null) 'source': source,
+      if (license != null) 'license': license,
+      if (imageAuthor != null) 'imageAuthor': imageAuthor,
+      if (verifiedAt != null) 'verifiedAt': verifiedAt!.toIso8601String(),
     };
   }
 }

@@ -10,6 +10,13 @@ class PlaceModel {
   String address;
   String rate;
   bool isPopular;
+  // Provenance (optional, backward compatible): documented source/license
+  // for image & facts, and when they were last verified. Null = unknown,
+  // never displayed as verified.
+  String? source;
+  String? license;
+  String? imageAuthor;
+  DateTime? verifiedAt;
 
   PlaceModel({
     this.category = '',
@@ -23,6 +30,10 @@ class PlaceModel {
     required this.isPopular,
     required this.address,
     required this.rate,
+    this.source,
+    this.license,
+    this.imageAuthor,
+    this.verifiedAt,
   });
 
   PlaceModel.fromFireStore(Map data, {String? documentId})
@@ -42,7 +53,15 @@ class PlaceModel {
           : documentId ?? '',
       isPopular = data['isPopular'] is bool ? data['isPopular'] as bool : false,
       address = data['address'] is String ? data['address'] as String : '',
-      rate = data['rate']?.toString() ?? '';
+      rate = data['rate']?.toString() ?? '',
+      source = data['source'] is String ? data['source'] as String : null,
+      license = data['license'] is String ? data['license'] as String : null,
+      imageAuthor = data['imageAuthor'] is String
+          ? data['imageAuthor'] as String
+          : null,
+      verifiedAt = data['verifiedAt'] is String
+          ? DateTime.tryParse(data['verifiedAt'] as String)
+          : null;
 
   Map<String, dynamic> toFireStore() {
     return {
@@ -57,6 +76,10 @@ class PlaceModel {
       'isPopular': isPopular,
       'address': address,
       'rate': rate,
+      if (source != null) 'source': source,
+      if (license != null) 'license': license,
+      if (imageAuthor != null) 'imageAuthor': imageAuthor,
+      if (verifiedAt != null) 'verifiedAt': verifiedAt!.toIso8601String(),
     };
   }
 }
