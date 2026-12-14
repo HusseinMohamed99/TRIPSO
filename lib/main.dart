@@ -23,6 +23,7 @@ import 'package:tripso/mobile/screens/city_map/city_map_screen.dart';
 import 'package:tripso/mobile/screens/offline_packs/offline_packs_screen.dart';
 import 'package:tripso/mobile/screens/trip_tools/trip_tools_screen.dart';
 import 'package:tripso/mobile/screens/journal/journal_screen.dart';
+import 'package:tripso/mobile/screens/story_trails/story_trails_screen.dart';
 import 'package:tripso/mobile/screens/home/home_screen.dart';
 import 'package:tripso/mobile/screens/on_boarding/on_boarding_screen.dart';
 import 'package:tripso/mobile/screens/on_boarding/pref_screen.dart';
@@ -189,6 +190,8 @@ class MyApp extends StatelessWidget {
                                 const TripToolsScreen(),
                             JournalScreen.routeName: (_) =>
                                 const JournalScreen(),
+                            StoryTrailsScreen.routeName: (_) =>
+                                const StoryTrailsScreen(),
                             MyProfileScreen.routeName: (_) =>
                                 const MyProfileScreen(),
                             WishListScreen.routeName: (_) =>

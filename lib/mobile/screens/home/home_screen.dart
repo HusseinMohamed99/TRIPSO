@@ -21,6 +21,7 @@ import 'package:tripso/mobile/screens/city_map/city_map_screen.dart';
 import 'package:tripso/mobile/screens/offline_packs/offline_packs_screen.dart';
 import 'package:tripso/mobile/screens/trip_tools/trip_tools_screen.dart';
 import 'package:tripso/mobile/screens/journal/journal_screen.dart';
+import 'package:tripso/mobile/screens/story_trails/story_trails_screen.dart';
 import 'package:tripso/shared/localization/app_locale.dart';
 import 'package:tripso/mobile/screens/search/search_screen.dart';
 import 'package:tripso/model/arg_model.dart';
@@ -388,6 +389,26 @@ class _HomeFeedState extends State<HomeFeed> {
                               size: 16.sp,
                             ),
                             label: Text(context.tr('travel_journal')),
+                            style: OutlinedButton.styleFrom(
+                              minimumSize: const Size(0, 48),
+                              foregroundColor: theme.colorScheme.primary,
+                              side: BorderSide(
+                                color: theme.dividerColor,
+                                width: 1,
+                              ),
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(14.r),
+                              ),
+                            ),
+                          ),
+                          SizedBox(width: 10.w),
+                          OutlinedButton.icon(
+                            onPressed: () => navigateTo(
+                              context,
+                              routeName: StoryTrailsScreen.routeName,
+                            ),
+                            icon: Icon(Icons.route_outlined, size: 16.sp),
+                            label: Text(context.tr('story_trails')),
                             style: OutlinedButton.styleFrom(
                               minimumSize: const Size(0, 48),
                               foregroundColor: theme.colorScheme.primary,
