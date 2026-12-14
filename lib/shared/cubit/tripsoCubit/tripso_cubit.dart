@@ -358,6 +358,7 @@ class TripsoCubit extends Cubit<TripsoStates> {
       debugPrint(
         'Firestore cities accepted: ${city.length} of ${value.docs.length}',
       );
+      _deriveCitySubsets();
       emit(
         city.isEmpty && value.docs.isNotEmpty
             ? GetCityDataErrorState(
@@ -375,117 +376,46 @@ class TripsoCubit extends Cubit<TripsoStates> {
   List<CityModel> cityEG = [];
   List<String> cIdEG = [];
 
-  Future<void> getEGData() async {
-    FirebaseFirestore.instance
-        .collection('cities')
-        .where("country", isEqualTo: 'Egypt')
-        .get()
-        .then((value) async {
-          cityEG = [];
-          cIdEG = [];
-          for (final element in await _completeDocuments(
-            value.docs,
-            city: true,
-          )) {
-            cityEG.add(
-              CityModel.fromFireStore(element.data(), documentId: element.id),
-            );
-            cIdEG.add(element.id);
-          }
-        });
-  }
+  // Derived client-side from the single cities fetch — no extra reads.
+  Future<void> getEGData() async => _deriveCitySubsets();
 
   List<CityModel> cityIT = [];
   List<String> cIdIT = [];
 
-  Future<void> getITData() async {
-    FirebaseFirestore.instance
-        .collection('cities')
-        .where("country", isEqualTo: "Italy")
-        .get()
-        .then((value) async {
-          cityIT = [];
-          cIdIT = [];
-          for (final element in await _completeDocuments(
-            value.docs,
-            city: true,
-          )) {
-            cityIT.add(
-              CityModel.fromFireStore(element.data(), documentId: element.id),
-            );
-            cIdIT.add(element.id);
-          }
-        });
-  }
+  // Derived client-side from the single cities fetch — no extra reads.
+  Future<void> getITData() async => _deriveCitySubsets();
 
   List<CityModel> cityFR = [];
   List<String> cIdFR = [];
 
-  Future<void> getFRData() async {
-    FirebaseFirestore.instance
-        .collection('cities')
-        .where("country", isEqualTo: "France")
-        .get()
-        .then((value) async {
-          cityFR = [];
-          cIdFR = [];
-          for (final element in await _completeDocuments(
-            value.docs,
-            city: true,
-          )) {
-            cityFR.add(
-              CityModel.fromFireStore(element.data(), documentId: element.id),
-            );
-            cIdFR.add(element.id);
-          }
-        });
-  }
+  // Derived client-side from the single cities fetch — no extra reads.
+  Future<void> getFRData() async => _deriveCitySubsets();
 
   List<CityModel> cityPopular = [];
   List<String> cIdPopular = [];
 
-  Future<void> getPopularData() async {
-    FirebaseFirestore.instance
-        .collection('cities')
-        .where("isPopular", isEqualTo: true)
-        .get()
-        .then((value) async {
-          cityPopular = [];
-          cIdPopular = [];
-          for (final element in await _completeDocuments(
-            value.docs,
-            city: true,
-          )) {
-            cityPopular.add(
-              CityModel.fromFireStore(element.data(), documentId: element.id),
-            );
-            cIdPopular.add(element.id);
-          }
-        });
+  Future<void> getPopularData() async => _deriveCitySubsets();
+
+  void _deriveCitySubsets() {
+    List<CityModel> byCountry(String country) =>
+        city.where((c) => c.country == country).toList();
+    cityEG = byCountry('Egypt');
+    cIdEG = cityEG.map((c) => c.cId).toList();
+    cityIT = byCountry('Italy');
+    cIdIT = cityIT.map((c) => c.cId).toList();
+    cityFR = byCountry('France');
+    cIdFR = cityFR.map((c) => c.cId).toList();
+    cityUAE = byCountry('UAE');
+    cIdUAE = cityUAE.map((c) => c.cId).toList();
+    cityPopular = city.where((c) => c.isPopular).toList();
+    cIdPopular = cityPopular.map((c) => c.cId).toList();
   }
 
   List<CityModel> cityUAE = [];
   List<String> cIdUAE = [];
 
-  Future<void> getUAEData() async {
-    FirebaseFirestore.instance
-        .collection('cities')
-        .where("country", isEqualTo: "UAE")
-        .get()
-        .then((value) async {
-          cityUAE = [];
-          cIdUAE = [];
-          for (final element in await _completeDocuments(
-            value.docs,
-            city: true,
-          )) {
-            cityUAE.add(
-              CityModel.fromFireStore(element.data(), documentId: element.id),
-            );
-            cIdUAE.add(element.id);
-          }
-        });
-  }
+  // Derived client-side from the single cities fetch — no extra reads.
+  Future<void> getUAEData() async => _deriveCitySubsets();
 
   PlaceModel? placeModel;
 
@@ -1197,6 +1127,7 @@ class TripsoCubit extends Cubit<TripsoStates> {
   /// Places matching the last [searchPlaces] call. An empty list is a valid
   /// result (no matches), not an error.
   List<PlaceModel> searchResults = [];
+  List<PlaceModel>? _searchCatalogue;
 
   /// Category keyword sets shared with the home category pills: a place
   /// matches a category when any keyword appears in its name, history or
@@ -1273,8 +1204,17 @@ class TripsoCubit extends Cubit<TripsoStates> {
       }
       // Global search: every city's places, content-filtered so nothing
       // without an image or essential data is ever shown. Falls back to
-      // already-loaded places when offline.
+      // already-loaded places when offline. The full catalogue is fetched
+      // at most once per session and cached in [_searchCatalogue].
+      if (_searchCatalogue != null) {
+        for (final item in _searchCatalogue!) {
+          loaded[item.pId] = item;
+        }
+      }
       try {
+        if (_searchCatalogue != null) {
+          throw const _CatalogueCached();
+        }
         final snapshot = await FirebaseFirestore.instance
             .collectionGroup('places')
             .get();
@@ -1289,6 +1229,9 @@ class TripsoCubit extends Cubit<TripsoStates> {
           );
           loaded[model.pId] = model;
         }
+        _searchCatalogue = loaded.values.toList();
+      } on _CatalogueCached {
+        // Served from session cache: zero Firestore reads.
       } catch (_) {
         // Offline: search what is already loaded/cached.
       }
@@ -1414,4 +1357,8 @@ class TripsoCubit extends Cubit<TripsoStates> {
     }
     emit(SetTripStartDateSuccessState());
   }
+}
+
+class _CatalogueCached implements Exception {
+  const _CatalogueCached();
 }
