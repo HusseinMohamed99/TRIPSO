@@ -418,6 +418,19 @@ class _SightDetailsScreenState extends State<SightDetailsScreen> {
                   },
                   child: Text(_aboutExpanded ? 'Show less' : 'Read more'),
                 ),
+                if (screenArgs.placeModel.verifiedAt != null)
+                  Text(
+                    'Info verified '
+                    '${screenArgs.placeModel.verifiedAt!.year}-'
+                    '${screenArgs.placeModel.verifiedAt!.month.toString().padLeft(2, '0')}-'
+                    '${screenArgs.placeModel.verifiedAt!.day.toString().padLeft(2, '0')}'
+                    '${screenArgs.placeModel.source != null ? ' · ${screenArgs.placeModel.source}' : ''}',
+                    style: GoogleFonts.outfit(
+                      fontSize: 12.sp,
+                      fontStyle: FontStyle.italic,
+                      color: theme.colorScheme.onSurfaceVariant,
+                    ),
+                  ),
                 SizedBox(height: 8.h),
                 Row(
                   children: [
