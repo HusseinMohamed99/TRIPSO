@@ -15,7 +15,7 @@ plugins {
 }
 
 android {
-    namespace = "com.example.tripso"
+    namespace = "com.hsmsoftware.tripso"
     compileSdk = flutter.compileSdkVersion
     ndkVersion = "27.0.12077973"
 
@@ -26,7 +26,7 @@ android {
     }
 
     defaultConfig {
-        applicationId = "com.example.tripso"
+        applicationId = "com.hsmsoftware.tripso"
         minSdk = flutter.minSdkVersion
         targetSdk = flutter.targetSdkVersion
         versionCode = flutter.versionCode
