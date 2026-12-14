@@ -153,8 +153,20 @@ void main() {
       ];
       final c = cubit(store);
       await c.getCityData();
-      expect(c.city.map((e) => e.name), ['Luxor']);
-      expect(c.cId, ['Luxor']);
+      expect(c.city.map((e) => e.name), [
+        'Luxor',
+        'Sharm El Sheikh',
+        'Dahab',
+        'Marsa Alam',
+        'Fayoum',
+      ]);
+      expect(c.cId, [
+        'Luxor',
+        'Sharm El Sheikh',
+        'Dahab',
+        'Marsa Alam',
+        'Fayoum',
+      ]);
       expect(c.city.length, c.cId.length);
       await c.close();
       await store.events.close();
