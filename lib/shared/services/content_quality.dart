@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:collection';
 import 'dart:io' show HttpDate, SocketException;
+import 'dart:typed_data';
 import 'dart:ui' as ui;
 
 import 'package:cached_network_image/cached_network_image.dart';
@@ -53,9 +54,17 @@ class ImageAvailability {
         await cached.file.length() == 0) {
       return false;
     }
+    return validateImageBytes(await cached.file.readAsBytes());
+  }
+
+  /// Decodes [bytes] at 1x1 to prove they are a real image.
+  /// Both dimensions are required: targetWidth alone makes Flutter compute
+  /// a 1x0 decode size for landscape images, which aborts natively.
+  static Future<bool> validateImageBytes(Uint8List bytes) async {
     final codec = await ui.instantiateImageCodec(
-      await cached.file.readAsBytes(),
+      bytes,
       targetWidth: 1,
+      targetHeight: 1,
     );
     try {
       final frame = await codec.getNextFrame();

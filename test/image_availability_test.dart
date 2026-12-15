@@ -1,3 +1,5 @@
+import 'dart:ui' as ui;
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
@@ -117,4 +119,22 @@ void main() {
       expect(calls, 1);
     },
   );
+
+  test('landscape cached image validates without zero-height decode', () async {
+    // Regression: targetWidth:1 alone computed 1x0 for a 1311x983 cached
+    // image and aborted natively (SIGABRT) on cold launch.
+    final recorder = ui.PictureRecorder();
+    ui.Canvas(recorder).drawRect(
+      const ui.Rect.fromLTWH(0, 0, 1311, 983),
+      ui.Paint()..color = const ui.Color(0xFF2F5D8A),
+    );
+    final image = await recorder.endRecording().toImage(1311, 983);
+    final data = await image.toByteData(format: ui.ImageByteFormat.png);
+    image.dispose();
+    expect(data, isNotNull);
+    expect(
+      await ImageAvailability.validateImageBytes(data!.buffer.asUint8List()),
+      isTrue,
+    );
+  });
 }
