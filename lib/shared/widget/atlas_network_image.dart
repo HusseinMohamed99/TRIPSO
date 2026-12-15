@@ -35,7 +35,8 @@ class AtlasNetworkImage extends StatelessWidget {
         errorBuilder: (_, _, _) => const AtlasImageFallback(),
       );
     }
-    if (imageUrl.trim().isEmpty) {
+    final uri = Uri.tryParse(imageUrl.trim());
+    if (imageUrl.trim().isEmpty || uri == null || uri.scheme != 'https') {
       return SizedBox(
         width: width,
         height: height,
@@ -49,6 +50,7 @@ class AtlasNetworkImage extends StatelessWidget {
       fit: fit,
       imageBuilder: (_, provider) =>
           Image(image: provider, width: width, height: height, fit: fit),
+      memCacheWidth: 1280,
       fadeInDuration: Duration.zero,
       fadeOutDuration: Duration.zero,
       placeholder: (_, url) => const AtlasImagePlaceholder(),

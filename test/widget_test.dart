@@ -45,7 +45,7 @@ void main() {
     test('fromFireStore/toFireStore round-trip', () {
       const data = <String, dynamic>{
         'name': 'Cairo',
-        'image': 'https://example.com/cairo.jpg',
+        'image': 'https://upload.wikimedia.org/wikipedia/commons/cairo.jpg',
         'cId': 'cairo',
         'history': 'Ancient capital on the Nile.',
         'country': 'Egypt',
@@ -66,7 +66,7 @@ void main() {
     test('fromFireStore/toFireStore round-trip', () {
       const data = {
         'name': 'Pyramids of Giza',
-        'image': 'https://example.com/giza.jpg',
+        'image': 'https://upload.wikimedia.org/wikipedia/commons/giza.jpg',
         'history': 'Built around 2580 BC.',
         'location': 'Giza',
         'timeOfDay': ['Morning', 'Afternoon'],
@@ -96,7 +96,7 @@ void main() {
         'uId': 'user-1',
         'planCityID': 'cairo',
         'planName': 'Giza day trip',
-        'planImage': 'https://example.com/giza.jpg',
+        'planImage': 'https://upload.wikimedia.org/wikipedia/commons/giza.jpg',
         'planHistory': 'Built around 2580 BC.',
         'planLocation': 'Giza',
         'planTimeOfDay': ['Morning'],

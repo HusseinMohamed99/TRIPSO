@@ -1,7 +1,7 @@
 {
  "scope": "Egypt places currently in Firestore catalogue",
  "generatedAt": "2026-12-14",
- "status": "replacements_applied_display_layer_9_flagged",
+ "status": "replacements_applied_display_layer_9_fallback_compass",
  "totals": {
   "places": 115,
   "byDomain": {
@@ -199,8 +199,9 @@
    "replacementCandidate": null,
    "license": null,
    "author": null,
-   "status": "needs_review",
-   "replacementAttempt20261215": "Commons search 2026-12-15 (EN/AR variants): no exact licensed image found."
+   "status": "display_fallback_compass_no_unknown_rights_shown",
+   "replacementAttempt20261215": "Commons search 2026-12-15 (EN/AR variants): no exact licensed image found.",
+   "displayFallbackAt": "2026-12-15"
   },
   {
    "city": "Alexandria",
@@ -1067,8 +1068,9 @@
    "replacementCandidate": null,
    "license": null,
    "author": null,
-   "status": "needs_review",
-   "replacementAttempt20261215": "Commons search 2026-12-15: no exact licensed image found."
+   "status": "display_fallback_compass_no_unknown_rights_shown",
+   "replacementAttempt20261215": "Commons search 2026-12-15: no exact licensed image found.",
+   "displayFallbackAt": "2026-12-15"
   },
   {
    "city": "Giza",
@@ -1123,8 +1125,9 @@
    "replacementCandidate": null,
    "license": null,
    "author": null,
-   "status": "needs_review",
-   "replacementAttempt20261215": "Commons search 2026-12-15: only Four Seasons/First Residence hotel images, not the mall itself; rejected as wrong subject."
+   "status": "display_fallback_compass_no_unknown_rights_shown",
+   "replacementAttempt20261215": "Commons search 2026-12-15: only Four Seasons/First Residence hotel images, not the mall itself; rejected as wrong subject.",
+   "displayFallbackAt": "2026-12-15"
   },
   {
    "city": "Giza",
@@ -1207,8 +1210,9 @@
    "replacementCandidate": null,
    "license": null,
    "author": null,
-   "status": "needs_review",
-   "replacementAttempt20261215": "Commons search 2026-12-15: no exact licensed image found (only unrelated aquapark)."
+   "status": "display_fallback_compass_no_unknown_rights_shown",
+   "replacementAttempt20261215": "Commons search 2026-12-15: no exact licensed image found (only unrelated aquapark).",
+   "displayFallbackAt": "2026-12-15"
   },
   {
    "city": "Hurghada",
@@ -1291,8 +1295,9 @@
    "replacementCandidate": null,
    "license": null,
    "author": null,
-   "status": "needs_review",
-   "replacementAttempt20261215": "Commons search 2026-12-15: only Makadi Bay/hotel images, not the aqua park; rejected as wrong subject."
+   "status": "display_fallback_compass_no_unknown_rights_shown",
+   "replacementAttempt20261215": "Commons search 2026-12-15: only Makadi Bay/hotel images, not the aqua park; rejected as wrong subject.",
+   "displayFallbackAt": "2026-12-15"
   },
   {
    "city": "Hurghada",
@@ -1339,8 +1344,9 @@
    "replacementCandidate": null,
    "license": null,
    "author": null,
-   "status": "needs_review",
-   "replacementAttempt20261215": "Commons search 2026-12-15: no exact licensed image found."
+   "status": "display_fallback_compass_no_unknown_rights_shown",
+   "replacementAttempt20261215": "Commons search 2026-12-15: no exact licensed image found.",
+   "displayFallbackAt": "2026-12-15"
   },
   {
    "city": "Hurghada",
@@ -1369,8 +1375,9 @@
    "replacementCandidate": null,
    "license": null,
    "author": null,
-   "status": "needs_review",
-   "replacementAttempt20261215": "Commons search 2026-12-15: no exact licensed image found."
+   "status": "display_fallback_compass_no_unknown_rights_shown",
+   "replacementAttempt20261215": "Commons search 2026-12-15: no exact licensed image found.",
+   "displayFallbackAt": "2026-12-15"
   },
   {
    "city": "Luxor",
@@ -1768,8 +1775,9 @@
    "replacementCandidate": null,
    "license": null,
    "author": null,
-   "status": "needs_review",
-   "replacementAttempt20261215": "Commons search 2026-12-15: no exact licensed image found."
+   "status": "display_fallback_compass_no_unknown_rights_shown",
+   "replacementAttempt20261215": "Commons search 2026-12-15: no exact licensed image found.",
+   "displayFallbackAt": "2026-12-15"
   },
   {
    "city": "Siwa",
@@ -1834,8 +1842,9 @@
    "replacementCandidate": null,
    "license": null,
    "author": null,
-   "status": "needs_review",
-   "replacementAttempt20261215": "Commons search 2026-12-15: only generic Siwa Oasis images, none verified as the protected area; rejected as unverified subject."
+   "status": "display_fallback_compass_no_unknown_rights_shown",
+   "replacementAttempt20261215": "Commons search 2026-12-15: only generic Siwa Oasis images, none verified as the protected area; rejected as unverified subject.",
+   "displayFallbackAt": "2026-12-15"
   },
   {
    "city": "Siwa",
@@ -1931,9 +1940,10 @@
  "replacementSummary": {
   "unknownRights": 87,
   "replaced": 78,
-  "remainingFlagged": 9,
+  "fallbackCompass": 9,
+  "remainingDisplayedUnknownRights": 0,
   "wikimediaLicenseVerified": 28,
   "generatedAt": "2026-12-15",
-  "note": "Stage 13: +12 exact licensed Commons replacements; 28 existing Wikimedia images license-verified per file (all CC/CC0); 9 remain flagged, attempt recorded per record."
+  "note": "Stage 3 (2.5.0): 9 flagged Egypt images had no exact licensed Commons match (re-searched 2026-12-15); display layer now shows compass placeholder for them via ImageRights, so no unknown-rights image displays. Firestore records unchanged."
  }
 }

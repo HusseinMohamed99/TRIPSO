@@ -14,7 +14,7 @@ import 'package:tripso/model/best_plan_model.dart';
 import 'package:tripso/model/city_model.dart';
 import 'package:tripso/model/place_model.dart';
 import 'package:tripso/model/weather_model.dart';
-import 'package:tripso/shared/adaptive/indicator.dart';
+import 'package:tripso/shared/widget/atlas_skeleton.dart';
 import 'package:tripso/shared/cubit/tripsoCubit/tripso_cubit.dart';
 import 'package:tripso/shared/cubit/tripsoCubit/tripso_state.dart';
 import 'package:tripso/shared/provider/weather_provider.dart';
@@ -171,7 +171,7 @@ void main() {
     cubit.loading();
     await tester.pump();
     await tester.pump();
-    expect(find.byType(AdaptiveIndicator), findsOneWidget);
+    expect(find.byType(AtlasSkeletonList), findsOneWidget);
     cubit.fail();
     await tester.pump();
     expect(find.textContaining('Unable to load destinations.'), findsOneWidget);
@@ -179,7 +179,7 @@ void main() {
     await tester.pump();
     await tester.pump();
     expect(cubit.retries, 1);
-    expect(find.byType(AdaptiveIndicator), findsOneWidget);
+    expect(find.byType(AtlasSkeletonList), findsOneWidget);
     cubit.finishLoadingCities();
     await tester.pump();
     expect(find.byType(HomeFeed), findsOneWidget);

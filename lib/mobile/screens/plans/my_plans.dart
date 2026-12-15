@@ -1,11 +1,14 @@
 import 'package:tripso/shared/widget/atlas_network_image.dart';
 import 'package:flutter/material.dart';
+import 'package:tripso/shared/widget/atlas_skeleton.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:tripso/mobile/screens/plans/planner_screen.dart';
 import 'package:tripso/mobile/screens/plans/select_date_screen.dart';
+import 'package:tripso/mobile/screens/plans/shared_plans_screen.dart';
+import 'package:tripso/shared/localization/app_locale.dart';
 import 'package:tripso/model/city_model.dart';
 import 'package:tripso/model/plan_model.dart';
 import 'package:tripso/model/trip_budget.dart';
@@ -145,7 +148,35 @@ class _MyPlansScreenState extends State<MyPlansScreen> {
                       ).textTheme.bodySmall?.color?.withValues(alpha: 0.65),
                     ),
                   ),
-                  SizedBox(height: 24.h),
+                  SizedBox(height: 16.h),
+                  // One horizontally scrollable row: my trips / shared plans.
+                  SizedBox(
+                    height: 44.h,
+                    child: ListView(
+                      scrollDirection: Axis.horizontal,
+                      children: [
+                        ChoiceChip(
+                          avatar: Icon(Icons.map_outlined, size: 18.sp),
+                          label: Text(context.tr('my_plans')),
+                          selected: true,
+                          onSelected: (_) {},
+                        ),
+                        SizedBox(width: 8.w),
+                        ActionChip(
+                          avatar: Icon(Icons.people_alt_outlined, size: 18.sp),
+                          label: Text(context.tr('shared_plans')),
+                          onPressed: () {
+                            navigateTo(
+                              context,
+                              routeName: SharedPlansScreen.routeName,
+                            );
+                          },
+                        ),
+                      ],
+                    ),
+                  ),
+                  SizedBox(height: 16.h),
+
                   if (cubit.plansError != null)
                     Expanded(
                       child: Center(
@@ -166,9 +197,7 @@ class _MyPlansScreenState extends State<MyPlansScreen> {
                       ),
                     )
                   else if (cubit.plansLoading && trips.isEmpty)
-                    const Expanded(
-                      child: Center(child: CircularProgressIndicator()),
-                    )
+                    const Expanded(child: AtlasSkeletonList())
                   else if (trips.isEmpty)
                     Expanded(child: _EmptyTripsView(cubit: cubit))
                   else

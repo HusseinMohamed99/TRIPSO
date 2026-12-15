@@ -1,4 +1,5 @@
 import 'package:tripso/shared/services/catalog_cleanup.dart';
+import 'package:tripso/shared/services/image_rights.dart';
 
 class CityModel {
   String cId;
@@ -32,7 +33,11 @@ class CityModel {
   CityModel.fromFireStore(Map<String, dynamic> data, {String? documentId})
     : this(
         name: CatalogCleanup.cleanName(data['name'] as String? ?? ''),
-        image: data['image'] as String? ?? '',
+        image: ImageRights.catalogImage(
+          data['image'] as String? ?? '',
+          city: data['name'] as String? ?? '',
+          place: data['name'] as String? ?? '',
+        ),
         cId:
             (data['cId'] is String && (data['cId'] as String).trim().isNotEmpty)
             ? data['cId'] as String

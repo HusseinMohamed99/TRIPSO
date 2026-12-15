@@ -2,6 +2,7 @@ import 'dart:math';
 
 import 'package:tripso/shared/widget/atlas_network_image.dart';
 import 'package:flutter/material.dart';
+import 'package:tripso/shared/widget/atlas_skeleton.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
@@ -29,9 +30,7 @@ import 'package:tripso/model/best_plan_model.dart';
 import 'package:tripso/model/city_model.dart';
 import 'package:tripso/model/place_model.dart';
 import 'package:tripso/model/trip_budget.dart';
-import 'package:tripso/shared/adaptive/indicator.dart';
 import 'package:tripso/shared/components/navigator.dart';
-import 'package:tripso/shared/constants/constants.dart';
 import 'package:tripso/shared/cubit/tripsoCubit/tripso_cubit.dart';
 import 'package:tripso/shared/cubit/tripsoCubit/tripso_state.dart';
 import 'package:tripso/shared/provider/weather_provider.dart';
@@ -157,32 +156,36 @@ class _HomeFeedState extends State<HomeFeed> {
       listener: (context, state) {},
       builder: (context, state) {
         if (cubit.city.isEmpty) {
+          if (state is GetCityDataLoadingState) {
+            return const Padding(
+              padding: EdgeInsets.all(20),
+              child: AtlasSkeletonList(rows: 6),
+            );
+          }
           return Center(
-            child: state is GetCityDataLoadingState
-                ? AdaptiveIndicator(os: getOs())
-                : Padding(
-                    padding: EdgeInsets.all(24.w),
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Text(
-                          state is GetCityDataErrorState
-                              ? 'Unable to load destinations. Please check your connection and try again.'
-                              : 'No destinations available yet.',
-                          textAlign: TextAlign.center,
-                          style: GoogleFonts.outfit(
-                            fontSize: 16.sp,
-                            color: theme.colorScheme.onSurface,
-                          ),
-                        ),
-                        SizedBox(height: 12.h),
-                        TextButton(
-                          onPressed: cubit.getCityData,
-                          child: const Text('Retry'),
-                        ),
-                      ],
+            child: Padding(
+              padding: EdgeInsets.all(24.w),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                    state is GetCityDataErrorState
+                        ? 'Unable to load destinations. Please check your connection and try again.'
+                        : 'No destinations available yet.',
+                    textAlign: TextAlign.center,
+                    style: GoogleFonts.outfit(
+                      fontSize: 16.sp,
+                      color: theme.colorScheme.onSurface,
                     ),
                   ),
+                  SizedBox(height: 12.h),
+                  TextButton(
+                    onPressed: cubit.getCityData,
+                    child: const Text('Retry'),
+                  ),
+                ],
+              ),
+            ),
           );
         }
         final heroCity = _destinationOfTheDay(cubit.city);

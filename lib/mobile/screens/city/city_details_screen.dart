@@ -1,5 +1,6 @@
 import 'package:tripso/shared/widget/atlas_network_image.dart';
 import 'package:flutter/material.dart';
+import 'package:tripso/shared/widget/atlas_skeleton.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -18,6 +19,7 @@ import 'package:tripso/shared/provider/weather_provider.dart';
 import 'package:tripso/shared/widget/place_card.dart';
 import 'package:tripso/shared/widget/section_header.dart';
 import 'package:tripso/shared/widget/weather_strip.dart';
+import 'package:tripso/shared/widget/best_time_card.dart';
 import 'package:tripso/shared/widget/atlas_widgets.dart';
 
 /// Selected-city content. Public places and weather do not require sign-in.
@@ -158,11 +160,13 @@ class CityDetailsScreen extends StatelessWidget {
                   )
                 else
                   WeatherStrip(days: days),
+                SizedBox(height: 12.h),
+                BestTimeCard(cityName: city.name),
                 SizedBox(height: 24.h),
                 const SectionHeader(title: 'Places'),
                 SizedBox(height: 12.h),
                 if (selectedPlaces && cubit.placesLoading)
-                  const Center(child: CircularProgressIndicator())
+                  const AtlasSkeletonList()
                 else if (selectedPlaces && cubit.placesError != null)
                   _Retry(
                     message: 'Unable to load places.',
@@ -193,7 +197,7 @@ class CityDetailsScreen extends StatelessWidget {
                 const SectionHeader(title: 'Best plans'),
                 SizedBox(height: 12.h),
                 if (selectedPlans && cubit.bestPlansLoading)
-                  const Center(child: CircularProgressIndicator())
+                  const AtlasSkeletonList(rows: 2)
                 else if (selectedPlans && cubit.bestPlansError != null)
                   _Retry(
                     message: 'Unable to load plans.',

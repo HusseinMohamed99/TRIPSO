@@ -1,3 +1,5 @@
+import 'package:tripso/shared/services/image_rights.dart';
+
 class WishListModel {
   // Read-only presentation state; never included in Firestore writes.
   String? unavailableReason;
@@ -37,7 +39,11 @@ class WishListModel {
         uId: (data['uId'] as String?) ?? '',
         wishListCityID: (data['wishListCityID'] as String?) ?? '',
         wishListName: (data['wishListName'] as String?) ?? '',
-        wishListImage: (data['wishListImage'] as String?) ?? '',
+        wishListImage: ImageRights.catalogImage(
+          (data['wishListImage'] as String?) ?? '',
+          city: (data['wishListCityID'] as String?) ?? '',
+          place: (data['wishListName'] as String?) ?? '',
+        ),
         wishListHistory: (data['wishListHistory'] as String?) ?? '',
         wishListLocation: (data['wishListLocation'] as String?) ?? '',
         wishListTimeOfDay: (data['wishListTimeOfDay'] is List

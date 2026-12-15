@@ -34,6 +34,7 @@ import 'package:tripso/mobile/screens/plans/my_plans.dart';
 import 'package:tripso/mobile/screens/plans/planner_screen.dart';
 import 'package:tripso/mobile/screens/plans/pick_plan.dart';
 import 'package:tripso/mobile/screens/plans/select_date_screen.dart';
+import 'package:tripso/mobile/screens/plans/shared_plans_screen.dart';
 import 'package:tripso/mobile/screens/plans/top_plans.dart';
 import 'package:tripso/mobile/screens/profile/edit_profile.dart';
 import 'package:tripso/mobile/screens/profile/my_profile.dart';
@@ -132,9 +133,8 @@ class MyApp extends StatelessWidget {
                 data: MediaQuery.of(context).copyWith(
                   // Respect system font scaling, clamped so fixed-height
                   // Atlas layouts stay safe at very large settings.
-                  textScaler: MediaQuery.textScalerOf(
-                    context,
-                  ).clamp(minScaleFactor: 0.8, maxScaleFactor: 1.6),
+                  textScaler: MediaQuery.textScalerOf(context)
+                      .clamp(minScaleFactor: 0.8, maxScaleFactor: 1.6),
                 ),
                 child: ValueListenableBuilder<ThemeMode>(
                   valueListenable: appThemeMode,
@@ -199,6 +199,8 @@ class MyApp extends StatelessWidget {
                             'ExploreScreen': (_) => const CitiesScreen(),
                             MyPlansScreen.routeName: (_) =>
                                 const MyPlansScreen(),
+                            SharedPlansScreen.routeName: (_) =>
+                                const SharedPlansScreen(),
                             PlannerScreen.routeName: (_) =>
                                 const PlannerScreen(),
                             TopPlansScreen.routeName: (_) =>
@@ -272,9 +274,9 @@ class MaintenanceScreen extends StatelessWidget {
                           textAlign: TextAlign.center,
                           style: Theme.of(context).textTheme.bodyMedium
                               ?.copyWith(
-                                color: Theme.of(
-                                  context,
-                                ).colorScheme.onSurfaceVariant,
+                                color: Theme.of(context)
+                                    .colorScheme
+                                    .onSurfaceVariant,
                               ),
                         ),
                       ],

@@ -1,5 +1,6 @@
 import 'package:tripso/model/city_model.dart';
 import 'package:tripso/model/place_model.dart';
+import 'package:tripso/shared/services/arabic_content_generated.dart';
 
 /// Arabic content for priority Egypt cities/places.
 ///
@@ -225,9 +226,13 @@ class ArabicContent {
   static String _key(String name) => name.trim().toLowerCase();
 
   static ArabicEntry? entryFor(String englishName) =>
-      _entries[_key(englishName)];
+      _entries[_key(englishName)] ??
+      ArabicContentGenerated.entries[_key(englishName)];
 
-  static Iterable<String> get coveredNames => _entries.keys;
+  static Iterable<String> get coveredNames => {
+    ..._entries.keys,
+    ...ArabicContentGenerated.entries.keys,
+  };
 
   /// Display name for the active language: stored Arabic name first,
   /// then the curated catalog, then the stored (English) name.

@@ -3,7 +3,7 @@ import 'dart:io';
 
 import 'package:tripso/shared/services/catalog_cleanup.dart';
 import 'package:tripso/shared/services/egypt_expansion_catalog.dart';
-import 'package:tripso/shared/services/egypt_image_overrides.dart';
+import 'package:tripso/shared/services/image_rights.dart';
 import 'package:tripso/shared/services/content_quality.dart';
 import 'package:tripso/shared/services/notification_service.dart';
 
@@ -470,6 +470,8 @@ class TripsoCubit extends Cubit<TripsoStates> {
         return;
       }
       placeModel = PlaceModel.fromFireStore(data!, documentId: doc.id);
+      final placeOverride = ImageRights.overrideFor(cId, placeModel!.name);
+      if (placeOverride != null) placeModel!.image = placeOverride;
       unavailablePlaceName = null;
       emit(GetPlaceDataSuccessState());
     } catch (error) {
@@ -528,7 +530,7 @@ class TripsoCubit extends Cubit<TripsoStates> {
                     doc.data(),
                     documentId: doc.id,
                   );
-                  final override = EgyptImageOverrides.lookup(
+                  final override = ImageRights.overrideFor(
                     selectedCityId,
                     model.name,
                   );
@@ -580,9 +582,16 @@ class TripsoCubit extends Cubit<TripsoStates> {
             value.docs,
             city: false,
           )) {
-            popularPlace.add(
-              PlaceModel.fromFireStore(element.data(), documentId: element.id),
+            final popular = PlaceModel.fromFireStore(
+              element.data(),
+              documentId: element.id,
             );
+            final popularOverride = ImageRights.overrideFor(
+              cId ?? 'Aswan',
+              popular.name,
+            );
+            if (popularOverride != null) popular.image = popularOverride;
+            popularPlace.add(popular);
             popularPlaceId.add(element.id);
           }
         });
@@ -1127,6 +1136,8 @@ class TripsoCubit extends Cubit<TripsoStates> {
         return;
       }
       best = Best.fromFireStore(data!, documentId: doc.id);
+      final bestOverride = ImageRights.overrideFor(cId, best!.name);
+      if (bestOverride != null) best!.image = bestOverride;
       emit(GetPlaceDataSuccessState());
     } catch (error) {
       if (!isClosed) {
