@@ -1,14 +1,18 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:tripso/model/user_model.dart';
 import 'package:tripso/shared/cubit/signUpCubit/sign_up_state.dart';
 
-class SignUpCubit extends Cubit<SignUpStates> {
-  SignUpCubit() : super(SignUpInitialState());
-
-  static SignUpCubit get(BuildContext context) => BlocProvider.of(context);
+/// Riverpod replacement for the old `SignUpCubit`.
+///
+/// States, method names and behavior are preserved, including the mutable
+/// [suffix]/[isPassword] password-visibility fields the screen reads after
+/// each [ChangePasswordSignUpState] emission.
+class SignUpNotifier extends Notifier<SignUpStates> {
+  @override
+  SignUpStates build() => SignUpInitialState();
 
   void userSignUp({
     required String email,
@@ -17,7 +21,7 @@ class SignUpCubit extends Cubit<SignUpStates> {
     required String lastName,
     required String phone,
   }) async {
-    emit(SignUpLoadingState());
+    state = SignUpLoadingState();
     FirebaseAuth.instance
         .createUserWithEmailAndPassword(email: email, password: password)
         .then((value) {
@@ -30,7 +34,7 @@ class SignUpCubit extends Cubit<SignUpStates> {
           );
         })
         .catchError((error) {
-          emit(SignUpErrorState(error.toString()));
+          state = SignUpErrorState(error.toString());
         });
   }
 
@@ -55,10 +59,10 @@ class SignUpCubit extends Cubit<SignUpStates> {
         .doc(uId)
         .set(model.toFireStore())
         .then((value) {
-          emit(UserCreateSuccessState(uId));
+          state = UserCreateSuccessState(uId);
         })
         .catchError((error) {
-          emit(UserCreateErrorState(error.toString()));
+          state = UserCreateErrorState(error.toString());
         });
   }
 
@@ -71,6 +75,13 @@ class SignUpCubit extends Cubit<SignUpStates> {
         ? Icons.visibility_outlined
         : Icons.visibility_off_outlined;
 
-    emit(ChangePasswordSignUpState());
+    state = ChangePasswordSignUpState();
   }
 }
+
+/// Auto-dispose preserves the old screen-scoped `BlocProvider` lifetime:
+/// state resets when the sign-up screen leaves the tree.
+final signUpProvider =
+    NotifierProvider.autoDispose<SignUpNotifier, SignUpStates>(
+      SignUpNotifier.new,
+    );

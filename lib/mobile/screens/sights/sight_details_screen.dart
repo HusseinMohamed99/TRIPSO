@@ -4,7 +4,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:provider/provider.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:tripso/mobile/screens/plans/select_date_screen.dart';
 import 'package:tripso/model/arg_model.dart';
 import 'package:tripso/model/weather_model.dart';
@@ -31,15 +31,15 @@ import 'package:url_launcher/url_launcher.dart';
 /// Atlas Journal sight details. ScreenArgs, narration, map, wishlist and trip
 /// actions retain their existing contracts. Weather remains independent, with
 /// the provider's real single-day forecast and the existing fetch timeout.
-class SightDetailsScreen extends StatefulWidget {
+class SightDetailsScreen extends ConsumerStatefulWidget {
   const SightDetailsScreen({super.key});
   static const String routeName = 'SightDetailsScreen';
 
   @override
-  State<SightDetailsScreen> createState() => _SightDetailsScreenState();
+  ConsumerState<SightDetailsScreen> createState() => _SightDetailsScreenState();
 }
 
-class _SightDetailsScreenState extends State<SightDetailsScreen> {
+class _SightDetailsScreenState extends ConsumerState<SightDetailsScreen> {
   bool _didInit = false;
   bool _aboutExpanded = false;
   bool _weatherLoading = false;
@@ -72,11 +72,10 @@ class _SightDetailsScreenState extends State<SightDetailsScreen> {
   /// Failures (e.g. no WEATHER_API_KEY at build time) are swallowed —
   /// [WeatherStrip] shows its own "unavailable" state.
   Future<void> _maybeFetchWeather(String cityName) async {
-    final WeatherProvider provider = Provider.of<WeatherProvider>(
-      context,
-      listen: false,
-    );
-    if (provider.weatherData != null && provider.cityName == cityName) return;
+    final weatherState = ref.read(weatherProvider);
+    if (weatherState.weatherData != null && weatherState.cityName == cityName) {
+      return;
+    }
     if (_weatherLoading) return;
     _weatherLoading = true;
     try {
@@ -84,8 +83,9 @@ class _SightDetailsScreenState extends State<SightDetailsScreen> {
         cityName: cityName,
       );
       if (!mounted) return;
-      provider.cityName = cityName;
-      provider.weatherData = weather;
+      ref
+          .read(weatherProvider.notifier)
+          .setCityWeather(cityName: cityName, weather: weather);
     } catch (_) {
       // Weather is a nice-to-have here; the strip handles the empty case.
     } finally {
@@ -249,6 +249,7 @@ class _SightDetailsScreenState extends State<SightDetailsScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final weatherState = ref.watch(weatherProvider);
     final Object? args = ModalRoute.of(context)?.settings.arguments;
     if (args is! ScreenArgs) {
       return const Scaffold(
@@ -276,9 +277,7 @@ class _SightDetailsScreenState extends State<SightDetailsScreen> {
         final bool isFav = tripso.wishList.any(
           (item) => item.wishListId == screenArgs.placeModel.pId,
         );
-        final WeatherModel? weather = Provider.of<WeatherProvider>(
-          context,
-        ).weatherData;
+        final WeatherModel? weather = weatherState.weatherData;
         return Scaffold(
           appBar: AppBar(
             title: Text(screenArgs.cityModel.name),

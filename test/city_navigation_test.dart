@@ -3,7 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:provider/provider.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:tripso/layout/layout.dart';
 import 'package:tripso/mobile/screens/historical_city/historical_city.dart';
 import 'package:tripso/mobile/screens/city/city_details_screen.dart';
@@ -142,7 +142,7 @@ void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   setUpWidgetFonts();
 
-  Future<(_NavigationCubit, WeatherProvider)> showApp(
+  Future<(_NavigationCubit, ProviderContainer)> showApp(
     WidgetTester tester, {
     bool legacy = false,
   }) async {
@@ -151,14 +151,14 @@ void main() {
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
     final cubit = _NavigationCubit();
-    final weather = WeatherProvider();
+    final container = ProviderContainer();
     addTearDown(cubit.close);
-    addTearDown(weather.dispose);
+    addTearDown(container.dispose);
     await tester.pumpWidget(
       ScreenUtilInit(
         designSize: const Size(360, 690),
-        builder: (_, child) => ChangeNotifierProvider.value(
-          value: weather,
+        builder: (_, child) => UncontrolledProviderScope(
+          container: container,
           child: BlocProvider<TripsoCubit>.value(
             value: cubit,
             child: MaterialApp(
@@ -192,13 +192,13 @@ void main() {
     );
     await tester.pump(const Duration(milliseconds: 600));
     await tester.pump();
-    return (cubit, weather);
+    return (cubit, container);
   }
 
   testWidgets(
     'city tap opens selected details, updates places/weather, and place tap opens place details',
     (tester) async {
-      final (cubit, weather) = await showApp(tester);
+      final (cubit, container) = await showApp(tester);
       await tester.tap(find.text('Luxor'));
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 400));
@@ -207,15 +207,19 @@ void main() {
       expect(cubit.loads, ['places/luxor', 'plans/luxor']);
 
       cubit.completeSelectedCity();
-      weather.cityName = 'Luxor';
-      weather.weatherData = WeatherModel(
-        date: DateTime(2026, 12, 5),
-        temp: 24.5,
-        maxTemp: 27,
-        minTemp: 18,
-        weatherStateName: 'Sunny',
-        image: '',
-      );
+      container
+          .read(weatherProvider.notifier)
+          .setCityWeather(
+            cityName: 'Luxor',
+            weather: WeatherModel(
+              date: DateTime(2026, 12, 5),
+              temp: 24.5,
+              maxTemp: 27,
+              minTemp: 18,
+              weatherStateName: 'Sunny',
+              image: '',
+            ),
+          );
       await tester.pump(const Duration(milliseconds: 600));
       await tester.pump();
       expect(find.text('Karnak'), findsOneWidget);

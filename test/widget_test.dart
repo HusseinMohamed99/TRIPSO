@@ -8,6 +8,7 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:google_fonts/src/google_fonts_base.dart' as fonts;
@@ -173,9 +174,11 @@ void main() {
       await tester.pumpWidget(
         ScreenUtilInit(
           designSize: const Size(360, 690),
-          builder: (context, _) => MaterialApp(
-            theme: dark ? ThemeApp.darkTheme : ThemeApp.lightTheme,
-            home: child,
+          builder: (context, _) => ProviderScope(
+            child: MaterialApp(
+              theme: dark ? ThemeApp.darkTheme : ThemeApp.lightTheme,
+              home: child,
+            ),
           ),
         ),
       );

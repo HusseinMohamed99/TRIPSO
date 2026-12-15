@@ -7,7 +7,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:tripso/shared/localization/app_locale.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:provider/provider.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:tripso/firebase_options.dart';
 import 'package:tripso/layout/layout.dart';
 import 'package:tripso/mobile/screens/city/city_details_screen.dart';
@@ -54,7 +54,6 @@ import 'package:tripso/shared/network/cache_helper.dart';
 import 'package:tripso/shared/services/remote_config_service.dart';
 import 'package:tripso/shared/services/auth_identity.dart';
 import 'package:tripso/shared/services/sentry_service.dart';
-import 'package:tripso/shared/provider/weather_provider.dart';
 import 'package:tripso/shared/styles/theme.dart';
 import 'package:tripso/shared/theme_mode.dart';
 import 'package:tripso/shared/widget/atlas_widgets.dart';
@@ -87,14 +86,7 @@ void main() async {
   await RemoteConfigService.instance.init();
 
   Future<void> launchApp() async {
-    runApp(
-      ChangeNotifierProvider(
-        create: (context) {
-          return WeatherProvider();
-        },
-        child: const MyApp(),
-      ),
-    );
+    runApp(const ProviderScope(child: MyApp()));
   }
 
   await SentryService.init(appRunner: launchApp);
@@ -133,8 +125,9 @@ class MyApp extends StatelessWidget {
                 data: MediaQuery.of(context).copyWith(
                   // Respect system font scaling, clamped so fixed-height
                   // Atlas layouts stay safe at very large settings.
-                  textScaler: MediaQuery.textScalerOf(context)
-                      .clamp(minScaleFactor: 0.8, maxScaleFactor: 1.6),
+                  textScaler: MediaQuery.textScalerOf(
+                    context,
+                  ).clamp(minScaleFactor: 0.8, maxScaleFactor: 1.6),
                 ),
                 child: ValueListenableBuilder<ThemeMode>(
                   valueListenable: appThemeMode,
@@ -274,9 +267,9 @@ class MaintenanceScreen extends StatelessWidget {
                           textAlign: TextAlign.center,
                           style: Theme.of(context).textTheme.bodyMedium
                               ?.copyWith(
-                                color: Theme.of(context)
-                                    .colorScheme
-                                    .onSurfaceVariant,
+                                color: Theme.of(
+                                  context,
+                                ).colorScheme.onSurfaceVariant,
                               ),
                         ),
                       ],

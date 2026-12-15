@@ -30,7 +30,6 @@ import 'package:tripso/shared/components/show_toast.dart';
 import 'package:tripso/shared/constants/constants.dart';
 import 'package:tripso/shared/cubit/tripsoCubit/tripso_state.dart';
 import 'package:tripso/shared/network/cache_helper.dart';
-import 'package:tripso/shared/provider/weather_provider.dart';
 
 class TripsoCubit extends Cubit<TripsoStates> {
   TripsoCubit({
@@ -191,7 +190,6 @@ class TripsoCubit extends Cubit<TripsoStates> {
     if (index == 0) {
       getUserData();
       getCityData();
-      WeatherProvider();
       if (cId != null) {
         getDataPlaces(cId);
         getDataForCity(cId);
