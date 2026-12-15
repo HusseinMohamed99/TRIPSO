@@ -53,3 +53,6 @@ tripso_seed_v3_prep/
 frontend-design-SKILL.md
 tripso_revamp_preview.html
 firepit-log.txt
+
+# Local Google Drive build settings
+/tripso-drive.local.json

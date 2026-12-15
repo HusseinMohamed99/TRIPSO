@@ -21,27 +21,44 @@ backup belongs to a different Tripso account.
   can never be shown from the background; if silent authorization fails, the
   user reconnects from Profile → Backup & restore.
 
-## Required Google configuration before a release build
+## Google configuration
 
-The current `android/app/google-services.json` has no OAuth client entries and
-the iOS plist has no Google client ID, so Drive is intentionally reported as
-not configured until all of the following are completed in the same
-Firebase/Google Cloud project (`tripso-ac883`):
+The Drive API is enabled for `tripso-ac883`. The external OAuth audience was
+already in production. The only configured Drive scope is
+`https://www.googleapis.com/auth/drive.appdata`.
 
-1. Enable the Google Drive API.
-2. Configure the OAuth consent screen and add only the `drive.appdata` scope.
-3. Register SHA-1 fingerprints for every Android signing certificate used for
-   `com.hsmsoftware.tripso` (release and any store re-signing certificate).
-4. Create/confirm a Web OAuth client and pass its ID at build time:
-   `--dart-define=GOOGLE_WEB_CLIENT_ID=<web-client-id>`.
-5. Refresh `google-services.json` so it contains the Web client
-   (`client_type: 3`) and Android OAuth client.
-6. For iOS, add the real `GIDClientID`, `GIDServerClientID`, and reversed
-   client ID URL scheme from the Firebase iOS configuration. Do not invent
-   these values.
-7. Verify with a real Google account: connect, back up, inspect that only the
-   app-data scope was granted, restore on a second device/emulator, and test
-   reconnect after revoking access.
-8. Keep the privacy policy disclosure for `drive.appdata` live before release.
+The Android SDK file includes the release Android client for
+`com.hsmsoftware.tripso` and the Web client. iOS uses the matching bundle
+client, Web server client and reversed URL scheme in Runner/Info.plist.
+The existing `tripso` scheme remains registered.
 
-No client secret belongs in the app or repository.
+### Build with Drive enabled
+
+Add `--dart-define-from-file=tripso-drive.local.json` to Flutter run and build
+commands. The ignored file contains only `GOOGLE_WEB_CLIENT_ID`. To recreate
+it from Firebase configuration on a new checkout, run this in the project root.
+
+```sh
+python3 - <<'PY'
+import json
+from pathlib import Path
+config = json.loads(Path('android/app/google-services.json').read_text())
+app = next(c for c in config['client']
+           if c['client_info']['android_client_info']['package_name'] == 'com.hsmsoftware.tripso')
+web = next(c['client_id'] for c in app['oauth_client'] if c['client_type'] == 3)
+with open('tripso-drive.local.json', 'x') as out:
+    json.dump({'GOOGLE_WEB_CLIENT_ID': web}, out)
+PY
+```
+
+Never add a client secret to the app or repository. Use the free standard tier only.
+
+### Before releasing
+
+- Confirm the public OAuth app name, support email and privacy URL in Google
+  Auth Platform. Complete branding verification if required.
+- If a store signs the app again, register its actual signing SHA-1, confirm
+  the matching Android OAuth client and refresh the Firebase config.
+- Connect a real Google account, back up, verify the Drive grant is limited to
+  app data, restore on another device and test reconnect after revocation.
+- Confirm the live privacy policy covers Drive app data.
