@@ -2,6 +2,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 class CacheHelper {
   static late SharedPreferences sharedPreferences;
+  static Future<void> Function()? onBackupDataChanged;
 
   static Future<void> init() async {
     sharedPreferences = await SharedPreferences.getInstance();
@@ -26,11 +27,23 @@ class CacheHelper {
     required String key,
     required dynamic value,
   }) async {
-    if (value is String) return await sharedPreferences.setString(key, value);
-    if (value is bool) return await sharedPreferences.setBool(key, value);
-    if (value is int) return await sharedPreferences.setInt(key, value);
-
-    return await sharedPreferences.setDouble(key, value);
+    final bool saved;
+    if (value is String) {
+      saved = await sharedPreferences.setString(key, value);
+    } else if (value is bool) {
+      saved = await sharedPreferences.setBool(key, value);
+    } else if (value is int) {
+      saved = await sharedPreferences.setInt(key, value);
+    } else {
+      saved = await sharedPreferences.setDouble(key, value);
+    }
+    if (saved &&
+        (key.startsWith('tripso_') || key == 'Pref') &&
+        onBackupDataChanged != null) {
+      // Debounced by Workmanager's unique replacement policy.
+      onBackupDataChanged!();
+    }
+    return saved;
   }
 
   static Future<bool> removeData({required String key}) {
