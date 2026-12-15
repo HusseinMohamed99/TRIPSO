@@ -5,6 +5,7 @@
 import 'dart:async';
 
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:tripso/shared/constants/constants.dart';
@@ -117,18 +118,26 @@ void main() {
       'Plan loads with UID $uid are empty without any Firestore access',
       () async {
         final store = _Store();
-        final cubit = TripsoCubit(firestore: store);
-        addTearDown(cubit.close);
+        final container = ProviderContainer(
+          overrides: [
+            tripsoProvider.overrideWith(() => TripsoNotifier(firestore: store)),
+          ],
+        );
+        addTearDown(container.dispose);
+        final tripso = container.read(tripsoProvider.notifier);
         addTearDown(store.events.close);
         uId = uid;
-        cubit.plansError = 'previous account error';
-        await cubit.getMyAllPlan('Luxor', uid, 1);
-        await cubit.loadAllPlanDays();
-        expect(cubit.state, isA<LoadAllPlanDaysSuccessState>());
-        expect(cubit.allPlan, isEmpty);
-        expect(cubit.allDaysPlans, isEmpty);
-        expect(cubit.currentTripStartDate, isNull);
-        expect(cubit.plansError, isNull);
+        tripso.plansError = 'previous account error';
+        await tripso.getMyAllPlan('Luxor', uid, 1);
+        await tripso.loadAllPlanDays();
+        expect(
+          container.read(tripsoProvider),
+          isA<LoadAllPlanDaysSuccessState>(),
+        );
+        expect(tripso.allPlan, isEmpty);
+        expect(tripso.allDaysPlans, isEmpty);
+        expect(tripso.currentTripStartDate, isNull);
+        expect(tripso.plansError, isNull);
         expect(store.paths, isEmpty);
         expect(store.reads, isEmpty);
       },
@@ -143,19 +152,27 @@ void main() {
           plugin: 'cloud_firestore',
           code: 'permission-denied',
         );
-      final cubit = TripsoCubit(firestore: store);
-      addTearDown(cubit.close);
+      final container = ProviderContainer(
+        overrides: [
+          tripsoProvider.overrideWith(() => TripsoNotifier(firestore: store)),
+        ],
+      );
+      addTearDown(container.dispose);
+      final tripso = container.read(tripsoProvider.notifier);
       addTearDown(store.events.close);
       uId = 'auth-user';
-      await cubit.loadAllPlanDays();
-      expect(cubit.state, isA<LoadAllPlanDaysErrorState>());
-      expect(cubit.plansError, contains('permission-denied'));
-      expect(cubit.plansLoading, isFalse);
+      await tripso.loadAllPlanDays();
+      expect(container.read(tripsoProvider), isA<LoadAllPlanDaysErrorState>());
+      expect(tripso.plansError, contains('permission-denied'));
+      expect(tripso.plansLoading, isFalse);
       expect(store.reads, ['customizePlan/auth-user/Day1']);
       store.error = null;
-      await cubit.retryPlanLoading();
-      expect(cubit.state, isA<LoadAllPlanDaysSuccessState>());
-      expect(cubit.plansError, isNull);
+      await tripso.retryPlanLoading();
+      expect(
+        container.read(tripsoProvider),
+        isA<LoadAllPlanDaysSuccessState>(),
+      );
+      expect(tripso.plansError, isNull);
       expect(store.reads.skip(1), [
         for (var day = 1; day <= 7; day++) 'customizePlan/auth-user/Day$day',
       ]);
@@ -166,56 +183,75 @@ void main() {
     'Plan snapshot permission denial is handled instead of escaping the listener',
     () async {
       final store = _Store();
-      final cubit = TripsoCubit(firestore: store);
-      addTearDown(cubit.close);
+      final container = ProviderContainer(
+        overrides: [
+          tripsoProvider.overrideWith(() => TripsoNotifier(firestore: store)),
+        ],
+      );
+      addTearDown(container.dispose);
+      final tripso = container.read(tripsoProvider.notifier);
       addTearDown(store.events.close);
       uId = 'auth-user';
-      await cubit.getMyAllPlan('Luxor', uId, 1);
+      await tripso.getMyAllPlan('Luxor', uId, 1);
       store.events.addError(
         FirebaseException(plugin: 'cloud_firestore', code: 'permission-denied'),
       );
       await Future<void>.delayed(Duration.zero);
-      expect(cubit.state, isA<LoadAllPlanDaysErrorState>());
-      expect(cubit.plansError, contains('permission-denied'));
-      expect(cubit.allPlan, isEmpty);
+      expect(container.read(tripsoProvider), isA<LoadAllPlanDaysErrorState>());
+      expect(tripso.plansError, contains('permission-denied'));
+      expect(tripso.allPlan, isEmpty);
     },
   );
 
   test('Signed-out wishlist never accesses Firestore', () async {
     final store = _Store();
-    final cubit = TripsoCubit(firestore: store, authenticatedUid: () => null);
-    addTearDown(cubit.close);
+    final container = ProviderContainer(
+      overrides: [
+        tripsoProvider.overrideWith(
+          () => TripsoNotifier(firestore: store, authenticatedUid: () => null),
+        ),
+      ],
+    );
+    addTearDown(container.dispose);
+    final tripso = container.read(tripsoProvider.notifier);
     addTearDown(store.events.close);
-    cubit.getWishListData('Luxor', null);
+    tripso.getWishListData('Luxor', null);
     await Future<void>.delayed(Duration.zero);
     expect(store.paths, isEmpty);
-    expect(cubit.state, isA<GetWishListSuccessState>());
+    expect(container.read(tripsoProvider), isA<GetWishListSuccessState>());
   });
 
   test(
     'Wishlist snapshot permission denial becomes a retryable error state',
     () async {
       final store = _Store();
-      final cubit = TripsoCubit(
-        firestore: store,
-        authenticatedUid: () => 'auth-user',
+      final container = ProviderContainer(
+        overrides: [
+          tripsoProvider.overrideWith(
+            () => TripsoNotifier(
+              firestore: store,
+              authenticatedUid: () => 'auth-user',
+            ),
+          ),
+        ],
       );
-      addTearDown(cubit.close);
+      addTearDown(container.dispose);
+      final tripso = container.read(tripsoProvider.notifier);
       addTearDown(store.events.close);
-      cubit.getWishListData('Luxor', 'stale-cache');
+      tripso.getWishListData('Luxor', 'stale-cache');
       await Future<void>.delayed(Duration.zero);
       store.events.addError(
         FirebaseException(plugin: 'cloud_firestore', code: 'permission-denied'),
       );
       await Future<void>.delayed(Duration.zero);
-      expect(cubit.state, isA<GetWishListErrorState>());
-      expect(cubit.wishListError, contains('permission-denied'));
-      cubit.getWishListData('Luxor', 'auth-user');
+      expect(container.read(tripsoProvider), isA<GetWishListErrorState>());
+      expect(tripso.wishListError, contains('permission-denied'));
+      tripso.getWishListData('Luxor', 'auth-user');
       await Future<void>.delayed(Duration.zero);
       store.events.add(_Snapshot());
       await Future<void>.delayed(Duration.zero);
-      expect(cubit.state, isA<GetWishListSuccessState>());
-      expect(cubit.wishListError, isNull);
+      expect(container.read(tripsoProvider), isA<GetWishListSuccessState>());
+      expect(tripso.wishListError, isNull);
     },
   );
 }

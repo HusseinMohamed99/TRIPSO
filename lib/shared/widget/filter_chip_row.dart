@@ -65,7 +65,7 @@ class FilterChipRow extends StatelessWidget {
 }
 
 /// One ticket-price filter option. [maxPrice] is the value passed to
-/// `cubit.searchPlaces(maxPrice: ...)` — null means "Any price".
+/// `tripso.searchPlaces(maxPrice: ...)` — null means "Any price".
 class PriceFilterOption {
   const PriceFilterOption(this.label, this.maxPrice);
 

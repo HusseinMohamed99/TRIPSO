@@ -1,8 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:tripso/model/place_model.dart';
 import 'package:tripso/shared/cubit/tripsoCubit/tripso_cubit.dart';
-import 'package:tripso/shared/cubit/tripsoCubit/tripso_state.dart';
 import 'package:tripso/shared/services/plan_ideas.dart';
 
 /// One day in a city, budget/free/top-3/mood/open-now ideas and city
@@ -33,9 +32,9 @@ class _PlanIdeasScreenState extends State<PlanIdeasScreen> {
     'Photo',
   ];
 
-  List<PlaceModel> _results(TripsoCubit cubit) {
+  List<PlaceModel> _results(TripsoNotifier tripso) {
     final places = <String, PlaceModel>{};
-    for (final p in [...cubit.place, ...cubit.popularPlace]) {
+    for (final p in [...tripso.place, ...tripso.popularPlace]) {
       places[p.pId] = p;
     }
     final all = places.values.toList();
@@ -62,10 +61,11 @@ class _PlanIdeasScreenState extends State<PlanIdeasScreen> {
     final ar = Localizations.maybeLocaleOf(context)?.languageCode == 'ar';
     return Scaffold(
       appBar: AppBar(title: Text(ar ? 'أفكار خطة' : 'Plan ideas')),
-      body: BlocBuilder<TripsoCubit, TripsoStates>(
-        builder: (context, state) {
-          final cubit = TripsoCubit.get(context);
-          final results = _results(cubit);
+      body: Consumer(
+        builder: (context, ref, child) {
+          ref.watch(tripsoProvider);
+          final tripso = ref.watch(tripsoProvider.notifier);
+          final results = _results(tripso);
           return ListView(
             padding: const EdgeInsets.all(20),
             children: [
@@ -138,7 +138,7 @@ class _PlanIdeasScreenState extends State<PlanIdeasScreen> {
                 children: [
                   Expanded(
                     child: _cityPicker(
-                      cubit,
+                      tripso,
                       _compareA,
                       (v) => setState(() => _compareA = v),
                     ),
@@ -146,7 +146,7 @@ class _PlanIdeasScreenState extends State<PlanIdeasScreen> {
                   const SizedBox(width: 12),
                   Expanded(
                     child: _cityPicker(
-                      cubit,
+                      tripso,
                       _compareB,
                       (v) => setState(() => _compareB = v),
                     ),
@@ -158,8 +158,13 @@ class _PlanIdeasScreenState extends State<PlanIdeasScreen> {
                 for (final name in [_compareA!, _compareB!])
                   Builder(
                     builder: (context) {
-                      final city = cubit.city.firstWhere((c) => c.name == name);
-                      final similar = PlanIdeas.similarCities(city, cubit.city);
+                      final city = tripso.city.firstWhere(
+                        (c) => c.name == name,
+                      );
+                      final similar = PlanIdeas.similarCities(
+                        city,
+                        tripso.city,
+                      );
                       return ListTile(
                         leading: const Icon(Icons.location_city_outlined),
                         title: Text('${city.name} — ${city.country}'),
@@ -182,7 +187,7 @@ class _PlanIdeasScreenState extends State<PlanIdeasScreen> {
   }
 
   Widget _cityPicker(
-    TripsoCubit cubit,
+    TripsoNotifier tripso,
     String? value,
     ValueChanged<String?> onChanged,
   ) {
@@ -191,7 +196,7 @@ class _PlanIdeasScreenState extends State<PlanIdeasScreen> {
       value: value,
       hint: const Text('City'),
       items: [
-        for (final c in cubit.city)
+        for (final c in tripso.city)
           DropdownMenuItem(value: c.name, child: Text(c.name)),
       ],
       onChanged: onChanged,

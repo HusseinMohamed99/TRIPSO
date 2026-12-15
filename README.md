@@ -47,7 +47,7 @@ The app currently displays 72 cities and 549 places from live content, with 59 r
 | Area | Choice |
 | --- | --- |
 | UI | Flutter, Material 3, `flutter_screenutil`, `google_fonts` (Roboto) |
-| State | `flutter_bloc` (TripsoCubit) + `provider` (weather) |
+| State | `flutter_riverpod` (TripsoNotifier + weather/auth notifiers) |
 | Backend | Firebase Auth, Cloud Firestore, Firebase Storage |
 | Weather | WeatherAPI (`weatherapi.com`) via `http` |
 | Media | `cached_network_image`, `carousel_slider`, `flutter_tts` |
@@ -104,14 +104,15 @@ Models live in `lib/model/` (`CityModel`, `PlaceModel`, `PlanModel`,
 
 ```
 lib/
-  main.dart                  — Firebase init, Bloc + Provider setup, routes
+  main.dart                  — Firebase init, Riverpod container setup, routes
   firebase_options.dart      — generated FlutterFire options
   layout/layout.dart         — bottom nav shell (Explore / Wishlist / My Plans / Profile)
   mobile/screens/            — splash, onboarding, auth, cities, explore,
                                sights, plans, search, wishlist, profile
   shared/
-    cubit/                   — TripsoCubit (cities/places/plans/wishlist),
-                               sign-in / sign-up / reset-password cubits
+    cubit/                   — Riverpod notifiers (TripsoNotifier:
+                               cities/places/plans/wishlist; sign-in /
+                               sign-up / reset-password)
     components/              — reusable buttons, fields, dialogs, maps utils
     styles/                  — ThemeApp (Sunset Explorer palette), asset paths
     widget/                  — grid items, plan items, BudgetCard, DayTimelineWidget

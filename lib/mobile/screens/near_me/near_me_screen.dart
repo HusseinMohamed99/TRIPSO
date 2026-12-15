@@ -1,11 +1,10 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:tripso/shared/components/maps_utils.dart';
 import 'package:tripso/shared/cubit/tripsoCubit/tripso_cubit.dart';
-import 'package:tripso/shared/cubit/tripsoCubit/tripso_state.dart';
 import 'package:tripso/shared/localization/app_locale.dart';
 import 'package:tripso/shared/services/near_me.dart';
 import 'package:tripso/shared/widget/atlas_widgets.dart';
@@ -81,12 +80,13 @@ class _NearMeScreenState extends State<NearMeScreen> {
     final theme = Theme.of(context);
     return Scaffold(
       appBar: AppBar(title: Text(context.tr('near_me'))),
-      body: BlocBuilder<TripsoCubit, TripsoStates>(
-        builder: (context, state) {
-          final cubit = TripsoCubit.get(context);
+      body: Consumer(
+        builder: (context, ref, child) {
+          ref.watch(tripsoProvider);
+          final tripso = ref.watch(tripsoProvider.notifier);
           final points = NearMe.verifiedPoints(
-            places: [...cubit.place, ...cubit.popularPlace],
-            areaName: cubit.cityModel?.name ?? '',
+            places: [...tripso.place, ...tripso.popularPlace],
+            areaName: tripso.cityModel?.name ?? '',
           );
           final pos = _position;
           final nearby = pos == null

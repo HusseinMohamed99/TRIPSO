@@ -1,7 +1,6 @@
 import 'package:tripso/shared/widget/atlas_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:tripso/shared/widget/atlas_skeleton.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -15,7 +14,6 @@ import 'package:tripso/mobile/screens/sights/sight_details_screen.dart';
 import 'package:tripso/model/arg_model.dart';
 import 'package:tripso/model/weather_model.dart';
 import 'package:tripso/shared/cubit/tripsoCubit/tripso_cubit.dart';
-import 'package:tripso/shared/cubit/tripsoCubit/tripso_state.dart';
 import 'package:tripso/shared/provider/weather_provider.dart';
 import 'package:tripso/shared/widget/place_card.dart';
 import 'package:tripso/shared/widget/section_header.dart';
@@ -42,15 +40,16 @@ class CityDetailsScreen extends ConsumerWidget {
     }
     final args = routeArguments;
     final city = args.cityModel;
-    return BlocBuilder<TripsoCubit, TripsoStates>(
-      builder: (context, state) {
-        final cubit = TripsoCubit.get(context);
+    return Consumer(
+      builder: (context, ref, child) {
+        ref.watch(tripsoProvider);
+        final tripso = ref.watch(tripsoProvider.notifier);
         final sameWeatherCity = weather.cityName == city.name;
         final days = sameWeatherCity && weather.weatherData != null
             ? <WeatherModel>[weather.weatherData!]
             : <WeatherModel>[];
-        final selectedPlaces = cubit.placesCityId == city.cId;
-        final selectedPlans = cubit.bestPlansCityId == city.cId;
+        final selectedPlaces = tripso.placesCityId == city.cId;
+        final selectedPlans = tripso.bestPlansCityId == city.cId;
 
         return Scaffold(
           appBar: AppBar(),
@@ -149,7 +148,7 @@ class CityDetailsScreen extends ConsumerWidget {
                 SizedBox(height: 16.h),
                 OfflinePackCard(
                   city: city,
-                  places: selectedPlaces ? cubit.place : const [],
+                  places: selectedPlaces ? tripso.place : const [],
                 ),
                 SizedBox(height: 24.h),
                 SectionHeader(title: 'Weather', subtitle: city.name),
@@ -166,17 +165,17 @@ class CityDetailsScreen extends ConsumerWidget {
                 SizedBox(height: 24.h),
                 const SectionHeader(title: 'Places'),
                 SizedBox(height: 12.h),
-                if (selectedPlaces && cubit.placesLoading)
+                if (selectedPlaces && tripso.placesLoading)
                   const AtlasSkeletonList()
-                else if (selectedPlaces && cubit.placesError != null)
+                else if (selectedPlaces && tripso.placesError != null)
                   _Retry(
                     message: 'Unable to load places.',
-                    onRetry: () => cubit.getDataPlaces(city.cId),
+                    onRetry: () => tripso.getDataPlaces(city.cId),
                   )
-                else if (!selectedPlaces || cubit.place.isEmpty)
+                else if (!selectedPlaces || tripso.place.isEmpty)
                   const Text('No places available for this city yet.')
                 else
-                  for (final place in cubit.place) ...[
+                  for (final place in tripso.place) ...[
                     PlaceCardRow(
                       place: place,
                       cityName: city.name,
@@ -197,17 +196,17 @@ class CityDetailsScreen extends ConsumerWidget {
                 SizedBox(height: 12.h),
                 const SectionHeader(title: 'Best plans'),
                 SizedBox(height: 12.h),
-                if (selectedPlans && cubit.bestPlansLoading)
+                if (selectedPlans && tripso.bestPlansLoading)
                   const AtlasSkeletonList(rows: 2)
-                else if (selectedPlans && cubit.bestPlansError != null)
+                else if (selectedPlans && tripso.bestPlansError != null)
                   _Retry(
                     message: 'Unable to load plans.',
-                    onRetry: () => cubit.getAllBestPlan(city.cId),
+                    onRetry: () => tripso.getAllBestPlan(city.cId),
                   )
-                else if (!selectedPlans || cubit.bestPlan.isEmpty)
+                else if (!selectedPlans || tripso.bestPlan.isEmpty)
                   const Text('No best plans available for this city yet.')
                 else
-                  for (final plan in cubit.bestPlan)
+                  for (final plan in tripso.bestPlan)
                     Padding(
                       padding: EdgeInsets.only(bottom: 12.h),
                       child: InkWell(

@@ -3,7 +3,6 @@ import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:tripso/shared/localization/app_locale.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -46,10 +45,8 @@ import 'package:tripso/mobile/screens/sign_in/sign_in_screen.dart';
 import 'package:tripso/mobile/screens/sign_up/sign_up_screen.dart';
 import 'package:tripso/mobile/screens/splash/splash_screen.dart';
 import 'package:tripso/mobile/screens/wishlist/wishlist.dart';
-import 'package:tripso/shared/bloc_observer.dart';
 import 'package:tripso/shared/constants/constants.dart';
 import 'package:tripso/shared/cubit/tripsoCubit/tripso_cubit.dart';
-import 'package:tripso/shared/cubit/tripsoCubit/tripso_state.dart';
 import 'package:tripso/shared/network/cache_helper.dart';
 import 'package:tripso/shared/services/remote_config_service.dart';
 import 'package:tripso/shared/services/auth_identity.dart';
@@ -69,8 +66,6 @@ void main() async {
     cacheSizeBytes: Settings.CACHE_SIZE_UNLIMITED,
   );
 
-  Bloc.observer = MyBlocObserver();
-
   await CacheHelper.init();
 
   await loadThemeMode();
@@ -86,7 +81,16 @@ void main() async {
   await RemoteConfigService.instance.init();
 
   Future<void> launchApp() async {
-    runApp(const ProviderScope(child: MyApp()));
+    // App-scoped container, mirroring the old root BlocProvider: the
+    // notifier is created once here and the initial user/city loads run
+    // immediately, before the first frame.
+    final container = ProviderContainer();
+    container.read(tripsoProvider.notifier)
+      ..getUserData()
+      ..getCityData();
+    runApp(
+      UncontrolledProviderScope(container: container, child: const MyApp()),
+    );
   }
 
   await SentryService.init(appRunner: launchApp);
@@ -98,131 +102,120 @@ class MyApp extends StatelessWidget {
   // This widget is the root of your application.
   @override
   Widget build(BuildContext context) {
-    return MultiBlocProvider(
-      providers: [
-        BlocProvider(
-          create: (context) => TripsoCubit()
-            ..getUserData()
-            ..getCityData(),
-        ),
-      ],
-      child: BlocConsumer<TripsoCubit, TripsoStates>(
-        listener: (context, state) {},
-        builder: (context, state) {
-          SystemChrome.setPreferredOrientations([
-            DeviceOrientation.portraitUp,
-            DeviceOrientation.portraitDown,
-          ]);
-          if (RemoteConfigService.instance.maintenanceMode) {
-            return const MaintenanceScreen();
-          }
-          return ScreenUtilInit(
-            designSize: const Size(360, 690),
-            minTextAdapt: true,
-            splitScreenMode: true,
-            builder: (context, child) {
-              return MediaQuery(
-                data: MediaQuery.of(context).copyWith(
-                  // Respect system font scaling, clamped so fixed-height
-                  // Atlas layouts stay safe at very large settings.
-                  textScaler: MediaQuery.textScalerOf(
-                    context,
-                  ).clamp(minScaleFactor: 0.8, maxScaleFactor: 1.6),
-                ),
-                child: ValueListenableBuilder<ThemeMode>(
-                  valueListenable: appThemeMode,
-                  builder: (context, mode, _) {
-                    return ValueListenableBuilder<Locale>(
-                      valueListenable: appLocale,
-                      builder: (context, locale, _) {
-                        return MaterialApp(
-                          locale: locale,
-                          supportedLocales: supportedLocales,
-                          localizationsDelegates: const [
-                            GlobalMaterialLocalizations.delegate,
-                            GlobalWidgetsLocalizations.delegate,
-                            GlobalCupertinoLocalizations.delegate,
-                          ],
-                          debugShowCheckedModeBanner: false,
-                          theme: ThemeApp.lightTheme,
-                          darkTheme: ThemeApp.darkTheme,
-                          themeMode: mode,
-                          routes: {
-                            PrefScreen.routeName: (_) => const PrefScreen(),
-                            OnBoard.routeName: (_) => const OnBoard(),
-                            SplashScreen.routeName: (_) => const SplashScreen(),
-                            CitiesScreen.routeName: (_) => const CitiesScreen(),
-                            HomeLayout.routeName: (_) => const HomeLayout(),
-                            CityDetailsScreen.routeName: (_) =>
-                                const CityDetailsScreen(),
-                            SignInScreen.routeName: (_) => const SignInScreen(),
-                            SignUpScreen.routeName: (_) => const SignUpScreen(),
-                            ForgotPassword.routeName: (_) =>
-                                const ForgotPassword(),
-                            UpdatePassword.routeName: (_) =>
-                                const UpdatePassword(),
-                            SearchScreen.routeName: (_) => const SearchScreen(),
-                            LandmarkLensScreen.routeName: (_) =>
-                                const LandmarkLensScreen(),
-                            PassportScreen.routeName: (_) =>
-                                const PassportScreen(),
-                            PlanIdeasScreen.routeName: (_) =>
-                                const PlanIdeasScreen(),
-                            GuidedTourScreen.routeName: (_) =>
-                                const GuidedTourScreen(),
-                            TripModeScreen.routeName: (_) =>
-                                const TripModeScreen(),
-                            NearMeScreen.routeName: (_) => const NearMeScreen(),
-                            WeekendScreen.routeName: (_) =>
-                                const WeekendScreen(),
-                            CityMapScreen.routeName: (_) =>
-                                const CityMapScreen(),
-                            OfflinePacksScreen.routeName: (_) =>
-                                const OfflinePacksScreen(),
-                            TripToolsScreen.routeName: (_) =>
-                                const TripToolsScreen(),
-                            JournalScreen.routeName: (_) =>
-                                const JournalScreen(),
-                            StoryTrailsScreen.routeName: (_) =>
-                                const StoryTrailsScreen(),
-                            MyProfileScreen.routeName: (_) =>
-                                const MyProfileScreen(),
-                            WishListScreen.routeName: (_) =>
-                                const WishListScreen(),
-                            'ExploreScreen': (_) => const CitiesScreen(),
-                            MyPlansScreen.routeName: (_) =>
-                                const MyPlansScreen(),
-                            SharedPlansScreen.routeName: (_) =>
-                                const SharedPlansScreen(),
-                            PlannerScreen.routeName: (_) =>
-                                const PlannerScreen(),
-                            TopPlansScreen.routeName: (_) =>
-                                const TopPlansScreen(),
-                            HistoricalCity.routeName: (_) =>
-                                const HistoricalCity(),
-                            SightsScreen.routeName: (_) => const SightsScreen(),
-                            SightDetailsScreen.routeName: (_) =>
-                                const SightDetailsScreen(),
-                            PopularSightsScreen.routeName: (_) =>
-                                const PopularSightsScreen(),
-                            EditProfile.routeName: (_) => EditProfile(),
-                            PickPlans.routeName: (_) => const PickPlans(),
-                            CreateCustomizePlan.routeName: (_) =>
-                                const CreateCustomizePlan(),
-                            SelectDateScreen.routeName: (_) =>
-                                const SelectDateScreen(),
-                          },
-                          initialRoute: SplashScreen.routeName,
-                        );
-                      },
-                    );
-                  },
-                ),
-              );
-            },
-          );
-        },
-      ),
+    // Rebuilds the whole app on every tripso state change, exactly as
+    // the old root BlocConsumer did (maintenance gate + orientation are
+    // re-evaluated per state).
+    return Consumer(
+      builder: (context, ref, child) {
+        ref.watch(tripsoProvider);
+        SystemChrome.setPreferredOrientations([
+          DeviceOrientation.portraitUp,
+          DeviceOrientation.portraitDown,
+        ]);
+        if (RemoteConfigService.instance.maintenanceMode) {
+          return const MaintenanceScreen();
+        }
+        return ScreenUtilInit(
+          designSize: const Size(360, 690),
+          minTextAdapt: true,
+          splitScreenMode: true,
+          builder: (context, child) {
+            return MediaQuery(
+              data: MediaQuery.of(context).copyWith(
+                // Respect system font scaling, clamped so fixed-height
+                // Atlas layouts stay safe at very large settings.
+                textScaler: MediaQuery.textScalerOf(
+                  context,
+                ).clamp(minScaleFactor: 0.8, maxScaleFactor: 1.6),
+              ),
+              child: ValueListenableBuilder<ThemeMode>(
+                valueListenable: appThemeMode,
+                builder: (context, mode, _) {
+                  return ValueListenableBuilder<Locale>(
+                    valueListenable: appLocale,
+                    builder: (context, locale, _) {
+                      return MaterialApp(
+                        locale: locale,
+                        supportedLocales: supportedLocales,
+                        localizationsDelegates: const [
+                          GlobalMaterialLocalizations.delegate,
+                          GlobalWidgetsLocalizations.delegate,
+                          GlobalCupertinoLocalizations.delegate,
+                        ],
+                        debugShowCheckedModeBanner: false,
+                        theme: ThemeApp.lightTheme,
+                        darkTheme: ThemeApp.darkTheme,
+                        themeMode: mode,
+                        routes: {
+                          PrefScreen.routeName: (_) => const PrefScreen(),
+                          OnBoard.routeName: (_) => const OnBoard(),
+                          SplashScreen.routeName: (_) => const SplashScreen(),
+                          CitiesScreen.routeName: (_) => const CitiesScreen(),
+                          HomeLayout.routeName: (_) => const HomeLayout(),
+                          CityDetailsScreen.routeName: (_) =>
+                              const CityDetailsScreen(),
+                          SignInScreen.routeName: (_) => const SignInScreen(),
+                          SignUpScreen.routeName: (_) => const SignUpScreen(),
+                          ForgotPassword.routeName: (_) =>
+                              const ForgotPassword(),
+                          UpdatePassword.routeName: (_) =>
+                              const UpdatePassword(),
+                          SearchScreen.routeName: (_) => const SearchScreen(),
+                          LandmarkLensScreen.routeName: (_) =>
+                              const LandmarkLensScreen(),
+                          PassportScreen.routeName: (_) =>
+                              const PassportScreen(),
+                          PlanIdeasScreen.routeName: (_) =>
+                              const PlanIdeasScreen(),
+                          GuidedTourScreen.routeName: (_) =>
+                              const GuidedTourScreen(),
+                          TripModeScreen.routeName: (_) =>
+                              const TripModeScreen(),
+                          NearMeScreen.routeName: (_) => const NearMeScreen(),
+                          WeekendScreen.routeName: (_) => const WeekendScreen(),
+                          CityMapScreen.routeName: (_) => const CityMapScreen(),
+                          OfflinePacksScreen.routeName: (_) =>
+                              const OfflinePacksScreen(),
+                          TripToolsScreen.routeName: (_) =>
+                              const TripToolsScreen(),
+                          JournalScreen.routeName: (_) => const JournalScreen(),
+                          StoryTrailsScreen.routeName: (_) =>
+                              const StoryTrailsScreen(),
+                          MyProfileScreen.routeName: (_) =>
+                              const MyProfileScreen(),
+                          WishListScreen.routeName: (_) =>
+                              const WishListScreen(),
+                          'ExploreScreen': (_) => const CitiesScreen(),
+                          MyPlansScreen.routeName: (_) => const MyPlansScreen(),
+                          SharedPlansScreen.routeName: (_) =>
+                              const SharedPlansScreen(),
+                          PlannerScreen.routeName: (_) => const PlannerScreen(),
+                          TopPlansScreen.routeName: (_) =>
+                              const TopPlansScreen(),
+                          HistoricalCity.routeName: (_) =>
+                              const HistoricalCity(),
+                          SightsScreen.routeName: (_) => const SightsScreen(),
+                          SightDetailsScreen.routeName: (_) =>
+                              const SightDetailsScreen(),
+                          PopularSightsScreen.routeName: (_) =>
+                              const PopularSightsScreen(),
+                          EditProfile.routeName: (_) => EditProfile(),
+                          PickPlans.routeName: (_) => const PickPlans(),
+                          CreateCustomizePlan.routeName: (_) =>
+                              const CreateCustomizePlan(),
+                          SelectDateScreen.routeName: (_) =>
+                              const SelectDateScreen(),
+                        },
+                        initialRoute: SplashScreen.routeName,
+                      );
+                    },
+                  );
+                },
+              ),
+            );
+          },
+        );
+      },
     );
   }
 }

@@ -16,9 +16,9 @@ import 'package:tripso/shared/widget/atlas_widgets.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 /// Minimal stand-ins used only because [ScreenArgs] requires non-null
-/// [PlaceModel]/[BestPLanModel]. The app's real data comes from the cubit;
+/// [PlaceModel]/[BestPLanModel]. The app's real data comes from the notifier;
 /// these are never shown as content — they just keep navigation from
-/// crashing when a screen is opened before the cubit has loaded a place
+/// crashing when a screen is opened before the notifier has loaded a place
 /// or a best plan for the city.
 PlaceModel fallbackPlaceModel({String name = '', String image = ''}) =>
     PlaceModel(
@@ -47,7 +47,7 @@ CityModel fallbackCityModel({String name = '', String image = ''}) => CityModel(
 );
 
 /// The exact city-tap sequence from the old `grid_city_items.dart`:
-/// load the city's data into the cubit, navigate to [CityDetailsScreen], then
+/// load the city's data into the notifier, navigate to [CityDetailsScreen], then
 /// fetch the weather in the background and push it into [weatherProvider].
 /// Used by [DestinationCard], the Home hero and the Explore "Surprise me"
 /// button so every city entry behaves identically.
@@ -57,23 +57,25 @@ Future<void> openCityDetails(
   PlaceModel? placeModel,
   BestPLanModel? bestPLanModel,
 }) async {
-  final cubit = TripsoCubit.get(context);
+  final tripso = ProviderScope.containerOf(
+    context,
+  ).read(tripsoProvider.notifier);
 
-  // Synchronous cubit calls first, before any await.
-  cubit.getUserData();
-  cubit.getDataPlaces(city.cId);
-  cubit.getPopularPlace(city.cId);
-  cubit.getDataForCity(city.cId);
-  cubit.getAllBestPlan(city.cId);
+  // Synchronous tripso calls first, before any await.
+  tripso.getUserData();
+  tripso.getDataPlaces(city.cId);
+  tripso.getPopularPlace(city.cId);
+  tripso.getDataForCity(city.cId);
+  tripso.getAllBestPlan(city.cId);
 
   navigateTo(
     context,
     routeName: CityDetailsScreen.routeName,
     arguments: ScreenArgs(
       cityModel: city,
-      placeModel: placeModel ?? cubit.placeModel ?? fallbackPlaceModel(),
+      placeModel: placeModel ?? tripso.placeModel ?? fallbackPlaceModel(),
       bestPLanModel:
-          bestPLanModel ?? cubit.bestPLanModel ?? fallbackBestPlanModel(),
+          bestPLanModel ?? tripso.bestPLanModel ?? fallbackBestPlanModel(),
     ),
   );
 
@@ -118,7 +120,9 @@ class DestinationCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final cubit = TripsoCubit.get(context);
+    final tripso = ProviderScope.containerOf(
+      context,
+    ).read(tripsoProvider.notifier);
     final theme = Theme.of(context);
     final radius = BorderRadius.circular(20.r);
     return SizedBox(
@@ -130,8 +134,8 @@ class DestinationCard extends StatelessWidget {
             () => openCityDetails(
               context,
               city,
-              placeModel: cubit.placeModel,
-              bestPLanModel: cubit.bestPLanModel,
+              placeModel: tripso.placeModel,
+              bestPLanModel: tripso.bestPLanModel,
             ),
         child: Card(
           margin: EdgeInsets.zero,

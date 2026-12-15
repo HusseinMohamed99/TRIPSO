@@ -1,13 +1,12 @@
 import 'package:tripso/shared/widget/atlas_network_image.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:google_nav_bar/google_nav_bar.dart';
 import 'package:tripso/model/arg_model.dart';
 import 'package:tripso/mobile/screens/city/city_details_screen.dart';
 import 'package:tripso/shared/cubit/tripsoCubit/tripso_cubit.dart';
-import 'package:tripso/shared/cubit/tripsoCubit/tripso_state.dart';
 import 'package:tripso/shared/styles/colors.dart';
 import 'package:tripso/shared/localization/app_locale.dart';
 
@@ -25,15 +24,15 @@ class HomeLayout extends StatelessWidget {
     if (arguments is ScreenArgs) {
       return CityDetailsScreen(arguments: arguments);
     }
-    return BlocConsumer<TripsoCubit, TripsoStates>(
-      listener: (context, state) {},
-      builder: (context, state) {
-        final cubit = TripsoCubit.get(context);
+    return Consumer(
+      builder: (context, ref, child) {
+        ref.watch(tripsoProvider);
+        final tripso = ref.watch(tripsoProvider.notifier);
         final theme = Theme.of(context);
         return Scaffold(
           body: SafeArea(
             bottom: false,
-            child: cubit.screens[cubit.currentIndex],
+            child: tripso.screens[tripso.currentIndex],
           ),
           bottomNavigationBar: SafeArea(
             top: false,
@@ -77,12 +76,12 @@ class HomeLayout extends StatelessWidget {
                       ),
                       GButton(
                         icon: Icons.person,
-                        leading: _profileAvatar(cubit.userModel?.image),
+                        leading: _profileAvatar(tripso.userModel?.image),
                         text: context.tr('profile'),
                       ),
                     ],
-                    selectedIndex: cubit.currentIndex,
-                    onTabChange: (index) => cubit.changeIndex(index),
+                    selectedIndex: tripso.currentIndex,
+                    onTabChange: (index) => tripso.changeIndex(index),
                   ),
                 ),
               ),

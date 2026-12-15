@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -56,7 +55,7 @@ final _plan = BestPLanModel(
   days: ['karnak'],
 );
 
-class _NavigationCubit extends TripsoCubit {
+class _NavigationNotifier extends TripsoNotifier {
   final loads = <String>[];
   final saved = <String>[];
   final removed = <String>[];
@@ -91,14 +90,14 @@ class _NavigationCubit extends TripsoCubit {
         wishListRate: wishListRate,
       ),
     ];
-    emit(GetUserDataSuccessState());
+    publish(GetUserDataSuccessState());
   }
 
   @override
   void deleteWishList(String id) {
     removed.add(id);
     wishList = [];
-    emit(GetUserDataSuccessState());
+    publish(GetUserDataSuccessState());
   }
 
   @override
@@ -108,7 +107,7 @@ class _NavigationCubit extends TripsoCubit {
     loads.add('places/$cId');
     placesCityId = cId;
     placesLoading = true;
-    emit(GetPlaceDataLoadingState());
+    publish(GetPlaceDataLoadingState());
   }
 
   @override
@@ -123,7 +122,7 @@ class _NavigationCubit extends TripsoCubit {
     loads.add('plans/$cId');
     bestPlansCityId = cId;
     bestPlansLoading = true;
-    emit(GetBestPlanLoadingState());
+    publish(GetBestPlanLoadingState());
   }
 
   @override
@@ -134,7 +133,7 @@ class _NavigationCubit extends TripsoCubit {
     placesLoading = false;
     bestPlan = [_plan];
     bestPlansLoading = false;
-    emit(GetPlacesSuccessState());
+    publish(GetPlacesSuccessState());
   }
 }
 
@@ -142,7 +141,7 @@ void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   setUpWidgetFonts();
 
-  Future<(_NavigationCubit, ProviderContainer)> showApp(
+  Future<(_NavigationNotifier, ProviderContainer)> showApp(
     WidgetTester tester, {
     bool legacy = false,
   }) async {
@@ -150,63 +149,64 @@ void main() {
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
-    final cubit = _NavigationCubit();
-    final container = ProviderContainer();
-    addTearDown(cubit.close);
+    final tripso = _NavigationNotifier();
+    final container = ProviderContainer(
+      overrides: [tripsoProvider.overrideWith(() => tripso)],
+    );
+    // Attach before any publish() call: a notifier can only publish
+    // state once it belongs to a container.
+    container.read(tripsoProvider.notifier);
     addTearDown(container.dispose);
     await tester.pumpWidget(
       ScreenUtilInit(
         designSize: const Size(360, 690),
         builder: (_, child) => UncontrolledProviderScope(
           container: container,
-          child: BlocProvider<TripsoCubit>.value(
-            value: cubit,
-            child: MaterialApp(
-              home: Scaffold(
-                body: Builder(
-                  builder: (context) => legacy
-                      ? TextButton(
-                          onPressed: () => Navigator.pushNamed(
-                            context,
-                            HomeLayout.routeName,
-                            arguments: ScreenArgs(
-                              cityModel: _city,
-                              placeModel: _place,
-                              bestPLanModel: _plan,
-                            ),
+          child: MaterialApp(
+            home: Scaffold(
+              body: Builder(
+                builder: (context) => legacy
+                    ? TextButton(
+                        onPressed: () => Navigator.pushNamed(
+                          context,
+                          HomeLayout.routeName,
+                          arguments: ScreenArgs(
+                            cityModel: _city,
+                            placeModel: _place,
+                            bestPLanModel: _plan,
                           ),
-                          child: const Text('Open legacy city'),
-                        )
-                      : DestinationCard(city: _city),
-                ),
+                        ),
+                        child: const Text('Open legacy city'),
+                      )
+                    : DestinationCard(city: _city),
               ),
-              routes: {
-                CityDetailsScreen.routeName: (_) => const CityDetailsScreen(),
-                HomeLayout.routeName: (_) => const HomeLayout(),
-                SightDetailsScreen.routeName: (_) => const SightDetailsScreen(),
-              },
             ),
+            routes: {
+              CityDetailsScreen.routeName: (_) => const CityDetailsScreen(),
+              HomeLayout.routeName: (_) => const HomeLayout(),
+              SightDetailsScreen.routeName: (_) => const SightDetailsScreen(),
+            },
           ),
         ),
       ),
     );
     await tester.pump(const Duration(milliseconds: 600));
     await tester.pump();
-    return (cubit, container);
+    return (tripso, container);
   }
 
   testWidgets(
     'city tap opens selected details, updates places/weather, and place tap opens place details',
     (tester) async {
-      final (cubit, container) = await showApp(tester);
+      final (tripso, container) = await showApp(tester);
       await tester.tap(find.text('Luxor'));
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 400));
       expect(find.byType(CityDetailsScreen), findsOneWidget);
       expect(find.byType(CitiesScreen), findsNothing);
-      expect(cubit.loads, ['places/luxor', 'plans/luxor']);
+      expect(tripso.loads, ['places/luxor', 'plans/luxor']);
 
-      cubit.completeSelectedCity();
+      tripso.completeSelectedCity();
       container
           .read(weatherProvider.notifier)
           .setCityWeather(
@@ -252,10 +252,10 @@ void main() {
   testWidgets(
     'legacy HomeLayout city arguments open details rather than Explore',
     (tester) async {
-      final (cubit, weather) = await showApp(tester, legacy: true);
-      cubit.placesCityId = 'luxor';
-      cubit.bestPlansCityId = 'luxor';
-      cubit.completeSelectedCity();
+      final (tripso, weather) = await showApp(tester, legacy: true);
+      tripso.placesCityId = 'luxor';
+      tripso.bestPlansCityId = 'luxor';
+      tripso.completeSelectedCity();
       await tester.tap(find.text('Open legacy city'));
       await tester.pump(const Duration(milliseconds: 600));
       await tester.pump();
@@ -333,11 +333,11 @@ void main() {
     testWidgets(
       '${popular ? 'popular' : 'all'} sights uses shared journal rows and keeps selected-place arguments',
       (tester) async {
-        final (cubit, _) = await showApp(tester);
-        cubit.cityModel = _city;
-        cubit.bestPLanModel = _plan;
-        cubit.completeSelectedCity();
-        cubit.popularPlace = [_place];
+        final (tripso, _) = await showApp(tester);
+        tripso.cityModel = _city;
+        tripso.bestPLanModel = _plan;
+        tripso.completeSelectedCity();
+        tripso.popularPlace = [_place];
         final context = tester.element(find.byType(DestinationCard));
         Navigator.of(context).push(
           MaterialPageRoute<void>(
@@ -399,14 +399,14 @@ void main() {
           await tester.tap(find.byTooltip('Save to wishlist'));
           await tester.pump();
           await tester.pump();
-          expect(cubit.saved, [_place.pId]);
-          expect(cubit.wishList.single.wishListHistory, _place.history);
-          expect(cubit.wishList.single.wishListTickets, _place.tickets);
+          expect(tripso.saved, [_place.pId]);
+          expect(tripso.wishList.single.wishListHistory, _place.history);
+          expect(tripso.wishList.single.wishListTickets, _place.tickets);
           expect(find.byTooltip('Remove from wishlist'), findsOneWidget);
           await tester.tap(find.byTooltip('Remove from wishlist'));
           await tester.pump();
           await tester.pump();
-          expect(cubit.removed, [_place.pId]);
+          expect(tripso.removed, [_place.pId]);
           expect(find.byTooltip('Save to wishlist'), findsOneWidget);
         }
 

@@ -1,6 +1,6 @@
 import 'package:tripso/shared/widget/atlas_network_image.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:tripso/shared/adaptive/indicator.dart';
@@ -21,11 +21,11 @@ class BestPlanDetailsScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return BlocConsumer<TripsoCubit, TripsoStates>(
-      listener: (context, state) {},
-      builder: (context, state) {
-        final cubit = TripsoCubit.get(context);
-        final best = cubit.best;
+    return Consumer(
+      builder: (context, ref, child) {
+        final state = ref.watch(tripsoProvider);
+        final tripso = ref.watch(tripsoProvider.notifier);
+        final best = tripso.best;
         final error = state is GetPlaceDataErrorState ? state.error : null;
         if (error != null ||
             state is GetPlaceDataLoadingState ||
@@ -33,7 +33,7 @@ class BestPlanDetailsScreen extends StatelessWidget {
             best.pId != pId.trim()) {
           return Scaffold(
             appBar: AppBar(
-              title: Text(cubit.unavailablePlaceName ?? 'Place details'),
+              title: Text(tripso.unavailablePlaceName ?? 'Place details'),
             ),
             body: Center(
               child: error == null
@@ -42,14 +42,14 @@ class BestPlanDetailsScreen extends StatelessWidget {
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         Text(
-                          cubit.unavailablePlaceName == null
+                          tripso.unavailablePlaceName == null
                               ? 'Could not load this place.'
                               : 'Place unavailable. Your plan entry is retained.',
                         ),
                         Text(error),
                         TextButton(
                           onPressed: () =>
-                              cubit.getDataPlaceForBestPlan(cId, pId),
+                              tripso.getDataPlaceForBestPlan(cId, pId),
                           child: const Text('Retry'),
                         ),
                       ],

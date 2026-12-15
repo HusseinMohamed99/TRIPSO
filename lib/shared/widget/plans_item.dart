@@ -1,6 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:tripso/mobile/screens/plans/top_plans.dart';
 import 'package:tripso/model/arg_model.dart';
@@ -10,7 +10,6 @@ import 'package:tripso/model/place_model.dart';
 import 'package:tripso/shared/widget/atlas_widgets.dart';
 import 'package:tripso/shared/components/navigator.dart';
 import 'package:tripso/shared/cubit/tripsoCubit/tripso_cubit.dart';
-import 'package:tripso/shared/cubit/tripsoCubit/tripso_state.dart';
 
 class TopPlanItem extends StatelessWidget {
   const TopPlanItem({
@@ -26,13 +25,13 @@ class TopPlanItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return BlocConsumer<TripsoCubit, TripsoStates>(
-      listener: (context, state) {},
-      builder: (context, state) {
+    return Consumer(
+      builder: (context, ref, child) {
+        ref.watch(tripsoProvider);
         return InkWell(
           borderRadius: BorderRadius.circular(20).r,
           onTap: () async {
-            TripsoCubit.get(context).getAllBestPlan(cityModel.cId);
+            ref.read(tripsoProvider.notifier).getAllBestPlan(cityModel.cId);
             navigateTo(
               context,
               routeName: TopPlansScreen.routeName,

@@ -1,6 +1,5 @@
 import 'package:tripso/shared/widget/atlas_network_image.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -61,9 +60,9 @@ class _SightDetailsScreenState extends ConsumerState<SightDetailsScreen> {
     _didInit = true;
     final Object? args = ModalRoute.of(context)?.settings.arguments;
     if (args is! ScreenArgs) return;
-    final TripsoCubit cubit = TripsoCubit.get(context);
+    final TripsoNotifier tripso = ref.read(tripsoProvider.notifier);
     // Load this city's wishlist so the heart reflects the saved state.
-    cubit.getWishListData(args.cityModel.cId, uId);
+    tripso.getWishListData(args.cityModel.cId, uId);
     _maybeFetchWeather(args.cityModel.name);
   }
 
@@ -94,7 +93,7 @@ class _SightDetailsScreenState extends ConsumerState<SightDetailsScreen> {
   }
 
   void _addToTrip(BuildContext context, ScreenArgs args, int day) {
-    final TripsoCubit cubit = TripsoCubit.get(context);
+    final TripsoNotifier tripso = ref.read(tripsoProvider.notifier);
     // Existing flow (see pick_plan.dart): `index` is the DayN
     // subcollection, and `indexOfDay` is the day index the plan is
     // grouped under. (pick_plan.dart passes numOfDays there — a quirk
@@ -105,7 +104,7 @@ class _SightDetailsScreenState extends ConsumerState<SightDetailsScreen> {
     // the countdown working for places added later from this screen.
     // Trips created from SelectDateScreen already carry their start
     // date, so nothing is invented here.
-    cubit.addMyPlan(
+    tripso.addMyPlan(
       index: day,
       indexOfDay: day,
       dateTime: DateTime.now(),
@@ -120,20 +119,20 @@ class _SightDetailsScreenState extends ConsumerState<SightDetailsScreen> {
       planAddress: args.placeModel.address,
       planRate: args.placeModel.rate,
       planIsPopular: args.placeModel.isPopular,
-      startDate: day == 1 ? cubit.currentTripStartDate : null,
+      startDate: day == 1 ? tripso.currentTripStartDate : null,
     );
   }
 
   void _toggleWishlist(BuildContext context, ScreenArgs args) {
-    final TripsoCubit cubit = TripsoCubit.get(context);
-    final bool isFav = cubit.wishList.any(
+    final TripsoNotifier tripso = ref.read(tripsoProvider.notifier);
+    final bool isFav = tripso.wishList.any(
       (item) => item.wishListId == args.placeModel.pId,
     );
     if (isFav) {
-      cubit.deleteWishList(args.placeModel.pId);
+      tripso.deleteWishList(args.placeModel.pId);
       return;
     }
-    cubit.addWishList(
+    tripso.addWishList(
       wishListCityID: args.cityModel.cId,
       wishListName: args.placeModel.name,
       wishListImage: args.placeModel.image,
@@ -260,20 +259,24 @@ class _SightDetailsScreenState extends ConsumerState<SightDetailsScreen> {
     final String todayHours = _todayHours(screenArgs.placeModel.timeOfDay);
     final bool isClosedToday = todayHours.trim().toLowerCase() == 'closed';
     final theme = Theme.of(context);
-    return BlocConsumer<TripsoCubit, TripsoStates>(
-      listener: (context, state) {
-        if (state is AddToFavoriteSuccessState) {
-          showToast(text: 'Added to favorites', state: ToastStates.success);
-        }
-        if (state is UnFavoriteSuccessState) {
-          showToast(text: 'Removed from favorites', state: ToastStates.success);
-        }
-        if (state is AddPlanSuccessState) {
-          showToast(text: 'Added to your plan', state: ToastStates.success);
-        }
-      },
-      builder: (context, state) {
-        final TripsoCubit tripso = TripsoCubit.get(context);
+    return Consumer(
+      builder: (context, ref, child) {
+        ref.listen<TripsoStates>(tripsoProvider, (previous, state) {
+          if (state is AddToFavoriteSuccessState) {
+            showToast(text: 'Added to favorites', state: ToastStates.success);
+          }
+          if (state is UnFavoriteSuccessState) {
+            showToast(
+              text: 'Removed from favorites',
+              state: ToastStates.success,
+            );
+          }
+          if (state is AddPlanSuccessState) {
+            showToast(text: 'Added to your plan', state: ToastStates.success);
+          }
+        });
+        ref.watch(tripsoProvider);
+        final TripsoNotifier tripso = ref.watch(tripsoProvider.notifier);
         final bool isFav = tripso.wishList.any(
           (item) => item.wishListId == screenArgs.placeModel.pId,
         );

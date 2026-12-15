@@ -12,7 +12,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_storage/firebase_storage.dart' as firebase_storage;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:image_cropper/image_cropper.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:tripso/mobile/screens/home/home_screen.dart';
@@ -31,16 +31,55 @@ import 'package:tripso/shared/constants/constants.dart';
 import 'package:tripso/shared/cubit/tripsoCubit/tripso_state.dart';
 import 'package:tripso/shared/network/cache_helper.dart';
 
-class TripsoCubit extends Cubit<TripsoStates> {
-  TripsoCubit({
+/// Riverpod replacement for the old `TripsoCubit`.
+///
+/// The state classes ([TripsoStates] and subclasses), every public field
+/// and every method name/behavior are preserved one-for-one; only the
+/// publication mechanism changed. Where the cubit called `emit(state)`,
+/// this notifier calls [publish], which assigns a fresh state instance —
+/// the state classes have no `==` override, so listeners are notified on
+/// every publication exactly as they were for every emission. Mutable
+/// fields (loaded cities/places/plans, selection, loading flags) still
+/// live on the notifier and are read by widgets after each state change,
+/// as they were read from the cubit.
+///
+/// Lifetime matches the old root `BlocProvider`: [tripsoProvider] is
+/// app-scoped (not auto-dispose), created once in `main()` where the
+/// initial `getUserData()`/`getCityData()` cascade also runs.
+class TripsoNotifier extends Notifier<TripsoStates> {
+  TripsoNotifier({
     FirebaseFirestore? firestore,
     String? Function()? authenticatedUid,
     ContentFilter? contentFilter,
   }) : _contentFilter = contentFilter ?? ContentFilter(),
        _ownerFirestore = firestore,
        _authenticatedUid =
-           authenticatedUid ?? (() => FirebaseAuth.instance.currentUser?.uid),
-       super(TripsoInitialState());
+           authenticatedUid ?? (() => FirebaseAuth.instance.currentUser?.uid);
+
+  bool _disposed = false;
+
+  @override
+  TripsoStates build() {
+    ref.onDispose(() {
+      _disposed = true;
+      // Live Firestore listeners, cancelled on dispose so they don't leak
+      // (the old cubit's `close()`).
+      _placesSubscription?.cancel();
+      _wishListSubscription?.cancel();
+      _plansSubscription?.cancel();
+      _bestPlanSubscription?.cancel();
+    });
+    return TripsoInitialState();
+  }
+
+  /// Publishes [next] as the current state, notifying listeners.
+  ///
+  /// Equivalent of the old cubit's `emit`: callers set the mutable fields
+  /// first, then publish the state that describes the change.
+  @protected
+  void publish(TripsoStates next) {
+    state = next;
+  }
 
   final ContentFilter _contentFilter;
   int _citiesRequest = 0;
@@ -127,7 +166,7 @@ class TripsoCubit extends Cubit<TripsoStates> {
   String? wishListError;
 
   void _planReadFailed(Object error) {
-    if (isClosed) {
+    if (_disposed) {
       return;
     }
     plansLoading = false;
@@ -135,11 +174,11 @@ class TripsoCubit extends Cubit<TripsoStates> {
     allPlan = [];
     allDaysPlans = {};
     currentTripStartDate = null;
-    emit(LoadAllPlanDaysErrorState(plansError!));
+    publish(LoadAllPlanDaysErrorState(plansError!));
   }
 
   void _emptyPlans() {
-    if (isClosed) {
+    if (_disposed) {
       return;
     }
     plansLoading = false;
@@ -147,7 +186,7 @@ class TripsoCubit extends Cubit<TripsoStates> {
     allPlan = [];
     allDaysPlans = {};
     currentTripStartDate = null;
-    emit(LoadAllPlanDaysSuccessState());
+    publish(LoadAllPlanDaysSuccessState());
   }
 
   Future<void> retryPlanLoading() async {
@@ -155,22 +194,12 @@ class TripsoCubit extends Cubit<TripsoStates> {
     await loadAllPlanDays();
   }
 
-  static TripsoCubit get(BuildContext context) => BlocProvider.of(context);
-
-  // Live Firestore listeners, cancelled in close() so they don't leak.
+  // Live Firestore listeners, cancelled in build()'s onDispose callback
+  // so they don't leak.
   StreamSubscription? _placesSubscription;
   StreamSubscription? _wishListSubscription;
   StreamSubscription? _plansSubscription;
   StreamSubscription? _bestPlanSubscription;
-
-  @override
-  Future<void> close() async {
-    await _placesSubscription?.cancel();
-    await _wishListSubscription?.cancel();
-    await _plansSubscription?.cancel();
-    await _bestPlanSubscription?.cancel();
-    return super.close();
-  }
 
   int currentIndex = 0;
   List<Widget> screens = [
@@ -213,8 +242,12 @@ class TripsoCubit extends Cubit<TripsoStates> {
       }
     }
     if (index == 3) getUserData();
-    emit(ChangeBottomNavBarState());
+    // Assigned before publishing (the cubit published first and relied on
+    // its async stream): Riverpod listeners run synchronously, so they
+    // must already observe the new index. Builders saw the new index
+    // either way.
     currentIndex = index;
+    publish(ChangeBottomNavBarState());
   }
 
   UserModel? userModel;
@@ -226,10 +259,10 @@ class TripsoCubit extends Cubit<TripsoStates> {
       if (kDebugMode) {
         debugPrint('Firestore users read skipped: signed out');
       }
-      emit(GetUserDataSuccessState());
+      publish(GetUserDataSuccessState());
       return;
     }
-    emit(GetUserDataLoadingState());
+    publish(GetUserDataLoadingState());
     FirebaseFirestore.instance
         .collection('users')
         .doc(currentUser.uid)
@@ -237,21 +270,21 @@ class TripsoCubit extends Cubit<TripsoStates> {
         .then((value) {
           final data = value.data();
           userModel = data == null ? null : UserModel.fromFireStore(data);
-          emit(GetUserDataSuccessState());
+          publish(GetUserDataSuccessState());
         })
         .catchError((error) {
           debugPrint(error.toString());
-          emit(GetUserDataErrorState(error.toString()));
+          publish(GetUserDataErrorState(error.toString()));
         });
   }
 
   void changeUserPassword({required String password}) {
-    emit(ChangeUserPasswordLoadingState());
+    publish(ChangeUserPasswordLoadingState());
     FirebaseAuth.instance.currentUser
         ?.updatePassword(password)
         .then((value) {
           showToast(state: ToastStates.success, text: 'Change Successful');
-          emit(ChangeUserPasswordSuccessState());
+          publish(ChangeUserPasswordSuccessState());
           getUserData();
         })
         .catchError((error) {
@@ -259,7 +292,7 @@ class TripsoCubit extends Cubit<TripsoStates> {
             state: ToastStates.error,
             text: 'process failed\nYou Should Re-login Before Change Password',
           );
-          emit(ChangeUserPasswordErrorState(error.toString()));
+          publish(ChangeUserPasswordErrorState(error.toString()));
           debugPrint(error.toString());
         });
   }
@@ -273,7 +306,7 @@ class TripsoCubit extends Cubit<TripsoStates> {
         ? Icons.visibility_outlined
         : Icons.visibility_off_outlined;
 
-    emit(ShowPasswordState());
+    publish(ShowPasswordState());
   }
 
   CityModel? cityModel;
@@ -282,36 +315,36 @@ class TripsoCubit extends Cubit<TripsoStates> {
     if (cId == null || cId.trim().isEmpty) {
       return;
     }
-    emit(GetCityDataLoadingState());
+    publish(GetCityDataLoadingState());
     final staticCity = EgyptExpansionCatalog.cities()
         .where((item) => item.cId == cId)
         .firstOrNull;
     if (staticCity != null) {
       cityModel = staticCity;
-      emit(GetCityDataSuccessState());
+      publish(GetCityDataSuccessState());
       return;
     }
     try {
       final doc = await _ownerStore.collection('cities').doc(cId).get();
       final data = doc.data();
       final accepted = await _contentFilter.accepts(data, city: true);
-      if (isClosed) {
+      if (_disposed) {
         return;
       }
       cityModel = accepted
           ? CityModel.fromFireStore(data!, documentId: doc.id)
           : null;
-      emit(
+      publish(
         accepted
             ? GetCityDataSuccessState()
             : GetCityDataErrorState('Destination unavailable'),
       );
     } catch (error) {
-      if (isClosed) {
+      if (_disposed) {
         return;
       }
       cityModel = null;
-      emit(GetCityDataErrorState(error.toString()));
+      publish(GetCityDataErrorState(error.toString()));
     }
   }
 
@@ -321,13 +354,13 @@ class TripsoCubit extends Cubit<TripsoStates> {
   Future<void> getCityData() async {
     final request = ++_citiesRequest;
     debugPrint('Firestore cities read started (timeout=15s)');
-    emit(GetCityDataLoadingState());
+    publish(GetCityDataLoadingState());
     try {
       final value = await _ownerStore
           .collection('cities')
           .get()
           .timeout(const Duration(seconds: 15));
-      if (isClosed || request != _citiesRequest) {
+      if (_disposed || request != _citiesRequest) {
         return;
       }
       city = [];
@@ -338,7 +371,7 @@ class TripsoCubit extends Cubit<TripsoStates> {
           if (!await _contentFilter.accepts(entry.value.data(), city: true)) {
             return;
           }
-          if (isClosed || request != _citiesRequest) {
+          if (_disposed || request != _citiesRequest) {
             return;
           }
           accepted[entry.key] = entry.value;
@@ -352,10 +385,10 @@ class TripsoCubit extends Cubit<TripsoStates> {
           ];
           cId = [for (final i in ordered) accepted[i]!.id];
           // Publish only validated records; slow hosts cannot hold back healthy cities.
-          emit(GetCityDataSuccessState());
+          publish(GetCityDataSuccessState());
         }),
       );
-      if (isClosed || request != _citiesRequest) {
+      if (_disposed || request != _citiesRequest) {
         return;
       }
       if (cityModel != null &&
@@ -375,7 +408,7 @@ class TripsoCubit extends Cubit<TripsoStates> {
         }
       }
       _deriveCitySubsets();
-      emit(
+      publish(
         city.isEmpty && value.docs.isNotEmpty
             ? GetCityDataErrorState(
                 'No complete destinations with available photos. Please retry later.',
@@ -383,8 +416,8 @@ class TripsoCubit extends Cubit<TripsoStates> {
             : GetCityDataSuccessState(),
       );
     } catch (error) {
-      if (!isClosed && request == _citiesRequest) {
-        emit(GetCityDataErrorState(error.toString()));
+      if (!_disposed && request == _citiesRequest) {
+        publish(GetCityDataErrorState(error.toString()));
       }
     }
   }
@@ -447,7 +480,7 @@ class TripsoCubit extends Cubit<TripsoStates> {
       return;
     }
     placeModel = null;
-    emit(GetPlaceDataLoadingState());
+    publish(GetPlaceDataLoadingState());
     try {
       final doc = await _ownerStore
           .collection('cities')
@@ -457,24 +490,24 @@ class TripsoCubit extends Cubit<TripsoStates> {
           .get();
       final data = doc.data();
       final accepted = await _contentFilter.accepts(data, city: false);
-      if (isClosed) {
+      if (_disposed) {
         return;
       }
       if (!accepted) {
         unavailablePlaceName = data?['name'] is String
             ? data!['name'] as String
             : pId;
-        emit(GetPlaceDataErrorState('Place unavailable'));
+        publish(GetPlaceDataErrorState('Place unavailable'));
         return;
       }
       placeModel = PlaceModel.fromFireStore(data!, documentId: doc.id);
       final placeOverride = ImageRights.overrideFor(cId, placeModel!.name);
       if (placeOverride != null) placeModel!.image = placeOverride;
       unavailablePlaceName = null;
-      emit(GetPlaceDataSuccessState());
+      publish(GetPlaceDataSuccessState());
     } catch (error) {
-      if (!isClosed) {
-        emit(GetPlaceDataErrorState(error.toString()));
+      if (!_disposed) {
+        publish(GetPlaceDataErrorState(error.toString()));
       }
     }
   }
@@ -496,7 +529,7 @@ class TripsoCubit extends Cubit<TripsoStates> {
       pId = place.map((p) => p.pId).toList();
       placesLoading = false;
       placesError = null;
-      emit(GetPlacesSuccessState());
+      publish(GetPlacesSuccessState());
       return;
     }
     placesLoading = true;
@@ -506,7 +539,7 @@ class TripsoCubit extends Cubit<TripsoStates> {
     popularPlace = [];
     popularPlaceId = [];
     searchResults = [];
-    emit(GetPlaceDataLoadingState());
+    publish(GetPlaceDataLoadingState());
     _placesSubscription = _ownerStore
         .collection('cities')
         .doc(selectedCityId)
@@ -517,7 +550,7 @@ class TripsoCubit extends Cubit<TripsoStates> {
             final revision = ++_placesRevision;
             try {
               final docs = await _completeDocuments(value.docs, city: false);
-              if (isClosed ||
+              if (_disposed ||
                   request != _placesRequest ||
                   revision != _placesRevision) {
                 return;
@@ -542,23 +575,23 @@ class TripsoCubit extends Cubit<TripsoStates> {
               pId = place.map((p) => p.pId).toList();
               placesLoading = false;
               placesError = null;
-              emit(GetPlacesSuccessState());
+              publish(GetPlacesSuccessState());
             } catch (error) {
-              if (isClosed || request != _placesRequest) {
+              if (_disposed || request != _placesRequest) {
                 return;
               }
               placesLoading = false;
               placesError = error.toString();
-              emit(GetPlacesErrorState(error.toString()));
+              publish(GetPlacesErrorState(error.toString()));
             }
           },
           onError: (Object error) {
-            if (isClosed || request != _placesRequest) {
+            if (_disposed || request != _placesRequest) {
               return;
             }
             placesLoading = false;
             placesError = error.toString();
-            emit(GetPlacesErrorState(error.toString()));
+            publish(GetPlacesErrorState(error.toString()));
           },
         );
   }
@@ -713,10 +746,10 @@ class TripsoCubit extends Cubit<TripsoStates> {
     if (pickedFile != null) {
       profileImage = File(pickedFile.path);
       profileImage = await cropImage(imageFile: profileImage!);
-      emit(GetProfileImagePickedSuccessState());
+      publish(GetProfileImagePickedSuccessState());
     } else {
       debugPrint('No image selected');
-      emit(GetProfileImagePickedErrorState());
+      publish(GetProfileImagePickedErrorState());
     }
   }
 
@@ -737,7 +770,7 @@ class TripsoCubit extends Cubit<TripsoStates> {
     required String phone,
     String? address,
   }) {
-    emit(UpdateUserLoadingState());
+    publish(UpdateUserLoadingState());
     firebase_storage.FirebaseStorage.instance
         .ref()
         .child(
@@ -758,11 +791,11 @@ class TripsoCubit extends Cubit<TripsoStates> {
                 );
               })
               .catchError((error) {
-                emit(UploadProfileImageErrorState());
+                publish(UploadProfileImageErrorState());
               });
         })
         .catchError((error) {
-          emit(UploadProfileImageErrorState());
+          publish(UploadProfileImageErrorState());
         });
   }
 
@@ -774,7 +807,7 @@ class TripsoCubit extends Cubit<TripsoStates> {
     String? image,
     String? address,
   }) {
-    emit(UpdateUserLoadingState());
+    publish(UpdateUserLoadingState());
     UserModel model = UserModel(
       email: email,
       phone: phone,
@@ -789,11 +822,11 @@ class TripsoCubit extends Cubit<TripsoStates> {
         .doc(userModel!.uId)
         .update(model.toFireStore())
         .then((value) {
-          emit(UpdateUserSuccessState());
+          publish(UpdateUserSuccessState());
           getUserData();
         })
         .catchError((error) {
-          emit(UpdateUserErrorState());
+          publish(UpdateUserErrorState());
         });
   }
 
@@ -831,10 +864,10 @@ class TripsoCubit extends Cubit<TripsoStates> {
         .doc(wishListId)
         .set(model.toFireStore())
         .then((value) {
-          emit(AddToFavoriteSuccessState());
+          publish(AddToFavoriteSuccessState());
         })
         .catchError((error) {
-          emit(AddToFavoriteErrorState(error.toString()));
+          publish(AddToFavoriteErrorState(error.toString()));
         });
   }
 
@@ -848,16 +881,16 @@ class TripsoCubit extends Cubit<TripsoStates> {
     wishListError = null;
     if (uid == null || uid.trim().isEmpty) {
       wishList = [];
-      emit(GetWishListSuccessState());
+      publish(GetWishListSuccessState());
       return;
     }
     void fail(Object error) {
-      if (isClosed) {
+      if (_disposed) {
         return;
       }
       wishList = [];
       wishListError = error.toString();
-      emit(GetWishListErrorState(wishListError!));
+      publish(GetWishListErrorState(wishListError!));
     }
 
     try {
@@ -868,7 +901,7 @@ class TripsoCubit extends Cubit<TripsoStates> {
           .where('wishListCityID', isEqualTo: cId)
           .snapshots()
           .listen((event) async {
-            if (isClosed || _authenticatedUid() != uid) {
+            if (_disposed || _authenticatedUid() != uid) {
               return;
             }
             final entries = <WishListModel>[];
@@ -883,12 +916,12 @@ class TripsoCubit extends Cubit<TripsoStates> {
                   entries.add(entry);
                 }
               }
-              if (isClosed || _authenticatedUid() != uid) {
+              if (_disposed || _authenticatedUid() != uid) {
                 return;
               }
               wishList = entries;
               wishListError = null;
-              emit(GetWishListSuccessState());
+              publish(GetWishListSuccessState());
             } catch (error) {
               fail(error);
             }
@@ -906,7 +939,7 @@ class TripsoCubit extends Cubit<TripsoStates> {
         .doc(wishListId)
         .delete()
         .then((value) {
-          emit(UnFavoriteSuccessState());
+          publish(UnFavoriteSuccessState());
         });
   }
 
@@ -961,10 +994,10 @@ class TripsoCubit extends Cubit<TripsoStates> {
         .doc(planId)
         .set(planData)
         .then((value) {
-          emit(AddPlanSuccessState());
+          publish(AddPlanSuccessState());
         })
         .catchError((error) {
-          emit(AddPlanErrorState(error));
+          publish(AddPlanErrorState(error));
         });
   }
 
@@ -992,7 +1025,7 @@ class TripsoCubit extends Cubit<TripsoStates> {
           .where('planCityID', isEqualTo: cId)
           .snapshots()
           .listen((event) async {
-            if (isClosed || _planUid != uid) {
+            if (_disposed || _planUid != uid) {
               return;
             }
             final entries = <PlanModel>[];
@@ -1007,11 +1040,11 @@ class TripsoCubit extends Cubit<TripsoStates> {
                   entries.add(entry);
                 }
               }
-              if (isClosed || _planUid != uid) {
+              if (_disposed || _planUid != uid) {
                 return;
               }
               allPlan = entries;
-              emit(LoadAllPlanDaysSuccessState());
+              publish(LoadAllPlanDaysSuccessState());
             } catch (error) {
               _planReadFailed(error);
             }
@@ -1029,7 +1062,7 @@ class TripsoCubit extends Cubit<TripsoStates> {
         .doc(myPlanId)
         .delete()
         .then((value) {
-          emit(DeleteMyPlanSuccessState());
+          publish(DeleteMyPlanSuccessState());
         });
   }
 
@@ -1047,7 +1080,7 @@ class TripsoCubit extends Cubit<TripsoStates> {
     bestPlansError = null;
     bestPlan = [];
     bestPlanId = [];
-    emit(GetBestPlanLoadingState());
+    publish(GetBestPlanLoadingState());
     _bestPlanSubscription = FirebaseFirestore.instance
         .collection('cities')
         .doc(selectedCityId)
@@ -1055,7 +1088,7 @@ class TripsoCubit extends Cubit<TripsoStates> {
         .snapshots()
         .listen(
           (value) async {
-            if (isClosed || bestPlansCityId != selectedCityId) {
+            if (_disposed || bestPlansCityId != selectedCityId) {
               return;
             }
             bestPlan = [];
@@ -1066,15 +1099,15 @@ class TripsoCubit extends Cubit<TripsoStates> {
             }
             bestPlansLoading = false;
             bestPlansError = null;
-            emit(GetBestPlanSuccessState());
+            publish(GetBestPlanSuccessState());
           },
           onError: (Object error) {
-            if (isClosed || bestPlansCityId != selectedCityId) {
+            if (_disposed || bestPlansCityId != selectedCityId) {
               return;
             }
             bestPlansLoading = false;
             bestPlansError = error.toString();
-            emit(GetBestPlanErrorState(error.toString()));
+            publish(GetBestPlanErrorState(error.toString()));
           },
         );
   }
@@ -1087,7 +1120,7 @@ class TripsoCubit extends Cubit<TripsoStates> {
     if (cId == null || planId == null) {
       return;
     }
-    emit(GetBestPlanLoadingState());
+    publish(GetBestPlanLoadingState());
     FirebaseFirestore.instance
         .collection('cities')
         .doc(cId)
@@ -1096,11 +1129,11 @@ class TripsoCubit extends Cubit<TripsoStates> {
         .get()
         .then((value) {
           bestPLanModel = BestPLanModel.fromFireStore(value.data()!);
-          emit(GetBestPlanSuccessState());
+          publish(GetBestPlanSuccessState());
         })
         .catchError((error) {
           debugPrint(error.toString());
-          emit(GetBestPlanErrorState(error.toString()));
+          publish(GetBestPlanErrorState(error.toString()));
         });
   }
 
@@ -1109,7 +1142,7 @@ class TripsoCubit extends Cubit<TripsoStates> {
   void getDataPlaceForBestPlan(String cId, String pId) async {
     best = null;
     unavailablePlaceName = null;
-    emit(GetPlaceDataLoadingState());
+    publish(GetPlaceDataLoadingState());
     try {
       final doc = await _ownerStore
           .collection('cities')
@@ -1119,14 +1152,14 @@ class TripsoCubit extends Cubit<TripsoStates> {
           .get();
       final data = doc.data();
       final accepted = await _contentFilter.accepts(data, city: false);
-      if (isClosed) {
+      if (_disposed) {
         return;
       }
       if (!accepted) {
         unavailablePlaceName = data?['name'] is String
             ? data!['name'] as String
             : pId;
-        emit(
+        publish(
           GetPlaceDataErrorState(
             'Place unavailable; the plan entry is retained.',
           ),
@@ -1136,10 +1169,10 @@ class TripsoCubit extends Cubit<TripsoStates> {
       best = Best.fromFireStore(data!, documentId: doc.id);
       final bestOverride = ImageRights.overrideFor(cId, best!.name);
       if (bestOverride != null) best!.image = bestOverride;
-      emit(GetPlaceDataSuccessState());
+      publish(GetPlaceDataSuccessState());
     } catch (error) {
-      if (!isClosed) {
-        emit(GetPlaceDataErrorState(error.toString()));
+      if (!_disposed) {
+        publish(GetPlaceDataErrorState(error.toString()));
       }
     }
   }
@@ -1231,13 +1264,13 @@ class TripsoCubit extends Cubit<TripsoStates> {
   /// query (case-insensitive, trimmed; an empty query returns all loaded
   /// places). Optional category filter (keyword sets above) and max ticket
   /// price filter ([TripBudget.parseTicketPrice], 'Free' parses to 0).
-  /// Emits a loading state, then success — even when nothing matches.
+  /// Publishes a loading state, then success — even when nothing matches.
   Future<void> searchPlaces({
     required String query,
     String? category,
     double? maxPrice,
   }) async {
-    emit(SearchPlacesLoadingState());
+    publish(SearchPlacesLoadingState());
     try {
       final String text = query.trim().toLowerCase();
       final Map<String, PlaceModel> loaded = <String, PlaceModel>{};
@@ -1302,10 +1335,10 @@ class TripsoCubit extends Cubit<TripsoStates> {
             (p.isPopular ? 2 : 0) + (p.rate.trim().isNotEmpty ? 1 : 0),
         scopeOf: (p) => p.location.trim().toLowerCase(),
       );
-      emit(SearchPlacesSuccessState());
+      publish(SearchPlacesSuccessState());
     } catch (error) {
       debugPrint(error.toString());
-      emit(SearchPlacesErrorState(error.toString()));
+      publish(SearchPlacesErrorState(error.toString()));
     }
   }
 
@@ -1327,7 +1360,7 @@ class TripsoCubit extends Cubit<TripsoStates> {
   /// every day 1..7 instead of a single day. Also reads `startDate` from
   /// the first Day1 plan doc that has one (first non-null wins).
   /// One-shot `.get()` calls only — no new subscription, so nothing new to
-  /// cancel in [close].
+  /// cancel on dispose.
   Future<void> loadAllPlanDays() async {
     final uid = _planUid;
     if (uid == null) {
@@ -1338,7 +1371,7 @@ class TripsoCubit extends Cubit<TripsoStates> {
     }
     plansLoading = true;
     plansError = null;
-    emit(LoadAllPlanDaysLoadingState());
+    publish(LoadAllPlanDaysLoadingState());
     try {
       final String? cId = cityModel?.cId;
       final Map<int, List<PlanModel>> days = <int, List<PlanModel>>{};
@@ -1352,7 +1385,7 @@ class TripsoCubit extends Cubit<TripsoStates> {
           query = query.where('planCityID', isEqualTo: cId);
         }
         final QuerySnapshot<Map<String, dynamic>> snapshot = await query.get();
-        if (isClosed || _planUid != uid) {
+        if (_disposed || _planUid != uid) {
           return;
         }
         final List<PlanModel> plans = <PlanModel>[];
@@ -1377,7 +1410,7 @@ class TripsoCubit extends Cubit<TripsoStates> {
       // Reset when no Day1 doc carries one, so an old trip's date never
       // leaks into a newer trip that has none.
       currentTripStartDate = foundStartDate;
-      emit(LoadAllPlanDaysSuccessState());
+      publish(LoadAllPlanDaysSuccessState());
     } catch (error) {
       _planReadFailed(error);
     }
@@ -1388,7 +1421,7 @@ class TripsoCubit extends Cubit<TripsoStates> {
   /// is [PlanModel.planId] (see [addMyPlan], which writes `.doc(planId)`).
   /// When no Day1 plan is loaded yet, it is kept in memory only
   /// ([currentTripStartDate]) and picked up on the next [loadAllPlanDays].
-  /// Always updates [currentTripStartDate] in memory and emits a state.
+  /// Always updates [currentTripStartDate] in memory and publishes a state.
   Future<void> setTripStartDate(DateTime date) async {
     currentTripStartDate = date;
     final List<PlanModel> dayOnePlans = allDaysPlans[1] ?? const <PlanModel>[];
@@ -1406,10 +1439,18 @@ class TripsoCubit extends Cubit<TripsoStates> {
         debugPrint(error.toString());
       }
     }
-    emit(SetTripStartDateSuccessState());
+    publish(SetTripStartDateSuccessState());
   }
 }
 
 class _CatalogueCached implements Exception {
   const _CatalogueCached();
 }
+
+/// App-scoped (not auto-dispose), matching the old root `BlocProvider`
+/// lifetime. `main()` creates the container, runs the initial
+/// `getUserData()`/`getCityData()` cascade on this notifier, and hands
+/// the container to `UncontrolledProviderScope`.
+final tripsoProvider = NotifierProvider<TripsoNotifier, TripsoStates>(
+  TripsoNotifier.new,
+);

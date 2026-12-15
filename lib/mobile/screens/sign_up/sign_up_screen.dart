@@ -46,7 +46,7 @@ class SignUpScreen extends ConsumerWidget {
 
         if (saved) {
           uId = state.uid;
-          TripsoCubit.get(context).getUserData();
+          ref.read(tripsoProvider.notifier).getUserData();
           navigateAndFinish(context, routeName: CitiesScreen.routeName);
         }
       }

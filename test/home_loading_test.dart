@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:google_nav_bar/google_nav_bar.dart';
@@ -46,17 +45,17 @@ final _place = PlaceModel(
   isPopular: true,
 );
 
-class _CityCubit extends TripsoCubit {
+class _CityNotifier extends TripsoNotifier {
   int retries = 0;
   final tabs = <int>[];
 
   void finishLoadingCities() {
     city = [_city];
-    emit(GetCityDataSuccessState());
+    publish(GetCityDataSuccessState());
   }
 
-  void loading() => emit(GetCityDataLoadingState());
-  void fail() => emit(GetCityDataErrorState('offline'));
+  void loading() => publish(GetCityDataLoadingState());
+  void fail() => publish(GetCityDataErrorState('offline'));
 
   @override
   Future<void> getCityData() async {
@@ -68,7 +67,7 @@ class _CityCubit extends TripsoCubit {
   void changeIndex(int index) {
     tabs.add(index);
     currentIndex = index;
-    emit(ChangeBottomNavBarState());
+    publish(ChangeBottomNavBarState());
   }
 
   @override
@@ -95,7 +94,7 @@ void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   setUpWidgetFonts();
 
-  Future<(_CityCubit, ProviderContainer)> showHome(
+  Future<(_CityNotifier, ProviderContainer)> showHome(
     WidgetTester tester, {
     bool shell = false,
     bool loaded = true,
@@ -105,41 +104,40 @@ void main() {
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
-    final cubit = _CityCubit();
-    if (loaded) cubit.finishLoadingCities();
-    final container = ProviderContainer()
-      ..read(weatherProvider.notifier).beginLoading('Luxor');
-    addTearDown(cubit.close);
+    final tripso = _CityNotifier();
+    final container = ProviderContainer(
+      overrides: [tripsoProvider.overrideWith(() => tripso)],
+    )..read(weatherProvider.notifier).beginLoading('Luxor');
+    // Attach before finishLoadingCities() publishes state.
+    container.read(tripsoProvider.notifier);
+    if (loaded) tripso.finishLoadingCities();
     addTearDown(container.dispose);
     await tester.pumpWidget(
       ScreenUtilInit(
         designSize: const Size(360, 690),
         builder: (_, child) => UncontrolledProviderScope(
           container: container,
-          child: BlocProvider<TripsoCubit>.value(
-            value: cubit,
-            child: MaterialApp(
-              theme: dark ? ThemeApp.darkTheme : ThemeApp.lightTheme,
-              home: shell ? const HomeLayout() : const CitiesScreen(),
-              routes: {
-                CityDetailsScreen.routeName: (_) => const CityDetailsScreen(),
-                SearchScreen.routeName: (_) =>
-                    const Scaffold(body: Text('Search destination')),
-              },
-            ),
+          child: MaterialApp(
+            theme: dark ? ThemeApp.darkTheme : ThemeApp.lightTheme,
+            home: shell ? const HomeLayout() : const CitiesScreen(),
+            routes: {
+              CityDetailsScreen.routeName: (_) => const CityDetailsScreen(),
+              SearchScreen.routeName: (_) =>
+                  const Scaffold(body: Text('Search destination')),
+            },
           ),
         ),
       ),
     );
     await tester.pump(const Duration(milliseconds: 300));
-    return (cubit, container);
+    return (tripso, container);
   }
 
   for (final shell in [false, true]) {
     testWidgets(
       '${shell ? 'shell tab zero' : 'CitiesScreen route'} renders the same Home with weather unavailable',
       (tester) async {
-        final (cubit, container) = await showHome(tester, shell: shell);
+        final (tripso, container) = await showHome(tester, shell: shell);
         expect(container.read(weatherProvider).weatherData, isNull);
         expect(container.read(weatherProvider).isLoading, isTrue);
         expect(find.byType(HomeFeed), findsOneWidget);
@@ -158,7 +156,7 @@ void main() {
           findsOneWidget,
         );
         expect(find.text('1 destination waiting for you'), findsOneWidget);
-        expect(cubit.city.single.name, 'Luxor');
+        expect(tripso.city.single.name, 'Luxor');
         expect(tester.takeException(), isNull);
       },
     );
@@ -167,21 +165,21 @@ void main() {
   testWidgets('loading, error, empty and Retry remain independent of weather', (
     tester,
   ) async {
-    final (cubit, container) = await showHome(tester, loaded: false);
+    final (tripso, container) = await showHome(tester, loaded: false);
     expect(find.text('No destinations available yet.'), findsOneWidget);
-    cubit.loading();
+    tripso.loading();
     await tester.pump();
     await tester.pump();
     expect(find.byType(AtlasSkeletonList), findsOneWidget);
-    cubit.fail();
+    tripso.fail();
     await tester.pump();
     expect(find.textContaining('Unable to load destinations.'), findsOneWidget);
     await tester.tap(find.text('Retry'));
     await tester.pump();
     await tester.pump();
-    expect(cubit.retries, 1);
+    expect(tripso.retries, 1);
     expect(find.byType(AtlasSkeletonList), findsOneWidget);
-    cubit.finishLoadingCities();
+    tripso.finishLoadingCities();
     await tester.pump();
     expect(find.byType(HomeFeed), findsOneWidget);
     expect(find.byType(DestinationCard), findsWidgets);
@@ -189,13 +187,13 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('each nav pill has its own label and calls the cubit', (
+  testWidgets('each nav pill has its own label and calls the notifier', (
     tester,
   ) async {
-    final (cubit, _) = await showHome(tester);
-    cubit.screens[1] = const Center(child: Text('Plan content'));
-    cubit.screens[2] = const Center(child: Text('Wishlist content'));
-    cubit.screens[3] = const Center(child: Text('Profile content'));
+    final (tripso, _) = await showHome(tester);
+    tripso.screens[1] = const Center(child: Text('Plan content'));
+    tripso.screens[2] = const Center(child: Text('Wishlist content'));
+    tripso.screens[3] = const Center(child: Text('Profile content'));
     final nav = tester.widget<GNav>(find.byType(GNav));
     expect(nav.tabs.map((tab) => tab.text), [
       'Explore',
@@ -206,18 +204,18 @@ void main() {
     for (var index = 1; index < 4; index++) {
       await tester.tap(find.byType(GButton).at(index));
       await tester.pumpAndSettle();
-      expect(cubit.currentIndex, index);
+      expect(tripso.currentIndex, index);
       expect(tester.widget<GNav>(find.byType(GNav)).selectedIndex, index);
-      expect(find.text('${cubit.titles[index]} content'), findsOneWidget);
+      expect(find.text('${tripso.titles[index]} content'), findsOneWidget);
     }
     await tester.tap(find.byType(GButton).first);
     await tester.pumpAndSettle();
-    expect(cubit.tabs, [1, 2, 3, 0]);
+    expect(tripso.tabs, [1, 2, 3, 0]);
     expect(find.byType(HomeFeed), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('Surprise me opens dedicated details for a real cubit city', (
+  testWidgets('Surprise me opens dedicated details for a real notifier city', (
     tester,
   ) async {
     final (_, container) = await showHome(tester);
@@ -249,11 +247,11 @@ void main() {
     testWidgets(
       'real weather, photo carousel and ticket budget render in ${dark ? 'dark' : 'light'}',
       (tester) async {
-        final (cubit, container) = await showHome(tester, dark: dark);
-        cubit.cityModel = _city;
-        cubit.place = [_place];
-        cubit.popularPlace = [_place, _place];
-        cubit.bestPlan = [
+        final (tripso, container) = await showHome(tester, dark: dark);
+        tripso.cityModel = _city;
+        tripso.place = [_place];
+        tripso.popularPlace = [_place, _place];
+        tripso.bestPlan = [
           BestPLanModel(
             city: 'Luxor',
             country: 'Egypt',

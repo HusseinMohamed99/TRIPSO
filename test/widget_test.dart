@@ -7,7 +7,6 @@
 import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -166,6 +165,7 @@ void main() {
       WidgetTester tester,
       Widget child, {
       bool dark = false,
+      TripsoNotifier? tripso,
     }) async {
       tester.view.physicalSize = const Size(360, 690);
       tester.view.devicePixelRatio = 1;
@@ -175,6 +175,9 @@ void main() {
         ScreenUtilInit(
           designSize: const Size(360, 690),
           builder: (context, _) => ProviderScope(
+            overrides: [
+              if (tripso != null) tripsoProvider.overrideWith(() => tripso),
+            ],
             child: MaterialApp(
               theme: dark ? ThemeApp.darkTheme : ThemeApp.lightTheme,
               home: child,
@@ -253,20 +256,17 @@ void main() {
     testWidgets(
       'passport theme switch persists both choices through the existing notifier',
       (tester) async {
-        final cubit = TripsoCubit()
+        final tripso = TripsoNotifier()
           ..userModel = UserModel(
             firstName: 'Test',
             lastName: 'Traveller',
             email: 'traveller@example.com',
             phone: '',
           );
-        addTearDown(cubit.close);
         await pump(
           tester,
-          BlocProvider.value(
-            value: cubit,
-            child: const Scaffold(body: MyProfileScreen()),
-          ),
+          const Scaffold(body: MyProfileScreen()),
+          tripso: tripso,
         );
         expect(find.text('Traveller’s passport'), findsOneWidget);
         final toggle = find.byType(Switch).first;
@@ -285,14 +285,11 @@ void main() {
     testWidgets('empty keepsakes preserves the explore affordance', (
       tester,
     ) async {
-      final cubit = TripsoCubit();
-      addTearDown(cubit.close);
+      final tripso = TripsoNotifier();
       await pump(
         tester,
-        BlocProvider.value(
-          value: cubit,
-          child: const Scaffold(body: WishListScreen()),
-        ),
+        const Scaffold(body: WishListScreen()),
+        tripso: tripso,
       );
       expect(find.text('No saved places yet'), findsOneWidget);
       expect(find.text('Explore destinations'), findsOneWidget);

@@ -2,7 +2,7 @@ import 'dart:convert';
 
 import 'package:tripso/shared/widget/atlas_network_image.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -15,7 +15,6 @@ import 'package:tripso/model/plan_model.dart';
 import 'package:tripso/model/trip_budget.dart';
 import 'package:tripso/shared/components/navigator.dart';
 import 'package:tripso/shared/cubit/tripsoCubit/tripso_cubit.dart';
-import 'package:tripso/shared/cubit/tripsoCubit/tripso_state.dart';
 import 'package:tripso/shared/styles/colors.dart';
 import 'package:tripso/shared/widget/budget_card.dart';
 import 'package:tripso/shared/widget/atlas_widgets.dart';
@@ -29,8 +28,8 @@ import 'package:tripso/shared/widget/day_timeline_widget.dart';
 ///   `ModalRoute.settings.arguments`, e.g.
 ///   `navigateTo(context, routeName: PlannerScreen.routeName, arguments: cityId)`.
 ///   Anything else falls back to the currently selected city
-///   (`TripsoCubit.cityModel`).
-/// * Data comes from the cubit (Group D contract):
+///   (`TripsoNotifier.cityModel`).
+/// * Data comes from the notifier (Group D contract):
 ///   `loadAllPlanDays()` fills `allDaysPlans`
 ///   (`Map<int, List<PlanModel>>`, keys 1..7 always present) and
 ///   `currentTripStartDate` (null for old trips without a start date).
@@ -41,20 +40,20 @@ import 'package:tripso/shared/widget/day_timeline_widget.dart';
 /// one-day caveat), and a packing checklist persisted in
 /// SharedPreferences under `tripso_packing_<cityId>`.
 ///
-/// Known limit (do not work around it here — the cubit owns it):
+/// Known limit (do not work around it here — the notifier owns it):
 /// `loadAllPlanDays()` applies the same city filter as the old
 /// `getMyAllPlan`, i.e. it only loads plans for the currently selected
 /// city. A trip for another city only appears once that city is
 /// selected.
-class PlannerScreen extends StatefulWidget {
+class PlannerScreen extends ConsumerStatefulWidget {
   const PlannerScreen({super.key});
   static const String routeName = 'PlannerScreen';
 
   @override
-  State<PlannerScreen> createState() => _PlannerScreenState();
+  ConsumerState<PlannerScreen> createState() => _PlannerScreenState();
 }
 
-class _PlannerScreenState extends State<PlannerScreen> {
+class _PlannerScreenState extends ConsumerState<PlannerScreen> {
   static const List<String> _defaultPacking = <String>[
     'Passport / ID',
     'Tickets',
@@ -90,9 +89,15 @@ class _PlannerScreenState extends State<PlannerScreen> {
     if (_didInit) return;
     _didInit = true;
     final Object? args = ModalRoute.of(context)?.settings.arguments;
-    final TripsoCubit cubit = TripsoCubit.get(context);
-    _cityId = args is String && args.isNotEmpty ? args : cubit.cityModel?.cId;
-    cubit.loadAllPlanDays();
+    final TripsoNotifier tripso = ref.read(tripsoProvider.notifier);
+    _cityId = args is String && args.isNotEmpty ? args : tripso.cityModel?.cId;
+    // Deferred to after the first frame (as MyPlans/TripMode already do):
+    // loadAllPlanDays publishes its loading state synchronously, and
+    // Riverpod forbids modifying a provider during didChangeDependencies.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      ref.read(tripsoProvider.notifier).loadAllPlanDays();
+    });
     if (_cityId != null) _loadPacking(_cityId!);
   }
 
@@ -155,24 +160,24 @@ class _PlannerScreenState extends State<PlannerScreen> {
     await prefs.setString(_packingKey, raw);
   }
 
-  CityModel? _cityFor(TripsoCubit cubit, String? cityId) {
-    if (cityId == null) return cubit.cityModel;
-    for (final CityModel city in cubit.city) {
+  CityModel? _cityFor(TripsoNotifier tripso, String? cityId) {
+    if (cityId == null) return tripso.cityModel;
+    for (final CityModel city in tripso.city) {
       if (city.cId == cityId) return city;
     }
-    if (cubit.cityModel?.cId == cityId) return cubit.cityModel;
+    if (tripso.cityModel?.cId == cityId) return tripso.cityModel;
     return null;
   }
 
   /// Plans of this trip only: `allDaysPlans` is already filtered to the
-  /// selected city by the cubit, but the planCityID check keeps this
+  /// selected city by the notifier, but the planCityID check keeps this
   /// correct if that ever changes.
-  Map<int, List<PlanModel>> _tripDays(TripsoCubit cubit) {
+  Map<int, List<PlanModel>> _tripDays(TripsoNotifier tripso) {
     final Map<int, List<PlanModel>> result = <int, List<PlanModel>>{};
-    final List<int> days = cubit.allDaysPlans.keys.toList()..sort();
+    final List<int> days = tripso.allDaysPlans.keys.toList()..sort();
     for (final int day in days) {
       final List<PlanModel> plans =
-          (cubit.allDaysPlans[day] ?? const <PlanModel>[])
+          (tripso.allDaysPlans[day] ?? const <PlanModel>[])
               .where((plan) => _cityId == null || plan.planCityID == _cityId)
               .toList();
       if (plans.isNotEmpty) result[day] = plans;
@@ -203,13 +208,13 @@ class _PlannerScreenState extends State<PlannerScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return BlocConsumer<TripsoCubit, TripsoStates>(
-      listener: (context, state) {},
-      builder: (context, state) {
-        final TripsoCubit cubit = TripsoCubit.get(context);
-        final CityModel? city = _cityFor(cubit, _cityId);
-        final Map<int, List<PlanModel>> tripDays = _tripDays(cubit);
-        final DateTime? startDate = cubit.currentTripStartDate;
+    return Consumer(
+      builder: (context, ref, child) {
+        ref.watch(tripsoProvider);
+        final TripsoNotifier tripso = ref.watch(tripsoProvider.notifier);
+        final CityModel? city = _cityFor(tripso, _cityId);
+        final Map<int, List<PlanModel>> tripDays = _tripDays(tripso);
+        final DateTime? startDate = tripso.currentTripStartDate;
 
         // Total budget across ALL days (not one day, as the old
         // MyPlans card did). TripBudgetSummary.summarize takes ticket
@@ -302,7 +307,7 @@ class _PlannerScreenState extends State<PlannerScreen> {
               ),
             ],
           ),
-          body: cubit.plansError != null
+          body: tripso.plansError != null
               ? Center(
                   child: Padding(
                     padding: EdgeInsets.all(20.r),
@@ -310,16 +315,16 @@ class _PlannerScreenState extends State<PlannerScreen> {
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         const Text('Could not load your trip.'),
-                        Text(cubit.plansError!, textAlign: TextAlign.center),
+                        Text(tripso.plansError!, textAlign: TextAlign.center),
                         TextButton(
-                          onPressed: cubit.retryPlanLoading,
+                          onPressed: tripso.retryPlanLoading,
                           child: const Text('Retry'),
                         ),
                       ],
                     ),
                   ),
                 )
-              : cubit.plansLoading && tripDays.isEmpty
+              : tripso.plansLoading && tripDays.isEmpty
               ? const Center(child: CircularProgressIndicator())
               : tripDays.isEmpty
               ? _EmptyTripView(cityName: city?.name)

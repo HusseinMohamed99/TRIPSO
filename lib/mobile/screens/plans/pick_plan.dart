@@ -2,7 +2,7 @@ import 'package:tripso/shared/widget/atlas_network_image.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:tripso/shared/widget/atlas_skeleton.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -30,16 +30,17 @@ class PickPlans extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return BlocConsumer<TripsoCubit, TripsoStates>(
-      listener: (context, state) {
-        if (state is AddPlanSuccessState) {
-          showToast(
-            text: 'Add To Your Plan Successfully',
-            state: ToastStates.success,
-          );
-        }
-      },
-      builder: (context, state) {
+    return Consumer(
+      builder: (context, ref, child) {
+        ref.listen<TripsoStates>(tripsoProvider, (previous, state) {
+          if (state is AddPlanSuccessState) {
+            showToast(
+              text: 'Add To Your Plan Successfully',
+              state: ToastStates.success,
+            );
+          }
+        });
+        ref.watch(tripsoProvider);
         return SafeArea(
           child: Scaffold(
             body: Stack(
@@ -59,7 +60,7 @@ class PickPlans extends StatelessWidget {
                       onPressed: () {
                         if (Navigator.canPop(context)) {
                           pop(context);
-                          TripsoCubit.get(context).currentIndex = 0;
+                          ref.read(tripsoProvider.notifier).currentIndex = 0;
                         }
                       },
                       icon: Icon(
@@ -84,14 +85,14 @@ class PickPlansWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    var cubit = TripsoCubit.get(context);
-    return BlocConsumer<TripsoCubit, TripsoStates>(
-      listener: (context, state) {},
-      builder: (context, state) {
+    return Consumer(
+      builder: (context, ref, child) {
+        ref.watch(tripsoProvider);
+        final tripso = ref.watch(tripsoProvider.notifier);
         return SingleChildScrollView(
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 8.0).r,
-            child: ListViewWidget(cubit: cubit),
+            child: ListViewWidget(tripso: tripso),
           ),
         );
       },
@@ -100,23 +101,23 @@ class PickPlansWidget extends StatelessWidget {
 }
 
 class ListViewWidget extends StatelessWidget {
-  const ListViewWidget({super.key, required this.cubit});
+  const ListViewWidget({super.key, required this.tripso});
 
-  final TripsoCubit cubit;
+  final TripsoNotifier tripso;
 
   @override
   Widget build(BuildContext context) {
-    final city = cubit.cityModel;
-    if (city == null || cubit.placesLoading) {
+    final city = tripso.cityModel;
+    if (city == null || tripso.placesLoading) {
       return const AtlasSkeletonList();
     }
-    if (cubit.placesError != null) {
-      return Center(child: Text(cubit.placesError!));
+    if (tripso.placesError != null) {
+      return Center(child: Text(tripso.placesError!));
     }
     // Creating a custom itinerary does not require selecting a curated plan.
     // ScreenArgs still requires its navigation-only, empty plan context.
     final plan =
-        cubit.bestPLanModel ??
+        tripso.bestPLanModel ??
         fallbackBestPlanModel(city: city.name, country: city.country);
     return Stack(
       children: [
@@ -124,12 +125,12 @@ class ListViewWidget extends StatelessWidget {
           physics: const NeverScrollableScrollPhysics(),
           shrinkWrap: true,
           itemBuilder: (context, index) {
-            return GridPlans(placeModel: cubit.place[index], city, plan);
+            return GridPlans(placeModel: tripso.place[index], city, plan);
           },
           separatorBuilder: (context, index) {
             return Space(height: 10.h, width: 0);
           },
-          itemCount: cubit.place.length,
+          itemCount: tripso.place.length,
         ),
       ],
     );
@@ -195,28 +196,30 @@ class GridPlans extends StatelessWidget {
                     backgroundColor: Theme.of(context).colorScheme.primary,
                     child: IconButton(
                       onPressed: () {
-                        TripsoCubit.get(context).addMyPlan(
-                          dateTime: DateTime.now(),
-                          index: numOf.index,
-                          planCityID: cityModel.cId,
-                          planName: placeModel.name,
-                          planImage: placeModel.image,
-                          planHistory: placeModel.history,
-                          planLocation: placeModel.location,
-                          planTimeOfDay: placeModel.timeOfDay,
-                          planTickets: placeModel.tickets,
-                          planId: placeModel.pId,
-                          planAddress: placeModel.address,
-                          planRate: placeModel.rate,
-                          planIsPopular: placeModel.isPopular,
-                          // v3: was numOf.numOfDays (total days), which
-                          // lumped every day under one index; the day being
-                          // picked is numOf.index.
-                          indexOfDay: numOf.index,
-                          // v3: store the trip start date on Day 1 docs so
-                          // the planner can show a countdown.
-                          startDate: numOf.startDate,
-                        );
+                        ProviderScope.containerOf(context)
+                            .read(tripsoProvider.notifier)
+                            .addMyPlan(
+                              dateTime: DateTime.now(),
+                              index: numOf.index,
+                              planCityID: cityModel.cId,
+                              planName: placeModel.name,
+                              planImage: placeModel.image,
+                              planHistory: placeModel.history,
+                              planLocation: placeModel.location,
+                              planTimeOfDay: placeModel.timeOfDay,
+                              planTickets: placeModel.tickets,
+                              planId: placeModel.pId,
+                              planAddress: placeModel.address,
+                              planRate: placeModel.rate,
+                              planIsPopular: placeModel.isPopular,
+                              // v3: was numOf.numOfDays (total days), which
+                              // lumped every day under one index; the day being
+                              // picked is numOf.index.
+                              indexOfDay: numOf.index,
+                              // v3: store the trip start date on Day 1 docs so
+                              // the planner can show a countdown.
+                              startDate: numOf.startDate,
+                            );
                         if (kDebugMode) {
                           print(placeModel.isPopular);
                         }

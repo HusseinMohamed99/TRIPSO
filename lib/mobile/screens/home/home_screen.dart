@@ -3,7 +3,6 @@ import 'dart:math';
 import 'package:tripso/shared/widget/atlas_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:tripso/shared/widget/atlas_skeleton.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -42,21 +41,21 @@ import 'package:tripso/shared/widget/place_card.dart';
 import 'package:tripso/shared/widget/section_header.dart';
 
 /// Existing entry route; all entries now open the same four-tab shell.
-class CitiesScreen extends StatefulWidget {
+class CitiesScreen extends ConsumerStatefulWidget {
   static const String routeName = 'CitiesScreen';
   const CitiesScreen({super.key});
 
   @override
-  State<CitiesScreen> createState() => _CitiesScreenState();
+  ConsumerState<CitiesScreen> createState() => _CitiesScreenState();
 }
 
-class _CitiesScreenState extends State<CitiesScreen> {
+class _CitiesScreenState extends ConsumerState<CitiesScreen> {
   @override
   void initState() {
     super.initState();
     // Entering the Home route selects Explore, including from Wishlist's CTA.
-    // This is shell selection only; loading remains owned by the cubit.
-    TripsoCubit.get(context).currentIndex = 0;
+    // This is shell selection only; loading remains owned by the notifier.
+    ref.read(tripsoProvider.notifier).currentIndex = 0;
   }
 
   @override
@@ -92,10 +91,10 @@ class _HomeFeedState extends ConsumerState<HomeFeed> {
   /// it has been loaded, otherwise the popular places of the current
   /// city's place list. Empty until a city is opened (place lists only
   /// load per city — see the empty state below).
-  List<PlaceModel> _trendingPlaces(TripsoCubit cubit) {
-    final List<PlaceModel> source = cubit.popularPlace.isNotEmpty
-        ? cubit.popularPlace
-        : cubit.place.where((place) => place.isPopular).toList();
+  List<PlaceModel> _trendingPlaces(TripsoNotifier tripso) {
+    final List<PlaceModel> source = tripso.popularPlace.isNotEmpty
+        ? tripso.popularPlace
+        : tripso.place.where((place) => place.isPopular).toList();
     final String? category = _selectedCategoryIndex == 0
         ? null
         : kTripCategories[_selectedCategoryIndex];
@@ -136,26 +135,26 @@ class _HomeFeedState extends ConsumerState<HomeFeed> {
   }
 
   void _surpriseMe() {
-    final cubit = TripsoCubit.get(context);
-    if (cubit.city.isEmpty) return;
-    final city = cubit.city[Random().nextInt(cubit.city.length)];
+    final tripso = ref.read(tripsoProvider.notifier);
+    if (tripso.city.isEmpty) return;
+    final city = tripso.city[Random().nextInt(tripso.city.length)];
     openCityDetails(
       context,
       city,
-      placeModel: cubit.placeModel,
-      bestPLanModel: cubit.bestPLanModel,
+      placeModel: tripso.placeModel,
+      bestPLanModel: tripso.bestPLanModel,
     );
   }
 
   @override
   Widget build(BuildContext context) {
-    final cubit = TripsoCubit.get(context);
+    final tripso = ref.read(tripsoProvider.notifier);
     final weather = ref.watch(weatherProvider);
     final theme = Theme.of(context);
-    return BlocConsumer<TripsoCubit, TripsoStates>(
-      listener: (context, state) {},
-      builder: (context, state) {
-        if (cubit.city.isEmpty) {
+    return Consumer(
+      builder: (context, ref, child) {
+        final state = ref.watch(tripsoProvider);
+        if (tripso.city.isEmpty) {
           if (state is GetCityDataLoadingState) {
             return const Padding(
               padding: EdgeInsets.all(20),
@@ -180,7 +179,7 @@ class _HomeFeedState extends ConsumerState<HomeFeed> {
                   ),
                   SizedBox(height: 12.h),
                   TextButton(
-                    onPressed: cubit.getCityData,
+                    onPressed: tripso.getCityData,
                     child: const Text('Retry'),
                   ),
                 ],
@@ -188,13 +187,13 @@ class _HomeFeedState extends ConsumerState<HomeFeed> {
             ),
           );
         }
-        final heroCity = _destinationOfTheDay(cubit.city);
+        final heroCity = _destinationOfTheDay(tripso.city);
         final heroTemperature = weather.cityName == heroCity.name
             ? weather.weatherData?.temp
             : null;
-        final trending = _trendingPlaces(cubit);
-        final firstName = cubit.userModel?.firstName.trim().isNotEmpty == true
-            ? cubit.userModel!.firstName.trim()
+        final trending = _trendingPlaces(tripso);
+        final firstName = tripso.userModel?.firstName.trim().isNotEmpty == true
+            ? tripso.userModel!.firstName.trim()
             : 'traveller';
         return CustomScrollView(
           physics: const BouncingScrollPhysics(),
@@ -536,7 +535,7 @@ class _HomeFeedState extends ConsumerState<HomeFeed> {
                       Padding(
                         padding: EdgeInsets.symmetric(vertical: 10.h),
                         child: Text(
-                          cubit.cityModel == null
+                          tripso.cityModel == null
                               ? 'Open a destination to see its trending places.'
                               : 'No trending places match this filter right now.',
                           style: GoogleFonts.outfit(
@@ -557,21 +556,21 @@ class _HomeFeedState extends ConsumerState<HomeFeed> {
                             width: (index == 0 ? 196 : 168).w,
                             child: _TrendingPlaceCard(
                               place: trending[index],
-                              cityName: cubit.cityModel?.name,
+                              cityName: tripso.cityModel?.name,
                             ),
                           ),
                         ),
                       ),
-                    if (cubit.bestPlan.isNotEmpty) ...[
+                    if (tripso.bestPlan.isNotEmpty) ...[
                       SizedBox(height: 24.h),
                       SectionHeader(
                         title: 'Curated plans',
                         actionLabel: 'See all',
                         onActionTap: () =>
-                            _openPlan(context, cubit.bestPlan.first),
+                            _openPlan(context, tripso.bestPlan.first),
                       ),
                       SizedBox(height: 12.h),
-                      for (final plan in cubit.bestPlan) ...[
+                      for (final plan in tripso.bestPlan) ...[
                         InkWell(
                           borderRadius: BorderRadius.circular(6.r),
                           onTap: () => _openPlan(context, plan),
@@ -588,7 +587,7 @@ class _HomeFeedState extends ConsumerState<HomeFeed> {
                                 ),
                                 SizedBox(height: 6.h),
                                 Text(
-                                  _budgetLabel(plan, cubit.place),
+                                  _budgetLabel(plan, tripso.place),
                                   style: TextStyle(
                                     color: theme.colorScheme.primary,
                                   ),
@@ -612,7 +611,7 @@ class _HomeFeedState extends ConsumerState<HomeFeed> {
                     SectionHeader(
                       title: 'Destinations',
                       subtitle:
-                          '${cubit.city.length} ${cubit.city.length == 1 ? 'destination' : 'destinations'} waiting for you',
+                          '${tripso.city.length} ${tripso.city.length == 1 ? 'destination' : 'destinations'} waiting for you',
                     ),
                     SizedBox(height: 12.h),
                   ],
@@ -631,8 +630,8 @@ class _HomeFeedState extends ConsumerState<HomeFeed> {
                 ),
                 delegate: SliverChildBuilderDelegate(
                   (context, index) =>
-                      DestinationCard(city: cubit.city[index], height: 190.h),
-                  childCount: cubit.city.length,
+                      DestinationCard(city: tripso.city[index], height: 190.h),
+                  childCount: tripso.city.length,
                 ),
               ),
             ),
@@ -643,9 +642,9 @@ class _HomeFeedState extends ConsumerState<HomeFeed> {
   }
 
   void _openPlan(BuildContext context, BestPLanModel plan) {
-    final cubit = TripsoCubit.get(context);
+    final tripso = ref.read(tripsoProvider.notifier);
     CityModel? planCity;
-    for (final city in cubit.city) {
+    for (final city in tripso.city) {
       if (city.name == plan.city) {
         planCity = city;
         break;
@@ -656,8 +655,8 @@ class _HomeFeedState extends ConsumerState<HomeFeed> {
       routeName: TopPlansScreen.routeName,
       arguments: ScreenArgs(
         cityModel:
-            planCity ?? cubit.cityModel ?? fallbackCityModel(name: plan.city),
-        placeModel: cubit.placeModel ?? fallbackPlaceModel(),
+            planCity ?? tripso.cityModel ?? fallbackCityModel(name: plan.city),
+        placeModel: tripso.placeModel ?? fallbackPlaceModel(),
         bestPLanModel: plan,
       ),
     );

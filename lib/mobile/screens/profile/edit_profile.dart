@@ -3,7 +3,7 @@ import 'dart:io';
 import 'package:tripso/shared/widget/atlas_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:tripso/shared/widget/atlas_widgets.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:tripso/shared/adaptive/indicator.dart';
@@ -17,15 +17,15 @@ import 'package:tripso/shared/cubit/tripsoCubit/tripso_cubit.dart';
 import 'package:tripso/shared/cubit/tripsoCubit/tripso_state.dart';
 import 'package:tripso/shared/widget/select_photo_options.dart';
 
-class EditProfile extends StatefulWidget {
+class EditProfile extends ConsumerStatefulWidget {
   const EditProfile({super.key});
   static const String routeName = 'EditProfile';
 
   @override
-  State<EditProfile> createState() => _EditProfileState();
+  ConsumerState<EditProfile> createState() => _EditProfileState();
 }
 
-class _EditProfileState extends State<EditProfile> {
+class _EditProfileState extends ConsumerState<EditProfile> {
   final firstnameController = TextEditingController();
   final lastnameController = TextEditingController();
   final phoneController = TextEditingController();
@@ -37,10 +37,10 @@ class _EditProfileState extends State<EditProfile> {
 
   // Updating attached controllers during build can notify FormFieldState and
   // schedule a frame while layout is still in progress. Populate before the
-  // fields mount, or from the cubit listener when profile data arrives.
+  // fields mount, or from the notifier listener when profile data arrives.
   void _initializeControllers() {
     if (_initialized) return;
-    final user = TripsoCubit.get(context).userModel;
+    final user = ref.read(tripsoProvider.notifier).userModel;
     if (user == null) return;
     firstnameController.text = user.firstName;
     lastnameController.text = user.lastName;
@@ -68,24 +68,25 @@ class _EditProfileState extends State<EditProfile> {
 
   @override
   Widget build(BuildContext context) {
-    return BlocConsumer<TripsoCubit, TripsoStates>(
-      listener: (context, state) {
-        _initializeControllers();
-        if (state is UpdateUserSuccessState) {
-          showToast(
-            text: 'Update Data Successfully',
-            state: ToastStates.success,
-          );
-        }
-      },
-      builder: (context, state) {
+    return Consumer(
+      builder: (context, ref, child) {
+        ref.listen<TripsoStates>(tripsoProvider, (previous, state) {
+          _initializeControllers();
+          if (state is UpdateUserSuccessState) {
+            showToast(
+              text: 'Update Data Successfully',
+              state: ToastStates.success,
+            );
+          }
+        });
+        final state = ref.watch(tripsoProvider);
         if (!_initialized) {
           return Scaffold(
             body: Center(child: AdaptiveIndicator(os: getOs())),
           );
         }
-        var cubit = TripsoCubit.get(context);
-        File? profileImage = TripsoCubit.get(context).profileImage;
+        var tripso = ref.watch(tripsoProvider.notifier);
+        File? profileImage = tripso.profileImage;
         return Scaffold(
           appBar: primaryAppBar(
             title: 'Edit profile',
@@ -141,7 +142,8 @@ class _EditProfileState extends State<EditProfile> {
                                               65,
                                             ).r,
                                             child: AtlasNetworkImage(
-                                              imageUrl: cubit.userModel!.image!,
+                                              imageUrl:
+                                                  tripso.userModel!.image!,
                                               fit: BoxFit.fill,
                                               height: 200.h,
                                               width: double.infinity,
@@ -355,8 +357,8 @@ class _EditProfileState extends State<EditProfile> {
                             color: Theme.of(context).colorScheme.primary,
                             function: () {
                               if (formKey.currentState!.validate()) {
-                                if (cubit.profileImage != null) {
-                                  cubit.uploadProfileImage(
+                                if (tripso.profileImage != null) {
+                                  tripso.uploadProfileImage(
                                     firstName: firstnameController.text,
                                     phone: phoneController.text,
                                     lastName: lastnameController.text,
@@ -364,7 +366,7 @@ class _EditProfileState extends State<EditProfile> {
                                     // address: addressController.text,
                                   );
                                 } else {
-                                  cubit.updateUserData(
+                                  tripso.updateUserData(
                                     firstName: firstnameController.text,
                                     lastName: lastnameController.text,
                                     email: emailController.text,

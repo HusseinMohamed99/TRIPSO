@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:tripso/mobile/screens/plans/best_plan_details.dart';
@@ -8,7 +8,6 @@ import 'package:tripso/model/best_plan_model.dart';
 import 'package:tripso/model/city_model.dart';
 import 'package:tripso/model/place_model.dart';
 import 'package:tripso/shared/cubit/tripsoCubit/tripso_cubit.dart';
-import 'package:tripso/shared/cubit/tripsoCubit/tripso_state.dart';
 import 'package:tripso/shared/widget/atlas_widgets.dart';
 
 class TopPlansScreen extends StatelessWidget {
@@ -19,9 +18,9 @@ class TopPlansScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     ScreenArgs screenArgs =
         ModalRoute.of(context)!.settings.arguments as ScreenArgs;
-    return BlocConsumer<TripsoCubit, TripsoStates>(
-      listener: (context, state) {},
-      builder: (context, state) {
+    return Consumer(
+      builder: (context, ref, child) {
+        ref.watch(tripsoProvider);
         return Scaffold(
           backgroundColor: Theme.of(context).scaffoldBackgroundColor,
           appBar: AppBar(
@@ -62,9 +61,9 @@ class ListOfPlace extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return BlocConsumer<TripsoCubit, TripsoStates>(
-      listener: (context, state) {},
-      builder: (context, state) {
+    return Consumer(
+      builder: (context, ref, child) {
+        ref.watch(tripsoProvider);
         return Container(
           padding: const EdgeInsets.symmetric(vertical: 16),
           height: double.infinity,
@@ -85,12 +84,12 @@ class ListOfPlace extends StatelessWidget {
                             alignment: Alignment.centerLeft,
                             child: OutlinedButton(
                               onPressed: () {
-                                TripsoCubit.get(
-                                  context,
-                                ).getDataPlaceForBestPlan(
-                                  cityModel.cId,
-                                  text[i].trim(),
-                                );
+                                ref
+                                    .read(tripsoProvider.notifier)
+                                    .getDataPlaceForBestPlan(
+                                      cityModel.cId,
+                                      text[i].trim(),
+                                    );
                                 Navigator.push(
                                   context,
                                   MaterialPageRoute(

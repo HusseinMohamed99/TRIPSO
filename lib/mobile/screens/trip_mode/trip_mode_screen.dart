@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
@@ -7,7 +7,6 @@ import 'package:tripso/mobile/screens/plans/my_plans.dart';
 import 'package:tripso/model/plan_model.dart';
 import 'package:tripso/shared/components/navigator.dart';
 import 'package:tripso/shared/cubit/tripsoCubit/tripso_cubit.dart';
-import 'package:tripso/shared/cubit/tripsoCubit/tripso_state.dart';
 import 'package:tripso/shared/localization/app_locale.dart';
 import 'package:tripso/shared/services/trip_mode.dart';
 import 'package:tripso/shared/widget/atlas_widgets.dart';
@@ -20,15 +19,15 @@ import 'package:tripso/shared/widget/section_header.dart';
 /// and a check-in stamp for every stop visited. Stamps live on this
 /// device only. No start date, no stops, or a rest day are all shown
 /// honestly instead of being filled in.
-class TripModeScreen extends StatefulWidget {
+class TripModeScreen extends ConsumerStatefulWidget {
   const TripModeScreen({super.key});
   static const String routeName = 'TripModeScreen';
 
   @override
-  State<TripModeScreen> createState() => _TripModeScreenState();
+  ConsumerState<TripModeScreen> createState() => _TripModeScreenState();
 }
 
-class _TripModeScreenState extends State<TripModeScreen> {
+class _TripModeScreenState extends ConsumerState<TripModeScreen> {
   /// Day the user is previewing via the chip row; null = resolved day.
   int? _previewDay;
 
@@ -37,13 +36,13 @@ class _TripModeScreenState extends State<TripModeScreen> {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
-      TripsoCubit.get(context).loadAllPlanDays();
+      ref.read(tripsoProvider.notifier).loadAllPlanDays();
     });
   }
 
-  String _key(TripsoCubit cubit, int dayIndex, PlanModel stop) =>
+  String _key(TripsoNotifier tripso, int dayIndex, PlanModel stop) =>
       TripMode.stopKey(
-        startDate: cubit.currentTripStartDate,
+        startDate: tripso.currentTripStartDate,
         dayIndex: dayIndex,
         stop: stop,
       );
@@ -63,27 +62,28 @@ class _TripModeScreenState extends State<TripModeScreen> {
     final theme = Theme.of(context);
     return Scaffold(
       appBar: AppBar(title: Text(context.tr('trip_mode'))),
-      body: BlocBuilder<TripsoCubit, TripsoStates>(
-        builder: (context, state) {
-          final cubit = TripsoCubit.get(context);
-          if (cubit.plansLoading && cubit.allDaysPlans.isEmpty) {
+      body: Consumer(
+        builder: (context, ref, child) {
+          ref.watch(tripsoProvider);
+          final tripso = ref.watch(tripsoProvider.notifier);
+          if (tripso.plansLoading && tripso.allDaysPlans.isEmpty) {
             return const Center(child: CircularProgressIndicator());
           }
           final resolved = TripMode.resolve(
-            allDaysPlans: cubit.allDaysPlans,
-            startDate: cubit.currentTripStartDate,
+            allDaysPlans: tripso.allDaysPlans,
+            startDate: tripso.currentTripStartDate,
             today: DateTime.now(),
           );
           if (resolved.phase == TripPhase.noPlan) {
             return _EmptyTrip(ar: ar);
           }
           final dayIndex = _previewDay ?? resolved.dayIndex;
-          final stops = cubit.allDaysPlans[dayIndex] ?? const <PlanModel>[];
-          final keys = [for (final s in stops) _key(cubit, dayIndex, s)];
+          final stops = tripso.allDaysPlans[dayIndex] ?? const <PlanModel>[];
+          final keys = [for (final s in stops) _key(tripso, dayIndex, s)];
           final stamped = TripCheckInStore.checkedCount(keys);
           final next = TripMode.nextStop(
             stops,
-            (s) => TripCheckInStore.isCheckedIn(_key(cubit, dayIndex, s)),
+            (s) => TripCheckInStore.isCheckedIn(_key(tripso, dayIndex, s)),
           );
           return ListView(
             padding: EdgeInsets.fromLTRB(20.w, 16.h, 20.w, 32.h),
@@ -129,7 +129,7 @@ class _TripModeScreenState extends State<TripModeScreen> {
                 SizedBox(height: 16.h),
                 FilledButton.icon(
                   onPressed: () async {
-                    await cubit.setTripStartDate(DateTime.now());
+                    await tripso.setTripStartDate(DateTime.now());
                     if (mounted) setState(() => _previewDay = null);
                   },
                   icon: const Icon(Icons.flag_outlined),
