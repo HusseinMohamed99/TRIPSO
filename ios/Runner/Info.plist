@@ -24,6 +24,10 @@
 	<string>????</string>
 	<key>CFBundleVersion</key>
 	<string>$(FLUTTER_BUILD_NUMBER)</string>
+	<key>GIDClientID</key>
+	<string>536479207520-p0v59vlgi5p5p8v852533cb0u6qk1fqt.apps.googleusercontent.com</string>
+	<key>GIDServerClientID</key>
+	<string>536479207520-4mb0jgferfcvrt160n6rmmh155mc31ab.apps.googleusercontent.com</string>
 	<key>CFBundleURLTypes</key>
 	<array>
 		<dict>
@@ -34,6 +38,14 @@
 			<key>CFBundleURLSchemes</key>
 			<array>
 				<string>tripso</string>
+			</array>
+		</dict>
+		<dict>
+			<key>CFBundleTypeRole</key>
+			<string>Editor</string>
+			<key>CFBundleURLSchemes</key>
+			<array>
+				<string>com.googleusercontent.apps.536479207520-p0v59vlgi5p5p8v852533cb0u6qk1fqt</string>
 			</array>
 		</dict>
 	</array>
