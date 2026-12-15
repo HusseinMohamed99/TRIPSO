@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:tripso/shared/widget/atlas_widgets.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:tripso/mobile/screens/sign_in/sign_in_screen.dart';
@@ -20,39 +20,45 @@ class UpdatePassword extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return BlocProvider(
-      create: (context) => TripsoCubit(),
-      child: BlocConsumer<TripsoCubit, TripsoStates>(
-        listener: (context, state) {
-          if (state is ChangeUserPasswordLoadingState) {
-            MyDialog.showLoadingDialog(context, 'Loading...');
-          }
+    // This screen deliberately used its own screen-scoped TripsoCubit
+    // (fresh password-visibility fields, disposed on exit) instead of the
+    // app-scoped one. Shadowing tripsoProvider with a fresh notifier in a
+    // nested ProviderScope preserves exactly that: everything below reads
+    // the isolated instance, and it is disposed when the screen leaves.
+    return ProviderScope(
+      overrides: [tripsoProvider.overrideWith(TripsoNotifier.new)],
+      child: Consumer(
+        builder: (context, ref, child) {
+          ref.listen<TripsoStates>(tripsoProvider, (previous, state) {
+            if (state is ChangeUserPasswordLoadingState) {
+              MyDialog.showLoadingDialog(context, 'Loading...');
+            }
 
-          if (state is ChangeUserPasswordSuccessState) {
-            MyDialog.showLoadingDialog(
-              context,
-              'Change password is successfully',
-            );
-            MyDialog.hideDialog(context);
-            navigateAndFinish(context, routeName: SignInScreen.routeName);
-          } else if (state is ChangeUserPasswordErrorState) {
-            MyDialog.showLoadingDialog(context, 'Change password is Error');
-            MyDialog.hideDialog(context);
-            MyDialog.showMessage(
-              context,
-              'Change password is Error',
-              negActionTitle: 'Cancel',
-              negAction: () {
-                Navigator.pop(context);
-              },
-            );
-          }
-        },
-        builder: (context, state) {
+            if (state is ChangeUserPasswordSuccessState) {
+              MyDialog.showLoadingDialog(
+                context,
+                'Change password is successfully',
+              );
+              MyDialog.hideDialog(context);
+              navigateAndFinish(context, routeName: SignInScreen.routeName);
+            } else if (state is ChangeUserPasswordErrorState) {
+              MyDialog.showLoadingDialog(context, 'Change password is Error');
+              MyDialog.hideDialog(context);
+              MyDialog.showMessage(
+                context,
+                'Change password is Error',
+                negActionTitle: 'Cancel',
+                negAction: () {
+                  Navigator.pop(context);
+                },
+              );
+            }
+          });
+          ref.watch(tripsoProvider);
           var newPasswordController = TextEditingController();
           var confirmationPasswordController = TextEditingController();
           var updatePasswordKey = GlobalKey<FormState>();
-          var cubit = TripsoCubit.get(context);
+          var tripso = ref.watch(tripsoProvider.notifier);
           return Scaffold(
             appBar: primaryAppBar(
               title: '',
@@ -87,13 +93,13 @@ class UpdatePassword extends StatelessWidget {
                             newPasswordController: newPasswordController,
                             confirmationPasswordController:
                                 confirmationPasswordController,
-                            cubit: cubit,
+                            tripso: tripso,
                           ),
                           Space(width: 0.w, height: 30.h),
                           buildDefaultButton(
                             context,
                             updatePasswordKey,
-                            cubit,
+                            tripso,
                             newPasswordController,
                             confirmationPasswordController,
                           ),
@@ -113,7 +119,7 @@ class UpdatePassword extends StatelessWidget {
   Widget buildDefaultButton(
     BuildContext context,
     GlobalKey<FormState> updatePasswordKey,
-    TripsoCubit cubit,
+    TripsoNotifier tripso,
     TextEditingController newPasswordController,
     TextEditingController confirmationPasswordController,
   ) => defaultButton(
@@ -129,7 +135,7 @@ class UpdatePassword extends StatelessWidget {
     ),
     function: () {
       if (updatePasswordKey.currentState!.validate()) {
-        cubit.changeUserPassword(password: newPasswordController.text);
+        tripso.changeUserPassword(password: newPasswordController.text);
       }
     },
   );
@@ -170,12 +176,12 @@ class PasswordFormField extends StatelessWidget {
     super.key,
     required this.newPasswordController,
     required this.confirmationPasswordController,
-    required this.cubit,
+    required this.tripso,
   });
 
   final TextEditingController newPasswordController;
   final TextEditingController confirmationPasswordController;
-  final TripsoCubit cubit;
+  final TripsoNotifier tripso;
 
   @override
   Widget build(BuildContext context) {
@@ -203,7 +209,7 @@ class PasswordFormField extends StatelessWidget {
               }
               return null;
             },
-            obscureText: cubit.isPassword,
+            obscureText: tripso.isPassword,
             obscuringCharacter: '*',
             enabled: true,
             decoration: _journalDecoration(
@@ -216,10 +222,10 @@ class PasswordFormField extends StatelessWidget {
               ),
               suffix: IconButton(
                 onPressed: () {
-                  cubit.showPassword();
+                  tripso.showPassword();
                 },
                 icon: Icon(
-                  cubit.suffix,
+                  tripso.suffix,
                   size: 22.sp,
                   color: Theme.of(context).colorScheme.onSurfaceVariant,
                 ),
@@ -247,7 +253,7 @@ class PasswordFormField extends StatelessWidget {
               }
               return null;
             },
-            obscureText: cubit.isPassword,
+            obscureText: tripso.isPassword,
             obscuringCharacter: '*',
             enabled: true,
             decoration: _journalDecoration(
@@ -260,10 +266,10 @@ class PasswordFormField extends StatelessWidget {
               ),
               suffix: IconButton(
                 onPressed: () {
-                  cubit.showPassword();
+                  tripso.showPassword();
                 },
                 icon: Icon(
-                  cubit.suffix,
+                  tripso.suffix,
                   size: 22.sp,
                   color: Theme.of(context).colorScheme.onSurfaceVariant,
                 ),

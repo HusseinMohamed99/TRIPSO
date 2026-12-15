@@ -45,7 +45,7 @@ class SignInScreen extends ConsumerWidget {
         if (saved) {
           uId = state.uid;
           MyDialog.hideDialog(context);
-          TripsoCubit.get(context).getUserData();
+          ref.read(tripsoProvider.notifier).getUserData();
           navigateAndFinish(context, routeName: CitiesScreen.routeName);
         }
       }

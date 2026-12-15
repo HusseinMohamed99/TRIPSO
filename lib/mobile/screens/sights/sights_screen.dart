@@ -1,11 +1,10 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:tripso/mobile/screens/sights/sight_details_screen.dart';
 import 'package:tripso/model/arg_model.dart';
 import 'package:tripso/model/city_model.dart';
 import 'package:tripso/model/place_model.dart';
 import 'package:tripso/shared/cubit/tripsoCubit/tripso_cubit.dart';
-import 'package:tripso/shared/cubit/tripsoCubit/tripso_state.dart';
 import 'package:tripso/shared/widget/place_card.dart';
 import 'package:tripso/shared/components/speak.dart';
 
@@ -46,19 +45,20 @@ class SightsWidget extends StatelessWidget {
   final CityModel cityModel;
   final PlaceModel placeModel;
   @override
-  Widget build(BuildContext context) => BlocBuilder<TripsoCubit, TripsoStates>(
-    builder: (context, state) {
-      final cubit = TripsoCubit.get(context);
+  Widget build(BuildContext context) => Consumer(
+    builder: (context, ref, child) {
+      ref.watch(tripsoProvider);
+      final tripso = ref.watch(tripsoProvider.notifier);
       return PlaceJournalList(
-        places: cubit.place,
+        places: tripso.place,
         cityName: cityModel.name,
         onTap: (place) => Navigator.pushNamed(
           context,
           SightDetailsScreen.routeName,
           arguments: ScreenArgs(
             placeModel: place,
-            cityModel: cubit.cityModel!,
-            bestPLanModel: cubit.bestPLanModel!,
+            cityModel: tripso.cityModel!,
+            bestPLanModel: tripso.bestPLanModel!,
           ),
         ),
       );

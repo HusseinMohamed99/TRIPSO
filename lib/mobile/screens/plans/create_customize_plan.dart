@@ -24,7 +24,7 @@ import 'package:tripso/shared/styles/asset_path.dart';
 ///      (edit in select_date_screen.dart — NOT this file).
 ///   2. `PickPlans` — passes that date into the plan-adding call
 ///      (edit in pick_plan.dart — NOT this file).
-///   3. `TripsoCubit.addMyPlan(..., startDate: date)` — the optional
+///   3. `TripsoNotifier.addMyPlan(..., startDate: date)` — the optional
 ///      named param added by Group D; when provided on the Day 1 doc
 ///      it is stored as a `startDate` Timestamp.
 ///   4. `loadAllPlanDays()` exposes it as `currentTripStartDate`,

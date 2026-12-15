@@ -1,12 +1,11 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:tripso/shared/components/maps_utils.dart';
 import 'package:tripso/shared/cubit/tripsoCubit/tripso_cubit.dart';
-import 'package:tripso/shared/cubit/tripsoCubit/tripso_state.dart';
 import 'package:tripso/shared/localization/app_locale.dart';
 import 'package:tripso/shared/services/city_map.dart';
 import 'package:tripso/shared/services/near_me.dart';
@@ -47,12 +46,13 @@ class _CityMapScreenState extends State<CityMapScreen> {
     }
     return Scaffold(
       appBar: AppBar(title: Text(context.tr('city_map'))),
-      body: BlocBuilder<TripsoCubit, TripsoStates>(
-        builder: (context, state) {
-          final cubit = TripsoCubit.get(context);
+      body: Consumer(
+        builder: (context, ref, child) {
+          ref.watch(tripsoProvider);
+          final tripso = ref.watch(tripsoProvider.notifier);
           final all = NearMe.verifiedPoints(
-            places: [...cubit.place, ...cubit.popularPlace],
-            areaName: cubit.cityModel?.name ?? '',
+            places: [...tripso.place, ...tripso.popularPlace],
+            areaName: tripso.cityModel?.name ?? '',
           );
           final groups = <String>{
             for (final p in all)

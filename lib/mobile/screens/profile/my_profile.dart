@@ -1,6 +1,6 @@
 import 'package:tripso/shared/widget/atlas_network_image.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:tripso/mobile/screens/on_boarding/on_boarding_screen.dart';
@@ -12,7 +12,6 @@ import 'package:tripso/shared/components/navigator.dart';
 import 'package:tripso/shared/components/show_toast.dart';
 import 'package:tripso/shared/components/sized_box.dart';
 import 'package:tripso/shared/cubit/tripsoCubit/tripso_cubit.dart';
-import 'package:tripso/shared/cubit/tripsoCubit/tripso_state.dart';
 import 'package:tripso/shared/widget/atlas_widgets.dart';
 import 'package:tripso/shared/theme_mode.dart';
 import 'package:tripso/shared/localization/app_locale.dart';
@@ -26,24 +25,24 @@ class MyProfileScreen extends StatelessWidget {
 
   /// Trips planned = number of distinct cities the user has plans for.
   ///
-  /// Uses `cubit.allDaysPlans` (`Map<int, List<PlanModel>>`, keys 1..7
-  /// always present) and falls back to `cubit.allPlan` (Day 1 only) when
+  /// Uses `tripso.allDaysPlans` (`Map<int, List<PlanModel>>`, keys 1..7
+  /// always present) and falls back to `tripso.allPlan` (Day 1 only) when
   /// no days have loaded yet.
   ///
   /// NOTE: `loadAllPlanDays()` only loads plans for the currently selected
   /// city (same planCityID filter as the old `getMyAllPlan`), so this
   /// count covers trips for the selected city, not every city the user
-  /// has ever planned for. That is a cubit-level behaviour — do not work
+  /// has ever planned for. That is a notifier-level behaviour — do not work
   /// around it here.
-  int _tripsPlanned(TripsoCubit cubit) {
+  int _tripsPlanned(TripsoNotifier tripso) {
     final Set<String> cityIds = <String>{};
-    for (final dayPlans in cubit.allDaysPlans.values) {
+    for (final dayPlans in tripso.allDaysPlans.values) {
       for (final plan in dayPlans) {
         cityIds.add(plan.planCityID);
       }
     }
     if (cityIds.isNotEmpty) return cityIds.length;
-    for (final plan in cubit.allPlan) {
+    for (final plan in tripso.allPlan) {
       cityIds.add(plan.planCityID);
     }
     return cityIds.length;
@@ -51,11 +50,11 @@ class MyProfileScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return BlocConsumer<TripsoCubit, TripsoStates>(
-      listener: (context, state) {},
-      builder: (context, state) {
-        var userModel = TripsoCubit.get(context).userModel;
-        var cubit = TripsoCubit.get(context);
+    return Consumer(
+      builder: (context, ref, child) {
+        ref.watch(tripsoProvider);
+        var tripso = ref.watch(tripsoProvider.notifier);
+        var userModel = tripso.userModel;
         final String displayName = userModel == null
             ? 'Traveler'
             : '${userModel.firstName} ${userModel.lastName}'.trim();
@@ -153,19 +152,19 @@ class MyProfileScreen extends StatelessWidget {
                   children: [
                     _statCard(
                       context,
-                      value: '${_tripsPlanned(cubit)}',
+                      value: '${_tripsPlanned(tripso)}',
                       label: 'Trips planned',
                     ),
                     Space(width: 16.w, height: 0),
                     _statCard(
                       context,
-                      value: '${cubit.wishList.length}',
+                      value: '${tripso.wishList.length}',
                       label: 'Places saved',
                     ),
                     Space(width: 16.w, height: 0),
                     _statCard(
                       context,
-                      value: '${cubit.city.length}',
+                      value: '${tripso.city.length}',
                       label: context.tr('cities_explored'),
                     ),
                   ],
@@ -339,7 +338,7 @@ class MyProfileScreen extends StatelessWidget {
                       ),
                     );
                     if (confirmed != true || !context.mounted) return;
-                    final error = await cubit.deleteAccount(
+                    final error = await tripso.deleteAccount(
                       password: passwordController.text,
                     );
                     if (!context.mounted) return;
@@ -349,7 +348,7 @@ class MyProfileScreen extends StatelessWidget {
                       ).showSnackBar(SnackBar(content: Text(error)));
                       return;
                     }
-                    cubit.currentIndex = 0;
+                    tripso.currentIndex = 0;
                     navigateAndFinish(context, routeName: OnBoard.routeName);
                   },
                 ),
@@ -371,13 +370,13 @@ class MyProfileScreen extends StatelessWidget {
                           context.tr('loading'),
                         );
                         logOut(context);
-                        cubit.currentIndex = 0;
+                        tripso.currentIndex = 0;
                         MyDialog.showLoadingDialog(
                           context,
                           context.tr('loading'),
                         );
                         MyDialog.hideDialog(context);
-                        cubit.currentIndex = 0;
+                        tripso.currentIndex = 0;
                         MyDialog.hideDialog(context);
                       },
                       negActionTitle: context.tr('cancel'),

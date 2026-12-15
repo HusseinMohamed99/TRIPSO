@@ -1,12 +1,11 @@
 import 'dart:io';
 
 import 'package:flutter/material.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:google_mlkit_image_labeling/google_mlkit_image_labeling.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:tripso/shared/cubit/tripsoCubit/tripso_cubit.dart';
-import 'package:tripso/shared/cubit/tripsoCubit/tripso_state.dart';
 import 'package:tripso/shared/localization/app_locale.dart';
 import 'package:tripso/shared/services/landmark_lens.dart';
 import 'package:tripso/shared/services/near_me.dart';
@@ -144,16 +143,17 @@ class _LandmarkLensScreenState extends State<LandmarkLensScreen> {
     final match = _match;
     return Scaffold(
       appBar: AppBar(title: Text(context.tr('landmark_lens'))),
-      body: BlocBuilder<TripsoCubit, TripsoStates>(
-        builder: (context, state) {
-          final cubit = TripsoCubit.get(context);
+      body: Consumer(
+        builder: (context, ref, child) {
+          ref.watch(tripsoProvider);
+          final tripso = ref.watch(tripsoProvider.notifier);
           final pos = _position;
           final nearest = pos == null
               ? null
               : () {
                   final points = NearMe.verifiedPoints(
-                    places: [...cubit.place, ...cubit.popularPlace],
-                    areaName: cubit.cityModel?.name ?? '',
+                    places: [...tripso.place, ...tripso.popularPlace],
+                    areaName: tripso.cityModel?.name ?? '',
                   );
                   if (points.isEmpty) return null;
                   return NearMe.rankAll(

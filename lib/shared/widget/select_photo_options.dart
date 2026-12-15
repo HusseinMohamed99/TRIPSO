@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:image_picker/image_picker.dart';
@@ -35,7 +36,9 @@ class SelectPhotoOptions extends StatelessWidget {
             children: [
               SelectPhoto(
                 onTap: () {
-                  TripsoCubit.get(context).getProfileImage(ImageSource.gallery);
+                  ProviderScope.containerOf(context)
+                      .read(tripsoProvider.notifier)
+                      .getProfileImage(ImageSource.gallery);
                 },
                 icon: Icons.image,
                 textLabel: 'Browse Gallery',
@@ -47,7 +50,9 @@ class SelectPhotoOptions extends StatelessWidget {
               Space(height: 10.h, width: 0.w),
               SelectPhoto(
                 onTap: () {
-                  TripsoCubit.get(context).getProfileImage(ImageSource.camera);
+                  ProviderScope.containerOf(context)
+                      .read(tripsoProvider.notifier)
+                      .getProfileImage(ImageSource.camera);
                 },
                 icon: Icons.camera_alt_outlined,
                 textLabel: 'Use a Camera',

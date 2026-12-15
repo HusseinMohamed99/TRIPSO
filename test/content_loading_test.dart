@@ -2,6 +2,7 @@
 // ignore_for_file: subtype_of_sealed_class
 import 'dart:async';
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:tripso/shared/constants/constants.dart';
 import 'package:tripso/shared/cubit/tripsoCubit/tripso_cubit.dart';
@@ -131,13 +132,32 @@ class DocumentData implements DocumentSnapshot<Map<String, dynamic>> {
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
 
-TripsoCubit cubit(Store store) => TripsoCubit(
-  firestore: store,
-  authenticatedUid: () => 'owner',
-  contentFilter: ContentFilter(
-    imageAvailable: (url) async => !url.endsWith('dead.jpg'),
-  ),
-);
+/// Attaches a [TripsoNotifier] to a container (a notifier can only
+/// publish state once attached) with the fake store injected.
+({ProviderContainer container, TripsoNotifier tripso}) harness(
+  Store store, {
+  ContentFilter? contentFilter,
+}) {
+  final container = ProviderContainer(
+    overrides: [
+      tripsoProvider.overrideWith(
+        () => TripsoNotifier(
+          firestore: store,
+          authenticatedUid: () => 'owner',
+          contentFilter:
+              contentFilter ??
+              ContentFilter(
+                imageAvailable: (url) async => !url.endsWith('dead.jpg'),
+              ),
+        ),
+      ),
+    ],
+  );
+  return (
+    container: container,
+    tripso: container.read(tripsoProvider.notifier),
+  );
+}
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -151,7 +171,7 @@ void main() {
         {...city(), 'cId': 'bad', 'name': ' '},
         {...city(), 'cId': 'dead', 'image': 'https://photos.example/dead.jpg'},
       ];
-      final c = cubit(store);
+      final (:container, tripso: c) = harness(store);
       await c.getCityData();
       expect(c.city.map((e) => e.name), [
         'Luxor',
@@ -170,7 +190,7 @@ void main() {
         'El Gouna',
       ]);
       expect(c.city.length, c.cId.length);
-      await c.close();
+      container.dispose();
       await store.events.close();
     },
   );
@@ -178,7 +198,7 @@ void main() {
     'places stream filters malformed data before model parsing and picker/search consumption',
     () async {
       final store = Store();
-      final actual = cubit(store);
+      final (:container, tripso: actual) = harness(store);
       actual.getDataPlaces('Luxor');
       store.events.add(
         Snapshot([
@@ -202,7 +222,7 @@ void main() {
       expect(actual.pId.length, 2);
       actual.searchPlaces(query: 'Karnak');
       expect(actual.searchResults.length, 1);
-      await actual.close();
+      container.dispose();
       await store.events.close();
     },
   );
@@ -217,7 +237,7 @@ void main() {
         'image': '',
       };
       store.lists['customizePlan/owner/Day1'] = [saved('plan')];
-      final c = cubit(store);
+      final (:container, tripso: c) = harness(store);
       await c.loadAllPlanDays();
       final entries = c.allDaysPlans[1]!;
       expect(entries.length, 1);
@@ -229,7 +249,7 @@ void main() {
         isFalse,
       );
       expect(c.plansError, isNull);
-      await c.close();
+      container.dispose();
       await store.events.close();
     },
   );
@@ -239,7 +259,7 @@ void main() {
       final store = Store();
       store.documents['cities/Luxor'] = city();
       store.documents['cities/Luxor/places/Karnak Temple'] = place();
-      final c = cubit(store);
+      final (:container, tripso: c) = harness(store);
       c.getWishListData('Luxor', 'owner');
       await Future<void>.delayed(Duration.zero);
       final data = saved('wishList')..remove('wishListRate');
@@ -255,7 +275,7 @@ void main() {
         isFalse,
       );
       expect(c.wishListError, isNull);
-      await c.close();
+      container.dispose();
       await store.events.close();
     },
   );
@@ -263,9 +283,8 @@ void main() {
     'audited non-image photos never reach picker or search during rate limits',
     () async {
       final store = Store();
-      final actual = TripsoCubit(
-        firestore: store,
-        authenticatedUid: () => 'owner',
+      final (:container, tripso: actual) = harness(
+        store,
         contentFilter: ContentFilter(
           imageAvailable: ImageAvailability(
             cachedImageAvailable: (_) async => false,
@@ -288,7 +307,7 @@ void main() {
       expect(actual.pId, isEmpty);
       actual.searchPlaces(query: 'Karnak');
       expect(actual.searchResults, isEmpty);
-      await actual.close();
+      container.dispose();
       await store.events.close();
     },
   );

@@ -63,7 +63,7 @@ class TripMode {
 
   /// Resolves the day to show for [today].
   ///
-  /// [allDaysPlans] is the cubit's day-index → stops map (keys 1..7).
+  /// [allDaysPlans] is the notifier's day-index → stops map (keys 1..7).
   /// [startDate] is the trip start the user picked, or null when they
   /// never picked one — then the first planned day shows as [TripPhase.undated]
   /// and the UI offers "start today" instead of pretending a date exists.

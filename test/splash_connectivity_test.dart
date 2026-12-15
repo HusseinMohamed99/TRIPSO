@@ -4,7 +4,6 @@ import 'dart:io';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:google_fonts/src/google_fonts_base.dart' as fonts;
@@ -143,8 +142,8 @@ void main() {
   testWidgets('Home renders cities without a reachability modal', (
     tester,
   ) async {
-    final cubit = TripsoCubit();
-    cubit.city = [
+    final tripso = TripsoNotifier();
+    tripso.city = [
       CityModel(
         name: 'Milan',
         cId: 'Milan',
@@ -154,13 +153,17 @@ void main() {
         isPopular: true,
       ),
     ];
-    addTearDown(cubit.close);
+    final container = ProviderContainer(
+      overrides: [tripsoProvider.overrideWith(() => tripso)],
+    );
+    container.read(tripsoProvider.notifier);
+    addTearDown(container.dispose);
     await tester.pumpWidget(
       ScreenUtilInit(
         designSize: const Size(360, 690),
-        builder: (_, child) => BlocProvider.value(
-          value: cubit,
-          child: const ProviderScope(child: MaterialApp(home: CitiesScreen())),
+        builder: (_, child) => UncontrolledProviderScope(
+          container: container,
+          child: const MaterialApp(home: CitiesScreen()),
         ),
       ),
     );

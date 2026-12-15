@@ -2,7 +2,6 @@ import 'dart:convert';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -34,13 +33,13 @@ class _Fonts implements AssetManifest {
   List<AssetMetadata>? getAssetVariants(String key) => null;
 }
 
-class _Cubit extends TripsoCubit {
+class _FakeNotifier extends TripsoNotifier {
   final reads = <String>[];
-  void change(TripsoStates state) => emit(state);
+  void change(TripsoStates state) => publish(state);
   @override
   void getDataPlaceForBestPlan(String cId, String pId) {
     reads.add('$cId/$pId');
-    emit(GetPlaceDataLoadingState());
+    publish(GetPlaceDataLoadingState());
   }
 }
 
@@ -103,7 +102,7 @@ void main() {
 
   Future<void> pump(
     WidgetTester tester,
-    _Cubit cubit,
+    _FakeNotifier tripso,
     Widget child, {
     Map<String, WidgetBuilder> routes = const {},
     Object? arguments,
@@ -114,20 +113,24 @@ void main() {
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
-    addTearDown(cubit.close);
+    // Attach the notifier to its container before pumping, so its
+    // publish() calls land in the tree below.
+    final container = ProviderContainer(
+      overrides: [tripsoProvider.overrideWith(() => tripso)],
+    );
+    container.read(tripsoProvider.notifier);
+    addTearDown(container.dispose);
     await tester.pumpWidget(
       ScreenUtilInit(
         designSize: const Size(360, 690),
-        builder: (_, _) => ProviderScope(
-          child: BlocProvider<TripsoCubit>.value(
-            value: cubit,
-            child: MaterialApp(
-              theme: dark ? ThemeApp.darkTheme : ThemeApp.lightTheme,
-              routes: routes,
-              onGenerateRoute: (_) => MaterialPageRoute<void>(
-                settings: RouteSettings(arguments: arguments),
-                builder: (_) => child,
-              ),
+        builder: (_, _) => UncontrolledProviderScope(
+          container: container,
+          child: MaterialApp(
+            theme: dark ? ThemeApp.darkTheme : ThemeApp.lightTheme,
+            routes: routes,
+            onGenerateRoute: (_) => MaterialPageRoute<void>(
+              settings: RouteSettings(arguments: arguments),
+              builder: (_) => child,
             ),
           ),
         ),
@@ -139,13 +142,13 @@ void main() {
   testWidgets('custom picker works without a selected curated plan', (
     tester,
   ) async {
-    final cubit = _Cubit()
+    final tripso = _FakeNotifier()
       ..cityModel = _city
       ..place = [_place];
     ScreenArgs? opened;
     await pump(
       tester,
-      cubit,
+      tripso,
       const PickPlans(),
       arguments: NumOf(numOfDays: 2, index: 1),
       routes: {
@@ -155,7 +158,7 @@ void main() {
         },
       },
     );
-    expect(cubit.bestPLanModel, isNull);
+    expect(tripso.bestPLanModel, isNull);
     expect(find.byType(GridPlans), findsOneWidget);
     expect(tester.takeException(), isNull);
     await tester.tap(find.byType(GridPlans));
@@ -163,23 +166,23 @@ void main() {
     expect(opened!.placeModel, same(_place));
     expect(opened!.cityModel, same(_city));
     expect(opened!.bestPLanModel.pId, isEmpty);
-    expect(cubit.reads, isEmpty);
+    expect(tripso.reads, isEmpty);
   });
 
   testWidgets(
     'picker waits for the city and places instead of asserting null',
     (tester) async {
-      final cubit = _Cubit()..place = [_place];
+      final tripso = _FakeNotifier()..place = [_place];
       await pump(
         tester,
-        cubit,
+        tripso,
         const PickPlans(),
         arguments: NumOf(numOfDays: 2, index: 1),
       );
       expect(find.byType(GridPlans), findsNothing);
       expect(tester.takeException(), isNull);
-      cubit.cityModel = _city;
-      cubit.change(GetPlacesSuccessState());
+      tripso.cityModel = _city;
+      tripso.change(GetPlacesSuccessState());
       await tester.pump();
       expect(find.byType(GridPlans), findsOneWidget);
       expect(tester.takeException(), isNull);
@@ -189,26 +192,28 @@ void main() {
   testWidgets(
     'cold best-plan details waits for the requested place and handles retry',
     (tester) async {
-      final cubit = _Cubit()..change(GetPlaceDataLoadingState());
+      final tripso = _FakeNotifier();
       await pump(
         tester,
-        cubit,
+        tripso,
         const BestPlanDetailsScreen(cId: 'luxor', pId: 'karnak'),
       );
+      tripso.change(GetPlaceDataLoadingState());
+      await tester.pump();
       expect(find.text('Karnak Temple'), findsNothing);
       expect(tester.takeException(), isNull);
-      cubit.change(GetPlaceDataErrorState('offline'));
+      tripso.change(GetPlaceDataErrorState('offline'));
       await tester.pump();
       expect(find.text('offline'), findsOneWidget);
       await tester.tap(find.text('Retry'));
       await tester.pump();
-      expect(cubit.reads, ['luxor/karnak']);
-      cubit.best = _best('another-place');
-      cubit.change(GetPlaceDataSuccessState());
+      expect(tripso.reads, ['luxor/karnak']);
+      tripso.best = _best('another-place');
+      tripso.change(GetPlaceDataSuccessState());
       await tester.pump();
       expect(find.text('Karnak Temple'), findsNothing);
-      cubit.best = _best('karnak');
-      cubit.change(GetPlaceDataSuccessState());
+      tripso.best = _best('karnak');
+      tripso.change(GetPlaceDataSuccessState());
       await tester.pump();
       expect(find.text('Karnak Temple'), findsWidgets);
       expect(find.text('Temple history'), findsOneWidget);
@@ -221,10 +226,11 @@ void main() {
       'best-plan hours renders only available weekdays ($count entries)',
       (tester) async {
         final hours = List.generate(count, (i) => 'Hours $i');
-        final cubit = _Cubit()..best = (_best('karnak')..timeOfDay = hours);
+        final tripso = _FakeNotifier()
+          ..best = (_best('karnak')..timeOfDay = hours);
         await pump(
           tester,
-          cubit,
+          tripso,
           const BestPlanDetailsScreen(cId: 'luxor', pId: 'karnak'),
         );
         await tester.ensureVisible(find.byType(ExpansionTile));
@@ -254,12 +260,12 @@ void main() {
         (tester) async {
           final place = PlaceModel.fromFireStore(_place.toFireStore())
             ..timeOfDay = ['Closed', '09:00–17:00'];
-          final cubit = _Cubit()
+          final tripso = _FakeNotifier()
             ..cityModel = _city
             ..place = [place];
           await pump(
             tester,
-            cubit,
+            tripso,
             const PickPlans(),
             arguments: NumOf(numOfDays: 2, index: 1),
             viewport: viewport,
@@ -282,8 +288,8 @@ void main() {
   testWidgets(
     'native-style sign-in editing notifies fields without scheduling during build',
     (tester) async {
-      final cubit = _Cubit();
-      await pump(tester, cubit, const SignInScreen());
+      final tripso = _FakeNotifier();
+      await pump(tester, tripso, const SignInScreen());
       final fields = find.byType(TextFormField);
       expect(fields, findsNWidgets(2));
       for (var i = 0; i < 2; i++) {
@@ -306,7 +312,7 @@ void main() {
   testWidgets(
     'profile rebuild preserves attached field edits without build-time notifications',
     (tester) async {
-      final cubit = _Cubit()
+      final tripso = _FakeNotifier()
         ..userModel = UserModel(
           firstName: 'Test',
           lastName: 'Traveller',
@@ -320,7 +326,7 @@ void main() {
       addTearDown(rebuild.dispose);
       await pump(
         tester,
-        cubit,
+        tripso,
         ValueListenableBuilder<int>(
           valueListenable: rebuild,
           builder: (_, _, _) => EditProfile(),

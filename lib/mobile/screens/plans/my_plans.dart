@@ -1,7 +1,7 @@
 import 'package:tripso/shared/widget/atlas_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:tripso/shared/widget/atlas_skeleton.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -14,7 +14,6 @@ import 'package:tripso/model/plan_model.dart';
 import 'package:tripso/model/trip_budget.dart';
 import 'package:tripso/shared/components/navigator.dart';
 import 'package:tripso/shared/cubit/tripsoCubit/tripso_cubit.dart';
-import 'package:tripso/shared/cubit/tripsoCubit/tripso_state.dart';
 import 'package:tripso/shared/widget/atlas_widgets.dart';
 import 'package:tripso/shared/styles/colors.dart';
 
@@ -22,54 +21,54 @@ import 'package:tripso/shared/styles/colors.dart';
 ///
 /// Keeps class name and `routeName == 'MyPlans'`.
 ///
-/// Trips are grouped by city from the cubit's `allDaysPlans`
+/// Trips are grouped by city from the notifier's `allDaysPlans`
 /// (`Map<int, List<PlanModel>>`, keys 1..7 always present, loaded via
 /// `loadAllPlanDays()` in [initState]). Each trip card shows the city
-/// (name/photo via a `cubit.city` lookup), days count and total budget
+/// (name/photo via a `tripso.city` lookup), days count and total budget
 /// (sum of [TripBudget.parseTicketPrice] over that city's plans across
 /// all days). Tapping a trip opens [PlannerScreen] with the city id as
 /// arguments. FAB (+) opens [SelectDateScreen], as before.
 ///
-/// Known limit (do not work around it here — the cubit owns it):
+/// Known limit (do not work around it here — the notifier owns it):
 /// `loadAllPlanDays()` applies the same city filter as the old
 /// `getMyAllPlan`, so it only loads plans for the currently selected
 /// city. In practice the list therefore shows the selected city's
 /// trip; trips for other cities appear once their city is selected.
 /// Grouping is still done by city so the screen stays correct if the
-/// cubit ever loads more than one city.
+/// tripso ever loads more than one city.
 ///
 /// Fallback: if `allDaysPlans` is empty but the old single-day list
-/// `cubit.allPlan` has items, those are grouped instead so old data
+/// `tripso.allPlan` has items, those are grouped instead so old data
 /// still shows.
-class MyPlansScreen extends StatefulWidget {
+class MyPlansScreen extends ConsumerStatefulWidget {
   const MyPlansScreen({super.key});
   static const String routeName = 'MyPlans';
 
   @override
-  State<MyPlansScreen> createState() => _MyPlansScreenState();
+  ConsumerState<MyPlansScreen> createState() => _MyPlansScreenState();
 }
 
-class _MyPlansScreenState extends State<MyPlansScreen> {
+class _MyPlansScreenState extends ConsumerState<MyPlansScreen> {
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
-      TripsoCubit.get(context).loadAllPlanDays();
+      ref.read(tripsoProvider.notifier).loadAllPlanDays();
     });
   }
 
-  CityModel? _cityFor(TripsoCubit cubit, String cityId) {
-    for (final CityModel city in cubit.city) {
+  CityModel? _cityFor(TripsoNotifier tripso, String cityId) {
+    for (final CityModel city in tripso.city) {
       if (city.cId == cityId) return city;
     }
-    if (cubit.cityModel?.cId == cityId) return cubit.cityModel;
+    if (tripso.cityModel?.cId == cityId) return tripso.cityModel;
     return null;
   }
 
   /// Groups plans by city id. Returns one [_TripGroup] per city, each
   /// holding the set of day indexes that have plans for that city.
-  List<_TripGroup> _groupTrips(TripsoCubit cubit) {
+  List<_TripGroup> _groupTrips(TripsoNotifier tripso) {
     final Map<String, _TripGroup> byCity = <String, _TripGroup>{};
 
     void addPlan(int day, PlanModel plan) {
@@ -83,7 +82,7 @@ class _MyPlansScreenState extends State<MyPlansScreen> {
 
     bool hasAllDaysPlans = false;
     for (final MapEntry<int, List<PlanModel>> entry
-        in cubit.allDaysPlans.entries) {
+        in tripso.allDaysPlans.entries) {
       if (entry.value.isNotEmpty) hasAllDaysPlans = true;
       for (final PlanModel plan in entry.value) {
         addPlan(entry.key, plan);
@@ -92,9 +91,9 @@ class _MyPlansScreenState extends State<MyPlansScreen> {
 
     // Fallback for data loaded the old way: `allPlan` holds the plans
     // of a single day, grouped by their stored day index.
-    if (!hasAllDaysPlans && cubit.allPlan.isNotEmpty) {
+    if (!hasAllDaysPlans && tripso.allPlan.isNotEmpty) {
       byCity.clear();
-      for (final PlanModel plan in cubit.allPlan) {
+      for (final PlanModel plan in tripso.allPlan) {
         addPlan(plan.indexOfDays, plan);
       }
     }
@@ -106,11 +105,11 @@ class _MyPlansScreenState extends State<MyPlansScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return BlocConsumer<TripsoCubit, TripsoStates>(
-      listener: (context, state) {},
-      builder: (context, state) {
-        final TripsoCubit cubit = TripsoCubit.get(context);
-        final List<_TripGroup> trips = _groupTrips(cubit);
+    return Consumer(
+      builder: (context, ref, child) {
+        ref.watch(tripsoProvider);
+        final TripsoNotifier tripso = ref.watch(tripsoProvider.notifier);
+        final List<_TripGroup> trips = _groupTrips(tripso);
 
         return Scaffold(
           floatingActionButton: FloatingActionButton(
@@ -177,7 +176,7 @@ class _MyPlansScreenState extends State<MyPlansScreen> {
                   ),
                   SizedBox(height: 16.h),
 
-                  if (cubit.plansError != null)
+                  if (tripso.plansError != null)
                     Expanded(
                       child: Center(
                         child: Column(
@@ -185,21 +184,21 @@ class _MyPlansScreenState extends State<MyPlansScreen> {
                           children: [
                             const Text('Could not load your trips.'),
                             Text(
-                              cubit.plansError!,
+                              tripso.plansError!,
                               textAlign: TextAlign.center,
                             ),
                             TextButton(
-                              onPressed: cubit.retryPlanLoading,
+                              onPressed: tripso.retryPlanLoading,
                               child: const Text('Retry'),
                             ),
                           ],
                         ),
                       ),
                     )
-                  else if (cubit.plansLoading && trips.isEmpty)
+                  else if (tripso.plansLoading && trips.isEmpty)
                     const Expanded(child: AtlasSkeletonList())
                   else if (trips.isEmpty)
-                    Expanded(child: _EmptyTripsView(cubit: cubit))
+                    Expanded(child: _EmptyTripsView(tripso: tripso))
                   else
                     Expanded(
                       child: ListView.separated(
@@ -208,7 +207,7 @@ class _MyPlansScreenState extends State<MyPlansScreen> {
                             SizedBox(height: 16.h),
                         itemBuilder: (context, index) {
                           final _TripGroup trip = trips[index];
-                          final CityModel? city = _cityFor(cubit, trip.cityId);
+                          final CityModel? city = _cityFor(tripso, trip.cityId);
                           final double total = trip.plans.fold<double>(
                             0,
                             (sum, plan) =>
@@ -333,9 +332,9 @@ class _TripCard extends StatelessWidget {
 }
 
 class _EmptyTripsView extends StatelessWidget {
-  const _EmptyTripsView({required this.cubit});
+  const _EmptyTripsView({required this.tripso});
 
-  final TripsoCubit cubit;
+  final TripsoNotifier tripso;
 
   @override
   Widget build(BuildContext context) {
@@ -363,7 +362,7 @@ class _EmptyTripsView extends StatelessWidget {
           ElevatedButton.icon(
             onPressed: () {
               // Back to the Explore tab (index 0), where cities live.
-              cubit.changeIndex(0);
+              tripso.changeIndex(0);
             },
             icon: FaIcon(FontAwesomeIcons.compass, size: 18.sp),
             label: Text(

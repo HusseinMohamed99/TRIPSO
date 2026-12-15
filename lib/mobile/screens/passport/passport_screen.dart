@@ -3,11 +3,10 @@ import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:tripso/shared/cubit/tripsoCubit/tripso_cubit.dart';
-import 'package:tripso/shared/cubit/tripsoCubit/tripso_state.dart';
 import 'package:tripso/shared/localization/app_locale.dart';
 import 'package:tripso/shared/services/arabic_content.dart';
 import 'package:tripso/shared/services/egypt_expansion_catalog.dart';
@@ -71,14 +70,15 @@ class _PassportScreenState extends State<PassportScreen> {
     final ar = Localizations.maybeLocaleOf(context)?.languageCode == 'ar';
     return Scaffold(
       appBar: AppBar(title: Text(context.tr('living_passport'))),
-      body: BlocBuilder<TripsoCubit, TripsoStates>(
-        builder: (context, state) {
-          final cubit = TripsoCubit.get(context);
+      body: Consumer(
+        builder: (context, ref, child) {
+          ref.watch(tripsoProvider);
+          final tripso = ref.watch(tripsoProvider.notifier);
           final visited = PassportStore.visitedCities;
           final visitedPlaces = PassportStore.visitedPlaces;
           final placesByCity = EgyptExpansionCatalog.placesByCity();
           final summary = LivingPassport.summarize(
-            catalogCities: cubit.city,
+            catalogCities: tripso.city,
             visitedCities: visited,
             visitedPlaces: visitedPlaces,
             placeIdsByCity: {
@@ -103,8 +103,8 @@ class _PassportScreenState extends State<PassportScreen> {
               const SizedBox(height: 20),
               Text(
                 ar
-                    ? 'زرت ${visited.length} من ${cubit.city.length} مدينة، و${summary.visitedCountries} من ${summary.totalCountries} دولة'
-                    : 'Visited ${visited.length} of ${cubit.city.length} cities, ${summary.visitedCountries} of ${summary.totalCountries} countries',
+                    ? 'زرت ${visited.length} من ${tripso.city.length} مدينة، و${summary.visitedCountries} من ${summary.totalCountries} دولة'
+                    : 'Visited ${visited.length} of ${tripso.city.length} cities, ${summary.visitedCountries} of ${summary.totalCountries} countries',
                 style: theme.textTheme.titleMedium,
               ),
               const SizedBox(height: 4),
@@ -125,7 +125,7 @@ class _PassportScreenState extends State<PassportScreen> {
                 scrollDirection: Axis.horizontal,
                 child: Row(
                   children: [
-                    for (final city in cubit.city)
+                    for (final city in tripso.city)
                       Padding(
                         padding: const EdgeInsetsDirectional.only(end: 10),
                         child: InkWell(
@@ -284,7 +284,7 @@ class _PassportScreenState extends State<PassportScreen> {
                 scrollDirection: Axis.horizontal,
                 child: Row(
                   children: [
-                    for (final city in cubit.city.take(20))
+                    for (final city in tripso.city.take(20))
                       Padding(
                         padding: const EdgeInsetsDirectional.only(end: 8),
                         child: FilterChip(

@@ -1,4 +1,5 @@
 import 'package:tripso/shared/widget/atlas_network_image.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -16,7 +17,7 @@ import 'package:tripso/shared/widget/destination_card.dart'
 /// Category filter heuristic — Legacy places may omit category, so the
 /// category of a place is inferred from keywords in its name + history +
 /// location (all lowercased). Keep this in sync with the category list the
-/// cubit search uses ('History', 'Beaches', 'Food', 'Adventure', 'Nature'
+/// notifier search uses ('History', 'Beaches', 'Food', 'Adventure', 'Nature'
 /// or null for All).
 ///
 /// * History: pyramid, temple, museum, castle, ancient, pharaoh,
@@ -74,7 +75,7 @@ bool placeMatchesCategory(PlaceModel place, String? category) {
 }
 
 /// Builds the [ScreenArgs] a place-details navigation needs. The city and
-/// best plan come from the cubit when loaded; otherwise minimal stand-ins
+/// best plan come from the notifier when loaded; otherwise minimal stand-ins
 /// are used so navigation never crashes (see [fallbackCityModel] /
 /// [fallbackBestPlanModel] in destination_card.dart).
 ScreenArgs screenArgsForPlace(
@@ -82,12 +83,14 @@ ScreenArgs screenArgsForPlace(
   PlaceModel place, {
   String? cityName,
 }) {
-  final cubit = TripsoCubit.get(context);
+  final tripso = ProviderScope.containerOf(
+    context,
+  ).read(tripsoProvider.notifier);
   return ScreenArgs(
     placeModel: place,
     cityModel:
-        cubit.cityModel ?? fallbackCityModel(name: cityName ?? '', image: ''),
-    bestPLanModel: cubit.bestPLanModel ?? fallbackBestPlanModel(country: ''),
+        tripso.cityModel ?? fallbackCityModel(name: cityName ?? '', image: ''),
+    bestPLanModel: tripso.bestPLanModel ?? fallbackBestPlanModel(country: ''),
   );
 }
 
@@ -129,7 +132,12 @@ class PlaceCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final city = cityName ?? TripsoCubit.get(context).cityModel?.name ?? '';
+    final city =
+        cityName ??
+        ProviderScope.containerOf(
+          context,
+        ).read(tripsoProvider.notifier).cityModel?.name ??
+        '';
     return SizedBox(
       width: width ?? 210.w,
       child: InkWell(
@@ -182,7 +190,12 @@ class PlaceCardRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final city = cityName ?? TripsoCubit.get(context).cityModel?.name ?? '';
+    final city =
+        cityName ??
+        ProviderScope.containerOf(
+          context,
+        ).read(tripsoProvider.notifier).cityModel?.name ??
+        '';
     return InkWell(
       borderRadius: BorderRadius.circular(6.r),
       onTap: onTap ?? () => openPlaceDetails(context, place, cityName: city),

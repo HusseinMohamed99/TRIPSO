@@ -1,6 +1,6 @@
 import 'package:tripso/shared/widget/atlas_network_image.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:tripso/mobile/screens/home/home_screen.dart';
@@ -18,15 +18,19 @@ class WishListScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    var cubit = TripsoCubit.get(context);
-    return BlocConsumer<TripsoCubit, TripsoStates>(
-      listener: (context, state) {
-        if (state is UnFavoriteSuccessState) {
-          showToast(text: 'Removed from wishlist', state: ToastStates.success);
-        }
-      },
-      builder: (context, state) {
-        if (cubit.wishListError != null) {
+    return Consumer(
+      builder: (context, ref, child) {
+        ref.listen<TripsoStates>(tripsoProvider, (previous, state) {
+          if (state is UnFavoriteSuccessState) {
+            showToast(
+              text: 'Removed from wishlist',
+              state: ToastStates.success,
+            );
+          }
+        });
+        ref.watch(tripsoProvider);
+        final tripso = ref.watch(tripsoProvider.notifier);
+        if (tripso.wishListError != null) {
           return Center(
             child: Padding(
               padding: EdgeInsets.all(20.r),
@@ -34,11 +38,11 @@ class WishListScreen extends StatelessWidget {
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   const Text('Could not load your keepsakes.'),
-                  Text(cubit.wishListError!, textAlign: TextAlign.center),
+                  Text(tripso.wishListError!, textAlign: TextAlign.center),
                   TextButton(
-                    onPressed: () => cubit.getWishListData(
-                      cubit.cityModel?.cId,
-                      cubit.userModel?.uId,
+                    onPressed: () => tripso.getWishListData(
+                      tripso.cityModel?.cId,
+                      tripso.userModel?.uId,
                     ),
                     child: const Text('Retry'),
                   ),
@@ -47,7 +51,7 @@ class WishListScreen extends StatelessWidget {
             ),
           );
         }
-        if (cubit.wishList.isEmpty) {
+        if (tripso.wishList.isEmpty) {
           return Padding(
             padding: const EdgeInsets.symmetric(horizontal: 20).r,
             child: Center(
@@ -109,7 +113,7 @@ class WishListScreen extends StatelessWidget {
               ),
               Space(height: 4.h, width: 0),
               Text(
-                '${cubit.wishList.length} saved place${cubit.wishList.length == 1 ? '' : 's'}',
+                '${tripso.wishList.length} saved place${tripso.wishList.length == 1 ? '' : 's'}',
                 style: GoogleFonts.outfit(
                   fontSize: 14.sp,
                   color: Theme.of(
@@ -126,12 +130,12 @@ class WishListScreen extends StatelessWidget {
                     mainAxisSpacing: 16.h,
                     childAspectRatio: 0.72,
                   ),
-                  itemCount: cubit.wishList.length,
+                  itemCount: tripso.wishList.length,
                   itemBuilder: (context, index) {
                     return _wishListCard(
                       context,
-                      cubit.wishList[index],
-                      _cityName(cubit, cubit.wishList[index].wishListCityID),
+                      tripso.wishList[index],
+                      _cityName(tripso, tripso.wishList[index].wishListCityID),
                     );
                   },
                 ),
@@ -145,8 +149,8 @@ class WishListScreen extends StatelessWidget {
 
   /// Resolves the city display name for a saved place from the loaded
   /// cities; falls back to the place's stored location string.
-  String _cityName(TripsoCubit cubit, String cityId) {
-    for (final city in cubit.city) {
+  String _cityName(TripsoNotifier tripso, String cityId) {
+    for (final city in tripso.city) {
       if (city.cId == cityId) return city.name;
     }
     return '';
@@ -215,9 +219,9 @@ class WishListScreen extends StatelessWidget {
                         padding: EdgeInsets.zero,
                         constraints: const BoxConstraints(),
                         onPressed: () {
-                          TripsoCubit.get(
-                            context,
-                          ).deleteWishList(wishListModel.wishListId);
+                          ProviderScope.containerOf(context)
+                              .read(tripsoProvider.notifier)
+                              .deleteWishList(wishListModel.wishListId);
                         },
                         icon: Icon(
                           Icons.favorite,

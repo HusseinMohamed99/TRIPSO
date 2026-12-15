@@ -28,14 +28,16 @@ class GridCitiesItem extends StatelessWidget {
     return DestinationCard(
       city: cityModel,
       onTap: () async {
-        final cubit = TripsoCubit.get(context);
+        final tripso = ProviderScope.containerOf(
+          context,
+        ).read(tripsoProvider.notifier);
 
         // استدعاءات متزامنة قبل أي await
-        cubit.getUserData();
-        cubit.getDataPlaces(cityModel.cId);
-        cubit.getPopularPlace(cityModel.cId);
-        cubit.getDataForCity(cityModel.cId);
-        cubit.getAllBestPlan(cityModel.cId);
+        tripso.getUserData();
+        tripso.getDataPlaces(cityModel.cId);
+        tripso.getPopularPlace(cityModel.cId);
+        tripso.getDataForCity(cityModel.cId);
+        tripso.getAllBestPlan(cityModel.cId);
 
         navigateTo(
           context,
@@ -86,13 +88,15 @@ class GridEGItem extends StatelessWidget {
     return DestinationCard(
       city: cityModel,
       onTap: () async {
-        final cubit = TripsoCubit.get(context);
+        final tripso = ProviderScope.containerOf(
+          context,
+        ).read(tripsoProvider.notifier);
 
-        cubit.getUserData();
-        cubit.getDataPlaces(cityModel.cId);
-        cubit.getPopularPlace(cityModel.cId);
-        cubit.getDataForCity(cityModel.cId);
-        cubit.getAllBestPlan(cityModel.cId);
+        tripso.getUserData();
+        tripso.getDataPlaces(cityModel.cId);
+        tripso.getPopularPlace(cityModel.cId);
+        tripso.getDataForCity(cityModel.cId);
+        tripso.getAllBestPlan(cityModel.cId);
 
         navigateTo(
           context,
@@ -140,17 +144,19 @@ class GridITItem extends StatelessWidget {
     return DestinationCard(
       city: cityModel,
       onTap: () async {
-        final cubit = TripsoCubit.get(context);
+        final tripso = ProviderScope.containerOf(
+          context,
+        ).read(tripsoProvider.notifier);
         final weatherNotifier = ProviderScope.containerOf(
           context,
         ).read(weatherProvider.notifier);
 
         // تحميل البيانات المتزامنة
-        cubit.getUserData();
-        cubit.getDataPlaces(cityModel.cId);
-        cubit.getPopularPlace(cityModel.cId);
-        cubit.getDataForCity(cityModel.cId);
-        cubit.getAllBestPlan(cityModel.cId);
+        tripso.getUserData();
+        tripso.getDataPlaces(cityModel.cId);
+        tripso.getPopularPlace(cityModel.cId);
+        tripso.getDataForCity(cityModel.cId);
+        tripso.getAllBestPlan(cityModel.cId);
 
         // الانتقال للشاشة التالية مباشرة
         navigateTo(
@@ -198,17 +204,19 @@ class GridUAEItem extends StatelessWidget {
     return DestinationCard(
       city: cityModel,
       onTap: () async {
-        final cubit = TripsoCubit.get(context);
+        final tripso = ProviderScope.containerOf(
+          context,
+        ).read(tripsoProvider.notifier);
         final weatherNotifier = ProviderScope.containerOf(
           context,
         ).read(weatherProvider.notifier);
 
         // ✅ تحميل البيانات المرتبطة بالمدينة
-        cubit.getUserData();
-        cubit.getDataPlaces(cityModel.cId);
-        cubit.getPopularPlace(cityModel.cId);
-        cubit.getDataForCity(cityModel.cId);
-        cubit.getAllBestPlan(cityModel.cId);
+        tripso.getUserData();
+        tripso.getDataPlaces(cityModel.cId);
+        tripso.getPopularPlace(cityModel.cId);
+        tripso.getDataForCity(cityModel.cId);
+        tripso.getAllBestPlan(cityModel.cId);
 
         // ✅ التنقل فورًا للشاشة التالية
         navigateTo(
@@ -255,17 +263,19 @@ class GridFRItem extends StatelessWidget {
     return DestinationCard(
       city: cityModel,
       onTap: () async {
-        final cubit = TripsoCubit.get(context);
+        final tripso = ProviderScope.containerOf(
+          context,
+        ).read(tripsoProvider.notifier);
         final weatherNotifier = ProviderScope.containerOf(
           context,
         ).read(weatherProvider.notifier);
 
         // ✅ تحميل البيانات المرتبطة بالمدينة
-        cubit.getUserData();
-        cubit.getDataPlaces(cityModel.cId);
-        cubit.getPopularPlace(cityModel.cId);
-        cubit.getDataForCity(cityModel.cId);
-        cubit.getAllBestPlan(cityModel.cId);
+        tripso.getUserData();
+        tripso.getDataPlaces(cityModel.cId);
+        tripso.getPopularPlace(cityModel.cId);
+        tripso.getDataForCity(cityModel.cId);
+        tripso.getAllBestPlan(cityModel.cId);
 
         // ✅ التنقل فورًا للشاشة التالية
         navigateTo(
@@ -312,17 +322,19 @@ class GridPopularItem extends StatelessWidget {
     return DestinationCard(
       city: cityModel,
       onTap: () async {
-        final cubit = TripsoCubit.get(context);
+        final tripso = ProviderScope.containerOf(
+          context,
+        ).read(tripsoProvider.notifier);
         final weatherNotifier = ProviderScope.containerOf(
           context,
         ).read(weatherProvider.notifier);
 
         // ✅ تحميل البيانات المرتبطة بالمدينة
-        cubit.getUserData();
-        cubit.getDataPlaces(cityModel.cId);
-        cubit.getPopularPlace(cityModel.cId);
-        cubit.getDataForCity(cityModel.cId);
-        cubit.getAllBestPlan(cityModel.cId);
+        tripso.getUserData();
+        tripso.getDataPlaces(cityModel.cId);
+        tripso.getPopularPlace(cityModel.cId);
+        tripso.getDataForCity(cityModel.cId);
+        tripso.getAllBestPlan(cityModel.cId);
 
         // ✅ التنقل فورًا للشاشة التالية
         navigateTo(

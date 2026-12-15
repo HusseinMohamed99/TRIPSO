@@ -1,7 +1,7 @@
 import 'package:tripso/shared/widget/atlas_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:tripso/shared/widget/atlas_skeleton.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -20,27 +20,27 @@ import 'package:tripso/shared/widget/section_header.dart';
 /// Search field + recent searches (SharedPreferences, max 8, most recent
 /// first) + category and max-ticket-price filter chips + results list.
 ///
-/// HONEST SCOPE — read this before "fixing" it: `cubit.searchPlaces`
-/// searches ONLY the places of the currently loaded city. The cubit has
+/// HONEST SCOPE — read this before "fixing" it: `tripso.searchPlaces`
+/// searches ONLY the places of the currently loaded city. The tripso has
 /// no per-country place lists and there is no cross-city place loading,
 /// so a search can never return places from another city. The caption
 /// under the search field says so ("Searching places in {city}"), and
 /// the empty-results copy repeats it. Do not try to load other cities'
 /// places from here.
 ///
-/// Contract (Group D cubit): `cubit.searchPlaces(query: q, category: cat,
-/// maxPrice: price)`; results in `cubit.searchResults` (a list of PlaceModel objects).
+/// Contract (Group D tripso): `tripso.searchPlaces(query: q, category: cat,
+/// maxPrice: price)`; results in `tripso.searchResults` (a list of PlaceModel objects).
 /// Categories passed as 'History', 'Beaches', 'Food', 'Adventure',
 /// 'Nature' or null for All.
-class SearchScreen extends StatefulWidget {
+class SearchScreen extends ConsumerStatefulWidget {
   const SearchScreen({super.key});
   static const String routeName = 'SearchScreen';
 
   @override
-  State<SearchScreen> createState() => _SearchScreenState();
+  ConsumerState<SearchScreen> createState() => _SearchScreenState();
 }
 
-class _SearchScreenState extends State<SearchScreen> {
+class _SearchScreenState extends ConsumerState<SearchScreen> {
   static const String _recentKey = 'tripso_recent_searches';
   static const int _maxRecents = 8;
 
@@ -112,11 +112,13 @@ class _SearchScreenState extends State<SearchScreen> {
     final String query = _controller.text.trim();
     if (query.isEmpty) return;
     _saveRecent(query);
-    TripsoCubit.get(context).searchPlaces(
-      query: query,
-      category: _selectedCategory,
-      maxPrice: _selectedMaxPrice,
-    );
+    ref
+        .read(tripsoProvider.notifier)
+        .searchPlaces(
+          query: query,
+          category: _selectedCategory,
+          maxPrice: _selectedMaxPrice,
+        );
     setState(() => _hasSearched = true);
   }
 
@@ -124,21 +126,23 @@ class _SearchScreenState extends State<SearchScreen> {
   /// has already run — otherwise the chips just arm the next search).
   void _reRunIfSearched() {
     if (!_hasSearched || _controller.text.trim().isEmpty) return;
-    TripsoCubit.get(context).searchPlaces(
-      query: _controller.text.trim(),
-      category: _selectedCategory,
-      maxPrice: _selectedMaxPrice,
-    );
+    ref
+        .read(tripsoProvider.notifier)
+        .searchPlaces(
+          query: _controller.text.trim(),
+          category: _selectedCategory,
+          maxPrice: _selectedMaxPrice,
+        );
   }
 
   @override
   Widget build(BuildContext context) {
-    final cubit = TripsoCubit.get(context);
-    final String? cityName = cubit.cityModel?.name;
+    final tripso = ref.read(tripsoProvider.notifier);
+    final String? cityName = tripso.cityModel?.name;
     final theme = Theme.of(context);
-    return BlocConsumer<TripsoCubit, TripsoStates>(
-      listener: (context, state) {},
-      builder: (context, state) {
+    return Consumer(
+      builder: (context, ref, child) {
+        final state = ref.watch(tripsoProvider);
         final bool searching = state is SearchPlacesLoadingState;
         return Scaffold(
           appBar: AppBar(
@@ -361,7 +365,7 @@ class _SearchScreenState extends State<SearchScreen> {
                       padding: EdgeInsets.only(top: 24.h),
                       child: const AtlasSkeletonList(rows: 3),
                     )
-                  else if (cubit.searchResults.isEmpty)
+                  else if (tripso.searchResults.isEmpty)
                     _SearchEmptyState(
                       message: cityName == null
                           ? 'No places found. Open a destination first, then search its places.'
@@ -370,7 +374,7 @@ class _SearchScreenState extends State<SearchScreen> {
                   else ...[
                     SectionHeader(
                       title:
-                          '${cubit.searchResults.length} result${cubit.searchResults.length == 1 ? '' : 's'}',
+                          '${tripso.searchResults.length} result${tripso.searchResults.length == 1 ? '' : 's'}',
                       subtitle: cityName == null ? null : 'In $cityName',
                     ),
                     SizedBox(height: 12.h),
@@ -378,14 +382,14 @@ class _SearchScreenState extends State<SearchScreen> {
                     ListView.separated(
                       shrinkWrap: true,
                       physics: const NeverScrollableScrollPhysics(),
-                      itemCount: cubit.searchResults.length,
+                      itemCount: tripso.searchResults.length,
                       separatorBuilder: (context, index) => Divider(
                         height: 1,
                         thickness: 1,
                         color: theme.dividerColor,
                       ),
                       itemBuilder: (context, index) => _JournalResultRow(
-                        place: cubit.searchResults[index],
+                        place: tripso.searchResults[index],
                         cityName: cityName,
                       ),
                     ),
@@ -446,7 +450,12 @@ class _JournalResultRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final city = cityName ?? TripsoCubit.get(context).cityModel?.name ?? '';
+    final city =
+        cityName ??
+        ProviderScope.containerOf(
+          context,
+        ).read(tripsoProvider.notifier).cityModel?.name ??
+        '';
     return InkWell(
       onTap: () => openPlaceDetails(context, place, cityName: city),
       child: Padding(
