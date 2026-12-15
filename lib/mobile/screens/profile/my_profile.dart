@@ -17,6 +17,7 @@ import 'package:tripso/shared/widget/atlas_widgets.dart';
 import 'package:tripso/shared/theme_mode.dart';
 import 'package:tripso/shared/localization/app_locale.dart';
 import 'package:tripso/shared/services/notification_service.dart';
+import 'package:tripso/shared/services/passkey_service.dart';
 import 'package:tripso/shared/services/trip_extras.dart';
 import 'package:url_launcher/url_launcher.dart';
 
@@ -292,6 +293,42 @@ class MyProfileScreen extends StatelessWidget {
                   label: context.tr('backup_title'),
                   onTap: () {
                     navigateTo(context, routeName: BackupScreen.routeName);
+                  },
+                ),
+                Space(height: 16.h, width: 0),
+                _menuCard(
+                  context,
+                  icon: Icons.fingerprint,
+                  iconColor: Theme.of(context).colorScheme.secondary,
+                  label: PasskeyService().isConfigured
+                      ? context.tr('passkey_add')
+                      : context.tr('passkey_title'),
+                  onTap: () async {
+                    final service = PasskeyService();
+                    if (!service.isConfigured) {
+                      showToast(
+                        text: context.tr('passkey_not_configured'),
+                        state: ToastStates.warning,
+                      );
+                      return;
+                    }
+                    try {
+                      await service.register(purpose: PasskeyPurpose.passkey);
+                      await service.register(purpose: PasskeyPurpose.restore);
+                      if (context.mounted) {
+                        showToast(
+                          text: context.tr('passkey_done'),
+                          state: ToastStates.success,
+                        );
+                      }
+                    } catch (_) {
+                      if (context.mounted) {
+                        showToast(
+                          text: context.tr('passkey_failed'),
+                          state: ToastStates.error,
+                        );
+                      }
+                    }
                   },
                 ),
                 Space(height: 16.h, width: 0),

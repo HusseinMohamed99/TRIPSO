@@ -177,6 +177,15 @@ const Map<String, Map<String, String>> _strings = {
     'backup_unsupported':
         'That backup belongs to another app or version; your current data was not changed.',
     'backup_failed': 'Backup could not be completed. Please try again.',
+    'passkey_title': 'Passkey & phone restore',
+    'passkey_not_configured':
+        'Passkey restore needs secure server and domain setup before it can be enabled.',
+    'passkey_add': 'Add passkey',
+    'passkey_restore_add': 'Enable restore on a new phone',
+    'passkey_sign_in': 'Sign in with passkey',
+    'passkey_restore_sign_in': 'Restore sign-in on this phone',
+    'passkey_done': 'Passkey saved.',
+    'passkey_failed': 'Passkey could not be completed.',
     'maintenance_title': 'TRIPSO is under maintenance',
     'maintenance_body':
         'We are improving your travel experience. Please close the app and try again in a little while.',
@@ -326,6 +335,15 @@ const Map<String, Map<String, String>> _strings = {
     'backup_unsupported':
         'النسخة دي لتطبيق أو إصدار مختلف؛ بياناتك الحالية لم تتغير.',
     'backup_failed': 'لم تكتمل النسخة الاحتياطية. حاول مرة أخرى.',
+    'passkey_title': 'مفتاح المرور واستعادة الهاتف',
+    'passkey_not_configured':
+        'استعادة مفتاح المرور تحتاج تهيئة خادم آمن ونطاق قبل تفعيلها.',
+    'passkey_add': 'إضافة مفتاح مرور',
+    'passkey_restore_add': 'تفعيل الاستعادة على هاتف جديد',
+    'passkey_sign_in': 'تسجيل الدخول بمفتاح المرور',
+    'passkey_restore_sign_in': 'استعادة تسجيل الدخول على الهاتف ده',
+    'passkey_done': 'تم حفظ مفتاح المرور.',
+    'passkey_failed': 'لم تكتمل عملية مفتاح المرور.',
     'maintenance_title': 'التطبيق تحت الصيانة',
     'maintenance_body': 'بنحسّن تجربة سفرك. اقفل التطبيق وحاول بعد شوية.',
   },
