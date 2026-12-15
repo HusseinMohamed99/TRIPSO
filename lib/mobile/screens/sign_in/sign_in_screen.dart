@@ -16,7 +16,9 @@ import 'package:tripso/shared/constants/constants.dart';
 import 'package:tripso/shared/cubit/signInCubit/sign_in_state.dart';
 import 'package:tripso/shared/cubit/signInCubit/sign_in_cubit.dart';
 import 'package:tripso/shared/cubit/tripsoCubit/tripso_cubit.dart';
+import 'package:tripso/shared/localization/app_locale.dart';
 import 'package:tripso/shared/network/cache_helper.dart';
+import 'package:tripso/shared/services/passkey_service.dart';
 
 class SignInScreen extends ConsumerWidget {
   static const String routeName = 'sign_in_screen';
@@ -263,6 +265,42 @@ class SignInScreen extends ConsumerWidget {
                           ),
                         ),
                       ),
+                      if (PasskeyService().isConfigured) ...[
+                        Space(width: 0.w, height: 10.h),
+                        Padding(
+                          padding: EdgeInsets.symmetric(horizontal: 20.w),
+                          child: OutlinedButton.icon(
+                            onPressed: () async {
+                              try {
+                                final credential = await PasskeyService()
+                                    .signIn(purpose: PasskeyPurpose.passkey);
+                                final uid = credential.user?.uid;
+                                if (uid == null) return;
+                                await CacheHelper.saveData(
+                                  key: 'uId',
+                                  value: uid,
+                                );
+                                if (!context.mounted) return;
+                                uId = uid;
+                                ref.read(tripsoProvider.notifier).getUserData();
+                                navigateAndFinish(
+                                  context,
+                                  routeName: CitiesScreen.routeName,
+                                );
+                              } catch (_) {
+                                if (context.mounted) {
+                                  showToast(
+                                    text: context.tr('passkey_failed'),
+                                    state: ToastStates.error,
+                                  );
+                                }
+                              }
+                            },
+                            icon: const Icon(Icons.fingerprint),
+                            label: Text(context.tr('passkey_sign_in')),
+                          ),
+                        ),
+                      ],
                       Space(width: 0.w, height: 10.h),
                       Padding(
                         padding: const EdgeInsets.symmetric(horizontal: 20.0).r,
