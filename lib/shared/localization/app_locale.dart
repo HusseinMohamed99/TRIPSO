@@ -184,6 +184,11 @@ const Map<String, Map<String, String>> _strings = {
     'passkey_restore_add': 'Enable restore on a new phone',
     'passkey_sign_in': 'Sign in with passkey',
     'passkey_restore_sign_in': 'Restore sign-in on this phone',
+    'passkey_revoke': 'Revoke all passkeys and restore keys',
+    'passkey_revoke_confirm':
+        'This stops key sign-in on every device. Make sure you can sign in another way first.',
+    'passkey_revoked': 'All sign-in keys revoked.',
+    'passkey_restore_done': 'Phone restore enabled.',
     'passkey_done': 'Passkey saved.',
     'passkey_failed': 'Passkey could not be completed.',
     'maintenance_title': 'TRIPSO is under maintenance',
@@ -342,6 +347,11 @@ const Map<String, Map<String, String>> _strings = {
     'passkey_restore_add': 'تفعيل الاستعادة على هاتف جديد',
     'passkey_sign_in': 'تسجيل الدخول بمفتاح المرور',
     'passkey_restore_sign_in': 'استعادة تسجيل الدخول على الهاتف ده',
+    'passkey_revoke': 'إلغاء كل مفاتيح المرور والاستعادة',
+    'passkey_revoke_confirm':
+        'هيتوقف الدخول بالمفاتيح على كل الأجهزة. اتأكد الأول إنك تقدر تدخل بطريقة تانية.',
+    'passkey_revoked': 'تم إلغاء كل مفاتيح الدخول.',
+    'passkey_restore_done': 'تم تفعيل استعادة الهاتف.',
     'passkey_done': 'تم حفظ مفتاح المرور.',
     'passkey_failed': 'لم تكتمل عملية مفتاح المرور.',
     'maintenance_title': 'التطبيق تحت الصيانة',

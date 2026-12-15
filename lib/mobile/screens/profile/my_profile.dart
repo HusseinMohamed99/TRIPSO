@@ -296,42 +296,85 @@ class MyProfileScreen extends StatelessWidget {
                   },
                 ),
                 Space(height: 16.h, width: 0),
-                _menuCard(
-                  context,
-                  icon: Icons.fingerprint,
-                  iconColor: Theme.of(context).colorScheme.secondary,
-                  label: PasskeyService().isConfigured
-                      ? context.tr('passkey_add')
-                      : context.tr('passkey_title'),
-                  onTap: () async {
-                    final service = PasskeyService();
-                    if (!service.isConfigured) {
-                      showToast(
-                        text: context.tr('passkey_not_configured'),
-                        state: ToastStates.warning,
-                      );
-                      return;
-                    }
-                    try {
-                      await service.register(purpose: PasskeyPurpose.passkey);
-                      await service.register(purpose: PasskeyPurpose.restore);
-                      if (context.mounted) {
+                for (final action in [
+                  'passkey_add',
+                  if (PasskeyService().isConfigured) ...[
+                    'passkey_restore_add',
+                    'passkey_revoke',
+                  ],
+                ]) ...[
+                  _menuCard(
+                    context,
+                    icon: switch (action) {
+                      'passkey_add' => Icons.fingerprint,
+                      'passkey_restore_add' => Icons.restore,
+                      _ => Icons.key_off,
+                    },
+                    iconColor: Theme.of(context).colorScheme.secondary,
+                    label: context.tr(
+                      PasskeyService().isConfigured ? action : 'passkey_title',
+                    ),
+                    onTap: () async {
+                      final service = PasskeyService();
+                      if (!service.isConfigured) {
                         showToast(
-                          text: context.tr('passkey_done'),
-                          state: ToastStates.success,
+                          text: context.tr('passkey_not_configured'),
+                          state: ToastStates.warning,
                         );
+                        return;
                       }
-                    } catch (_) {
-                      if (context.mounted) {
-                        showToast(
-                          text: context.tr('passkey_failed'),
-                          state: ToastStates.error,
-                        );
+                      try {
+                        if (action == 'passkey_revoke') {
+                          final confirmed = await showDialog<bool>(
+                            context: context,
+                            builder: (dialog) => AlertDialog(
+                              title: Text(dialog.tr('passkey_revoke')),
+                              content: Text(
+                                dialog.tr('passkey_revoke_confirm'),
+                              ),
+                              actions: [
+                                TextButton(
+                                  onPressed: () => Navigator.pop(dialog, false),
+                                  child: Text(dialog.tr('cancel')),
+                                ),
+                                TextButton(
+                                  onPressed: () => Navigator.pop(dialog, true),
+                                  child: Text(dialog.tr(action)),
+                                ),
+                              ],
+                            ),
+                          );
+                          if (confirmed != true) return;
+                          await service.revokeAll();
+                        } else {
+                          await service.register(
+                            purpose: action == 'passkey_add'
+                                ? PasskeyPurpose.passkey
+                                : PasskeyPurpose.restore,
+                          );
+                        }
+                        if (context.mounted) {
+                          showToast(
+                            text: context.tr(switch (action) {
+                              'passkey_revoke' => 'passkey_revoked',
+                              'passkey_restore_add' => 'passkey_restore_done',
+                              _ => 'passkey_done',
+                            }),
+                            state: ToastStates.success,
+                          );
+                        }
+                      } catch (_) {
+                        if (context.mounted) {
+                          showToast(
+                            text: context.tr('passkey_failed'),
+                            state: ToastStates.error,
+                          );
+                        }
                       }
-                    }
-                  },
-                ),
-                Space(height: 16.h, width: 0),
+                    },
+                  ),
+                  Space(height: 16.h, width: 0),
+                ],
                 _menuCard(
                   context,
                   icon: Icons.privacy_tip_outlined,
