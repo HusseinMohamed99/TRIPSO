@@ -5,6 +5,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:tripso/mobile/screens/on_boarding/on_boarding_screen.dart';
 import 'package:tripso/mobile/screens/password/update_password_screen.dart';
+import 'package:tripso/mobile/screens/profile/backup_screen.dart';
 import 'package:tripso/mobile/screens/profile/edit_profile.dart';
 import 'package:tripso/shared/adaptive/dialog.dart';
 import 'package:tripso/shared/components/log_out.dart';
@@ -281,6 +282,16 @@ class MyProfileScreen extends StatelessWidget {
                   label: context.tr('change_password'),
                   onTap: () {
                     navigateTo(context, routeName: UpdatePassword.routeName);
+                  },
+                ),
+                Space(height: 16.h, width: 0),
+                _menuCard(
+                  context,
+                  icon: Icons.backup_outlined,
+                  iconColor: Theme.of(context).colorScheme.primary,
+                  label: context.tr('backup_title'),
+                  onTap: () {
+                    navigateTo(context, routeName: BackupScreen.routeName);
                   },
                 ),
                 Space(height: 16.h, width: 0),

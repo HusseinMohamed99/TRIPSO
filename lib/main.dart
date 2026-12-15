@@ -42,6 +42,7 @@ import 'package:tripso/mobile/screens/plans/select_date_screen.dart';
 import 'package:tripso/mobile/screens/plans/shared_plans_screen.dart';
 import 'package:tripso/mobile/screens/plans/top_plans.dart';
 import 'package:tripso/mobile/screens/profile/edit_profile.dart';
+import 'package:tripso/mobile/screens/profile/backup_screen.dart';
 import 'package:tripso/mobile/screens/profile/my_profile.dart';
 import 'package:tripso/mobile/screens/search/search_screen.dart';
 import 'package:tripso/mobile/screens/sights/popular_sights.dart';
@@ -56,6 +57,7 @@ import 'package:tripso/shared/cubit/tripsoCubit/tripso_cubit.dart';
 import 'package:tripso/shared/network/cache_helper.dart';
 import 'package:tripso/shared/services/remote_config_service.dart';
 import 'package:tripso/shared/services/auth_identity.dart';
+import 'package:tripso/shared/services/backup_background.dart';
 import 'package:tripso/shared/services/deep_link.dart';
 import 'package:tripso/shared/services/sentry_service.dart';
 import 'package:tripso/shared/styles/theme.dart';
@@ -74,6 +76,8 @@ void main() async {
   );
 
   await CacheHelper.init();
+  CacheHelper.onBackupDataChanged = BackupBackground.scheduleRetry;
+  unawaited(BackupBackground.initialize());
 
   await loadThemeMode();
   await loadAppLocale();
@@ -313,6 +317,7 @@ class _MyAppState extends ConsumerState<MyApp> {
                               const StoryTrailsScreen(),
                           MyProfileScreen.routeName: (_) =>
                               const MyProfileScreen(),
+                          BackupScreen.routeName: (_) => const BackupScreen(),
                           WishListScreen.routeName: (_) =>
                               const WishListScreen(),
                           'ExploreScreen': (_) => const CitiesScreen(),

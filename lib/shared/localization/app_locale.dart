@@ -143,6 +143,40 @@ const Map<String, Map<String, String>> _strings = {
     'shared_you': 'You',
     'shared_unknown_member': 'Companion',
     'shared_plan_gone': 'This shared plan no longer exists.',
+    'backup_title': 'Backup & restore',
+    'backup_intro':
+        'Save your passport, journal, trip tools and preferences in a real file, or keep a private copy in your Google Drive app folder.',
+    'backup_export_file': 'Export backup file',
+    'backup_export_file_subtitle': 'Share or save a Tripso JSON file.',
+    'backup_import_file': 'Import backup file',
+    'backup_import_file_subtitle':
+        'Choose a Tripso backup and preview it before restoring.',
+    'backup_drive_title': 'Google Drive',
+    'backup_drive_subtitle':
+        'Private app-data storage in your own Drive. Tripso retries automatically when a connection is available.',
+    'backup_drive_now': 'Back up to Drive now',
+    'backup_drive_restore': 'Restore from Drive',
+    'backup_drive_restore_subtitle':
+        'Preview the newest Drive backup before replacing local data.',
+    'backup_drive_never': 'No Drive backup yet.',
+    'backup_drive_last': 'Last Drive backup:',
+    'backup_drive_done': 'Drive backup saved.',
+    'backup_drive_empty': 'No Tripso backup was found in Drive.',
+    'backup_drive_not_configured':
+        'Google Drive backup needs Google sign-in configuration for this build.',
+    'backup_drive_reconnect': 'Reconnect Google Drive to continue.',
+    'backup_restore_title': 'Restore this backup?',
+    'backup_restore_body':
+        'This replaces the local passport, journal, trip tools and preferences on this device.',
+    'backup_restore': 'Restore',
+    'backup_restored': 'Backup restored.',
+    'backup_owner_mismatch':
+        'Warning: this backup was created for a different Tripso account.',
+    'backup_invalid':
+        'That backup file is invalid; your current data was not changed.',
+    'backup_unsupported':
+        'That backup belongs to another app or version; your current data was not changed.',
+    'backup_failed': 'Backup could not be completed. Please try again.',
     'maintenance_title': 'TRIPSO is under maintenance',
     'maintenance_body':
         'We are improving your travel experience. Please close the app and try again in a little while.',
@@ -261,6 +295,37 @@ const Map<String, Map<String, String>> _strings = {
     'shared_you': 'أنت',
     'shared_unknown_member': 'رفيق رحلة',
     'shared_plan_gone': 'الخطة المشتركة دي مبقتش موجودة.',
+    'backup_title': 'النسخ الاحتياطي والاستعادة',
+    'backup_intro':
+        'احفظ جوازك ومذكراتك وأدوات رحلتك وتفضيلاتك في ملف حقيقي، أو احتفظ بنسخة خاصة في مجلد التطبيق بحسابك على Google Drive.',
+    'backup_export_file': 'تصدير ملف نسخة احتياطية',
+    'backup_export_file_subtitle': 'شارك أو احفظ ملف Tripso بصيغة JSON.',
+    'backup_import_file': 'استيراد ملف نسخة احتياطية',
+    'backup_import_file_subtitle': 'اختر نسخة Tripso وعاينها قبل الاستعادة.',
+    'backup_drive_title': 'Google Drive',
+    'backup_drive_subtitle':
+        'تخزين خاص بالتطبيق داخل Drive الخاص بك. يعيد Tripso المحاولة تلقائيًا عند توفر الاتصال.',
+    'backup_drive_now': 'النسخ إلى Drive الآن',
+    'backup_drive_restore': 'الاستعادة من Drive',
+    'backup_drive_restore_subtitle':
+        'عاين أحدث نسخة على Drive قبل استبدال بيانات الجهاز.',
+    'backup_drive_never': 'لا توجد نسخة على Drive بعد.',
+    'backup_drive_last': 'آخر نسخة على Drive:',
+    'backup_drive_done': 'تم حفظ نسخة Drive.',
+    'backup_drive_empty': 'لم نجد نسخة Tripso على Drive.',
+    'backup_drive_not_configured':
+        'نسخ Google Drive يحتاج تهيئة تسجيل دخول Google لهذا الإصدار.',
+    'backup_drive_reconnect': 'أعد ربط Google Drive للمتابعة.',
+    'backup_restore_title': 'استعادة النسخة دي؟',
+    'backup_restore_body':
+        'ده هيستبدل جواز السفر والمذكرات وأدوات الرحلة والتفضيلات المحلية على الجهاز.',
+    'backup_restore': 'استعادة',
+    'backup_restored': 'تمت استعادة النسخة الاحتياطية.',
+    'backup_owner_mismatch': 'تنبيه: النسخة دي اتعملت لحساب Tripso مختلف.',
+    'backup_invalid': 'ملف النسخة غير صالح؛ بياناتك الحالية لم تتغير.',
+    'backup_unsupported':
+        'النسخة دي لتطبيق أو إصدار مختلف؛ بياناتك الحالية لم تتغير.',
+    'backup_failed': 'لم تكتمل النسخة الاحتياطية. حاول مرة أخرى.',
     'maintenance_title': 'التطبيق تحت الصيانة',
     'maintenance_body': 'بنحسّن تجربة سفرك. اقفل التطبيق وحاول بعد شوية.',
   },
