@@ -19,6 +19,8 @@ import 'package:tripso/shared/widget/place_card.dart';
 import 'package:tripso/shared/widget/section_header.dart';
 import 'package:tripso/shared/widget/weather_strip.dart';
 import 'package:tripso/shared/widget/best_time_card.dart';
+import 'package:tripso/shared/services/deep_link.dart';
+import 'package:tripso/shared/widget/share_card.dart';
 import 'package:tripso/shared/widget/atlas_widgets.dart';
 
 /// Selected-city content. Public places and weather do not require sign-in.
@@ -52,7 +54,35 @@ class CityDetailsScreen extends ConsumerWidget {
         final selectedPlans = tripso.bestPlansCityId == city.cId;
 
         return Scaffold(
-          appBar: AppBar(),
+          appBar: AppBar(
+            actions: [
+              IconButton(
+                tooltip: context.tr('share_city'),
+                icon: const Icon(Icons.ios_share_rounded),
+                onPressed: () => showTripsoShareCard(
+                  context,
+                  ShareCardData(
+                    eyebrow: city.country,
+                    title: ArabicContent.cityName(
+                      city,
+                      Localizations.localeOf(context).languageCode,
+                    ),
+                    subtitle: ArabicContent.displayHistory(
+                      name: city.name,
+                      history: city.history,
+                      historyAr: city.historyAr,
+                      languageCode: Localizations.localeOf(
+                        context,
+                      ).languageCode,
+                    ).text,
+                    imageUrl: city.image,
+                    deepLink: TripsoDeepLink.city(city.cId),
+                    fileStem: 'tripso-city-${city.cId}',
+                  ),
+                ),
+              ),
+            ],
+          ),
           body: SingleChildScrollView(
             padding: EdgeInsets.all(20.w),
             child: Column(

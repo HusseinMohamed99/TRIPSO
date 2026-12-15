@@ -10,6 +10,7 @@
   <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
   <link rel="stylesheet" href="style.css">
   <script src="gallery.js" defer></script>
+  <script src="deep-link.js" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#main">انتقل إلى المحتوى</a>
@@ -18,6 +19,11 @@
     <nav aria-label="أقسام الصفحة"><a href="#about">عن التطبيق</a><a href="#screens">شوفه بنفسك</a><a href="#honesty">بكل وضوح</a><a class="nav-download" href="https://github.com/HusseinMohamed99/TRIPSO/releases/download/v2.5.0/tripso-2.5.0-arm64-v8a.apk">حمّل التطبيق ⬇️</a></nav>
   </header>
   <main id="main">
+    <section id="deep-link-banner" class="wrap" hidden aria-live="polite">
+      <p><strong data-deep-link-label>رابط مشترك من TRIPSO</strong></p>
+      <p>لو التطبيق عندك، افتح الرابط فيه. لو لسه، حمّل TRIPSO وبعدين ارجع للرابط.</p>
+      <p><a data-deep-link-app class="button primary" href="tripso://open">افتح في التطبيق</a></p>
+    </section>
     <section class="hero wrap" aria-labelledby="app-name">
       <div class="hero-copy">
         <h1 id="app-name" lang="en" dir="ltr">TRIPSO</h1>

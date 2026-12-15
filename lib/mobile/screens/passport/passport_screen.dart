@@ -11,6 +11,7 @@ import 'package:tripso/shared/localization/app_locale.dart';
 import 'package:tripso/shared/services/arabic_content.dart';
 import 'package:tripso/shared/services/egypt_expansion_catalog.dart';
 import 'package:tripso/shared/services/living_passport.dart';
+import 'package:tripso/shared/services/deep_link.dart';
 import 'package:tripso/shared/services/passport_store.dart';
 import 'package:tripso/shared/styles/colors.dart';
 import 'package:tripso/shared/widget/atlas_widgets.dart';
@@ -42,10 +43,9 @@ class _PassportScreenState extends State<PassportScreen> {
   Future<void> _shareRecap(LivingPassportSummary summary, bool ar) async {
     if (_sharing) return;
     setState(() => _sharing = true);
-    final text = LivingPassport.recapText(
-      summary,
-      languageCode: ar ? 'ar' : 'en',
-    );
+    final text =
+        '${LivingPassport.recapText(summary, languageCode: ar ? 'ar' : 'en')}\n'
+        '${TripsoDeepLink.passport()}';
     try {
       final boundary =
           _recapKey.currentContext?.findRenderObject()

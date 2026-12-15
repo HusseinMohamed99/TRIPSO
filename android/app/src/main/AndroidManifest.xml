@@ -52,6 +52,24 @@
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
+            <!-- TRIPSO share links. HTTPS verification requires the
+                 root-domain assetlinks file, so this intentionally does
+                 not claim autoVerify until that file is published. -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="tripso" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data
+                    android:scheme="https"
+                    android:host="husseinmohamed99.github.io"
+                    android:pathPrefix="/TRIPSO" />
+            </intent-filter>
         </activity>
 
         <activity

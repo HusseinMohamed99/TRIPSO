@@ -25,6 +25,8 @@ import 'package:tripso/model/ticket_prices.dart';
 import 'package:tripso/shared/localization/app_locale.dart';
 import 'package:tripso/shared/services/ticket_catalog.dart';
 import 'package:tripso/shared/services/arabic_content.dart';
+import 'package:tripso/shared/services/deep_link.dart';
+import 'package:tripso/shared/widget/share_card.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 /// Atlas Journal sight details. ScreenArgs, narration, map, wishlist and trip
@@ -295,6 +297,35 @@ class _SightDetailsScreenState extends ConsumerState<SightDetailsScreen> {
               },
             ),
             actions: [
+              IconButton(
+                tooltip: context.tr('share_place'),
+                onPressed: () => showTripsoShareCard(
+                  context,
+                  ShareCardData(
+                    eyebrow: screenArgs.cityModel.name,
+                    title: ArabicContent.placeName(
+                      screenArgs.placeModel,
+                      Localizations.localeOf(context).languageCode,
+                    ),
+                    subtitle: ArabicContent.displayHistory(
+                      name: screenArgs.placeModel.name,
+                      history: screenArgs.placeModel.history,
+                      historyAr: screenArgs.placeModel.historyAr,
+                      languageCode: Localizations.localeOf(
+                        context,
+                      ).languageCode,
+                    ).text,
+                    meta: screenArgs.placeModel.address,
+                    imageUrl: screenArgs.placeModel.image,
+                    deepLink: TripsoDeepLink.place(
+                      cityId: screenArgs.cityModel.cId,
+                      placeId: screenArgs.placeModel.pId,
+                    ),
+                    fileStem: 'tripso-place-${screenArgs.placeModel.pId}',
+                  ),
+                ),
+                icon: const Icon(Icons.ios_share_rounded),
+              ),
               IconButton(
                 tooltip: isFav ? 'Remove from wishlist' : 'Save to wishlist',
                 onPressed: () => _toggleWishlist(context, screenArgs),
