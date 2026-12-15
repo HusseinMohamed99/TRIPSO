@@ -4,7 +4,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:google_nav_bar/google_nav_bar.dart';
 import 'package:intl/intl.dart';
-import 'package:provider/provider.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:tripso/layout/layout.dart';
 import 'package:tripso/mobile/screens/city/city_details_screen.dart';
 import 'package:tripso/mobile/screens/home/home_screen.dart';
@@ -95,7 +95,7 @@ void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   setUpWidgetFonts();
 
-  Future<(_CityCubit, WeatherProvider)> showHome(
+  Future<(_CityCubit, ProviderContainer)> showHome(
     WidgetTester tester, {
     bool shell = false,
     bool loaded = true,
@@ -107,14 +107,15 @@ void main() {
     addTearDown(tester.view.resetDevicePixelRatio);
     final cubit = _CityCubit();
     if (loaded) cubit.finishLoadingCities();
-    final weather = WeatherProvider()..beginLoading('Luxor');
+    final container = ProviderContainer()
+      ..read(weatherProvider.notifier).beginLoading('Luxor');
     addTearDown(cubit.close);
-    addTearDown(weather.dispose);
+    addTearDown(container.dispose);
     await tester.pumpWidget(
       ScreenUtilInit(
         designSize: const Size(360, 690),
-        builder: (_, child) => ChangeNotifierProvider.value(
-          value: weather,
+        builder: (_, child) => UncontrolledProviderScope(
+          container: container,
           child: BlocProvider<TripsoCubit>.value(
             value: cubit,
             child: MaterialApp(
@@ -131,16 +132,16 @@ void main() {
       ),
     );
     await tester.pump(const Duration(milliseconds: 300));
-    return (cubit, weather);
+    return (cubit, container);
   }
 
   for (final shell in [false, true]) {
     testWidgets(
       '${shell ? 'shell tab zero' : 'CitiesScreen route'} renders the same Home with weather unavailable',
       (tester) async {
-        final (cubit, weather) = await showHome(tester, shell: shell);
-        expect(weather.weatherData, isNull);
-        expect(weather.isLoading, isTrue);
+        final (cubit, container) = await showHome(tester, shell: shell);
+        expect(container.read(weatherProvider).weatherData, isNull);
+        expect(container.read(weatherProvider).isLoading, isTrue);
         expect(find.byType(HomeFeed), findsOneWidget);
         expect(find.byType(HomeLayout), findsOneWidget);
         expect(find.text('Surprise me'), findsOneWidget);
@@ -166,7 +167,7 @@ void main() {
   testWidgets('loading, error, empty and Retry remain independent of weather', (
     tester,
   ) async {
-    final (cubit, weather) = await showHome(tester, loaded: false);
+    final (cubit, container) = await showHome(tester, loaded: false);
     expect(find.text('No destinations available yet.'), findsOneWidget);
     cubit.loading();
     await tester.pump();
@@ -184,7 +185,7 @@ void main() {
     await tester.pump();
     expect(find.byType(HomeFeed), findsOneWidget);
     expect(find.byType(DestinationCard), findsWidgets);
-    expect(weather.weatherData, isNull);
+    expect(container.read(weatherProvider).weatherData, isNull);
     expect(tester.takeException(), isNull);
   });
 
@@ -219,7 +220,7 @@ void main() {
   testWidgets('Surprise me opens dedicated details for a real cubit city', (
     tester,
   ) async {
-    final (_, weather) = await showHome(tester);
+    final (_, container) = await showHome(tester);
     await tester.tap(find.text('Surprise me'));
     await tester.pumpAndSettle();
     expect(find.byType(CityDetailsScreen), findsOneWidget);
@@ -227,7 +228,7 @@ void main() {
     final context = tester.element(find.byType(CityDetailsScreen));
     final args = ModalRoute.of(context)!.settings.arguments! as ScreenArgs;
     expect(args.cityModel.cId, _city.cId);
-    expect(weather.cityName, 'Luxor');
+    expect(container.read(weatherProvider).cityName, 'Luxor');
     expect(tester.takeException(), isNull);
   });
 
@@ -248,7 +249,7 @@ void main() {
     testWidgets(
       'real weather, photo carousel and ticket budget render in ${dark ? 'dark' : 'light'}',
       (tester) async {
-        final (cubit, weather) = await showHome(tester, dark: dark);
+        final (cubit, container) = await showHome(tester, dark: dark);
         cubit.cityModel = _city;
         cubit.place = [_place];
         cubit.popularPlace = [_place, _place];
@@ -261,15 +262,19 @@ void main() {
             days: ['Karnak Temple'],
           ),
         ];
-        weather.cityName = 'Luxor';
-        weather.weatherData = WeatherModel(
-          date: DateTime.now(),
-          temp: 21,
-          minTemp: 10,
-          maxTemp: 22,
-          weatherStateName: 'Sunny',
-          image: '',
-        );
+        container
+            .read(weatherProvider.notifier)
+            .setCityWeather(
+              cityName: 'Luxor',
+              weather: WeatherModel(
+                date: DateTime.now(),
+                temp: 21,
+                minTemp: 10,
+                maxTemp: 22,
+                weatherStateName: 'Sunny',
+                image: '',
+              ),
+            );
         await tester.pump();
         expect(
           find.text(DateFormat('EEEE, d MMMM').format(DateTime.now())),

@@ -8,7 +8,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:google_fonts/src/google_fonts_base.dart' as fonts;
-import 'package:provider/provider.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:tripso/mobile/screens/home/home_screen.dart';
 import 'package:tripso/mobile/screens/on_boarding/pref_screen.dart';
@@ -17,7 +17,6 @@ import 'package:tripso/model/city_model.dart';
 import 'package:tripso/shared/constants/constants.dart';
 import 'package:tripso/shared/cubit/tripsoCubit/tripso_cubit.dart';
 import 'package:tripso/shared/network/cache_helper.dart';
-import 'package:tripso/shared/provider/weather_provider.dart';
 
 import 'support/widget_fonts.dart';
 
@@ -155,18 +154,13 @@ void main() {
         isPopular: true,
       ),
     ];
-    final weather = WeatherProvider();
     addTearDown(cubit.close);
-    addTearDown(weather.dispose);
     await tester.pumpWidget(
       ScreenUtilInit(
         designSize: const Size(360, 690),
         builder: (_, child) => BlocProvider.value(
           value: cubit,
-          child: ChangeNotifierProvider.value(
-            value: weather,
-            child: const MaterialApp(home: CitiesScreen()),
-          ),
+          child: const ProviderScope(child: MaterialApp(home: CitiesScreen())),
         ),
       ),
     );

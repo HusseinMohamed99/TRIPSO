@@ -2,6 +2,7 @@ import 'package:tripso/shared/widget/atlas_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:tripso/shared/widget/atlas_skeleton.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:tripso/mobile/screens/plans/top_plans.dart';
@@ -23,13 +24,14 @@ import 'package:tripso/shared/widget/best_time_card.dart';
 import 'package:tripso/shared/widget/atlas_widgets.dart';
 
 /// Selected-city content. Public places and weather do not require sign-in.
-class CityDetailsScreen extends StatelessWidget {
+class CityDetailsScreen extends ConsumerWidget {
   const CityDetailsScreen({super.key, this.arguments});
   static const routeName = 'CityDetailsScreen';
   final ScreenArgs? arguments;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final weather = ref.watch(weatherProvider);
     final routeArguments =
         arguments ?? ModalRoute.of(context)?.settings.arguments;
     if (routeArguments is! ScreenArgs) {
@@ -43,7 +45,6 @@ class CityDetailsScreen extends StatelessWidget {
     return BlocBuilder<TripsoCubit, TripsoStates>(
       builder: (context, state) {
         final cubit = TripsoCubit.get(context);
-        final weather = context.watch<WeatherProvider>();
         final sameWeatherCity = weather.cityName == city.name;
         final days = sameWeatherCity && weather.weatherData != null
             ? <WeatherModel>[weather.weatherData!]

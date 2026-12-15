@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:provider/provider.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:tripso/layout/layout.dart';
 import 'package:tripso/model/arg_model.dart';
 import 'package:tripso/model/best_plan_model.dart';
@@ -57,12 +57,13 @@ class GridCitiesItem extends StatelessWidget {
         // ✅ تحقق أن الـ context لسه موجود
         if (!context.mounted) return;
 
-        final weatherProvider = Provider.of<WeatherProvider>(
+        final weatherNotifier = ProviderScope.containerOf(
           context,
-          listen: false,
+        ).read(weatherProvider.notifier);
+        weatherNotifier.setCityWeather(
+          cityName: cityModel.name,
+          weather: weather,
         );
-        weatherProvider.cityName = cityModel.name;
-        weatherProvider.weatherData = weather;
       },
     );
   }
@@ -110,12 +111,13 @@ class GridEGItem extends StatelessWidget {
 
         if (!context.mounted) return; // ✅ تأكد من أن الـ context ما زال موجودًا
 
-        final weatherProvider = Provider.of<WeatherProvider>(
+        final weatherNotifier = ProviderScope.containerOf(
           context,
-          listen: false,
+        ).read(weatherProvider.notifier);
+        weatherNotifier.setCityWeather(
+          cityName: cityModel.name,
+          weather: weather,
         );
-        weatherProvider.cityName = cityModel.name;
-        weatherProvider.weatherData = weather;
       },
     );
   }
@@ -139,10 +141,9 @@ class GridITItem extends StatelessWidget {
       city: cityModel,
       onTap: () async {
         final cubit = TripsoCubit.get(context);
-        final weatherProvider = Provider.of<WeatherProvider>(
+        final weatherNotifier = ProviderScope.containerOf(
           context,
-          listen: false,
-        );
+        ).read(weatherProvider.notifier);
 
         // تحميل البيانات المتزامنة
         cubit.getUserData();
@@ -171,8 +172,10 @@ class GridITItem extends StatelessWidget {
 
         if (!context.mounted) return; // ✅ منع استخدام context بعد await
 
-        weatherProvider.cityName = cityModel.name;
-        weatherProvider.weatherData = weather;
+        weatherNotifier.setCityWeather(
+          cityName: cityModel.name,
+          weather: weather,
+        );
       },
     );
   }
@@ -196,10 +199,9 @@ class GridUAEItem extends StatelessWidget {
       city: cityModel,
       onTap: () async {
         final cubit = TripsoCubit.get(context);
-        final weatherProvider = Provider.of<WeatherProvider>(
+        final weatherNotifier = ProviderScope.containerOf(
           context,
-          listen: false,
-        );
+        ).read(weatherProvider.notifier);
 
         // ✅ تحميل البيانات المرتبطة بالمدينة
         cubit.getUserData();
@@ -227,8 +229,10 @@ class GridUAEItem extends StatelessWidget {
 
         if (!context.mounted) return;
 
-        weatherProvider.cityName = cityModel.name;
-        weatherProvider.weatherData = weather;
+        weatherNotifier.setCityWeather(
+          cityName: cityModel.name,
+          weather: weather,
+        );
       },
     );
   }
@@ -252,10 +256,9 @@ class GridFRItem extends StatelessWidget {
       city: cityModel,
       onTap: () async {
         final cubit = TripsoCubit.get(context);
-        final weatherProvider = Provider.of<WeatherProvider>(
+        final weatherNotifier = ProviderScope.containerOf(
           context,
-          listen: false,
-        );
+        ).read(weatherProvider.notifier);
 
         // ✅ تحميل البيانات المرتبطة بالمدينة
         cubit.getUserData();
@@ -283,8 +286,10 @@ class GridFRItem extends StatelessWidget {
 
         if (!context.mounted) return;
 
-        weatherProvider.cityName = cityModel.name;
-        weatherProvider.weatherData = weather;
+        weatherNotifier.setCityWeather(
+          cityName: cityModel.name,
+          weather: weather,
+        );
       },
     );
   }
@@ -308,10 +313,9 @@ class GridPopularItem extends StatelessWidget {
       city: cityModel,
       onTap: () async {
         final cubit = TripsoCubit.get(context);
-        final weatherProvider = Provider.of<WeatherProvider>(
+        final weatherNotifier = ProviderScope.containerOf(
           context,
-          listen: false,
-        );
+        ).read(weatherProvider.notifier);
 
         // ✅ تحميل البيانات المرتبطة بالمدينة
         cubit.getUserData();
@@ -339,8 +343,10 @@ class GridPopularItem extends StatelessWidget {
 
         if (!context.mounted) return;
 
-        weatherProvider.cityName = cityModel.name;
-        weatherProvider.weatherData = weather;
+        weatherNotifier.setCityWeather(
+          cityName: cityModel.name,
+          weather: weather,
+        );
       },
     );
   }

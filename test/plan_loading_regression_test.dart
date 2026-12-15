@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -117,14 +118,16 @@ void main() {
     await tester.pumpWidget(
       ScreenUtilInit(
         designSize: const Size(360, 690),
-        builder: (_, _) => BlocProvider<TripsoCubit>.value(
-          value: cubit,
-          child: MaterialApp(
-            theme: dark ? ThemeApp.darkTheme : ThemeApp.lightTheme,
-            routes: routes,
-            onGenerateRoute: (_) => MaterialPageRoute<void>(
-              settings: RouteSettings(arguments: arguments),
-              builder: (_) => child,
+        builder: (_, _) => ProviderScope(
+          child: BlocProvider<TripsoCubit>.value(
+            value: cubit,
+            child: MaterialApp(
+              theme: dark ? ThemeApp.darkTheme : ThemeApp.lightTheme,
+              routes: routes,
+              onGenerateRoute: (_) => MaterialPageRoute<void>(
+                settings: RouteSettings(arguments: arguments),
+                builder: (_) => child,
+              ),
             ),
           ),
         ),

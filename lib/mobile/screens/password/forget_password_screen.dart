@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:tripso/shared/widget/atlas_widgets.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:tripso/mobile/screens/sign_in/sign_in_screen.dart';
@@ -11,111 +11,100 @@ import 'package:tripso/shared/components/navigator.dart';
 import 'package:tripso/shared/components/scrollable_form.dart';
 import 'package:tripso/shared/components/sized_box.dart';
 import 'package:tripso/shared/cubit/restPasswordCubit/rest_password_cubit.dart';
-import 'package:tripso/shared/cubit/restPasswordCubit/rest_password_state.dart';
 
 enum AuthMode { forgot, verify }
 
-class ForgotPassword extends StatefulWidget {
+class ForgotPassword extends ConsumerStatefulWidget {
   static const String routeName = 'forget_password_screen';
 
   const ForgotPassword({super.key});
 
   @override
-  State<ForgotPassword> createState() => _ForgotPasswordState();
+  ConsumerState<ForgotPassword> createState() => _ForgotPasswordState();
 }
 
-class _ForgotPasswordState extends State<ForgotPassword> {
+class _ForgotPasswordState extends ConsumerState<ForgotPassword> {
   var emailController = TextEditingController();
   var forgetFormKey = GlobalKey<FormState>();
 
   @override
   Widget build(BuildContext context) {
-    return BlocProvider(
-      create: (context) => ResetPasswordCubit(),
-      child: BlocConsumer<ResetPasswordCubit, ResetPasswordStates>(
-        listener: (context, state) {},
-        builder: (context, state) {
-          return Scaffold(
-            appBar: secondaryAppBar(),
-            body: Form(
-              key: forgetFormKey,
-              child: CustomScrollableForm(
-                child: Container(
-                  margin: EdgeInsets.all(20.r),
-                  padding: EdgeInsets.symmetric(
-                    horizontal: 12.w,
-                    vertical: 24.h,
-                  ),
-                  decoration: BoxDecoration(
-                    color: Theme.of(context).cardColor,
-                    border: Border.all(color: Theme.of(context).dividerColor),
-                    borderRadius: BorderRadius.circular(6.r),
-                  ),
-                  child: Column(
+    // Rebuild on reset-password state changes, as the old BlocConsumer
+    // builder did; its listener was a no-op.
+    ref.watch(resetPasswordProvider);
+    return Scaffold(
+      appBar: secondaryAppBar(),
+      body: Form(
+        key: forgetFormKey,
+        child: CustomScrollableForm(
+          child: Container(
+            margin: EdgeInsets.all(20.r),
+            padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 24.h),
+            decoration: BoxDecoration(
+              color: Theme.of(context).cardColor,
+              border: Border.all(color: Theme.of(context).dividerColor),
+              borderRadius: BorderRadius.circular(6.r),
+            ),
+            child: Column(
+              children: [
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 5).r,
+                  child: Row(
                     children: [
-                      Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 5).r,
-                        child: Row(
-                          children: [
-                            IconButton(
-                              onPressed: () {
-                                pop(context);
-                              },
-                              icon: Icon(Icons.arrow_back, size: 25.sp),
-                            ),
-                            Space(width: 10.w, height: 0.h),
-                            Expanded(
-                              child: Text(
-                                'Forgot your password?',
-                                style: GoogleFonts.dmSerifDisplay(
-                                  color: Theme.of(
-                                    context,
-                                  ).colorScheme.onSurface,
-                                  fontSize: 25.sp,
-                                  fontWeight: FontWeight.w500,
-                                ),
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                      Space(width: 0.w, height: 15.h),
-                      title(),
-                      assetImage(),
-                      formField(),
-                      Space(width: 0, height: 20.h),
-                      defaultMaterialButton(
-                        function: () {
-                          if (forgetFormKey.currentState!.validate()) {
-                            ResetPasswordCubit.get(
-                              context,
-                            ).resetPassword(email: emailController.text);
-                            MyDialog.showLoadingDialog(context, 'Loading...');
-                            MyDialog.hideDialog(context);
-                            MyDialog.showMessage(
-                              context,
-                              'Check your mail',
-                              posActionTitle: 'OK',
-                              posAction: () {
-                                navigateAndFinish(
-                                  context,
-                                  routeName: SignInScreen.routeName,
-                                );
-                                emailController.clear();
-                              },
-                            );
-                          }
+                      IconButton(
+                        onPressed: () {
+                          pop(context);
                         },
-                        color: Theme.of(context).colorScheme.primary,
-                        text: 'Verify Email',
+                        icon: Icon(Icons.arrow_back, size: 25.sp),
+                      ),
+                      Space(width: 10.w, height: 0.h),
+                      Expanded(
+                        child: Text(
+                          'Forgot your password?',
+                          style: GoogleFonts.dmSerifDisplay(
+                            color: Theme.of(context).colorScheme.onSurface,
+                            fontSize: 25.sp,
+                            fontWeight: FontWeight.w500,
+                          ),
+                        ),
                       ),
                     ],
                   ),
                 ),
-              ),
+                Space(width: 0.w, height: 15.h),
+                title(),
+                assetImage(),
+                formField(),
+                Space(width: 0, height: 20.h),
+                defaultMaterialButton(
+                  function: () {
+                    if (forgetFormKey.currentState!.validate()) {
+                      ref
+                          .read(resetPasswordProvider.notifier)
+                          .resetPassword(email: emailController.text);
+                      MyDialog.showLoadingDialog(context, 'Loading...');
+                      MyDialog.hideDialog(context);
+                      MyDialog.showMessage(
+                        context,
+                        'Check your mail',
+                        posActionTitle: 'OK',
+                        posAction: () {
+                          navigateAndFinish(
+                            context,
+                            routeName: SignInScreen.routeName,
+                          );
+                          emailController.clear();
+                        },
+                      );
+                    }
+                  },
+                  color: Theme.of(context).colorScheme.primary,
+                  text: 'Verify Email',
+                ),
+              ],
             ),
-          );
-        },
+          ),
+        ),
       ),
     );
   }

@@ -1,26 +1,30 @@
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:tripso/shared/cubit/signInCubit/sign_in_state.dart';
 
-class SignInCubit extends Cubit<SignInStates> {
-  SignInCubit() : super(SignInInitialState());
-
-  static SignInCubit get(BuildContext context) => BlocProvider.of(context);
+/// Riverpod replacement for the old `SignInCubit`.
+///
+/// States, method names and behavior are preserved, including the mutable
+/// [suffix]/[isPassword] password-visibility fields the screen reads after
+/// each [ShowPasswordState] emission.
+class SignInNotifier extends Notifier<SignInStates> {
+  @override
+  SignInStates build() => SignInInitialState();
 
   ///START : SignIn With E-mail & Password
   Future<void> userSignIn({
     required String email,
     required String password,
   }) async {
-    emit(SignInLoadingState());
+    state = SignInLoadingState();
     await FirebaseAuth.instance
         .signInWithEmailAndPassword(email: email, password: password)
         .then((value) {
-          emit(SignInSuccessState(value.user!.uid));
+          state = SignInSuccessState(value.user!.uid);
         })
         .catchError((error) {
-          emit(SignInErrorState(error.toString()));
+          state = SignInErrorState(error.toString());
         });
   }
 
@@ -35,8 +39,15 @@ class SignInCubit extends Cubit<SignInStates> {
         ? Icons.visibility_outlined
         : Icons.visibility_off_outlined;
 
-    emit(ShowPasswordState());
+    state = ShowPasswordState();
   }
 
   ///END : Show Password
 }
+
+/// Auto-dispose preserves the old screen-scoped `BlocProvider` lifetime:
+/// state resets when the sign-in screen leaves the tree.
+final signInProvider =
+    NotifierProvider.autoDispose<SignInNotifier, SignInStates>(
+      SignInNotifier.new,
+    );

@@ -8,7 +8,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
-import 'package:provider/provider.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:tripso/layout/layout.dart';
 import 'package:tripso/mobile/screens/plans/top_plans.dart';
 import 'package:tripso/mobile/screens/guided_tour/guided_tour_screen.dart';
@@ -64,13 +64,13 @@ class _CitiesScreenState extends State<CitiesScreen> {
 }
 
 /// The single Home feed, used by tab zero without recursively creating a shell.
-class HomeFeed extends StatefulWidget {
+class HomeFeed extends ConsumerStatefulWidget {
   const HomeFeed({super.key});
   @override
-  State<HomeFeed> createState() => _HomeFeedState();
+  ConsumerState<HomeFeed> createState() => _HomeFeedState();
 }
 
-class _HomeFeedState extends State<HomeFeed> {
+class _HomeFeedState extends ConsumerState<HomeFeed> {
   int _selectedCategoryIndex = 0;
 
   String _greeting() {
@@ -150,7 +150,7 @@ class _HomeFeedState extends State<HomeFeed> {
   @override
   Widget build(BuildContext context) {
     final cubit = TripsoCubit.get(context);
-    final weather = Provider.of<WeatherProvider>(context);
+    final weather = ref.watch(weatherProvider);
     final theme = Theme.of(context);
     return BlocConsumer<TripsoCubit, TripsoStates>(
       listener: (context, state) {},

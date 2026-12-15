@@ -1,25 +1,33 @@
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:tripso/shared/cubit/restPasswordCubit/rest_password_state.dart';
 
-class ResetPasswordCubit extends Cubit<ResetPasswordStates> {
-  ResetPasswordCubit() : super(ResetPasswordInitialState());
-
-  static ResetPasswordCubit get(BuildContext context) =>
-      BlocProvider.of(context);
+/// Riverpod replacement for the old `ResetPasswordCubit`.
+///
+/// States, method name and behavior are preserved.
+class ResetPasswordNotifier extends Notifier<ResetPasswordStates> {
+  @override
+  ResetPasswordStates build() => ResetPasswordInitialState();
 
   void resetPassword({required String email}) {
-    emit(ResetPasswordLoadingState());
+    state = ResetPasswordLoadingState();
 
     FirebaseAuth.instance
         .sendPasswordResetEmail(email: email)
         .then((value) {
-          emit(ResetPasswordSuccessState());
+          state = ResetPasswordSuccessState();
         })
         .catchError((error) {
           debugPrint(error.toString());
-          emit(ResetPasswordErrorState());
+          state = ResetPasswordErrorState();
         });
   }
 }
+
+/// Auto-dispose preserves the old screen-scoped `BlocProvider` lifetime:
+/// state resets when the forgot-password screen leaves the tree.
+final resetPasswordProvider =
+    NotifierProvider.autoDispose<ResetPasswordNotifier, ResetPasswordStates>(
+      ResetPasswordNotifier.new,
+    );
