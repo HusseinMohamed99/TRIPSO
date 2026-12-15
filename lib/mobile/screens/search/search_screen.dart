@@ -13,6 +13,7 @@ import 'package:tripso/model/trip_budget.dart';
 import 'package:tripso/shared/widget/atlas_widgets.dart';
 import 'package:tripso/shared/widget/filter_chip_row.dart';
 import 'package:tripso/shared/widget/place_card.dart';
+import 'package:tripso/shared/services/search_debouncer.dart';
 import 'package:tripso/shared/widget/section_header.dart';
 
 /// TRIPSO v3 Search (kept class + route name from the old SearchScreen).
@@ -45,6 +46,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
   static const int _maxRecents = 8;
 
   final TextEditingController _controller = TextEditingController();
+  final SearchDebouncer _debouncer = SearchDebouncer();
 
   /// Category chip selection: index into [kTripCategories] ('All' = 0).
   int _selectedCategoryIndex = 0;
@@ -65,6 +67,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
 
   @override
   void dispose() {
+    _debouncer.dispose();
     _controller.dispose();
     super.dispose();
   }
@@ -108,10 +111,22 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
       ? null
       : kTripCategories[_selectedCategoryIndex];
 
-  void _runSearch() {
+  String get _searchSignature =>
+      '${_controller.text.trim().toLowerCase()}|$_selectedCategory|$_selectedMaxPrice';
+
+  void _scheduleSearch() {
+    if (_controller.text.trim().isEmpty) {
+      _debouncer.reset();
+      return;
+    }
+    _debouncer.schedule(_searchSignature, () => _runSearch(saveRecent: false));
+  }
+
+  void _runSearch({bool saveRecent = true}) {
     final String query = _controller.text.trim();
     if (query.isEmpty) return;
-    _saveRecent(query);
+    if (saveRecent && !_debouncer.claim(_searchSignature)) return;
+    if (saveRecent) _saveRecent(query);
     ref
         .read(tripsoProvider.notifier)
         .searchPlaces(
@@ -126,6 +141,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
   /// has already run — otherwise the chips just arm the next search).
   void _reRunIfSearched() {
     if (!_hasSearched || _controller.text.trim().isEmpty) return;
+    if (!_debouncer.claim(_searchSignature)) return;
     ref
         .read(tripsoProvider.notifier)
         .searchPlaces(
@@ -194,6 +210,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                           child: TextField(
                             autofocus: true,
                             controller: _controller,
+                            onChanged: (_) => _scheduleSearch(),
                             onSubmitted: (_) => _runSearch(),
                             textInputAction: TextInputAction.search,
                             style: GoogleFonts.outfit(

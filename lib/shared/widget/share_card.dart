@@ -2,6 +2,8 @@ import 'dart:io';
 import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
+import 'package:flutter_svg/flutter_svg.dart';
+import 'package:vector_graphics/vector_graphics.dart';
 import 'package:flutter/rendering.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:path_provider/path_provider.dart';
@@ -9,7 +11,6 @@ import 'package:share_plus/share_plus.dart';
 import 'package:tripso/shared/localization/app_locale.dart';
 import 'package:tripso/shared/styles/colors.dart';
 import 'package:tripso/shared/widget/atlas_network_image.dart';
-import 'package:tripso/shared/widget/atlas_widgets.dart';
 
 /// Content for one identity-led share image. Every field is real app
 /// content supplied by the caller; the card never invents a rating,
@@ -87,7 +88,13 @@ class TripsoShareCard extends StatelessWidget {
                       child: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          const CompassMark(size: 42, scaleWithScreen: false),
+                          SvgPicture(
+                            const AssetBytesLoader(
+                              'assets/icons/compass_mark.svg',
+                            ),
+                            width: 42,
+                            height: 42,
+                          ),
                           const SizedBox(width: 10),
                           Text(
                             'TRIPSO',
