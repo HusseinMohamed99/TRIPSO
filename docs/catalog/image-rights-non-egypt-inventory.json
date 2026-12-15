@@ -1,7 +1,7 @@
 {
  "scope": "Non-Egypt cities and places currently in Firestore catalogue (live read 2026-12-15)",
  "generatedAt": "2026-12-15",
- "status": "inventory_only_no_production_change",
+ "status": "replacements_and_fallback_applied_display_layer",
  "totals": {
   "records": 542,
   "cities": 66,
@@ -105,9 +105,15 @@
    "www.tripsavvy.com": 1,
    "www.gpsmycity.com": 1,
    "itin-dev.wanderlogstatic.com": 1
+  },
+  "stage3": {
+   "unknownRights": 231,
+   "replacedLicensedCommons": 119,
+   "fallbackCompass": 112,
+   "remainingDisplayedUnknownRights": 0
   }
  },
- "note": "Same classification as the Egypt inventory. Wikimedia records still need per-file license/author verification before being treated as licensed; Google-collected and third-party records are rights-unknown and queued for licensed replacement or removal. No image was replaced in this pass.",
+ "note": "Stage 3 (2.5.0): of 231 unknown-rights records, 119 replaced at display layer with exact-match licensed Wikimedia Commons images (all significant place-name tokens in file title; license/author recorded per record), 112 show compass placeholder via ImageRights. No unknown-rights image displays. 311 existing Wikimedia records remain per-file license check pending but are Commons-hosted. Firestore records unchanged.",
  "records": [
   {
    "kind": "city",
@@ -147,7 +153,18 @@
    "imageUrl": "https://www.hoteliermiddleeast.com/cloud/2021/11/28/ajman-hotels.jpg",
    "domain": "www.hoteliermiddleeast.com",
    "classification": "third_party_site_rights_unknown_replace",
-   "status": "needs_review"
+   "status": "replacement_applied_display_layer",
+   "replacementCandidate": {
+    "file": "File:Ajman ar.jpg",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/c/c0/Ajman_ar.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+    "page": "https://commons.wikimedia.org/wiki/File:Ajman_ar.jpg",
+    "license": "CC BY-SA 2.0",
+    "author": "Author: https://www.flickr.com/photos/dysturb/",
+    "score": 1.98
+   },
+   "license": "CC BY-SA 2.0",
+   "author": "Author: https://www.flickr.com/photos/dysturb/",
+   "replacedAt": "2026-12-15"
   },
   {
    "kind": "city",
@@ -237,7 +254,18 @@
    "imageUrl": "https://www.guide-du-paysbasque.com/_bibli/articlesPage/322/images/adobestock-saiko3p-biarritz.jpg?v=ficheArticle&width=416&height=275&pixelRatio=2.6250",
    "domain": "www.guide-du-paysbasque.com",
    "classification": "third_party_site_rights_unknown_replace",
-   "status": "needs_review"
+   "status": "replacement_applied_display_layer",
+   "replacementCandidate": {
+    "file": "File:Biarritz - pano plage.jpg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/03/Biarritz_-_pano_plage.jpg/1280px-Biarritz_-_pano_plage.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "page": "https://commons.wikimedia.org/wiki/File:Biarritz_-_pano_plage.jpg",
+    "license": "CC BY 3.0",
+    "author": "Eusebius",
+    "score": 1.97
+   },
+   "license": "CC BY 3.0",
+   "author": "Eusebius",
+   "replacedAt": "2026-12-15"
   },
   {
    "kind": "city",
@@ -247,7 +275,18 @@
    "imageUrl": "https://a.cdn-hotels.com/gdcs/production189/d444/3b7213f7-32a8-4923-bf70-51714fb0945a.jpg?impolicy=fcrop&w=800&h=533&q=medium",
    "domain": "a.cdn-hotels.com",
    "classification": "third_party_site_rights_unknown_replace",
-   "status": "needs_review"
+   "status": "replacement_applied_display_layer",
+   "replacementCandidate": {
+    "file": "File:Bordeaux Bourse R01.jpg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/55/Bordeaux_Bourse_R01.jpg/1280px-Bordeaux_Bourse_R01.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "page": "https://commons.wikimedia.org/wiki/File:Bordeaux_Bourse_R01.jpg",
+    "license": "CC BY-SA 3.0",
+    "author": "Marc Ryckaert (MJJR)",
+    "score": 1.97
+   },
+   "license": "CC BY-SA 3.0",
+   "author": "Marc Ryckaert (MJJR)",
+   "replacedAt": "2026-12-15"
   },
   {
    "kind": "city",
@@ -377,7 +416,8 @@
    "imageUrl": "https://www.planetware.com/wpimages/2019/04/uae-fujairah-top-attractions-al-aqah-beach-snoopy-island.jpg",
    "domain": "www.planetware.com",
    "classification": "third_party_site_rights_unknown_replace",
-   "status": "needs_review"
+   "status": "display_fallback_compass_no_unknown_rights_shown",
+   "displayFallbackAt": "2026-12-15"
   },
   {
    "kind": "city",
@@ -387,7 +427,8 @@
    "imageUrl": "https://nomadsunveiled.com/wp-content/uploads/2022/07/boccadasse-genoa-italy.jpg",
    "domain": "nomadsunveiled.com",
    "classification": "third_party_site_rights_unknown_replace",
-   "status": "needs_review"
+   "status": "display_fallback_compass_no_unknown_rights_shown",
+   "displayFallbackAt": "2026-12-15"
   },
   {
    "kind": "city",
@@ -477,7 +518,8 @@
    "imageUrl": "https://static.independent.co.uk/s3fs-public/thumbnails/image/2018/12/12/15/lyon-overview.jpg?width=1200",
    "domain": "static.independent.co.uk",
    "classification": "third_party_site_rights_unknown_replace",
-   "status": "needs_review"
+   "status": "display_fallback_compass_no_unknown_rights_shown",
+   "displayFallbackAt": "2026-12-15"
   },
   {
    "kind": "city",
@@ -517,7 +559,8 @@
    "imageUrl": "https://www.yesmilano.it/sites/default/files/styles/testata_full/public/itinerario/copertina/6298/23579/posti-da-vedere-fotografare-a-milano-di-notte.jpg?itok=wP9aMJ1Z",
    "domain": "www.yesmilano.it",
    "classification": "third_party_site_rights_unknown_replace",
-   "status": "needs_review"
+   "status": "display_fallback_compass_no_unknown_rights_shown",
+   "displayFallbackAt": "2026-12-15"
   },
   {
    "kind": "city",
@@ -527,7 +570,18 @@
    "imageUrl": "https://a.cdn-hotels.com/gdcs/production185/d541/3243bcc2-8b4a-4212-8c6c-58680df4452f.jpg?impolicy=fcrop&w=800&h=533&q=medium",
    "domain": "a.cdn-hotels.com",
    "classification": "third_party_site_rights_unknown_replace",
-   "status": "needs_review"
+   "status": "replacement_applied_display_layer",
+   "replacementCandidate": {
+    "file": "File:Monaco 02.jpg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5a/Monaco_02.jpg/1280px-Monaco_02.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "page": "https://commons.wikimedia.org/wiki/File:Monaco_02.jpg",
+    "license": "CC BY-SA 4.0",
+    "author": "Spike",
+    "score": 1.98
+   },
+   "license": "CC BY-SA 4.0",
+   "author": "Spike",
+   "replacedAt": "2026-12-15"
   },
   {
    "kind": "city",
@@ -607,7 +661,18 @@
    "imageUrl": "https://tourismmedia.italia.it/is/image/mitur/image0-113?wid=850&hei=500&fit=constrain,1&fmt=webp",
    "domain": "tourismmedia.italia.it",
    "classification": "third_party_site_rights_unknown_replace",
-   "status": "needs_review"
+   "status": "replacement_applied_display_layer",
+   "replacementCandidate": {
+    "file": "File:Prato-Leventina3.JPG",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d4/Prato-Leventina3.JPG/1280px-Prato-Leventina3.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "page": "https://commons.wikimedia.org/wiki/File:Prato-Leventina3.JPG",
+    "license": "CC BY-SA 3.0",
+    "author": "Adrian Michael",
+    "score": 1.98
+   },
+   "license": "CC BY-SA 3.0",
+   "author": "Adrian Michael",
+   "replacedAt": "2026-12-15"
   },
   {
    "kind": "city",
@@ -637,7 +702,18 @@
    "imageUrl": "http://t3.gstatic.com/licensed-image?q=tbn:ANd9GcRVtMwme8ZUkmOlshiCofzGDl9La0FBxN2jU9RepchU-K_ysj2RvdVPsPvC19Bvq-wG",
    "domain": "t3.gstatic.com",
    "classification": "google_collected_rights_unknown_replace",
-   "status": "needs_review"
+   "status": "replacement_applied_display_layer",
+   "replacementCandidate": {
+    "file": "File:Rouen (37903223574).jpg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/91/Rouen_%2837903223574%29.jpg/1280px-Rouen_%2837903223574%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "page": "https://commons.wikimedia.org/wiki/File:Rouen_(37903223574).jpg",
+    "license": "CC BY 2.0",
+    "author": "Herbert Frank from Wien (Vienna), AT",
+    "score": 1.98
+   },
+   "license": "CC BY 2.0",
+   "author": "Herbert Frank from Wien (Vienna), AT",
+   "replacedAt": "2026-12-15"
   },
   {
    "kind": "city",
@@ -687,7 +763,18 @@
    "imageUrl": "https://img.traveltriangle.com/blog/wp-content/uploads/2018/08/Cover-things-to-do-in-sharjah.jpg",
    "domain": "img.traveltriangle.com",
    "classification": "third_party_site_rights_unknown_replace",
-   "status": "needs_review"
+   "status": "replacement_applied_display_layer",
+   "replacementCandidate": {
+    "file": "File:Sharjah tiltshift.jpg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ea/Sharjah_tiltshift.jpg/1280px-Sharjah_tiltshift.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "page": "https://commons.wikimedia.org/wiki/File:Sharjah_tiltshift.jpg",
+    "license": "CC BY-SA 4.0",
+    "author": "Odessicus",
+    "score": 1.98
+   },
+   "license": "CC BY-SA 4.0",
+   "author": "Odessicus",
+   "replacedAt": "2026-12-15"
   },
   {
    "kind": "city",
@@ -787,7 +874,18 @@
    "imageUrl": "https://comingsoon.ae/wp-content/uploads/2020/05/al-maryah-island.jpg",
    "domain": "comingsoon.ae",
    "classification": "third_party_site_rights_unknown_replace",
-   "status": "needs_review"
+   "status": "replacement_applied_display_layer",
+   "replacementCandidate": {
+    "file": "File:Cityview from Al Maryah Island.jpg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/93/Cityview_from_Al_Maryah_Island.jpg/1280px-Cityview_from_Al_Maryah_Island.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "page": "https://commons.wikimedia.org/wiki/File:Cityview_from_Al_Maryah_Island.jpg",
+    "license": "CC BY-SA 4.0",
+    "author": "Vprime g",
+    "score": -0.05
+   },
+   "license": "CC BY-SA 4.0",
+   "author": "Vprime g",
+   "replacedAt": "2026-12-15"
   },
   {
    "kind": "place",
@@ -797,7 +895,8 @@
    "imageUrl": "https://seuppcdn01.1x.com/images/user/8156929572725593f44f442fa4a46ddd-hd2.jpg",
    "domain": "seuppcdn01.1x.com",
    "classification": "third_party_site_rights_unknown_replace",
-   "status": "needs_review"
+   "status": "display_fallback_compass_no_unknown_rights_shown",
+   "displayFallbackAt": "2026-12-15"
   },
   {
    "kind": "place",
@@ -807,7 +906,8 @@
    "imageUrl": "https://mybayutcdn.bayut.com/mybayut/wp-content/uploads/All-about-Abu-Dhabi-Corniche-B-18-01-1024x640.jpg",
    "domain": "mybayutcdn.bayut.com",
    "classification": "third_party_site_rights_unknown_replace",
-   "status": "needs_review"
+   "status": "display_fallback_compass_no_unknown_rights_shown",
+   "displayFallbackAt": "2026-12-15"
   },
   {
    "kind": "place",
@@ -827,7 +927,8 @@
    "imageUrl": "https://visitabudhabi.ae/-/media/project/vad/what-to-see/historical-and-cultural-attractions/emirates-national-auto-museum/emirates-national-auto-museum-main-image-5000x2800.jpg?cx=0.47&cy=0.61&cw=960&ch=540&hash=7F65AFA6D4B9C6B77BEE7258D63C3DCD",
    "domain": "visitabudhabi.ae",
    "classification": "third_party_site_rights_unknown_replace",
-   "status": "needs_review"
+   "status": "display_fallback_compass_no_unknown_rights_shown",
+   "displayFallbackAt": "2026-12-15"
   },
   {
    "kind": "place",
@@ -857,7 +958,18 @@
    "imageUrl": "https://www.trawell.in/admin/images/upload/6872326manarat_al_saadiyat.jpg",
    "domain": "www.trawell.in",
    "classification": "third_party_site_rights_unknown_replace",
-   "status": "needs_review"
+   "status": "replacement_applied_display_layer",
+   "replacementCandidate": {
+    "file": "File:Poet Lemn Sissay performing at poetry evening in Manarat Al Saadiyat.jpg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d9/Poet_Lemn_Sissay_performing_at_poetry_evening_in_Manarat_Al_Saadiyat.jpg/1280px-Poet_Lemn_Sissay_performing_at_poetry_evening_in_Manarat_Al_Saadiyat.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "page": "https://commons.wikimedia.org/wiki/File:Poet_Lemn_Sissay_performing_at_poetry_evening_in_Manarat_Al_Saadiyat.jpg",
+    "license": "CC BY-SA 4.0",
+    "author": "دانية دروبي",
+    "score": -0.11
+   },
+   "license": "CC BY-SA 4.0",
+   "author": "دانية دروبي",
+   "replacedAt": "2026-12-15"
   },
   {
    "kind": "place",
@@ -877,7 +989,8 @@
    "imageUrl": "https://cdn1-m.alittihad.ae/assets/images/Articles/750x425/2019/12/2019122714414635P.jpg?v=7",
    "domain": "cdn1-m.alittihad.ae",
    "classification": "third_party_site_rights_unknown_replace",
-   "status": "needs_review"
+   "status": "display_fallback_compass_no_unknown_rights_shown",
+   "displayFallbackAt": "2026-12-15"
   },
   {
    "kind": "place",
@@ -887,7 +1000,18 @@
    "imageUrl": "https://dynamic-media-cdn.tripadvisor.com/media/photo-o/07/8e/03/eb/saadiyat-beach-club.jpg?w=1200&h=-1&s=1",
    "domain": "dynamic-media-cdn.tripadvisor.com",
    "classification": "third_party_site_rights_unknown_replace",
-   "status": "needs_review"
+   "status": "replacement_applied_display_layer",
+   "replacementCandidate": {
+    "file": "File:Saadiyat Island, Abu Dhabi, United Arab Emirates, uae, Travelvlogus, Travel To The World,.jpg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/76/Saadiyat_Island%2C_Abu_Dhabi%2C_United_Arab_Emirates%2C_uae%2C_Travelvlogus%2C_Travel_To_The_World%2C.jpg/1280px-Saadiyat_Island%2C_Abu_Dhabi%2C_United_Arab_Emirates%2C_uae%2C_Travelvlogus%2C_Travel_To_The_World%2C.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "page": "https://commons.wikimedia.org/wiki/File:Saadiyat_Island,_Abu_Dhabi,_United_Arab_Emirates,_uae,_Travelvlogus,_Travel_To_The_World,.jpg",
+    "license": "CC BY-SA 4.0",
+    "author": "Travelvlogus",
+    "score": 1.87
+   },
+   "license": "CC BY-SA 4.0",
+   "author": "Travelvlogus",
+   "replacedAt": "2026-12-15"
   },
   {
    "kind": "place",
@@ -917,7 +1041,18 @@
    "imageUrl": "https://www.safarin.net/wp-content/uploads/2018/02/18-02-28_18-20-23.jpg",
    "domain": "www.safarin.net",
    "classification": "third_party_site_rights_unknown_replace",
-   "status": "needs_review"
+   "status": "replacement_applied_display_layer",
+   "replacementCandidate": {
+    "file": "File:Twin Chameleon National Aquarium Abu Dhabi.jpg",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/1/1b/Twin_Chameleon_National_Aquarium_Abu_Dhabi.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+    "page": "https://commons.wikimedia.org/wiki/File:Twin_Chameleon_National_Aquarium_Abu_Dhabi.jpg",
+    "license": "CC BY-SA 4.0",
+    "author": "Marcellin99",
+    "score": 1.94
+   },
+   "license": "CC BY-SA 4.0",
+   "author": "Marcellin99",
+   "replacedAt": "2026-12-15"
   },
   {
    "kind": "place",
@@ -927,7 +1062,18 @@
    "imageUrl": "https://lh3.googleusercontent.com/p/AF1QipN2D5jvdYjuiCx8hXakTLi49hG8O1xFulTsfdV8=s1360-w1360-h1020",
    "domain": "lh3.googleusercontent.com",
    "classification": "google_collected_rights_unknown_replace",
-   "status": "needs_review"
+   "status": "replacement_applied_display_layer",
+   "replacementCandidate": {
+    "file": "File:Warner Bros. World Abu Dhabi 03.jpg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2a/Warner_Bros._World_Abu_Dhabi_03.jpg/1280px-Warner_Bros._World_Abu_Dhabi_03.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "page": "https://commons.wikimedia.org/wiki/File:Warner_Bros._World_Abu_Dhabi_03.jpg",
+    "license": "CC0",
+    "author": "Dasomm",
+    "score": 1.94
+   },
+   "license": "CC0",
+   "author": "Dasomm",
+   "replacedAt": "2026-12-15"
   },
   {
    "kind": "place",
@@ -1027,7 +1173,8 @@
    "imageUrl": "https://lh3.googleusercontent.com/p/AF1QipMcU2XkffGpSJBdEwyh5G1NSKQog_QwklTUN0o=s1360-w1360-h1020",
    "domain": "lh3.googleusercontent.com",
    "classification": "google_collected_rights_unknown_replace",
-   "status": "needs_review"
+   "status": "display_fallback_compass_no_unknown_rights_shown",
+   "displayFallbackAt": "2026-12-15"
   },
   {
    "kind": "place",
@@ -1037,7 +1184,8 @@
    "imageUrl": "https://www.trfihi-parks.com/images/parks/asNlut_1542848944_hiiiiiiiiii.jpg",
    "domain": "www.trfihi-parks.com",
    "classification": "third_party_site_rights_unknown_replace",
-   "status": "needs_review"
+   "status": "display_fallback_compass_no_unknown_rights_shown",
+   "displayFallbackAt": "2026-12-15"
   },
   {
    "kind": "place",
@@ -1047,7 +1195,8 @@
    "imageUrl": "https://media.safarway.com/content/0c79bb21-7504-4a4b-b6a7-d371bfa08e09_sm.jpg",
    "domain": "media.safarway.com",
    "classification": "third_party_site_rights_unknown_replace",
-   "status": "needs_review"
+   "status": "display_fallback_compass_no_unknown_rights_shown",
+   "displayFallbackAt": "2026-12-15"
   },
   {
    "kind": "place",
@@ -1057,7 +1206,8 @@
    "imageUrl": "https://www.trfihi-parks.com/images/parks/PBZ0Zh_1543181245_errrrrrrrrr.jpg",
    "domain": "www.trfihi-parks.com",
    "classification": "third_party_site_rights_unknown_replace",
-   "status": "needs_review"
+   "status": "display_fallback_compass_no_unknown_rights_shown",
+   "displayFallbackAt": "2026-12-15"
   },
   {
    "kind": "place",
@@ -1067,7 +1217,8 @@
    "imageUrl": "https://q-xx.bstatic.com/xdata/images/hotel/max1000/239346891.jpg?k=807a1fd1d73cc45802c26bce8816c7a1073e09c46f17cb256e0e8c4d7707595a",
    "domain": "q-xx.bstatic.com",
    "classification": "third_party_site_rights_unknown_replace",
-   "status": "needs_review"
+   "status": "display_fallback_compass_no_unknown_rights_shown",
+   "displayFallbackAt": "2026-12-15"
   },
   {
    "kind": "place",
@@ -1077,7 +1228,18 @@
    "imageUrl": "https://lh3.googleusercontent.com/p/AF1QipPEByo0WHoqVt_DQDrKYc4mB9L7HAjejg5TjYpn=s1360-w1360-h1020",
    "domain": "lh3.googleusercontent.com",
    "classification": "google_collected_rights_unknown_replace",
-   "status": "needs_review"
+   "status": "replacement_applied_display_layer",
+   "replacementCandidate": {
+    "file": "File:Ajman beach.jpg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/75/Ajman_beach.jpg/1280px-Ajman_beach.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "page": "https://commons.wikimedia.org/wiki/File:Ajman_beach.jpg",
+    "license": "CC BY-SA 3.0",
+    "author": "en:User:MMuzammils",
+    "score": 1.98
+   },
+   "license": "CC BY-SA 3.0",
+   "author": "en:User:MMuzammils",
+   "replacedAt": "2026-12-15"
   },
   {
    "kind": "place",
@@ -1087,7 +1249,8 @@
    "imageUrl": "https://lh3.googleusercontent.com/p/AF1QipOHToMDFc3UlVxZlx0ZdUkx6qA-xiM7UiDzDO1w=s1360-w1360-h1020",
    "domain": "lh3.googleusercontent.com",
    "classification": "google_collected_rights_unknown_replace",
-   "status": "needs_review"
+   "status": "display_fallback_compass_no_unknown_rights_shown",
+   "displayFallbackAt": "2026-12-15"
   },
   {
    "kind": "place",
@@ -1097,7 +1260,18 @@
    "imageUrl": "https://sm.mashable.com/mashable_me/photo/default/ajman-musueam_czpz.png",
    "domain": "sm.mashable.com",
    "classification": "third_party_site_rights_unknown_replace",
-   "status": "needs_review"
+   "status": "replacement_applied_display_layer",
+   "replacementCandidate": {
+    "file": "File:Ajman Museum.jpg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c9/Ajman_Museum.jpg/1280px-Ajman_Museum.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "page": "https://commons.wikimedia.org/wiki/File:Ajman_Museum.jpg",
+    "license": "CC BY-SA 4.0",
+    "author": "Aravind Parameswaran",
+    "score": 1.98
+   },
+   "license": "CC BY-SA 4.0",
+   "author": "Aravind Parameswaran",
+   "replacedAt": "2026-12-15"
   },
   {
    "kind": "place",
@@ -1107,7 +1281,8 @@
    "imageUrl": "https://lh3.googleusercontent.com/p/AF1QipPWZhOsxZqpj8YG0An0t1CM-5-_fEt2sfCkUBnc=s1360-w1360-h1020",
    "domain": "lh3.googleusercontent.com",
    "classification": "google_collected_rights_unknown_replace",
-   "status": "needs_review"
+   "status": "display_fallback_compass_no_unknown_rights_shown",
+   "displayFallbackAt": "2026-12-15"
   },
   {
    "kind": "place",
@@ -1127,7 +1302,8 @@
    "imageUrl": "https://lh3.googleusercontent.com/p/AF1QipOYgU3u1QdH9DRF602yxiXiasdNRfcyoRTF83G7=s1360-w1360-h1020",
    "domain": "lh3.googleusercontent.com",
    "classification": "google_collected_rights_unknown_replace",
-   "status": "needs_review"
+   "status": "display_fallback_compass_no_unknown_rights_shown",
+   "displayFallbackAt": "2026-12-15"
   },
   {
    "kind": "place",
@@ -1147,7 +1323,8 @@
    "imageUrl": "https://lh3.googleusercontent.com/p/AF1QipPO-mzF-l5EoiSlh9elubPA-dLve39Zw8wpZPcc=s1360-w1360-h1020",
    "domain": "lh3.googleusercontent.com",
    "classification": "google_collected_rights_unknown_replace",
-   "status": "needs_review"
+   "status": "display_fallback_compass_no_unknown_rights_shown",
+   "displayFallbackAt": "2026-12-15"
   },
   {
    "kind": "place",
@@ -1157,7 +1334,8 @@
    "imageUrl": "https://lh3.googleusercontent.com/p/AF1QipPpgZ2Y09RBqIGcaRMO-lGlPTY8I65zgwqjsp6F=s1360-w1360-h1020",
    "domain": "lh3.googleusercontent.com",
    "classification": "google_collected_rights_unknown_replace",
-   "status": "needs_review"
+   "status": "display_fallback_compass_no_unknown_rights_shown",
+   "displayFallbackAt": "2026-12-15"
   },
   {
    "kind": "place",
@@ -1167,7 +1345,8 @@
    "imageUrl": "http://photos.wikimapia.org/p/00/05/97/71/32_full.png",
    "domain": "photos.wikimapia.org",
    "classification": "third_party_site_rights_unknown_replace",
-   "status": "needs_review"
+   "status": "display_fallback_compass_no_unknown_rights_shown",
+   "displayFallbackAt": "2026-12-15"
   },
   {
    "kind": "place",
@@ -1207,7 +1386,18 @@
    "imageUrl": "https://i2.wp.com/www.alqasrmetropole.com/cms/uploads/2019/10/AlQasr_Metropole_Hotel_1572440290_37.jpg",
    "domain": "i2.wp.com",
    "classification": "third_party_site_rights_unknown_replace",
-   "status": "needs_review"
+   "status": "replacement_applied_display_layer",
+   "replacementCandidate": {
+    "file": "File:Museum of Jordan, Amman.jpg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/42/Museum_of_Jordan%2C_Amman.jpg/1280px-Museum_of_Jordan%2C_Amman.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "page": "https://commons.wikimedia.org/wiki/File:Museum_of_Jordan,_Amman.jpg",
+    "license": "Public domain",
+    "author": "Freedom's Falcon",
+    "score": 1.96
+   },
+   "license": "Public domain",
+   "author": "Freedom's Falcon",
+   "replacedAt": "2026-12-15"
   },
   {
    "kind": "place",
@@ -1507,7 +1697,8 @@
    "imageUrl": "https://www.guide-du-paysbasque.com/_bibli/annonces/1555/hd/musee-historique-biarritz-09.jpg",
    "domain": "www.guide-du-paysbasque.com",
    "classification": "third_party_site_rights_unknown_replace",
-   "status": "needs_review"
+   "status": "display_fallback_compass_no_unknown_rights_shown",
+   "displayFallbackAt": "2026-12-15"
   },
   {
    "kind": "place",
@@ -1517,7 +1708,18 @@
    "imageUrl": "https://lh3.googleusercontent.com/p/AF1QipMUghHm_ggcAKqEC9CkSGQNkvcdyUAcu-_oO_nB=s1360-w1360-h1020",
    "domain": "lh3.googleusercontent.com",
    "classification": "google_collected_rights_unknown_replace",
-   "status": "needs_review"
+   "status": "replacement_applied_display_layer",
+   "replacementCandidate": {
+    "file": "File:La Chapelle impériale, à Biarritz.jpg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/57/La_Chapelle_imp%C3%A9riale%2C_%C3%A0_Biarritz.jpg/1280px-La_Chapelle_imp%C3%A9riale%2C_%C3%A0_Biarritz.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "page": "https://commons.wikimedia.org/wiki/File:La_Chapelle_imp%C3%A9riale,_%C3%A0_Biarritz.jpg",
+    "license": "CC BY-SA 3.0",
+    "author": "Lilipiapia",
+    "score": 1.95
+   },
+   "license": "CC BY-SA 3.0",
+   "author": "Lilipiapia",
+   "replacedAt": "2026-12-15"
   },
   {
    "kind": "place",
@@ -1527,7 +1729,8 @@
    "imageUrl": "https://lh3.googleusercontent.com/p/AF1QipMk3aib4Z_movuRKgJQuQoMwSyQCYUGAtPrtVE-=s1360-w1360-h1020",
    "domain": "lh3.googleusercontent.com",
    "classification": "google_collected_rights_unknown_replace",
-   "status": "needs_review"
+   "status": "display_fallback_compass_no_unknown_rights_shown",
+   "displayFallbackAt": "2026-12-15"
   },
   {
    "kind": "place",
@@ -1537,7 +1740,8 @@
    "imageUrl": "https://dynamic-media-cdn.tripadvisor.com/media/photo-o/0e/3b/f5/4c/photo0jpg.jpg?w=1200&h=-1&s=1",
    "domain": "dynamic-media-cdn.tripadvisor.com",
    "classification": "third_party_site_rights_unknown_replace",
-   "status": "needs_review"
+   "status": "display_fallback_compass_no_unknown_rights_shown",
+   "displayFallbackAt": "2026-12-15"
   },
   {
    "kind": "place",
@@ -1547,7 +1751,8 @@
    "imageUrl": "https://lh3.googleusercontent.com/p/AF1QipNQD58zOHZp9r7w8bhpvto3F8h-Y_BgCFft3v-M=s1360-w1360-h1020",
    "domain": "lh3.googleusercontent.com",
    "classification": "google_collected_rights_unknown_replace",
-   "status": "needs_review"
+   "status": "display_fallback_compass_no_unknown_rights_shown",
+   "displayFallbackAt": "2026-12-15"
   },
   {
    "kind": "place",
@@ -1557,7 +1762,18 @@
    "imageUrl": "https://assets.hyatt.com/content/dam/hyatt/hyattdam/images/2021/08/19/0329/BIQUB-P0360-Exterior.jpg/BIQUB-P0360-Exterior.16x9.jpg",
    "domain": "assets.hyatt.com",
    "classification": "third_party_site_rights_unknown_replace",
-   "status": "needs_review"
+   "status": "replacement_applied_display_layer",
+   "replacementCandidate": {
+    "file": "File:Hôtel du Palais Biarritz.jpg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7c/H%C3%B4tel_du_Palais_Biarritz.jpg/1280px-H%C3%B4tel_du_Palais_Biarritz.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "page": "https://commons.wikimedia.org/wiki/File:H%C3%B4tel_du_Palais_Biarritz.jpg",
+    "license": "CC BY-SA 4.0",
+    "author": "Thomon",
+    "score": 1.95
+   },
+   "license": "CC BY-SA 4.0",
+   "author": "Thomon",
+   "replacedAt": "2026-12-15"
   },
   {
    "kind": "place",
@@ -1567,7 +1783,8 @@
    "imageUrl": "https://travelinspires.org/wp-content/uploads/2019/02/Biarritz-France-travel-beaches-Miramar-and-La-Grande-Plage.jpg",
    "domain": "travelinspires.org",
    "classification": "third_party_site_rights_unknown_replace",
-   "status": "needs_review"
+   "status": "display_fallback_compass_no_unknown_rights_shown",
+   "displayFallbackAt": "2026-12-15"
   },
   {
    "kind": "place",
@@ -1587,7 +1804,8 @@
    "imageUrl": "https://img.over-blog-kiwi.com/0/64/71/59/20150629/ob_f5d9e4_29.JPG",
    "domain": "img.over-blog-kiwi.com",
    "classification": "third_party_site_rights_unknown_replace",
-   "status": "needs_review"
+   "status": "display_fallback_compass_no_unknown_rights_shown",
+   "displayFallbackAt": "2026-12-15"
   },
   {
    "kind": "place",
@@ -1597,7 +1815,18 @@
    "imageUrl": "https://www.ville-imperiale.com/wp-content/uploads/2018/02/rocher-de-la-vierge_4_ldd_emmy_martens-e1524661071828.jpg",
    "domain": "www.ville-imperiale.com",
    "classification": "third_party_site_rights_unknown_replace",
-   "status": "needs_review"
+   "status": "replacement_applied_display_layer",
+   "replacementCandidate": {
+    "file": "File:Rocher de la Vierge (Biarritz).jpg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/20/Rocher_de_la_Vierge_%28Biarritz%29.jpg/1280px-Rocher_de_la_Vierge_%28Biarritz%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "page": "https://commons.wikimedia.org/wiki/File:Rocher_de_la_Vierge_(Biarritz).jpg",
+    "license": "CC BY-SA 4.0",
+    "author": "Gzen92",
+    "score": 1.95
+   },
+   "license": "CC BY-SA 4.0",
+   "author": "Gzen92",
+   "replacedAt": "2026-12-15"
   },
   {
    "kind": "place",
@@ -1617,7 +1846,8 @@
    "imageUrl": "https://lh3.googleusercontent.com/p/AF1QipPSxU2rGRkkJxjMqcM_hxi97pLUM_lQHP3bt1ps=s1360-w1360-h1020",
    "domain": "lh3.googleusercontent.com",
    "classification": "google_collected_rights_unknown_replace",
-   "status": "needs_review"
+   "status": "display_fallback_compass_no_unknown_rights_shown",
+   "displayFallbackAt": "2026-12-15"
   },
   {
    "kind": "place",
@@ -1627,7 +1857,18 @@
    "imageUrl": "https://tourisme.biarritz.fr/sites/default/files/egliseorthodoxe_0.jpg",
    "domain": "tourisme.biarritz.fr",
    "classification": "third_party_site_rights_unknown_replace",
-   "status": "needs_review"
+   "status": "replacement_applied_display_layer",
+   "replacementCandidate": {
+    "file": "File:Orthodox Church - Biarritz, France.jpg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/48/Orthodox_Church_-_Biarritz%2C_France.jpg/1280px-Orthodox_Church_-_Biarritz%2C_France.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "page": "https://commons.wikimedia.org/wiki/File:Orthodox_Church_-_Biarritz,_France.jpg",
+    "license": "CC BY 2.0",
+    "author": "Emmanuel DYAN",
+    "score": 1.96
+   },
+   "license": "CC BY 2.0",
+   "author": "Emmanuel DYAN",
+   "replacedAt": "2026-12-15"
   },
   {
    "kind": "place",
@@ -1637,7 +1878,8 @@
    "imageUrl": "https://lh3.googleusercontent.com/p/AF1QipPMDS_zpufpp-nrjv-9tkoWBvOKf62-Yidy-oGG=s1360-w1360-h1020",
    "domain": "lh3.googleusercontent.com",
    "classification": "google_collected_rights_unknown_replace",
-   "status": "needs_review"
+   "status": "display_fallback_compass_no_unknown_rights_shown",
+   "displayFallbackAt": "2026-12-15"
   },
   {
    "kind": "place",
@@ -1657,7 +1899,18 @@
    "imageUrl": "https://bernard-magrez.com/wp-content/uploads/2020/07/P1-Sejourner-CPC-min.jpg",
    "domain": "bernard-magrez.com",
    "classification": "third_party_site_rights_unknown_replace",
-   "status": "needs_review"
+   "status": "replacement_applied_display_layer",
+   "replacementCandidate": {
+    "file": "File:Pessac - château Pape Clément 1.jpg",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/9/9d/Pessac_-_ch%C3%A2teau_Pape_Cl%C3%A9ment_1.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+    "page": "https://commons.wikimedia.org/wiki/File:Pessac_-_ch%C3%A2teau_Pape_Cl%C3%A9ment_1.jpg",
+    "license": "Public domain",
+    "author": "A. Huc",
+    "score": -0.07
+   },
+   "license": "Public domain",
+   "author": "A. Huc",
+   "replacedAt": "2026-12-15"
   },
   {
    "kind": "place",
@@ -1667,7 +1920,8 @@
    "imageUrl": "https://lh3.googleusercontent.com/p/AF1QipMFUanv94WEsZCEuP2LNnohSXC5QHw8ibBhdfSC=s1360-w1360-h1020",
    "domain": "lh3.googleusercontent.com",
    "classification": "google_collected_rights_unknown_replace",
-   "status": "needs_review"
+   "status": "display_fallback_compass_no_unknown_rights_shown",
+   "displayFallbackAt": "2026-12-15"
   },
   {
    "kind": "place",
@@ -1677,7 +1931,18 @@
    "imageUrl": "https://lh3.googleusercontent.com/p/AF1QipPJNhtYuGW_sE-XCd3HTUckHeUmZ9E_NcpwPXCm=s1360-w1360-h1020",
    "domain": "lh3.googleusercontent.com",
    "classification": "google_collected_rights_unknown_replace",
-   "status": "needs_review"
+   "status": "replacement_applied_display_layer",
+   "replacementCandidate": {
+    "file": "File:Grosse cloche (Bordeaux).jpg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7b/Grosse_cloche_%28Bordeaux%29.jpg/1280px-Grosse_cloche_%28Bordeaux%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "page": "https://commons.wikimedia.org/wiki/File:Grosse_cloche_(Bordeaux).jpg",
+    "license": "CC BY-SA 4.0",
+    "author": "Gzen92",
+    "score": 1.97
+   },
+   "license": "CC BY-SA 4.0",
+   "author": "Gzen92",
+   "replacedAt": "2026-12-15"
   },
   {
    "kind": "place",
@@ -1687,7 +1952,18 @@
    "imageUrl": "https://www.bordeaux.fr/images/ebx/fr/presentationStandard/63920/format5/jardin_botanique_1.JPG",
    "domain": "www.bordeaux.fr",
    "classification": "third_party_site_rights_unknown_replace",
-   "status": "needs_review"
+   "status": "replacement_applied_display_layer",
+   "replacementCandidate": {
+    "file": "File:Bordeaux jardin botanique 01.jpg",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/b/bf/Bordeaux_jardin_botanique_01.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+    "page": "https://commons.wikimedia.org/wiki/File:Bordeaux_jardin_botanique_01.jpg",
+    "license": "CC BY-SA 2.0 fr",
+    "author": "Olivier Aumage",
+    "score": 1.96
+   },
+   "license": "CC BY-SA 2.0 fr",
+   "author": "Olivier Aumage",
+   "replacedAt": "2026-12-15"
   },
   {
    "kind": "place",
@@ -1697,7 +1973,18 @@
    "imageUrl": "https://lh3.googleusercontent.com/p/AF1QipNFoQRLK41IgXFjSs0avGTRHcP54uKmL7xf5S0b=s1360-w1360-h1020",
    "domain": "lh3.googleusercontent.com",
    "classification": "google_collected_rights_unknown_replace",
-   "status": "needs_review"
+   "status": "replacement_applied_display_layer",
+   "replacementCandidate": {
+    "file": "File:Bordeaux Jardin Public R02.jpg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/35/Bordeaux_Jardin_Public_R02.jpg/1280px-Bordeaux_Jardin_Public_R02.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "page": "https://commons.wikimedia.org/wiki/File:Bordeaux_Jardin_Public_R02.jpg",
+    "license": "CC BY 3.0",
+    "author": "Marc Ryckaert (MJJR)",
+    "score": 1.96
+   },
+   "license": "CC BY 3.0",
+   "author": "Marc Ryckaert (MJJR)",
+   "replacedAt": "2026-12-15"
   },
   {
    "kind": "place",
@@ -1707,7 +1994,8 @@
    "imageUrl": "https://lh3.googleusercontent.com/p/AF1QipNO_G3o6Li1H37Ue0EdhX8g02X8uOJVXjCkm56L=s1360-w1360-h1020",
    "domain": "lh3.googleusercontent.com",
    "classification": "google_collected_rights_unknown_replace",
-   "status": "needs_review"
+   "status": "display_fallback_compass_no_unknown_rights_shown",
+   "displayFallbackAt": "2026-12-15"
   },
   {
    "kind": "place",
@@ -1717,7 +2005,8 @@
    "imageUrl": "https://lh3.googleusercontent.com/p/AF1QipMPG8SGLiuauyS-g2L7AMupTvGnMLJgDsmyCIwq=s1360-w1360-h1020",
    "domain": "lh3.googleusercontent.com",
    "classification": "google_collected_rights_unknown_replace",
-   "status": "needs_review"
+   "status": "display_fallback_compass_no_unknown_rights_shown",
+   "displayFallbackAt": "2026-12-15"
   },
   {
    "kind": "place",
@@ -1727,7 +2016,8 @@
    "imageUrl": "https://a.travel-assets.com/findyours-php/viewfinder/images/res70/530000/530919-fenway-kenmore.jpg",
    "domain": "a.travel-assets.com",
    "classification": "third_party_site_rights_unknown_replace",
-   "status": "needs_review"
+   "status": "display_fallback_compass_no_unknown_rights_shown",
+   "displayFallbackAt": "2026-12-15"
   },
   {
    "kind": "place",
@@ -1737,7 +2027,8 @@
    "imageUrl": "https://dynamic-media-cdn.tripadvisor.com/media/photo-o/0f/62/5e/f6/wine-and-more-wine.jpg?w=1000&h=-1&s=1",
    "domain": "dynamic-media-cdn.tripadvisor.com",
    "classification": "third_party_site_rights_unknown_replace",
-   "status": "needs_review"
+   "status": "display_fallback_compass_no_unknown_rights_shown",
+   "displayFallbackAt": "2026-12-15"
   },
   {
    "kind": "place",
@@ -1747,7 +2038,8 @@
    "imageUrl": "https://lh3.googleusercontent.com/p/AF1QipM9pxBkCq70VeJl6wLDbVsD6H9VORrb1ZxnJPpe=s680-w680-h510",
    "domain": "lh3.googleusercontent.com",
    "classification": "google_collected_rights_unknown_replace",
-   "status": "needs_review"
+   "status": "display_fallback_compass_no_unknown_rights_shown",
+   "displayFallbackAt": "2026-12-15"
   },
   {
    "kind": "place",
@@ -1757,7 +2049,8 @@
    "imageUrl": "https://lh3.googleusercontent.com/p/AF1QipPDdUt9PQaDE_JVWMug9H_QNgnK1AjhXvVrBHff=s1360-w1360-h1020",
    "domain": "lh3.googleusercontent.com",
    "classification": "google_collected_rights_unknown_replace",
-   "status": "needs_review"
+   "status": "display_fallback_compass_no_unknown_rights_shown",
+   "displayFallbackAt": "2026-12-15"
   },
   {
    "kind": "place",
@@ -1777,7 +2070,18 @@
    "imageUrl": "https://lh3.googleusercontent.com/p/AF1QipPbkhqvSc3Vbc8gxhXgqLIvnt6BIdLDFuTQfd35=s1360-w1360-h1020",
    "domain": "lh3.googleusercontent.com",
    "classification": "google_collected_rights_unknown_replace",
-   "status": "needs_review"
+   "status": "replacement_applied_display_layer",
+   "replacementCandidate": {
+    "file": "File:Porte Cailhau (Bordeaux).jpg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ea/Porte_Cailhau_%28Bordeaux%29.jpg/1280px-Porte_Cailhau_%28Bordeaux%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "page": "https://commons.wikimedia.org/wiki/File:Porte_Cailhau_(Bordeaux).jpg",
+    "license": "CC BY-SA 3.0 es",
+    "author": "Davidentrecarris",
+    "score": 1.97
+   },
+   "license": "CC BY-SA 3.0 es",
+   "author": "Davidentrecarris",
+   "replacedAt": "2026-12-15"
   },
   {
    "kind": "place",
@@ -1787,7 +2091,18 @@
    "imageUrl": "https://dynamic-media-cdn.tripadvisor.com/media/photo-o/17/62/38/fe/the-water-mirror.jpg?w=1200&h=-1&s=1",
    "domain": "dynamic-media-cdn.tripadvisor.com",
    "classification": "third_party_site_rights_unknown_replace",
-   "status": "needs_review"
+   "status": "replacement_applied_display_layer",
+   "replacementCandidate": {
+    "file": "File:Water Mirror steam night Bordeaux (3831804160).jpg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a6/Water_Mirror_steam_night_Bordeaux_%283831804160%29.jpg/1280px-Water_Mirror_steam_night_Bordeaux_%283831804160%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "page": "https://commons.wikimedia.org/wiki/File:Water_Mirror_steam_night_Bordeaux_(3831804160).jpg",
+    "license": "CC BY 2.0",
+    "author": "Tony Hisgett from Birmingham, UK",
+    "score": 1.94
+   },
+   "license": "CC BY 2.0",
+   "author": "Tony Hisgett from Birmingham, UK",
+   "replacedAt": "2026-12-15"
   },
   {
    "kind": "place",
@@ -2037,7 +2352,8 @@
    "imageUrl": "https://lh3.googleusercontent.com/p/AF1QipOIvPJ9HbUsSl8-kKWIghkP4pgwEB1_jofRzpjq=s1360-w1360-h1020",
    "domain": "lh3.googleusercontent.com",
    "classification": "google_collected_rights_unknown_replace",
-   "status": "needs_review"
+   "status": "display_fallback_compass_no_unknown_rights_shown",
+   "displayFallbackAt": "2026-12-15"
   },
   {
    "kind": "place",
@@ -2047,7 +2363,18 @@
    "imageUrl": "https://www.kayak.com/rimg/himg/54/03/66/ice-302708-92948999-309924.jpg?width=1366&height=768&xhint=1497&yhint=1001&crop=true",
    "domain": "www.kayak.com",
    "classification": "third_party_site_rights_unknown_replace",
-   "status": "needs_review"
+   "status": "replacement_applied_display_layer",
+   "replacementCandidate": {
+    "file": "File:Dubai - Atlantis, The Palm – indoors - فندق اتلانتس ذا بالم - panoramio.jpg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/54/Dubai_-_Atlantis%2C_The_Palm_%E2%80%93_indoors_-_%D9%81%D9%86%D8%AF%D9%82_%D8%A7%D8%AA%D9%84%D8%A7%D9%86%D8%AA%D8%B3_%D8%B0%D8%A7_%D8%A8%D8%A7%D9%84%D9%85_-_panoramio.jpg/1280px-Dubai_-_Atlantis%2C_The_Palm_%E2%80%93_indoors_-_%D9%81%D9%86%D8%AF%D9%82_%D8%A7%D8%AA%D9%84%D8%A7%D9%86%D8%AA%D8%B3_%D8%B0%D8%A7_%D8%A8%D8%A7%D9%84%D9%85_-_panoramio.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "page": "https://commons.wikimedia.org/wiki/File:Dubai_-_Atlantis,_The_Palm_%E2%80%93_indoors_-_%D9%81%D9%86%D8%AF%D9%82_%D8%A7%D8%AA%D9%84%D8%A7%D9%86%D8%AA%D8%B3_%D8%B0%D8%A7_%D8%A8%D8%A7%D9%84%D9%85_-_panoramio.jpg",
+    "license": "CC BY 3.0",
+    "author": "Edgar El",
+    "score": 1.94
+   },
+   "license": "CC BY 3.0",
+   "author": "Edgar El",
+   "replacedAt": "2026-12-15"
   },
   {
    "kind": "place",
@@ -2057,7 +2384,18 @@
    "imageUrl": "https://i.ytimg.com/vi/lflCmjW7RlI/maxresdefault.jpg",
    "domain": "i.ytimg.com",
    "classification": "third_party_site_rights_unknown_replace",
-   "status": "needs_review"
+   "status": "replacement_applied_display_layer",
+   "replacementCandidate": {
+    "file": "File:Dubai Burj Khalifa (40219696641).jpg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8e/Dubai_Burj_Khalifa_%2840219696641%29.jpg/1280px-Dubai_Burj_Khalifa_%2840219696641%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "page": "https://commons.wikimedia.org/wiki/File:Dubai_Burj_Khalifa_(40219696641).jpg",
+    "license": "CC BY 2.0",
+    "author": "Abspires40 from Dubai, UAE",
+    "score": 1.96
+   },
+   "license": "CC BY 2.0",
+   "author": "Abspires40 from Dubai, UAE",
+   "replacedAt": "2026-12-15"
   },
   {
    "kind": "place",
@@ -2077,7 +2415,18 @@
    "imageUrl": "https://www.visitdubai.com/-/media/gathercontent/poi/d/dubai-aquarium-and-underwater-zoo/fallback-image/dubai-aquarium-and-underwater-zoo.jpg",
    "domain": "www.visitdubai.com",
    "classification": "third_party_site_rights_unknown_replace",
-   "status": "needs_review"
+   "status": "replacement_applied_display_layer",
+   "replacementCandidate": {
+    "file": "File:Dubai Aquarium-Penguins.jpg",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/0/08/Dubai_Aquarium-Penguins.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+    "page": "https://commons.wikimedia.org/wiki/File:Dubai_Aquarium-Penguins.jpg",
+    "license": "CC BY-SA 3.0",
+    "author": "Maxim Gavrilyuk",
+    "score": 1.97
+   },
+   "license": "CC BY-SA 3.0",
+   "author": "Maxim Gavrilyuk",
+   "replacedAt": "2026-12-15"
   },
   {
    "kind": "place",
@@ -2107,7 +2456,18 @@
    "imageUrl": "https://www.timeoutdubai.com/cloud/timeoutdubai/2022/02/28/Global-Village.jpg",
    "domain": "www.timeoutdubai.com",
    "classification": "third_party_site_rights_unknown_replace",
-   "status": "needs_review"
+   "status": "replacement_applied_display_layer",
+   "replacementCandidate": {
+    "file": "File:Global village dubai.jpg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f9/Global_village_dubai.jpg/1280px-Global_village_dubai.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "page": "https://commons.wikimedia.org/wiki/File:Global_village_dubai.jpg",
+    "license": "CC BY-SA 4.0",
+    "author": "Jmmikecazeneuve2",
+    "score": 1.97
+   },
+   "license": "CC BY-SA 4.0",
+   "author": "Jmmikecazeneuve2",
+   "replacedAt": "2026-12-15"
   },
   {
    "kind": "place",
@@ -2117,7 +2477,18 @@
    "imageUrl": "https://lh3.googleusercontent.com/p/AF1QipOKa7De7hCj6cmPzowWx4FO28OPbqK-ApFgLu1t=s1360-w1360-h1020",
    "domain": "lh3.googleusercontent.com",
    "classification": "google_collected_rights_unknown_replace",
-   "status": "needs_review"
+   "status": "replacement_applied_display_layer",
+   "replacementCandidate": {
+    "file": "File:IMG Worlds of Adventure.jpg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5d/IMG_Worlds_of_Adventure.jpg/1280px-IMG_Worlds_of_Adventure.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "page": "https://commons.wikimedia.org/wiki/File:IMG_Worlds_of_Adventure.jpg",
+    "license": "CC BY 2.0",
+    "author": "Jeremy Thompson",
+    "score": -0.04
+   },
+   "license": "CC BY 2.0",
+   "author": "Jeremy Thompson",
+   "replacedAt": "2026-12-15"
   },
   {
    "kind": "place",
@@ -2127,7 +2498,18 @@
    "imageUrl": "https://lh3.googleusercontent.com/p/AF1QipOUmYDntK5fVZ6q16HmYCMMCyhzQXqsgpOG5ph7=s1360-w1360-h1020",
    "domain": "lh3.googleusercontent.com",
    "classification": "google_collected_rights_unknown_replace",
-   "status": "needs_review"
+   "status": "replacement_applied_display_layer",
+   "replacementCandidate": {
+    "file": "File:Legoland Dubai.jpg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/79/Legoland_Dubai.jpg/1280px-Legoland_Dubai.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "page": "https://commons.wikimedia.org/wiki/File:Legoland_Dubai.jpg",
+    "license": "CC BY 2.0",
+    "author": "Jeremy Thompson",
+    "score": 1.98
+   },
+   "license": "CC BY 2.0",
+   "author": "Jeremy Thompson",
+   "replacedAt": "2026-12-15"
   },
   {
    "kind": "place",
@@ -2137,7 +2519,18 @@
    "imageUrl": "https://www.timeoutdubai.com/cloud/timeoutdubai/2021/09/12/94X5vuYy-Mall-of-the-Emirates.jpg",
    "domain": "www.timeoutdubai.com",
    "classification": "third_party_site_rights_unknown_replace",
-   "status": "needs_review"
+   "status": "replacement_applied_display_layer",
+   "replacementCandidate": {
+    "file": "File:Mall of the Emirates - Ski Dubai.jpg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/94/Mall_of_the_Emirates_-_Ski_Dubai.jpg/1280px-Mall_of_the_Emirates_-_Ski_Dubai.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "page": "https://commons.wikimedia.org/wiki/File:Mall_of_the_Emirates_-_Ski_Dubai.jpg",
+    "license": "CC BY-SA 4.0",
+    "author": "Davide Mauro",
+    "score": 1.94
+   },
+   "license": "CC BY-SA 4.0",
+   "author": "Davide Mauro",
+   "replacedAt": "2026-12-15"
   },
   {
    "kind": "place",
@@ -2147,7 +2540,18 @@
    "imageUrl": "https://lh3.googleusercontent.com/p/AF1QipMO9eShxWmlJkIlhW92oyzyzcj-eSDlSO8SbC2r=s1360-w1360-h1020",
    "domain": "lh3.googleusercontent.com",
    "classification": "google_collected_rights_unknown_replace",
-   "status": "needs_review"
+   "status": "replacement_applied_display_layer",
+   "replacementCandidate": {
+    "file": "File:Museum of the Future Wellness-Dubai UAE-Andres Larin.jpg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ed/Museum_of_the_Future_Wellness-Dubai_UAE-Andres_Larin.jpg/1280px-Museum_of_the_Future_Wellness-Dubai_UAE-Andres_Larin.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "page": "https://commons.wikimedia.org/wiki/File:Museum_of_the_Future_Wellness-Dubai_UAE-Andres_Larin.jpg",
+    "license": "CC BY-SA 4.0",
+    "author": "Saaremees",
+    "score": 1.91
+   },
+   "license": "CC BY-SA 4.0",
+   "author": "Saaremees",
+   "replacedAt": "2026-12-15"
   },
   {
    "kind": "place",
@@ -2177,7 +2581,18 @@
    "imageUrl": "https://lh3.googleusercontent.com/p/AF1QipMN9kkEFPmg46mm_VUbeafXcFeosnHj3826Cji4=s1360-w1360-h1020",
    "domain": "lh3.googleusercontent.com",
    "classification": "google_collected_rights_unknown_replace",
-   "status": "needs_review"
+   "status": "replacement_applied_display_layer",
+   "replacementCandidate": {
+    "file": "File:Dubai Fountain 1.JPG",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4a/Dubai_Fountain_1.JPG/1280px-Dubai_Fountain_1.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "page": "https://commons.wikimedia.org/wiki/File:Dubai_Fountain_1.JPG",
+    "license": "CC BY-SA 3.0",
+    "author": "SiefkinDR",
+    "score": 1.97
+   },
+   "license": "CC BY-SA 3.0",
+   "author": "SiefkinDR",
+   "replacedAt": "2026-12-15"
   },
   {
    "kind": "place",
@@ -2197,7 +2612,18 @@
    "imageUrl": "https://lh3.googleusercontent.com/p/AF1QipP_PbVdAeAaZzgimC3QwK5g9v3ndDlylYrlgWwz=s1360-w1360-h1020",
    "domain": "lh3.googleusercontent.com",
    "classification": "google_collected_rights_unknown_replace",
-   "status": "needs_review"
+   "status": "replacement_applied_display_layer",
+   "replacementCandidate": {
+    "file": "File:Dubai - Wild Wadi Waterpark am Jumeirah Beach Hotel und Zufahrt zum Hotel Burj Al Arab - بارك البرية وادي المياه - panoramio.jpg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e1/Dubai_-_Wild_Wadi_Waterpark_am_Jumeirah_Beach_Hotel_und_Zufahrt_zum_Hotel_Burj_Al_Arab_-_%D8%A8%D8%A7%D8%B1%D9%83_%D8%A7%D9%84%D8%A8%D8%B1%D9%8A%D8%A9_%D9%88%D8%A7%D8%AF%D9%8A_%D8%A7%D9%84%D9%85%D9%8A%D8%A7%D9%87_-_panoramio.jpg/1280px-Dubai_-_Wild_Wadi_Waterpark_am_Jumeirah_Beach_Hotel_und_Zufahrt_zum_Hotel_Burj_Al_Arab_-_%D8%A8%D8%A7%D8%B1%D9%83_%D8%A7%D9%84%D8%A8%D8%B1%D9%8A%D8%A9_%D9%88%D8%A7%D8%AF%D9%8A_%D8%A7%D9%84%D9%85%D9%8A%D8%A7%D9%87_-_panoramio.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "page": "https://commons.wikimedia.org/wiki/File:Dubai_-_Wild_Wadi_Waterpark_am_Jumeirah_Beach_Hotel_und_Zufahrt_zum_Hotel_Burj_Al_Arab_-_%D8%A8%D8%A7%D8%B1%D9%83_%D8%A7%D9%84%D8%A8%D8%B1%D9%8A%D8%A9_%D9%88%D8%A7%D8%AF%D9%8A_%D8%A7%D9%84%D9%85%D9%8A%D8%A7%D9%87_-_panoramio.jpg",
+    "license": "CC BY 3.0",
+    "author": "giggel",
+    "score": 1.85
+   },
+   "license": "CC BY 3.0",
+   "author": "giggel",
+   "replacedAt": "2026-12-15"
   },
   {
    "kind": "place",
@@ -2327,7 +2753,18 @@
    "imageUrl": "https://lh3.googleusercontent.com/p/AF1QipMSZBycSpLG8xNM-Ma9viUkXgCS30wRuebFuJTs=s1360-w1360-h1020",
    "domain": "lh3.googleusercontent.com",
    "classification": "google_collected_rights_unknown_replace",
-   "status": "needs_review"
+   "status": "replacement_applied_display_layer",
+   "replacementCandidate": {
+    "file": "File:View of Florence from the Abbazia di San Miniato al Monte. Italy.jpg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/39/View_of_Florence_from_the_Abbazia_di_San_Miniato_al_Monte._Italy.jpg/1280px-View_of_Florence_from_the_Abbazia_di_San_Miniato_al_Monte._Italy.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "page": "https://commons.wikimedia.org/wiki/File:View_of_Florence_from_the_Abbazia_di_San_Miniato_al_Monte._Italy.jpg",
+    "license": "CC BY-SA 3.0",
+    "author": "Ввласенко",
+    "score": 1.88
+   },
+   "license": "CC BY-SA 3.0",
+   "author": "Ввласенко",
+   "replacedAt": "2026-12-15"
   },
   {
    "kind": "place",
@@ -2347,7 +2784,18 @@
    "imageUrl": "https://lh3.googleusercontent.com/p/AF1QipMeh_40d34xCrl_WQPzFfoZZPRx-yuUUaqNeQs=s1360-w1360-h1020",
    "domain": "lh3.googleusercontent.com",
    "classification": "google_collected_rights_unknown_replace",
-   "status": "needs_review"
+   "status": "replacement_applied_display_layer",
+   "replacementCandidate": {
+    "file": "File:Courtyard of the Bargello (National Museum). (NBY 442251).jpg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/71/Courtyard_of_the_Bargello_%28National_Museum%29._%28NBY_442251%29.jpg/1280px-Courtyard_of_the_Bargello_%28National_Museum%29._%28NBY_442251%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "page": "https://commons.wikimedia.org/wiki/File:Courtyard_of_the_Bargello_(National_Museum)._(NBY_442251).jpg",
+    "license": "Public domain",
+    "author": "Unknown authorUnknown author",
+    "score": -0.08
+   },
+   "license": "Public domain",
+   "author": "Unknown authorUnknown author",
+   "replacedAt": "2026-12-15"
   },
   {
    "kind": "place",
@@ -2367,7 +2815,8 @@
    "imageUrl": "https://www.italiandualcitizenship.net/wp-content/uploads/2019/03/Cathedral-of-Santa-Maria-del-Fiore-Duomo-Florence-Italy.jpg",
    "domain": "www.italiandualcitizenship.net",
    "classification": "third_party_site_rights_unknown_replace",
-   "status": "needs_review"
+   "status": "display_fallback_compass_no_unknown_rights_shown",
+   "displayFallbackAt": "2026-12-15"
   },
   {
    "kind": "place",
@@ -2377,7 +2826,8 @@
    "imageUrl": "https://www.massimoiarussi.it/wp-content/uploads/2020/02/progetto-illuminaziona-david-michelangelo-firenze.jpg",
    "domain": "www.massimoiarussi.it",
    "classification": "third_party_site_rights_unknown_replace",
-   "status": "needs_review"
+   "status": "display_fallback_compass_no_unknown_rights_shown",
+   "displayFallbackAt": "2026-12-15"
   },
   {
    "kind": "place",
@@ -2397,7 +2847,18 @@
    "imageUrl": "https://flawless.life/wp-content/uploads/2020/06/complesso-santa-maria-novella-cover.jpg",
    "domain": "flawless.life",
    "classification": "third_party_site_rights_unknown_replace",
-   "status": "needs_review"
+   "status": "replacement_applied_display_layer",
+   "replacementCandidate": {
+    "file": "File:Ceiling at Museum at Santa Maria Novella, Florence, Italy, l'Officina Profuma Farmaceutica di Santa Maria Novella.jpg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e1/Ceiling_at_Museum_at_Santa_Maria_Novella%2C_Florence%2C_Italy%2C_l%27Officina_Profuma_Farmaceutica_di_Santa_Maria_Novella.jpg/1280px-Ceiling_at_Museum_at_Santa_Maria_Novella%2C_Florence%2C_Italy%2C_l%27Officina_Profuma_Farmaceutica_di_Santa_Maria_Novella.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "page": "https://commons.wikimedia.org/wiki/File:Ceiling_at_Museum_at_Santa_Maria_Novella,_Florence,_Italy,_l%27Officina_Profuma_Farmaceutica_di_Santa_Maria_Novella.jpg",
+    "license": "CC BY-SA 4.0",
+    "author": "Didier Olmstead",
+    "score": 1.87
+   },
+   "license": "CC BY-SA 4.0",
+   "author": "Didier Olmstead",
+   "replacedAt": "2026-12-15"
   },
   {
    "kind": "place",
@@ -2407,7 +2868,8 @@
    "imageUrl": "https://florencetips.com/images/palazzo-vecchio.jpg",
    "domain": "florencetips.com",
    "classification": "third_party_site_rights_unknown_replace",
-   "status": "needs_review"
+   "status": "display_fallback_compass_no_unknown_rights_shown",
+   "displayFallbackAt": "2026-12-15"
   },
   {
    "kind": "place",
@@ -2417,7 +2879,18 @@
    "imageUrl": "https://lh3.googleusercontent.com/p/AF1QipNGtlla1b-lwyH2uRdkzrikTVTg1l6sNK3RbDHB=s1360-w1360-h1020",
    "domain": "lh3.googleusercontent.com",
    "classification": "google_collected_rights_unknown_replace",
-   "status": "needs_review"
+   "status": "replacement_applied_display_layer",
+   "replacementCandidate": {
+    "file": "File:Gilli (Florence) Piazza della Repubblica.jpg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/be/Gilli_%28Florence%29_Piazza_della_Repubblica.jpg/1280px-Gilli_%28Florence%29_Piazza_della_Repubblica.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "page": "https://commons.wikimedia.org/wiki/File:Gilli_(Florence)_Piazza_della_Repubblica.jpg",
+    "license": "CC BY-SA 3.0",
+    "author": "Freepenguin",
+    "score": 1.95
+   },
+   "license": "CC BY-SA 3.0",
+   "author": "Freepenguin",
+   "replacedAt": "2026-12-15"
   },
   {
    "kind": "place",
@@ -2437,7 +2910,18 @@
    "imageUrl": "https://lh3.googleusercontent.com/p/AF1QipOfMMdWxn1lHFSEjo_S8BcJmLAesocmXo56jWnH=s1360-w1360-h1020",
    "domain": "lh3.googleusercontent.com",
    "classification": "google_collected_rights_unknown_replace",
-   "status": "needs_review"
+   "status": "replacement_applied_display_layer",
+   "replacementCandidate": {
+    "file": "File:Pitti Palace royal residence Florence Italy.jpg",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/a/ad/Pitti_Palace_royal_residence_Florence_Italy.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+    "page": "https://commons.wikimedia.org/wiki/File:Pitti_Palace_royal_residence_Florence_Italy.jpg",
+    "license": "CC BY-SA 2.0",
+    "author": "Snapshots Of The Past",
+    "score": 1.94
+   },
+   "license": "CC BY-SA 2.0",
+   "author": "Snapshots Of The Past",
+   "replacedAt": "2026-12-15"
   },
   {
    "kind": "place",
@@ -2457,7 +2941,8 @@
    "imageUrl": "https://www.wantedinrome.com/i/preview/storage/uploads/2021/04/Ponte_Vecchio.jpeg",
    "domain": "www.wantedinrome.com",
    "classification": "third_party_site_rights_unknown_replace",
-   "status": "needs_review"
+   "status": "display_fallback_compass_no_unknown_rights_shown",
+   "displayFallbackAt": "2026-12-15"
   },
   {
    "kind": "place",
@@ -2477,7 +2962,8 @@
    "imageUrl": "https://sothebys-com.brightspotcdn.com/43/50/019179764a6608d8c0a90e1bd3c4/3-shutterstock-8550157-courtyard2.jpg",
    "domain": "sothebys-com.brightspotcdn.com",
    "classification": "third_party_site_rights_unknown_replace",
-   "status": "needs_review"
+   "status": "display_fallback_compass_no_unknown_rights_shown",
+   "displayFallbackAt": "2026-12-15"
   },
   {
    "kind": "place",
@@ -2497,7 +2983,8 @@
    "imageUrl": "https://cdn1.discovertuscany.com/img/florence/piazzas/piazzale-michelangelo-view.jpg?w=750&q=65",
    "domain": "cdn1.discovertuscany.com",
    "classification": "third_party_site_rights_unknown_replace",
-   "status": "needs_review"
+   "status": "display_fallback_compass_no_unknown_rights_shown",
+   "displayFallbackAt": "2026-12-15"
   },
   {
    "kind": "place",
@@ -2547,7 +3034,8 @@
    "imageUrl": "https://lh3.googleusercontent.com/p/AF1QipMtxy-uzabDTM4BynmNbR_7aefQDU60xht8w3XH=s1360-w1360-h1020",
    "domain": "lh3.googleusercontent.com",
    "classification": "google_collected_rights_unknown_replace",
-   "status": "needs_review"
+   "status": "display_fallback_compass_no_unknown_rights_shown",
+   "displayFallbackAt": "2026-12-15"
   },
   {
    "kind": "place",
@@ -2557,7 +3045,18 @@
    "imageUrl": "https://lh3.googleusercontent.com/p/AF1QipN3n99-Xkg4cUzjjQLi5qIEqYkyfuPFb8SmoJB8=s1360-w1360-h1020",
    "domain": "lh3.googleusercontent.com",
    "classification": "google_collected_rights_unknown_replace",
-   "status": "needs_review"
+   "status": "replacement_applied_display_layer",
+   "replacementCandidate": {
+    "file": "File:Jan-2023 UAE Fujairah Al Hayl Fort Wadi Al Hayl Dam Sunrise الإمارات العربية المتحدة الفجيرة حصن الحيل قلعة الحيل شروق الشمس يناير-٢٠٢٣.jpg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f6/Jan-2023_UAE_Fujairah_Al_Hayl_Fort_Wadi_Al_Hayl_Dam_Sunrise_%D8%A7%D9%84%D8%A5%D9%85%D8%A7%D8%B1%D8%A7%D8%AA_%D8%A7%D9%84%D8%B9%D8%B1%D8%A8%D9%8A%D8%A9_%D8%A7%D9%84%D9%85%D8%AA%D8%AD%D8%AF%D8%A9_%D8%A7%D9%84%D9%81%D8%AC%D9%8A%D8%B1%D8%A9_%D8%AD%D8%B5%D9%86_%D8%A7%D9%84%D8%AD%D9%8A%D9%84_%D9%82%D9%84%D8%B9%D8%A9_%D8%A7%D9%84%D8%AD%D9%8A%D9%84_%D8%B4%D8%B1%D9%88%D9%82_%D8%A7%D9%84%D8%B4%D9%85%D8%B3_%D9%8A%D9%86%D8%A7%D9%8A%D8%B1-%D9%A2%D9%A0%D9%A2%D9%A3.jpg/1280px-thumbnail.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "page": "https://commons.wikimedia.org/wiki/File:Jan-2023_UAE_Fujairah_Al_Hayl_Fort_Wadi_Al_Hayl_Dam_Sunrise_%D8%A7%D9%84%D8%A5%D9%85%D8%A7%D8%B1%D8%A7%D8%AA_%D8%A7%D9%84%D8%B9%D8%B1%D8%A8%D9%8A%D8%A9_%D8%A7%D9%84%D9%85%D8%AA%D8%AD%D8%AF%D8%A9_%D8%A7%D9%84%D9%81%D8%AC%D9%8A%D8%B1%D8%A9_%D8%AD%D8%B5%D9%86_%D8%A7%D9%84%D8%AD%D9%8A%D9%84_%D9%82%D9%84%D8%B9%D8%A9_%D8%A7%D9%84%D8%AD%D9%8A%D9%84_%D8%B4%D8%B1%D9%88%D9%82_%D8%A7%D9%84%D8%B4%D9%85%D8%B3_%D9%8A%D9%86%D8%A7%D9%8A%D8%B1-%D9%A2%D9%A0%D9%A2%D9%A3.jpg",
+    "license": "CC BY-SA 4.0",
+    "author": "Egypton",
+    "score": 1.9
+   },
+   "license": "CC BY-SA 4.0",
+   "author": "Egypton",
+   "replacedAt": "2026-12-15"
   },
   {
    "kind": "place",
@@ -2567,7 +3066,8 @@
    "imageUrl": "https://lh3.googleusercontent.com/p/AF1QipOCCWBbgqOs4zFjRpFTCoW2R0_RiNrJTtowboLj=s1360-w1360-h1020",
    "domain": "lh3.googleusercontent.com",
    "classification": "google_collected_rights_unknown_replace",
-   "status": "needs_review"
+   "status": "display_fallback_compass_no_unknown_rights_shown",
+   "displayFallbackAt": "2026-12-15"
   },
   {
    "kind": "place",
@@ -2577,7 +3077,8 @@
    "imageUrl": "https://lh3.googleusercontent.com/p/AF1QipMvZ5xpx19y3cnovTpJjQYzrESX9SRI4q9p308=s1360-w1360-h1020",
    "domain": "lh3.googleusercontent.com",
    "classification": "google_collected_rights_unknown_replace",
-   "status": "needs_review"
+   "status": "display_fallback_compass_no_unknown_rights_shown",
+   "displayFallbackAt": "2026-12-15"
   },
   {
    "kind": "place",
@@ -2587,7 +3088,18 @@
    "imageUrl": "https://lh3.googleusercontent.com/p/AF1QipMA-3bGM9blMcgMRXED0N6xWDsmrQL8FFN1YIFD=s1360-w1360-h1020",
    "domain": "lh3.googleusercontent.com",
    "classification": "google_collected_rights_unknown_replace",
-   "status": "needs_review"
+   "status": "replacement_applied_display_layer",
+   "replacementCandidate": {
+    "file": "File:City Centre Fujairah - Food Court.jpg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/55/City_Centre_Fujairah_-_Food_Court.jpg/1280px-City_Centre_Fujairah_-_Food_Court.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "page": "https://commons.wikimedia.org/wiki/File:City_Centre_Fujairah_-_Food_Court.jpg",
+    "license": "CC BY-SA 4.0",
+    "author": "Atif.altaf",
+    "score": 1.95
+   },
+   "license": "CC BY-SA 4.0",
+   "author": "Atif.altaf",
+   "replacedAt": "2026-12-15"
   },
   {
    "kind": "place",
@@ -2607,7 +3119,8 @@
    "imageUrl": "https://lh3.googleusercontent.com/p/AF1QipPtY0uwi93JGzuNSCjBj5w1NzPKIhFOfvLyTJ7G=s1360-w1360-h1020",
    "domain": "lh3.googleusercontent.com",
    "classification": "google_collected_rights_unknown_replace",
-   "status": "needs_review"
+   "status": "display_fallback_compass_no_unknown_rights_shown",
+   "displayFallbackAt": "2026-12-15"
   },
   {
    "kind": "place",
@@ -2617,7 +3130,8 @@
    "imageUrl": "https://mybayutcdn.bayut.com/mybayut/wp-content/uploads/Khorfakkan-beach-is-one-of-the-most-popular-beaches-in-Fujairah.jpg",
    "domain": "mybayutcdn.bayut.com",
    "classification": "third_party_site_rights_unknown_replace",
-   "status": "needs_review"
+   "status": "display_fallback_compass_no_unknown_rights_shown",
+   "displayFallbackAt": "2026-12-15"
   },
   {
    "kind": "place",
@@ -2627,7 +3141,18 @@
    "imageUrl": "https://lh3.googleusercontent.com/p/AF1QipPAXA9zWYBbca-DRy4tY8gewsXMNCZtzTJsPQcv=s1360-w1360-h1020",
    "domain": "lh3.googleusercontent.com",
    "classification": "google_collected_rights_unknown_replace",
-   "status": "needs_review"
+   "status": "replacement_applied_display_layer",
+   "replacementCandidate": {
+    "file": "File:FUJAIRAH CORNICHE.jpg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/22/FUJAIRAH_CORNICHE.jpg/1280px-FUJAIRAH_CORNICHE.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "page": "https://commons.wikimedia.org/wiki/File:FUJAIRAH_CORNICHE.jpg",
+    "license": "CC BY-SA 4.0",
+    "author": "SHARON VISHAKHAM",
+    "score": 1.98
+   },
+   "license": "CC BY-SA 4.0",
+   "author": "SHARON VISHAKHAM",
+   "replacedAt": "2026-12-15"
   },
   {
    "kind": "place",
@@ -2637,7 +3162,18 @@
    "imageUrl": "https://new.almalomat.com/wp-content/uploads/2020/04/%D9%85%D8%AA%D8%A7%D8%AD%D9%81.jpg",
    "domain": "new.almalomat.com",
    "classification": "third_party_site_rights_unknown_replace",
-   "status": "needs_review"
+   "status": "replacement_applied_display_layer",
+   "replacementCandidate": {
+    "file": "File:Fujairah Museum.jpg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/50/Fujairah_Museum.jpg/1280px-Fujairah_Museum.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "page": "https://commons.wikimedia.org/wiki/File:Fujairah_Museum.jpg",
+    "license": "CC BY 4.0",
+    "author": "BasoBoso",
+    "score": 1.98
+   },
+   "license": "CC BY 4.0",
+   "author": "BasoBoso",
+   "replacedAt": "2026-12-15"
   },
   {
    "kind": "place",
@@ -2647,7 +3183,8 @@
    "imageUrl": "https://lh3.googleusercontent.com/p/AF1QipPWTz37ACHx0vWKh1LZAW7XFTseblzsImlJxkzC=s1360-w1360-h1020",
    "domain": "lh3.googleusercontent.com",
    "classification": "google_collected_rights_unknown_replace",
-   "status": "needs_review"
+   "status": "display_fallback_compass_no_unknown_rights_shown",
+   "displayFallbackAt": "2026-12-15"
   },
   {
    "kind": "place",
@@ -2657,7 +3194,8 @@
    "imageUrl": "https://lh3.googleusercontent.com/p/AF1QipNCuQ5gu922Fi_aKUqbCP0kZScU3OiUuMqSecH1=s1360-w1360-h1020",
    "domain": "lh3.googleusercontent.com",
    "classification": "google_collected_rights_unknown_replace",
-   "status": "needs_review"
+   "status": "display_fallback_compass_no_unknown_rights_shown",
+   "displayFallbackAt": "2026-12-15"
   },
   {
    "kind": "place",
@@ -2667,7 +3205,18 @@
    "imageUrl": "https://lh3.googleusercontent.com/p/AF1QipP-1-I_QEPajOl5UoWpHi3bq9JV-cUQQnP_TfGg=s1360-w1360-h1020",
    "domain": "lh3.googleusercontent.com",
    "classification": "google_collected_rights_unknown_replace",
-   "status": "needs_review"
+   "status": "replacement_applied_display_layer",
+   "replacementCandidate": {
+    "file": "File:Inside of Our Lady of Perpetual Help Church, Fujairah.jpg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/cd/Inside_of_Our_Lady_of_Perpetual_Help_Church%2C_Fujairah.jpg/1280px-Inside_of_Our_Lady_of_Perpetual_Help_Church%2C_Fujairah.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "page": "https://commons.wikimedia.org/wiki/File:Inside_of_Our_Lady_of_Perpetual_Help_Church,_Fujairah.jpg",
+    "license": "CC0",
+    "author": "Sweetmetropolitan",
+    "score": 1.92
+   },
+   "license": "CC0",
+   "author": "Sweetmetropolitan",
+   "replacedAt": "2026-12-15"
   },
   {
    "kind": "place",
@@ -2677,7 +3226,8 @@
    "imageUrl": "https://www.urtrips.com/wp-content/uploads/2018/10/Grand-Sheikh-Zayed-Mosque-Al-Fujairah-2.jpg",
    "domain": "www.urtrips.com",
    "classification": "third_party_site_rights_unknown_replace",
-   "status": "needs_review"
+   "status": "display_fallback_compass_no_unknown_rights_shown",
+   "displayFallbackAt": "2026-12-15"
   },
   {
    "kind": "place",
@@ -2687,7 +3237,18 @@
    "imageUrl": "https://www.fujairahobserver.com/wp-content/uploads/2019/11/wadi-al-waraya-780x470.jpg",
    "domain": "www.fujairahobserver.com",
    "classification": "third_party_site_rights_unknown_replace",
-   "status": "needs_review"
+   "status": "replacement_applied_display_layer",
+   "replacementCandidate": {
+    "file": "File:Water pipe in Wadi Wurayah Emirate of Fujairah - United Arab Emirates - panoramio.jpg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/02/Water_pipe_in_Wadi_Wurayah_Emirate_of_Fujairah_-_United_Arab_Emirates_-_panoramio.jpg/1280px-Water_pipe_in_Wadi_Wurayah_Emirate_of_Fujairah_-_United_Arab_Emirates_-_panoramio.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "page": "https://commons.wikimedia.org/wiki/File:Water_pipe_in_Wadi_Wurayah_Emirate_of_Fujairah_-_United_Arab_Emirates_-_panoramio.jpg",
+    "license": "CC BY 3.0",
+    "author": "Bin Al Stroker",
+    "score": 1.88
+   },
+   "license": "CC BY 3.0",
+   "author": "Bin Al Stroker",
+   "replacedAt": "2026-12-15"
   },
   {
    "kind": "place",
@@ -2697,7 +3258,18 @@
    "imageUrl": "https://doeatbetterexperience.com/wp-content/uploads/2021/02/shark-tunnel-473012_1920-1024x683.jpg",
    "domain": "doeatbetterexperience.com",
    "classification": "third_party_site_rights_unknown_replace",
-   "status": "needs_review"
+   "status": "replacement_applied_display_layer",
+   "replacementCandidate": {
+    "file": "File:Aquarium Genoa 13.JPG",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/30/Aquarium_Genoa_13.JPG/1280px-Aquarium_Genoa_13.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "page": "https://commons.wikimedia.org/wiki/File:Aquarium_Genoa_13.JPG",
+    "license": "CC BY-SA 4.0",
+    "author": "Superchilum",
+    "score": 1.97
+   },
+   "license": "CC BY-SA 4.0",
+   "author": "Superchilum",
+   "replacedAt": "2026-12-15"
   },
   {
    "kind": "place",
@@ -2707,7 +3279,8 @@
    "imageUrl": "https://lh3.googleusercontent.com/p/AF1QipMcfk3cZwgc6eQlfuVGMsT7tu6SlQ-_bA9TfjmX=s1360-w1360-h1020",
    "domain": "lh3.googleusercontent.com",
    "classification": "google_collected_rights_unknown_replace",
-   "status": "needs_review"
+   "status": "display_fallback_compass_no_unknown_rights_shown",
+   "displayFallbackAt": "2026-12-15"
   },
   {
    "kind": "place",
@@ -2717,7 +3290,18 @@
    "imageUrl": "https://www.genovagolosa.it/wp-content/uploads/2021/07/notturna.jpg",
    "domain": "www.genovagolosa.it",
    "classification": "third_party_site_rights_unknown_replace",
-   "status": "needs_review"
+   "status": "replacement_applied_display_layer",
+   "replacementCandidate": {
+    "file": "File:Cattedrale di San Lorenzo Genoa.jpg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/cb/Cattedrale_di_San_Lorenzo_Genoa.jpg/1280px-Cattedrale_di_San_Lorenzo_Genoa.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "page": "https://commons.wikimedia.org/wiki/File:Cattedrale_di_San_Lorenzo_Genoa.jpg",
+    "license": "Public domain",
+    "author": "Jensens",
+    "score": 1.95
+   },
+   "license": "Public domain",
+   "author": "Jensens",
+   "replacedAt": "2026-12-15"
   },
   {
    "kind": "place",
@@ -2727,7 +3311,8 @@
    "imageUrl": "https://lh3.googleusercontent.com/proxy/pUYaMk6MiY-5VQYPd7_Lf17IIwP8oPyz9a_dxVoVe87u0_TbhARFOPDmjaVEESLuTdBpN3vO1FCG68tDdA0b97GEA-6ZfgO-O4j1f4A1t8PI_6J2nSwdLw8peB_c_WPgYfrEpdF6vIivU3GCtVXZBUnyEuT2zg=s1360-w1360-h1020",
    "domain": "lh3.googleusercontent.com",
    "classification": "google_collected_rights_unknown_replace",
-   "status": "needs_review"
+   "status": "display_fallback_compass_no_unknown_rights_shown",
+   "displayFallbackAt": "2026-12-15"
   },
   {
    "kind": "place",
@@ -2757,7 +3342,8 @@
    "imageUrl": "https://lh3.googleusercontent.com/p/AF1QipOEmUCZlGdNVdKCtgk6_YC4wBRVM3itRXpP44uR=s1360-w1360-h1020",
    "domain": "lh3.googleusercontent.com",
    "classification": "google_collected_rights_unknown_replace",
-   "status": "needs_review"
+   "status": "display_fallback_compass_no_unknown_rights_shown",
+   "displayFallbackAt": "2026-12-15"
   },
   {
    "kind": "place",
@@ -2777,7 +3363,18 @@
    "imageUrl": "https://lh3.googleusercontent.com/p/AF1QipPM5nW4KooRl4MZntGpokvyxRezOxvK0cjwpodY=s1360-w1360-h1020",
    "domain": "lh3.googleusercontent.com",
    "classification": "google_collected_rights_unknown_replace",
-   "status": "needs_review"
+   "status": "replacement_applied_display_layer",
+   "replacementCandidate": {
+    "file": "File:Staglieno Monumental Cemetery Genoa.jpg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/39/Staglieno_Monumental_Cemetery_Genoa.jpg/1280px-Staglieno_Monumental_Cemetery_Genoa.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "page": "https://commons.wikimedia.org/wiki/File:Staglieno_Monumental_Cemetery_Genoa.jpg",
+    "license": "CC BY-SA 4.0",
+    "author": "Chiara Saffioti",
+    "score": 1.96
+   },
+   "license": "CC BY-SA 4.0",
+   "author": "Chiara Saffioti",
+   "replacedAt": "2026-12-15"
   },
   {
    "kind": "place",
@@ -2797,7 +3394,18 @@
    "imageUrl": "https://lh3.googleusercontent.com/p/AF1QipPRC8t_yju7p9ZsmyQ4O3zsVQaols96osqvaGg=s1360-w1360-h1020",
    "domain": "lh3.googleusercontent.com",
    "classification": "google_collected_rights_unknown_replace",
-   "status": "needs_review"
+   "status": "replacement_applied_display_layer",
+   "replacementCandidate": {
+    "file": "File:PORTA SOPRANA GENOA.פורטה סופרנה ג'נובה.jpg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/85/PORTA_SOPRANA_GENOA.%D7%A4%D7%95%D7%A8%D7%98%D7%94_%D7%A1%D7%95%D7%A4%D7%A8%D7%A0%D7%94_%D7%92%27%D7%A0%D7%95%D7%91%D7%94.jpg/1280px-PORTA_SOPRANA_GENOA.%D7%A4%D7%95%D7%A8%D7%98%D7%94_%D7%A1%D7%95%D7%A4%D7%A8%D7%A0%D7%94_%D7%92%27%D7%A0%D7%95%D7%91%D7%94.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "page": "https://commons.wikimedia.org/wiki/File:PORTA_SOPRANA_GENOA.%D7%A4%D7%95%D7%A8%D7%98%D7%94_%D7%A1%D7%95%D7%A4%D7%A8%D7%A0%D7%94_%D7%92%27%D7%A0%D7%95%D7%91%D7%94.jpg",
+    "license": "CC0",
+    "author": "Avisadehh",
+    "score": 1.97
+   },
+   "license": "CC0",
+   "author": "Avisadehh",
+   "replacedAt": "2026-12-15"
   },
   {
    "kind": "place",
@@ -2807,7 +3415,8 @@
    "imageUrl": "https://cdn1.matadornetwork.com/blogs/1/2019/10/Courtyard-of-Palazzo-Reale-in-Genoa-Italy-1-1200x864.jpg",
    "domain": "cdn1.matadornetwork.com",
    "classification": "third_party_site_rights_unknown_replace",
-   "status": "needs_review"
+   "status": "display_fallback_compass_no_unknown_rights_shown",
+   "displayFallbackAt": "2026-12-15"
   },
   {
    "kind": "place",
@@ -2817,7 +3426,8 @@
    "imageUrl": "https://lh3.googleusercontent.com/p/AF1QipMSprCstOr90LUE0CktvYYmm1mPcfSu45JJmFC-=s1360-w1360-h1020",
    "domain": "lh3.googleusercontent.com",
    "classification": "google_collected_rights_unknown_replace",
-   "status": "needs_review"
+   "status": "display_fallback_compass_no_unknown_rights_shown",
+   "displayFallbackAt": "2026-12-15"
   },
   {
    "kind": "place",
@@ -3177,7 +3787,8 @@
    "imageUrl": "https://i0.wp.com/thegoodlifefrance.com/wp-content/uploads/2021/05/bartholdi-fountain-lyon.jpg?ssl=1",
    "domain": "i0.wp.com",
    "classification": "third_party_site_rights_unknown_replace",
-   "status": "needs_review"
+   "status": "display_fallback_compass_no_unknown_rights_shown",
+   "displayFallbackAt": "2026-12-15"
   },
   {
    "kind": "place",
@@ -3187,7 +3798,18 @@
    "imageUrl": "https://media.tacdn.com/media/attractions-splice-spp-674x446/0b/df/02/31.jpg",
    "domain": "media.tacdn.com",
    "classification": "third_party_site_rights_unknown_replace",
-   "status": "needs_review"
+   "status": "replacement_applied_display_layer",
+   "replacementCandidate": {
+    "file": "File:Cathédrale Saint-Jean-Baptiste Lyon.jpeg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ea/Cath%C3%A9drale_Saint-Jean-Baptiste_Lyon.jpeg/1280px-Cath%C3%A9drale_Saint-Jean-Baptiste_Lyon.jpeg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "page": "https://commons.wikimedia.org/wiki/File:Cath%C3%A9drale_Saint-Jean-Baptiste_Lyon.jpeg",
+    "license": "CC BY-SA 4.0",
+    "author": "Peter Glyn",
+    "score": 1.94
+   },
+   "license": "CC BY-SA 4.0",
+   "author": "Peter Glyn",
+   "replacedAt": "2026-12-15"
   },
   {
    "kind": "place",
@@ -3197,7 +3819,8 @@
    "imageUrl": "https://lh3.googleusercontent.com/p/AF1QipPCLAD5WkhlGC01Lj1eAyDe0zInvRIv8clanM5Q=s1360-w1360-h1020",
    "domain": "lh3.googleusercontent.com",
    "classification": "google_collected_rights_unknown_replace",
-   "status": "needs_review"
+   "status": "display_fallback_compass_no_unknown_rights_shown",
+   "displayFallbackAt": "2026-12-15"
   },
   {
    "kind": "place",
@@ -3207,7 +3830,18 @@
    "imageUrl": "https://www.hotel-des-artistes.fr/wp-content/uploads/sites/160/2020/03/fourviere.jpg",
    "domain": "www.hotel-des-artistes.fr",
    "classification": "third_party_site_rights_unknown_replace",
-   "status": "needs_review"
+   "status": "replacement_applied_display_layer",
+   "replacementCandidate": {
+    "file": "File:Crypte Basilique Notre-Dame Fourvière Lyon 3.jpg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c2/Crypte_Basilique_Notre-Dame_Fourvi%C3%A8re_Lyon_3.jpg/1280px-Crypte_Basilique_Notre-Dame_Fourvi%C3%A8re_Lyon_3.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "page": "https://commons.wikimedia.org/wiki/File:Crypte_Basilique_Notre-Dame_Fourvi%C3%A8re_Lyon_3.jpg",
+    "license": "CC BY-SA 4.0",
+    "author": "Chabe01",
+    "score": 1.92
+   },
+   "license": "CC BY-SA 4.0",
+   "author": "Chabe01",
+   "replacedAt": "2026-12-15"
   },
   {
    "kind": "place",
@@ -3217,7 +3851,18 @@
    "imageUrl": "https://t0.gstatic.com/licensed-image?q=tbn:ANd9GcSYFnSZH7NWxjrrVA7M54wYKinEHx85TgArjW8m1Yfk-ZyemBOBsbrD8DYNgmLBB4VU",
    "domain": "t0.gstatic.com",
    "classification": "third_party_site_rights_unknown_replace",
-   "status": "needs_review"
+   "status": "replacement_applied_display_layer",
+   "replacementCandidate": {
+    "file": "File:Lyon croix rousse 02.jpg",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/f/f9/Lyon_croix_rousse_02.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+    "page": "https://commons.wikimedia.org/wiki/File:Lyon_croix_rousse_02.jpg",
+    "license": "CC BY-SA 2.0 fr",
+    "author": "Olivier Aumage",
+    "score": 1.96
+   },
+   "license": "CC BY-SA 2.0 fr",
+   "author": "Olivier Aumage",
+   "replacedAt": "2026-12-15"
   },
   {
    "kind": "place",
@@ -3227,7 +3872,8 @@
    "imageUrl": "https://lh3.googleusercontent.com/p/AF1QipPzEFFAS6-qdxS-HVqZsPcRAqRqtO1pWaqdcCgg=s1360-w1360-h1020",
    "domain": "lh3.googleusercontent.com",
    "classification": "google_collected_rights_unknown_replace",
-   "status": "needs_review"
+   "status": "display_fallback_compass_no_unknown_rights_shown",
+   "displayFallbackAt": "2026-12-15"
   },
   {
    "kind": "place",
@@ -3257,7 +3903,18 @@
    "imageUrl": "https://lh3.googleusercontent.com/p/AF1QipOOCAexPKQG-TmK6rti0FotHlST3CPcDPErJ2Oa=s1360-w1360-h1020",
    "domain": "lh3.googleusercontent.com",
    "classification": "google_collected_rights_unknown_replace",
-   "status": "needs_review"
+   "status": "replacement_applied_display_layer",
+   "replacementCandidate": {
+    "file": "File:Lyon musée lumière.JPG",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/34/Lyon_mus%C3%A9e_lumi%C3%A8re.JPG/1280px-Lyon_mus%C3%A9e_lumi%C3%A8re.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "page": "https://commons.wikimedia.org/wiki/File:Lyon_mus%C3%A9e_lumi%C3%A8re.JPG",
+    "license": "CC BY-SA 3.0",
+    "author": "Velvet",
+    "score": 1.95
+   },
+   "license": "CC BY-SA 3.0",
+   "author": "Velvet",
+   "replacedAt": "2026-12-15"
   },
   {
    "kind": "place",
@@ -3267,7 +3924,8 @@
    "imageUrl": "https://api.opera-lyon.com/assets/q80-w960/3817eaf0/visuel_principal_le_projet.jpg",
    "domain": "api.opera-lyon.com",
    "classification": "third_party_site_rights_unknown_replace",
-   "status": "needs_review"
+   "status": "display_fallback_compass_no_unknown_rights_shown",
+   "displayFallbackAt": "2026-12-15"
   },
   {
    "kind": "place",
@@ -3277,7 +3935,18 @@
    "imageUrl": "https://lh3.googleusercontent.com/p/AF1QipP67L14bNlZJacbRCGO3_-1ZK28tRgK4BU8cQ1A=s1360-w1360-h1020",
    "domain": "lh3.googleusercontent.com",
    "classification": "google_collected_rights_unknown_replace",
-   "status": "needs_review"
+   "status": "replacement_applied_display_layer",
+   "replacementCandidate": {
+    "file": "File:Parc de la Tête d'Or, Lyon.jpg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/27/Parc_de_la_T%C3%AAte_d%27Or%2C_Lyon.jpg/1280px-Parc_de_la_T%C3%AAte_d%27Or%2C_Lyon.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "page": "https://commons.wikimedia.org/wiki/File:Parc_de_la_T%C3%AAte_d%27Or,_Lyon.jpg",
+    "license": "CC BY-SA 4.0",
+    "author": "Celeda",
+    "score": 1.92
+   },
+   "license": "CC BY-SA 4.0",
+   "author": "Celeda",
+   "replacedAt": "2026-12-15"
   },
   {
    "kind": "place",
@@ -3287,7 +3956,18 @@
    "imageUrl": "https://lh3.googleusercontent.com/p/AF1QipM564YUfADZb0-Pq31-Xo7SHLKBdFEzxyWRs_Lv=s1360-w1360-h1020",
    "domain": "lh3.googleusercontent.com",
    "classification": "google_collected_rights_unknown_replace",
-   "status": "needs_review"
+   "status": "replacement_applied_display_layer",
+   "replacementCandidate": {
+    "file": "File:Place Bellecour Lyon (1).JPG",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7a/Place_Bellecour_Lyon_%281%29.JPG/1280px-Place_Bellecour_Lyon_%281%29.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "page": "https://commons.wikimedia.org/wiki/File:Place_Bellecour_Lyon_(1).JPG",
+    "license": "CC BY-SA 3.0",
+    "author": "Mathieudu68",
+    "score": 1.96
+   },
+   "license": "CC BY-SA 3.0",
+   "author": "Mathieudu68",
+   "replacedAt": "2026-12-15"
   },
   {
    "kind": "place",
@@ -3297,7 +3977,18 @@
    "imageUrl": "https://media.lyon-france.com/360x240/190524/333944.jpg",
    "domain": "media.lyon-france.com",
    "classification": "third_party_site_rights_unknown_replace",
-   "status": "needs_review"
+   "status": "replacement_applied_display_layer",
+   "replacementCandidate": {
+    "file": "File:Presqu’île Nature (Lyon, 2020).jpg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/ab/Presqu%E2%80%99%C3%AEle_Nature_%28Lyon%2C_2020%29.jpg/1280px-Presqu%E2%80%99%C3%AEle_Nature_%28Lyon%2C_2020%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "page": "https://commons.wikimedia.org/wiki/File:Presqu%E2%80%99%C3%AEle_Nature_(Lyon,_2020).jpg",
+    "license": "CC BY-SA 4.0",
+    "author": "Corentin Eustacchi",
+    "score": 1.95
+   },
+   "license": "CC BY-SA 4.0",
+   "author": "Corentin Eustacchi",
+   "replacedAt": "2026-12-15"
   },
   {
    "kind": "place",
@@ -3307,7 +3998,18 @@
    "imageUrl": "https://t1.gstatic.com/licensed-image?q=tbn:ANd9GcQQeWpWmkFg4SOMHRsmnS6l3XriEuOzIfNNsk5iDTgL5v__C4MgE1mU6vTj54mh5NOd",
    "domain": "t1.gstatic.com",
    "classification": "google_collected_rights_unknown_replace",
-   "status": "needs_review"
+   "status": "replacement_applied_display_layer",
+   "replacementCandidate": {
+    "file": "File:Lyon - Vieux Lyon 6692.jpg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c6/Lyon_-_Vieux_Lyon_6692.jpg/1280px-Lyon_-_Vieux_Lyon_6692.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "page": "https://commons.wikimedia.org/wiki/File:Lyon_-_Vieux_Lyon_6692.jpg",
+    "license": "CC BY-SA 4.0",
+    "author": "Phyrexian",
+    "score": 1.97
+   },
+   "license": "CC BY-SA 4.0",
+   "author": "Phyrexian",
+   "replacedAt": "2026-12-15"
   },
   {
    "kind": "place",
@@ -3317,7 +4019,18 @@
    "imageUrl": "https://thisislyon.fr/wp-content/uploads/2017/02/museum-of-gallo-roman-civilisation-sunset-800-450.jpg",
    "domain": "thisislyon.fr",
    "classification": "third_party_site_rights_unknown_replace",
-   "status": "needs_review"
+   "status": "replacement_applied_display_layer",
+   "replacementCandidate": {
+    "file": "File:Mosaic of Hercules' drunkenness, Gallo-Roman Museum in Fourviere, Lyon 03.jpg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/26/Mosaic_of_Hercules%27_drunkenness%2C_Gallo-Roman_Museum_in_Fourviere%2C_Lyon_03.jpg/1280px-Mosaic_of_Hercules%27_drunkenness%2C_Gallo-Roman_Museum_in_Fourviere%2C_Lyon_03.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "page": "https://commons.wikimedia.org/wiki/File:Mosaic_of_Hercules%27_drunkenness,_Gallo-Roman_Museum_in_Fourviere,_Lyon_03.jpg",
+    "license": "CC BY-SA 4.0",
+    "author": "John Samuel",
+    "score": 1.89
+   },
+   "license": "CC BY-SA 4.0",
+   "author": "John Samuel",
+   "replacedAt": "2026-12-15"
   },
   {
    "kind": "place",
@@ -3447,7 +4160,18 @@
    "imageUrl": "https://www.wantedinmilan.com/i/preview/storage/uploads/2018/10/Museums_Acquario_Civico_di_Milano_WIM.jpg",
    "domain": "www.wantedinmilan.com",
    "classification": "third_party_site_rights_unknown_replace",
-   "status": "needs_review"
+   "status": "replacement_applied_display_layer",
+   "replacementCandidate": {
+    "file": "File:Acquario civico (Civic Aquarium) - Milan - 001.JPG",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e2/Acquario_civico_%28Civic_Aquarium%29_-_Milan_-_001.JPG/1280px-Acquario_civico_%28Civic_Aquarium%29_-_Milan_-_001.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "page": "https://commons.wikimedia.org/wiki/File:Acquario_civico_(Civic_Aquarium)_-_Milan_-_001.JPG",
+    "license": "CC BY-SA 3.0",
+    "author": "Stefano Stabile",
+    "score": 1.94
+   },
+   "license": "CC BY-SA 3.0",
+   "author": "Stefano Stabile",
+   "replacedAt": "2026-12-15"
   },
   {
    "kind": "place",
@@ -3457,7 +4181,8 @@
    "imageUrl": "https://www.unitremilano.it/wp-content/uploads/2019/04/Il-Duomo-di-Milano.jpg",
    "domain": "www.unitremilano.it",
    "classification": "third_party_site_rights_unknown_replace",
-   "status": "needs_review"
+   "status": "display_fallback_compass_no_unknown_rights_shown",
+   "displayFallbackAt": "2026-12-15"
   },
   {
    "kind": "place",
@@ -3467,7 +4192,18 @@
    "imageUrl": "https://dynamic-media-cdn.tripadvisor.com/media/photo-o/16/1d/f5/c8/sempre-splendido.jpg?w=1200&h=1200&s=1",
    "domain": "dynamic-media-cdn.tripadvisor.com",
    "classification": "third_party_site_rights_unknown_replace",
-   "status": "needs_review"
+   "status": "replacement_applied_display_layer",
+   "replacementCandidate": {
+    "file": "File:Milan - Arco della Pace.jpg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4c/Milan_-_Arco_della_Pace.jpg/1280px-Milan_-_Arco_della_Pace.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "page": "https://commons.wikimedia.org/wiki/File:Milan_-_Arco_della_Pace.jpg",
+    "license": "CC BY 3.0",
+    "author": "Jean-Christophe BENOIST",
+    "score": 1.96
+   },
+   "license": "CC BY 3.0",
+   "author": "Jean-Christophe BENOIST",
+   "replacedAt": "2026-12-15"
   },
   {
    "kind": "place",
@@ -3487,7 +4223,18 @@
    "imageUrl": "https://lh3.googleusercontent.com/p/AF1QipNcqfeAK45Syk-XbouA_JqTbON4ZI2MRpSBs6eb=s1360-w1360-h1020",
    "domain": "lh3.googleusercontent.com",
    "classification": "google_collected_rights_unknown_replace",
-   "status": "needs_review"
+   "status": "replacement_applied_display_layer",
+   "replacementCandidate": {
+    "file": "File:Milano - Basilica di Sant'Ambrogio - 2023-09-10 21-16-09 001.JPG",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1d/Milano_-_Basilica_di_Sant%27Ambrogio_-_2023-09-10_21-16-09_001.JPG/1280px-Milano_-_Basilica_di_Sant%27Ambrogio_-_2023-09-10_21-16-09_001.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "page": "https://commons.wikimedia.org/wiki/File:Milano_-_Basilica_di_Sant%27Ambrogio_-_2023-09-10_21-16-09_001.JPG",
+    "license": "CC BY-SA 4.0",
+    "author": "Paulacastelli",
+    "score": -0.11
+   },
+   "license": "CC BY-SA 4.0",
+   "author": "Paulacastelli",
+   "replacedAt": "2026-12-15"
   },
   {
    "kind": "place",
@@ -3497,7 +4244,18 @@
    "imageUrl": "https://lh5.googleusercontent.com/p/AF1QipMpUspwTplwL5-INxwN_4GqVxDZdfyCqqGFUvN0=w408-h544-k-no",
    "domain": "lh5.googleusercontent.com",
    "classification": "third_party_site_rights_unknown_replace",
-   "status": "needs_review"
+   "status": "replacement_applied_display_layer",
+   "replacementCandidate": {
+    "file": "File:\" 12 Milan Design Week (Fuorisalone) Brera district 02.JPG",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6d/%22_12_Milan_Design_Week_%28Fuorisalone%29_Brera_district_02.JPG/1280px-%22_12_Milan_Design_Week_%28Fuorisalone%29_Brera_district_02.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "page": "https://commons.wikimedia.org/wiki/File:%22_12_Milan_Design_Week_(Fuorisalone)_Brera_district_02.JPG",
+    "license": "CC BY-SA 3.0 it",
+    "author": "Pava",
+    "score": 1.92
+   },
+   "license": "CC BY-SA 3.0 it",
+   "author": "Pava",
+   "replacedAt": "2026-12-15"
   },
   {
    "kind": "place",
@@ -3557,7 +4315,18 @@
    "imageUrl": "https://lh3.googleusercontent.com/proxy/fOtJLJSR3KsslGdNqgyaJSvRGShAU4Qh4o60ZkpYMkYhkEbVxpkRkBIdNkhWQTyxG6j3vEUDlJT0gi0rPg4WlglU8tkNFg9DsrhqAmaJRjHYdIEg74x7ZsigTg8FwSI2_IAAog7Iik_QhxeXwu-Niiuk1klMbdk=s1360-w1360-h1020",
    "domain": "lh3.googleusercontent.com",
    "classification": "google_collected_rights_unknown_replace",
-   "status": "needs_review"
+   "status": "replacement_applied_display_layer",
+   "replacementCandidate": {
+    "file": "File:Santa Maria delle Grazie (Milan).jpg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/17/Santa_Maria_delle_Grazie_%28Milan%29.jpg/1280px-Santa_Maria_delle_Grazie_%28Milan%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "page": "https://commons.wikimedia.org/wiki/File:Santa_Maria_delle_Grazie_(Milan).jpg",
+    "license": "CC BY-SA 4.0",
+    "author": "Yair Haklai",
+    "score": 1.95
+   },
+   "license": "CC BY-SA 4.0",
+   "author": "Yair Haklai",
+   "replacedAt": "2026-12-15"
   },
   {
    "kind": "place",
@@ -3567,7 +4336,8 @@
    "imageUrl": "https://dynamic-media-cdn.tripadvisor.com/media/photo-o/13/74/1c/ef/le-parc.jpg?w=1200&h=-1&s=1",
    "domain": "dynamic-media-cdn.tripadvisor.com",
    "classification": "third_party_site_rights_unknown_replace",
-   "status": "needs_review"
+   "status": "display_fallback_compass_no_unknown_rights_shown",
+   "displayFallbackAt": "2026-12-15"
   },
   {
    "kind": "place",
@@ -3577,7 +4347,18 @@
    "imageUrl": "https://citynews-milanotoday.stgy.ovh/~media/horizontal-mid/27444909957967/castello-sforzesco-milano.jpg",
    "domain": "citynews-milanotoday.stgy.ovh",
    "classification": "third_party_site_rights_unknown_replace",
-   "status": "needs_review"
+   "status": "replacement_applied_display_layer",
+   "replacementCandidate": {
+    "file": "File:Sforza Castle (Castello Sforzesco), Milan (05).jpg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/68/Sforza_Castle_%28Castello_Sforzesco%29%2C_Milan_%2805%29.jpg/1280px-Sforza_Castle_%28Castello_Sforzesco%29%2C_Milan_%2805%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "page": "https://commons.wikimedia.org/wiki/File:Sforza_Castle_(Castello_Sforzesco),_Milan_(05).jpg",
+    "license": "CC BY-SA 4.0",
+    "author": "NahidSultan",
+    "score": 1.94
+   },
+   "license": "CC BY-SA 4.0",
+   "author": "NahidSultan",
+   "replacedAt": "2026-12-15"
   },
   {
    "kind": "place",
@@ -3587,7 +4368,8 @@
    "imageUrl": "https://lh3.googleusercontent.com/p/AF1QipNAp562MVZqNTeffBIe9Iutx9UcDw_UKwYItEpx=s1360-w1360-h1020",
    "domain": "lh3.googleusercontent.com",
    "classification": "google_collected_rights_unknown_replace",
-   "status": "needs_review"
+   "status": "display_fallback_compass_no_unknown_rights_shown",
+   "displayFallbackAt": "2026-12-15"
   },
   {
    "kind": "place",
@@ -3597,7 +4379,8 @@
    "imageUrl": "https://a.cdn-hotels.com/gdcs/production71/d38/8e429653-015b-46fe-8f2c-ca9c8c9f9f90.jpg",
    "domain": "a.cdn-hotels.com",
    "classification": "third_party_site_rights_unknown_replace",
-   "status": "needs_review"
+   "status": "display_fallback_compass_no_unknown_rights_shown",
+   "displayFallbackAt": "2026-12-15"
   },
   {
    "kind": "place",
@@ -3607,7 +4390,18 @@
    "imageUrl": "https://lh3.googleusercontent.com/p/AF1QipNsyUGPcnBHcFdfNwWNTltZU-oou-xAvnKf_N1I=s1360-w1360-h1020",
    "domain": "lh3.googleusercontent.com",
    "classification": "google_collected_rights_unknown_replace",
-   "status": "needs_review"
+   "status": "replacement_applied_display_layer",
+   "replacementCandidate": {
+    "file": "File:Exotic garden seen from Monaco-Ville.jpg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7c/Exotic_garden_seen_from_Monaco-Ville.jpg/1280px-Exotic_garden_seen_from_Monaco-Ville.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "page": "https://commons.wikimedia.org/wiki/File:Exotic_garden_seen_from_Monaco-Ville.jpg",
+    "license": "Public domain",
+    "author": "Tangopaso",
+    "score": 1.94
+   },
+   "license": "Public domain",
+   "author": "Tangopaso",
+   "replacedAt": "2026-12-15"
   },
   {
    "kind": "place",
@@ -3617,7 +4411,8 @@
    "imageUrl": "https://lh3.googleusercontent.com/p/AF1QipOEtgoM2WQCYyMpncgwf0TvBAonMpICtETkBmI=s1360-w1360-h1020",
    "domain": "lh3.googleusercontent.com",
    "classification": "google_collected_rights_unknown_replace",
-   "status": "needs_review"
+   "status": "display_fallback_compass_no_unknown_rights_shown",
+   "displayFallbackAt": "2026-12-15"
   },
   {
    "kind": "place",
@@ -3627,7 +4422,18 @@
    "imageUrl": "https://lh3.googleusercontent.com/p/AF1QipN3w1kDtLzX2WlMQcG1E2e_nvNFL-Tf59N-Qt29=s1360-w1360-h1020",
    "domain": "lh3.googleusercontent.com",
    "classification": "google_collected_rights_unknown_replace",
-   "status": "needs_review"
+   "status": "replacement_applied_display_layer",
+   "replacementCandidate": {
+    "file": "File:Motocyclette Humber (La Collection Automobiles de S.A.S. le Prince de Monaco).jpg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8e/Motocyclette_Humber_%28La_Collection_Automobiles_de_S.A.S._le_Prince_de_Monaco%29.jpg/1280px-Motocyclette_Humber_%28La_Collection_Automobiles_de_S.A.S._le_Prince_de_Monaco%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "page": "https://commons.wikimedia.org/wiki/File:Motocyclette_Humber_(La_Collection_Automobiles_de_S.A.S._le_Prince_de_Monaco).jpg",
+    "license": "CC0",
+    "author": "Van Der Meulen Christofle",
+    "score": 1.89
+   },
+   "license": "CC0",
+   "author": "Van Der Meulen Christofle",
+   "replacedAt": "2026-12-15"
   },
   {
    "kind": "place",
@@ -3637,7 +4443,8 @@
    "imageUrl": "https://th.bing.com/th/id/OIP.M-RBcLobGsR9_Vcz37DArQHaFj?pid=ImgDet&rs=1",
    "domain": "th.bing.com",
    "classification": "third_party_site_rights_unknown_replace",
-   "status": "needs_review"
+   "status": "display_fallback_compass_no_unknown_rights_shown",
+   "displayFallbackAt": "2026-12-15"
   },
   {
    "kind": "place",
@@ -3647,7 +4454,18 @@
    "imageUrl": "https://lh3.googleusercontent.com/p/AF1QipNFjTgD87FT8dFsxeabFsnqfh0qp60x4993w5r7=s1360-w1360-h1020",
    "domain": "lh3.googleusercontent.com",
    "classification": "google_collected_rights_unknown_replace",
-   "status": "needs_review"
+   "status": "replacement_applied_display_layer",
+   "replacementCandidate": {
+    "file": "File:Musée Océanographique Monaco 2.jpg",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/6/67/Mus%C3%A9e_Oc%C3%A9anographique_Monaco_2.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+    "page": "https://commons.wikimedia.org/wiki/File:Mus%C3%A9e_Oc%C3%A9anographique_Monaco_2.jpg",
+    "license": "CC BY-SA 3.0",
+    "author": "",
+    "score": 1.94
+   },
+   "license": "CC BY-SA 3.0",
+   "author": "",
+   "replacedAt": "2026-12-15"
   },
   {
    "kind": "place",
@@ -3657,7 +4475,8 @@
    "imageUrl": "https://lh3.googleusercontent.com/p/AF1QipPuVaZ18pSFgedqCUVgKRPvrk6YuD7lR_2sd_XT=s1360-w1360-h1020",
    "domain": "lh3.googleusercontent.com",
    "classification": "google_collected_rights_unknown_replace",
-   "status": "needs_review"
+   "status": "display_fallback_compass_no_unknown_rights_shown",
+   "displayFallbackAt": "2026-12-15"
   },
   {
    "kind": "place",
@@ -3667,7 +4486,18 @@
    "imageUrl": "https://lh3.googleusercontent.com/p/AF1QipMmDQnFBZ3Bw5cALnstp1XNrNgdXC0HRmR1jaZi=s1360-w1360-h1020",
    "domain": "lh3.googleusercontent.com",
    "classification": "google_collected_rights_unknown_replace",
-   "status": "needs_review"
+   "status": "replacement_applied_display_layer",
+   "replacementCandidate": {
+    "file": "File:Opéra de Monte-Carlo-Monaco.JPG",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/a/a9/Op%C3%A9ra_de_Monte-Carlo-Monaco.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+    "page": "https://commons.wikimedia.org/wiki/File:Op%C3%A9ra_de_Monte-Carlo-Monaco.JPG",
+    "license": "CC BY-SA 3.0",
+    "author": "Gilbert Bochenek",
+    "score": 1.94
+   },
+   "license": "CC BY-SA 3.0",
+   "author": "Gilbert Bochenek",
+   "replacedAt": "2026-12-15"
   },
   {
    "kind": "place",
@@ -3677,7 +4507,18 @@
    "imageUrl": "https://lh3.googleusercontent.com/p/AF1QipMRpHui-I8HTZfWWcO_QzzdrGCg7Opj7EROTOJh=s1360-w1360-h1020",
    "domain": "lh3.googleusercontent.com",
    "classification": "google_collected_rights_unknown_replace",
-   "status": "needs_review"
+   "status": "replacement_applied_display_layer",
+   "replacementCandidate": {
+    "file": "File:Place du Casino - monaco - panoramio.jpg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/ba/Place_du_Casino_-_monaco_-_panoramio.jpg/1280px-Place_du_Casino_-_monaco_-_panoramio.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "page": "https://commons.wikimedia.org/wiki/File:Place_du_Casino_-_monaco_-_panoramio.jpg",
+    "license": "CC BY 3.0",
+    "author": "kajikawa",
+    "score": 1.95
+   },
+   "license": "CC BY 3.0",
+   "author": "kajikawa",
+   "replacedAt": "2026-12-15"
   },
   {
    "kind": "place",
@@ -3687,7 +4528,18 @@
    "imageUrl": "https://lh3.googleusercontent.com/p/AF1QipMdHLu_iWU7HWITD0RSvSh-6F3RZ0czOR_UWyev=s1360-w1360-h1020",
    "domain": "lh3.googleusercontent.com",
    "classification": "google_collected_rights_unknown_replace",
-   "status": "needs_review"
+   "status": "replacement_applied_display_layer",
+   "replacementCandidate": {
+    "file": "File:Prince's Palace of Monaco.jpg",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/1/11/Prince%27s_Palace_of_Monaco.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+    "page": "https://commons.wikimedia.org/wiki/File:Prince%27s_Palace_of_Monaco.jpg",
+    "license": "CC BY 3.0",
+    "author": "Qypchak See: https://www.panoramio.com/photo/49680066",
+    "score": 1.95
+   },
+   "license": "CC BY 3.0",
+   "author": "Qypchak See: https://www.panoramio.com/photo/49680066",
+   "replacedAt": "2026-12-15"
   },
   {
    "kind": "place",
@@ -3697,7 +4549,8 @@
    "imageUrl": "https://lh3.googleusercontent.com/p/AF1QipNG162P_f5A2wKi6yk9snrIe3otrGAPrbjaNIfS=s1360-w1360-h1020",
    "domain": "lh3.googleusercontent.com",
    "classification": "google_collected_rights_unknown_replace",
-   "status": "needs_review"
+   "status": "display_fallback_compass_no_unknown_rights_shown",
+   "displayFallbackAt": "2026-12-15"
   },
   {
    "kind": "place",
@@ -3707,7 +4560,18 @@
    "imageUrl": "https://lh3.googleusercontent.com/p/AF1QipM2qvLZV6R7PFd4oRrnY9yiET6Cy6qQpZmK6QAY=s1360-w1360-h1020",
    "domain": "lh3.googleusercontent.com",
    "classification": "google_collected_rights_unknown_replace",
-   "status": "needs_review"
+   "status": "replacement_applied_display_layer",
+   "replacementCandidate": {
+    "file": "File:Monaco Roseraie Princesse Grace Quote.jpg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/62/Monaco_Roseraie_Princesse_Grace_Quote.jpg/1280px-Monaco_Roseraie_Princesse_Grace_Quote.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "page": "https://commons.wikimedia.org/wiki/File:Monaco_Roseraie_Princesse_Grace_Quote.jpg",
+    "license": "CC BY-SA 3.0",
+    "author": "GraceKelly",
+    "score": 1.95
+   },
+   "license": "CC BY-SA 3.0",
+   "author": "GraceKelly",
+   "replacedAt": "2026-12-15"
   },
   {
    "kind": "place",
@@ -3717,7 +4581,18 @@
    "imageUrl": "https://lh3.googleusercontent.com/p/AF1QipMZ_8xhhjJCd74O9af8kx6-K3uv5xp3SOAh5lg=s1360-w1360-h1020",
    "domain": "lh3.googleusercontent.com",
    "classification": "google_collected_rights_unknown_replace",
-   "status": "needs_review"
+   "status": "replacement_applied_display_layer",
+   "replacementCandidate": {
+    "file": "File:Benches at the Saint Martin Gardens in Monaco.jpg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/62/Benches_at_the_Saint_Martin_Gardens_in_Monaco.jpg/1280px-Benches_at_the_Saint_Martin_Gardens_in_Monaco.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "page": "https://commons.wikimedia.org/wiki/File:Benches_at_the_Saint_Martin_Gardens_in_Monaco.jpg",
+    "license": "CC BY-SA 4.0",
+    "author": "Jorgecft",
+    "score": 1.92
+   },
+   "license": "CC BY-SA 4.0",
+   "author": "Jorgecft",
+   "replacedAt": "2026-12-15"
   },
   {
    "kind": "place",
@@ -3727,7 +4602,18 @@
    "imageUrl": "https://lh3.googleusercontent.com/p/AF1QipNjMJDS9zsjvg7Km8iDYVeq8qrsrSTd9gSn2bHz=s1360-w1360-h1020",
    "domain": "lh3.googleusercontent.com",
    "classification": "google_collected_rights_unknown_replace",
-   "status": "needs_review"
+   "status": "replacement_applied_display_layer",
+   "replacementCandidate": {
+    "file": "File:Saint Nicholas Cathedral, Monaco.jpg",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/b/b1/Saint_Nicholas_Cathedral%2C_Monaco.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+    "page": "https://commons.wikimedia.org/wiki/File:Saint_Nicholas_Cathedral,_Monaco.jpg",
+    "license": "CC BY 3.0",
+    "author": "Qypchak. See: https://www.panoramio.com/photo/49680044",
+    "score": 1.96
+   },
+   "license": "CC BY 3.0",
+   "author": "Qypchak. See: https://www.panoramio.com/photo/49680044",
+   "replacedAt": "2026-12-15"
   },
   {
    "kind": "place",
@@ -3837,7 +4723,18 @@
    "imageUrl": "https://live.staticflickr.com/4879/46046868895_ceb628626e_b.jpg",
    "domain": "live.staticflickr.com",
    "classification": "third_party_site_rights_unknown_replace",
-   "status": "needs_review"
+   "status": "replacement_applied_display_layer",
+   "replacementCandidate": {
+    "file": "File:Nice Cathédrale Saint-Nicolas.jpg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/dd/Nice_Cath%C3%A9drale_Saint-Nicolas.jpg/1280px-Nice_Cath%C3%A9drale_Saint-Nicolas.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "page": "https://commons.wikimedia.org/wiki/File:Nice_Cath%C3%A9drale_Saint-Nicolas.jpg",
+    "license": "CC BY 3.0",
+    "author": "Fryderyk",
+    "score": 1.95
+   },
+   "license": "CC BY 3.0",
+   "author": "Fryderyk",
+   "replacedAt": "2026-12-15"
   },
   {
    "kind": "place",
@@ -3847,7 +4744,8 @@
    "imageUrl": "https://planetofhotels.com/guide/sites/default/files/styles/paragraph__hero_banner__hb_image__1880bp/public/hero_banner/Cimiez_monastery.jpg",
    "domain": "planetofhotels.com",
    "classification": "third_party_site_rights_unknown_replace",
-   "status": "needs_review"
+   "status": "display_fallback_compass_no_unknown_rights_shown",
+   "displayFallbackAt": "2026-12-15"
   },
   {
    "kind": "place",
@@ -3867,7 +4765,18 @@
    "imageUrl": "https://lh3.googleusercontent.com/p/AF1QipPc5q9aK4Ce6CBS57hnrDxG_e359MnaPwxIee4s=s1360-w1360-h1020",
    "domain": "lh3.googleusercontent.com",
    "classification": "google_collected_rights_unknown_replace",
-   "status": "needs_review"
+   "status": "replacement_applied_display_layer",
+   "replacementCandidate": {
+    "file": "File:Nice - Jardin Albert 1er.jpg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/39/Nice_-_Jardin_Albert_1er.jpg/1280px-Nice_-_Jardin_Albert_1er.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "page": "https://commons.wikimedia.org/wiki/File:Nice_-_Jardin_Albert_1er.jpg",
+    "license": "CC BY-SA 3.0",
+    "author": "Qjafcc",
+    "score": 1.96
+   },
+   "license": "CC BY-SA 3.0",
+   "author": "Qjafcc",
+   "replacedAt": "2026-12-15"
   },
   {
    "kind": "place",
@@ -3877,7 +4786,8 @@
    "imageUrl": "https://locations.filmfrance.net/sites/default/files/photos/jardin-des-arenes-de-cimiez-nice-180782/532751.jpg",
    "domain": "locations.filmfrance.net",
    "classification": "third_party_site_rights_unknown_replace",
-   "status": "needs_review"
+   "status": "display_fallback_compass_no_unknown_rights_shown",
+   "displayFallbackAt": "2026-12-15"
   },
   {
    "kind": "place",
@@ -3887,7 +4797,8 @@
    "imageUrl": "https://lh3.googleusercontent.com/p/AF1QipMiZ1kw2B_lngI1NpXmo-ibkz1nMPHOp1J9wnHB=s1360-w1360-h1020",
    "domain": "lh3.googleusercontent.com",
    "classification": "google_collected_rights_unknown_replace",
-   "status": "needs_review"
+   "status": "display_fallback_compass_no_unknown_rights_shown",
+   "displayFallbackAt": "2026-12-15"
   },
   {
    "kind": "place",
@@ -3897,7 +4808,8 @@
    "imageUrl": "https://lh3.googleusercontent.com/p/AF1QipP9YEA1RJYJQMuQFI1b1A0Q1BsbSe0vpBW8Lhpu=s1360-w1360-h1020",
    "domain": "lh3.googleusercontent.com",
    "classification": "google_collected_rights_unknown_replace",
-   "status": "needs_review"
+   "status": "display_fallback_compass_no_unknown_rights_shown",
+   "displayFallbackAt": "2026-12-15"
   },
   {
    "kind": "place",
@@ -3917,7 +4829,8 @@
    "imageUrl": "https://lh3.googleusercontent.com/p/AF1QipNlIbtyYojFEIYtnlM8ka70PvVp3FbOLvBwqXLE=s1360-w1360-h1020",
    "domain": "lh3.googleusercontent.com",
    "classification": "google_collected_rights_unknown_replace",
-   "status": "needs_review"
+   "status": "display_fallback_compass_no_unknown_rights_shown",
+   "displayFallbackAt": "2026-12-15"
   },
   {
    "kind": "place",
@@ -3927,7 +4840,8 @@
    "imageUrl": "https://pbs.twimg.com/media/EpOpQ6lXcAA6IUv.jpg",
    "domain": "pbs.twimg.com",
    "classification": "third_party_site_rights_unknown_replace",
-   "status": "needs_review"
+   "status": "display_fallback_compass_no_unknown_rights_shown",
+   "displayFallbackAt": "2026-12-15"
   },
   {
    "kind": "place",
@@ -3937,7 +4851,18 @@
    "imageUrl": "https://planetofhotels.com/guide/sites/default/files/styles/paragraph__hero_banner__hb_image__1880bp/public/hero_banner/Matisse_Museum.jpg",
    "domain": "planetofhotels.com",
    "classification": "third_party_site_rights_unknown_replace",
-   "status": "needs_review"
+   "status": "replacement_applied_display_layer",
+   "replacementCandidate": {
+    "file": "File:Musée Matisse Nice.JPG",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3e/Mus%C3%A9e_Matisse_Nice.JPG/1280px-Mus%C3%A9e_Matisse_Nice.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "page": "https://commons.wikimedia.org/wiki/File:Mus%C3%A9e_Matisse_Nice.JPG",
+    "license": "CC BY-SA 3.0",
+    "author": "Tubantia",
+    "score": 1.96
+   },
+   "license": "CC BY-SA 3.0",
+   "author": "Tubantia",
+   "replacedAt": "2026-12-15"
   },
   {
    "kind": "place",
@@ -3947,7 +4872,18 @@
    "imageUrl": "https://visitthefrenchriviera.com/wp-content/uploads/2021/04/Cathedrale-Sainte-Reparate.jpg",
    "domain": "visitthefrenchriviera.com",
    "classification": "third_party_site_rights_unknown_replace",
-   "status": "needs_review"
+   "status": "replacement_applied_display_layer",
+   "replacementCandidate": {
+    "file": "File:Nice Cathedral.jpg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/29/Nice_Cathedral.jpg/1280px-Nice_Cathedral.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "page": "https://commons.wikimedia.org/wiki/File:Nice_Cathedral.jpg",
+    "license": "CC0",
+    "author": "A.-K. D.",
+    "score": 1.98
+   },
+   "license": "CC0",
+   "author": "A.-K. D.",
+   "replacedAt": "2026-12-15"
   },
   {
    "kind": "place",
@@ -3957,7 +4893,8 @@
    "imageUrl": "https://lh3.googleusercontent.com/p/AF1QipM234MXrt3_pm0L9JVgzouH2uA_FRvcozFCo5pn=s1360-w1360-h1020",
    "domain": "lh3.googleusercontent.com",
    "classification": "google_collected_rights_unknown_replace",
-   "status": "needs_review"
+   "status": "display_fallback_compass_no_unknown_rights_shown",
+   "displayFallbackAt": "2026-12-15"
   },
   {
    "kind": "place",
@@ -3967,7 +4904,8 @@
    "imageUrl": "https://lh3.googleusercontent.com/p/AF1QipPilPB3mhUPJxp9Wt6IroPWXzE3u5yHcgu4vAxR=s1360-w1360-h1020",
    "domain": "lh3.googleusercontent.com",
    "classification": "google_collected_rights_unknown_replace",
-   "status": "needs_review"
+   "status": "display_fallback_compass_no_unknown_rights_shown",
+   "displayFallbackAt": "2026-12-15"
   },
   {
    "kind": "place",
@@ -3987,7 +4925,8 @@
    "imageUrl": "https://lh3.googleusercontent.com/p/AF1QipM2fj0zZOLPZjH30K2NKj2KspblxHjk8Gl597a8=s1360-w1360-h1020",
    "domain": "lh3.googleusercontent.com",
    "classification": "google_collected_rights_unknown_replace",
-   "status": "needs_review"
+   "status": "display_fallback_compass_no_unknown_rights_shown",
+   "displayFallbackAt": "2026-12-15"
   },
   {
    "kind": "place",
@@ -4047,7 +4986,18 @@
    "imageUrl": "https://images2.minutemediacdn.com/image/upload/c_crop,h_2138,w_3809,x_0,y_0/v1554744380/shape/mentalfloss/556629-istock-852755038_primary.jpg?itok=HrgIMUwd",
    "domain": "images2.minutemediacdn.com",
    "classification": "third_party_site_rights_unknown_replace",
-   "status": "needs_review"
+   "status": "replacement_applied_display_layer",
+   "replacementCandidate": {
+    "file": "File:Cathédrale Notre Dame, Paris 30 September 2015.jpg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7f/Cath%C3%A9drale_Notre_Dame%2C_Paris_30_September_2015.jpg/1280px-Cath%C3%A9drale_Notre_Dame%2C_Paris_30_September_2015.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "page": "https://commons.wikimedia.org/wiki/File:Cath%C3%A9drale_Notre_Dame,_Paris_30_September_2015.jpg",
+    "license": "CC BY-SA 4.0",
+    "author": "Antonin Subtil",
+    "score": 1.92
+   },
+   "license": "CC BY-SA 4.0",
+   "author": "Antonin Subtil",
+   "replacedAt": "2026-12-15"
   },
   {
    "kind": "place",
@@ -4057,7 +5007,18 @@
    "imageUrl": "https://media.istockphoto.com/photos/eiffel-tower-in-spring-picture-id1297043676?b=1&k=20&m=1297043676&s=170667a&w=0&h=kXklVKUeWIw7UWDDYnxMzB3uXS9prFiea3RaRPyB5M0=",
    "domain": "media.istockphoto.com",
    "classification": "third_party_site_rights_unknown_replace",
-   "status": "needs_review"
+   "status": "replacement_applied_display_layer",
+   "replacementCandidate": {
+    "file": "File:Paris - The Eiffel Tower in spring - 2307.jpg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b7/Paris_-_The_Eiffel_Tower_in_spring_-_2307.jpg/1280px-Paris_-_The_Eiffel_Tower_in_spring_-_2307.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "page": "https://commons.wikimedia.org/wiki/File:Paris_-_The_Eiffel_Tower_in_spring_-_2307.jpg",
+    "license": "CC BY-SA 3.0",
+    "author": "Jorge Royan",
+    "score": 1.93
+   },
+   "license": "CC BY-SA 3.0",
+   "author": "Jorge Royan",
+   "replacedAt": "2026-12-15"
   },
   {
    "kind": "place",
@@ -4077,7 +5038,18 @@
    "imageUrl": "https://lh3.googleusercontent.com/p/AF1QipNn9Ttiu4nqqiAyQxr3EPKO4wj30-atX8ddDkWu=s1360-w1360-h1020",
    "domain": "lh3.googleusercontent.com",
    "classification": "google_collected_rights_unknown_replace",
-   "status": "needs_review"
+   "status": "replacement_applied_display_layer",
+   "replacementCandidate": {
+    "file": "File:XVALA at the Louis Vuitton Foundation in Paris, France.jpg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/ff/XVALA_at_the_Louis_Vuitton_Foundation_in_Paris%2C_France.jpg/1280px-XVALA_at_the_Louis_Vuitton_Foundation_in_Paris%2C_France.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "page": "https://commons.wikimedia.org/wiki/File:XVALA_at_the_Louis_Vuitton_Foundation_in_Paris,_France.jpg",
+    "license": "CC0",
+    "author": "Meme Ranch",
+    "score": 1.91
+   },
+   "license": "CC0",
+   "author": "Meme Ranch",
+   "replacedAt": "2026-12-15"
   },
   {
    "kind": "place",
@@ -4097,7 +5069,8 @@
    "imageUrl": "https://planetofhotels.com/guide/sites/default/files/styles/paragraph__hero_banner__hb_image__1880bp/public/hero_banner/Luxembourg-Garden.jpg",
    "domain": "planetofhotels.com",
    "classification": "third_party_site_rights_unknown_replace",
-   "status": "needs_review"
+   "status": "display_fallback_compass_no_unknown_rights_shown",
+   "displayFallbackAt": "2026-12-15"
   },
   {
    "kind": "place",
@@ -4107,7 +5080,8 @@
    "imageUrl": "https://media.cntraveler.com/photos/541c421a17e4b1f634ef1345/16:9/w_2560,c_limit/musee-dorsay-paris-france.jpg",
    "domain": "media.cntraveler.com",
    "classification": "third_party_site_rights_unknown_replace",
-   "status": "needs_review"
+   "status": "display_fallback_compass_no_unknown_rights_shown",
+   "displayFallbackAt": "2026-12-15"
   },
   {
    "kind": "place",
@@ -4117,7 +5091,18 @@
    "imageUrl": "https://lh3.googleusercontent.com/p/AF1QipOZoSpg6D9PojNO4R5MjsBXiwvha5E0BerrwnTz=s1360-w1360-h1020",
    "domain": "lh3.googleusercontent.com",
    "classification": "google_collected_rights_unknown_replace",
-   "status": "needs_review"
+   "status": "replacement_applied_display_layer",
+   "replacementCandidate": {
+    "file": "File:Paris Musée de l'Orangerie 20150101.jpg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/57/Paris_Mus%C3%A9e_de_l%27Orangerie_20150101.jpg/1280px-Paris_Mus%C3%A9e_de_l%27Orangerie_20150101.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "page": "https://commons.wikimedia.org/wiki/File:Paris_Mus%C3%A9e_de_l%27Orangerie_20150101.jpg",
+    "license": "CC BY-SA 2.0",
+    "author": "KimonBerlin",
+    "score": 1.93
+   },
+   "license": "CC BY-SA 2.0",
+   "author": "KimonBerlin",
+   "replacedAt": "2026-12-15"
   },
   {
    "kind": "place",
@@ -4137,7 +5122,18 @@
    "imageUrl": "https://lh3.googleusercontent.com/p/AF1QipOC48cuhOtPouH5DNmYOhSvdijnnQBu0b0R__Mx=s1360-w1360-h1020",
    "domain": "lh3.googleusercontent.com",
    "classification": "google_collected_rights_unknown_replace",
-   "status": "needs_review"
+   "status": "replacement_applied_display_layer",
+   "replacementCandidate": {
+    "file": "File:Palace of Versailles, Paris (7795238632).jpg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/70/Palace_of_Versailles%2C_Paris_%287795238632%29.jpg/1280px-Palace_of_Versailles%2C_Paris_%287795238632%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "page": "https://commons.wikimedia.org/wiki/File:Palace_of_Versailles,_Paris_(7795238632).jpg",
+    "license": "CC BY 2.0",
+    "author": "Tekniska museet",
+    "score": 1.95
+   },
+   "license": "CC BY 2.0",
+   "author": "Tekniska museet",
+   "replacedAt": "2026-12-15"
   },
   {
    "kind": "place",
@@ -4147,7 +5143,18 @@
    "imageUrl": "https://lh3.googleusercontent.com/p/AF1QipOB_dBm_5jKqfStPXn1eifoxTwDvyxb5JnvyAWp=s1360-w1360-h1020",
    "domain": "lh3.googleusercontent.com",
    "classification": "google_collected_rights_unknown_replace",
-   "status": "needs_review"
+   "status": "replacement_applied_display_layer",
+   "replacementCandidate": {
+    "file": "File:Palais Garnier, Paris.jpg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c0/Palais_Garnier%2C_Paris.jpg/1280px-Palais_Garnier%2C_Paris.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "page": "https://commons.wikimedia.org/wiki/File:Palais_Garnier,_Paris.jpg",
+    "license": "CC BY-SA 4.0",
+    "author": "Thomas Oboe Lee",
+    "score": 1.97
+   },
+   "license": "CC BY-SA 4.0",
+   "author": "Thomas Oboe Lee",
+   "replacedAt": "2026-12-15"
   },
   {
    "kind": "place",
@@ -4157,7 +5164,18 @@
    "imageUrl": "https://lh3.googleusercontent.com/p/AF1QipNWXOK9bm-SyO3iXF6RYEUE-_CKHYi25nkW6Edy=s1360-w1360-h1020",
    "domain": "lh3.googleusercontent.com",
    "classification": "google_collected_rights_unknown_replace",
-   "status": "needs_review"
+   "status": "replacement_applied_display_layer",
+   "replacementCandidate": {
+    "file": "File:Pont Alexandre III Paris 07.jpg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3d/Pont_Alexandre_III_Paris_07.jpg/1280px-Pont_Alexandre_III_Paris_07.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "page": "https://commons.wikimedia.org/wiki/File:Pont_Alexandre_III_Paris_07.jpg",
+    "license": "CC BY-SA 3.0",
+    "author": "Coyau",
+    "score": 1.95
+   },
+   "license": "CC BY-SA 3.0",
+   "author": "Coyau",
+   "replacedAt": "2026-12-15"
   },
   {
    "kind": "place",
@@ -4167,7 +5185,18 @@
    "imageUrl": "https://lh3.googleusercontent.com/p/AF1QipOZ64GWaDug_MOLzhD-3lTeSghdc0qTJgrz7hmP=s1360-w1360-h1020",
    "domain": "lh3.googleusercontent.com",
    "classification": "google_collected_rights_unknown_replace",
-   "status": "needs_review"
+   "status": "replacement_applied_display_layer",
+   "replacementCandidate": {
+    "file": "File:RODIN Museum (interior), Paris (1).jpg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fb/RODIN_Museum_%28interior%29%2C_Paris_%281%29.jpg/1280px-RODIN_Museum_%28interior%29%2C_Paris_%281%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "page": "https://commons.wikimedia.org/wiki/File:RODIN_Museum_(interior),_Paris_(1).jpg",
+    "license": "CC BY-SA 3.0",
+    "author": "Britchi Mirela",
+    "score": 1.95
+   },
+   "license": "CC BY-SA 3.0",
+   "author": "Britchi Mirela",
+   "replacedAt": "2026-12-15"
   },
   {
    "kind": "place",
@@ -4177,7 +5206,18 @@
    "imageUrl": "https://cdn.sortiraparis.com/images/80/98899/778411-la-sainte-chapelle-et-ses-1113-vitraux-un-veritable-joyau-gothique-a-paris.jpg",
    "domain": "cdn.sortiraparis.com",
    "classification": "third_party_site_rights_unknown_replace",
-   "status": "needs_review"
+   "status": "replacement_applied_display_layer",
+   "replacementCandidate": {
+    "file": "File:Paris - Sainte-Chapelle 7031.jpg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ee/Paris_-_Sainte-Chapelle_7031.jpg/1280px-Paris_-_Sainte-Chapelle_7031.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "page": "https://commons.wikimedia.org/wiki/File:Paris_-_Sainte-Chapelle_7031.jpg",
+    "license": "CC BY-SA 4.0",
+    "author": "Phyrexian",
+    "score": 1.96
+   },
+   "license": "CC BY-SA 4.0",
+   "author": "Phyrexian",
+   "replacedAt": "2026-12-15"
   },
   {
    "kind": "place",
@@ -4187,7 +5227,18 @@
    "imageUrl": "https://lh3.googleusercontent.com/p/AF1QipPNwqifAPm_j6qwbwGOc0FPPu41VTsySJvjrt8=s1360-w1360-h1020",
    "domain": "lh3.googleusercontent.com",
    "classification": "google_collected_rights_unknown_replace",
-   "status": "needs_review"
+   "status": "replacement_applied_display_layer",
+   "replacementCandidate": {
+    "file": "File:Paris Centre Pompidou museum.jpg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/13/Paris_Centre_Pompidou_museum.jpg/1280px-Paris_Centre_Pompidou_museum.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "page": "https://commons.wikimedia.org/wiki/File:Paris_Centre_Pompidou_museum.jpg",
+    "license": "CC BY-SA 4.0",
+    "author": "Thor19",
+    "score": 1.96
+   },
+   "license": "CC BY-SA 4.0",
+   "author": "Thor19",
+   "replacedAt": "2026-12-15"
   },
   {
    "kind": "place",
@@ -4197,7 +5248,18 @@
    "imageUrl": "https://lh3.googleusercontent.com/p/AF1QipMPheyuIJKZjrB9x8_J8_b_grbcH21pwR5eE0YP=s1360-w1360-h1020",
    "domain": "lh3.googleusercontent.com",
    "classification": "google_collected_rights_unknown_replace",
-   "status": "needs_review"
+   "status": "replacement_applied_display_layer",
+   "replacementCandidate": {
+    "file": "File:Paris Tuileries Garden - panoramio.jpg",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/c/c7/Paris_Tuileries_Garden_-_panoramio.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+    "page": "https://commons.wikimedia.org/wiki/File:Paris_Tuileries_Garden_-_panoramio.jpg",
+    "license": "CC BY 3.0",
+    "author": "Nikolai Karaneschev",
+    "score": 1.96
+   },
+   "license": "CC BY 3.0",
+   "author": "Nikolai Karaneschev",
+   "replacedAt": "2026-12-15"
   },
   {
    "kind": "place",
@@ -4287,7 +5349,8 @@
    "imageUrl": "https://lh3.googleusercontent.com/p/AF1QipNiLOv0_6w_qj3mCZUNXRBIdqQX8tAUOLBM-I5D=s1360-w1360-h1020",
    "domain": "lh3.googleusercontent.com",
    "classification": "google_collected_rights_unknown_replace",
-   "status": "needs_review"
+   "status": "display_fallback_compass_no_unknown_rights_shown",
+   "displayFallbackAt": "2026-12-15"
   },
   {
    "kind": "place",
@@ -4297,7 +5360,18 @@
    "imageUrl": "https://lh3.googleusercontent.com/p/AF1QipNCNBgQ4kxneZG0BIRP6AfbVP8TTF3vt7fiUBw9=s1360-w1360-h1020",
    "domain": "lh3.googleusercontent.com",
    "classification": "google_collected_rights_unknown_replace",
-   "status": "needs_review"
+   "status": "replacement_applied_display_layer",
+   "replacementCandidate": {
+    "file": "File:Corte interna Biblioteca Lazzerini (Prato).jpg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/74/Corte_interna_Biblioteca_Lazzerini_%28Prato%29.jpg/1280px-Corte_interna_Biblioteca_Lazzerini_%28Prato%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "page": "https://commons.wikimedia.org/wiki/File:Corte_interna_Biblioteca_Lazzerini_(Prato).jpg",
+    "license": "CC0",
+    "author": "GaiaCarlotti",
+    "score": 1.95
+   },
+   "license": "CC0",
+   "author": "GaiaCarlotti",
+   "replacedAt": "2026-12-15"
   },
   {
    "kind": "place",
@@ -4317,7 +5391,8 @@
    "imageUrl": "https://lh3.googleusercontent.com/p/AF1QipMh8WEJMNRSV0xnuAA82Y-I6dZSuoCGkL9X7xxR=s1360-w1360-h1020",
    "domain": "lh3.googleusercontent.com",
    "classification": "google_collected_rights_unknown_replace",
-   "status": "needs_review"
+   "status": "display_fallback_compass_no_unknown_rights_shown",
+   "displayFallbackAt": "2026-12-15"
   },
   {
    "kind": "place",
@@ -4327,7 +5402,8 @@
    "imageUrl": "https://lh3.googleusercontent.com/p/AF1QipOnm3I7JeZzdt94gEriDuqYVTEQLPbVf7V5syHl=s1360-w1360-h1020",
    "domain": "lh3.googleusercontent.com",
    "classification": "google_collected_rights_unknown_replace",
-   "status": "needs_review"
+   "status": "display_fallback_compass_no_unknown_rights_shown",
+   "displayFallbackAt": "2026-12-15"
   },
   {
    "kind": "place",
@@ -4347,7 +5423,18 @@
    "imageUrl": "https://lh3.googleusercontent.com/p/AF1QipNmMfgJ0l-Qtm0tOwpN-n7JsfiVaptlk0coll8=s1360-w1360-h1020",
    "domain": "lh3.googleusercontent.com",
    "classification": "google_collected_rights_unknown_replace",
-   "status": "needs_review"
+   "status": "replacement_applied_display_layer",
+   "replacementCandidate": {
+    "file": "File:Museo di Palazzo Datini Via Ser Lapo Mazzei 43 Prato.jpg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5f/Museo_di_Palazzo_Datini_Via_Ser_Lapo_Mazzei_43_Prato.jpg/1280px-Museo_di_Palazzo_Datini_Via_Ser_Lapo_Mazzei_43_Prato.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "page": "https://commons.wikimedia.org/wiki/File:Museo_di_Palazzo_Datini_Via_Ser_Lapo_Mazzei_43_Prato.jpg",
+    "license": "CC BY-SA 3.0",
+    "author": "This Photo was taken by Wolfgang Moroder. Feel free to use my photos, but please mention me as the author and send me a ",
+    "score": 1.9
+   },
+   "license": "CC BY-SA 3.0",
+   "author": "This Photo was taken by Wolfgang Moroder. Feel free to use my photos, but please mention me as the author and send me a ",
+   "replacedAt": "2026-12-15"
   },
   {
    "kind": "place",
@@ -4357,7 +5444,8 @@
    "imageUrl": "https://th.bing.com/th/id/OIP.ZZTGVQS5e5TSxN_iXGhSNwHaFu?pid=ImgDet&rs=1",
    "domain": "th.bing.com",
    "classification": "third_party_site_rights_unknown_replace",
-   "status": "needs_review"
+   "status": "display_fallback_compass_no_unknown_rights_shown",
+   "displayFallbackAt": "2026-12-15"
   },
   {
    "kind": "place",
@@ -4367,7 +5455,8 @@
    "imageUrl": "https://lh3.googleusercontent.com/p/AF1QipO8eswOCVatBgRq7VfnhtB6RueonIy2i9HwDLhI=s1360-w1360-h1020",
    "domain": "lh3.googleusercontent.com",
    "classification": "google_collected_rights_unknown_replace",
-   "status": "needs_review"
+   "status": "display_fallback_compass_no_unknown_rights_shown",
+   "displayFallbackAt": "2026-12-15"
   },
   {
    "kind": "place",
@@ -4377,7 +5466,8 @@
    "imageUrl": "https://lh3.googleusercontent.com/p/AF1QipP9rrqJhwjXitnPvh-4vrc2QyRIiyvoEEZpDAN3=s1360-w1360-h1020",
    "domain": "lh3.googleusercontent.com",
    "classification": "google_collected_rights_unknown_replace",
-   "status": "needs_review"
+   "status": "display_fallback_compass_no_unknown_rights_shown",
+   "displayFallbackAt": "2026-12-15"
   },
   {
    "kind": "place",
@@ -4387,7 +5477,18 @@
    "imageUrl": "https://lh3.googleusercontent.com/p/AF1QipOQzvvQcCpbK4GzBjX8BJCVIV5Z67fAn_cAxqIN=s1360-w1360-h1020",
    "domain": "lh3.googleusercontent.com",
    "classification": "google_collected_rights_unknown_replace",
-   "status": "needs_review"
+   "status": "replacement_applied_display_layer",
+   "replacementCandidate": {
+    "file": "File:Parco delle Cascine di Tavola.jpg",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/4/4d/Parco_delle_Cascine_di_Tavola.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+    "page": "https://commons.wikimedia.org/wiki/File:Parco_delle_Cascine_di_Tavola.jpg",
+    "license": "CC BY-SA 4.0",
+    "author": "Simona 13031985",
+    "score": -0.05
+   },
+   "license": "CC BY-SA 4.0",
+   "author": "Simona 13031985",
+   "replacedAt": "2026-12-15"
   },
   {
    "kind": "place",
@@ -4397,7 +5498,8 @@
    "imageUrl": "https://lh3.googleusercontent.com/p/AF1QipO8MZXxT2JVAXQ3v4mekB6Z1Xtzv27Es7vjiXwq=s1360-w1360-h1020",
    "domain": "lh3.googleusercontent.com",
    "classification": "google_collected_rights_unknown_replace",
-   "status": "needs_review"
+   "status": "display_fallback_compass_no_unknown_rights_shown",
+   "displayFallbackAt": "2026-12-15"
   },
   {
    "kind": "place",
@@ -4407,7 +5509,8 @@
    "imageUrl": "https://lh3.googleusercontent.com/p/AF1QipNM6bRqJ2fdLh6uG_x0h5O7uFL4yrWd4R7j9Oww=s1360-w1360-h1020",
    "domain": "lh3.googleusercontent.com",
    "classification": "google_collected_rights_unknown_replace",
-   "status": "needs_review"
+   "status": "display_fallback_compass_no_unknown_rights_shown",
+   "displayFallbackAt": "2026-12-15"
   },
   {
    "kind": "place",
@@ -4417,7 +5520,8 @@
    "imageUrl": "https://lh3.googleusercontent.com/p/AF1QipPQzTTnzDJfcabMa0Yjyl5zBJp17eEM3HwtZb0A=s1360-w1360-h1020",
    "domain": "lh3.googleusercontent.com",
    "classification": "google_collected_rights_unknown_replace",
-   "status": "needs_review"
+   "status": "display_fallback_compass_no_unknown_rights_shown",
+   "displayFallbackAt": "2026-12-15"
   },
   {
    "kind": "place",
@@ -4427,7 +5531,18 @@
    "imageUrl": "https://lh3.googleusercontent.com/p/AF1QipPUdPfv7Nl2qWEQfUGhFPKVVjJhfehMHUPcdj9L=s1360-w1360-h1020",
    "domain": "lh3.googleusercontent.com",
    "classification": "google_collected_rights_unknown_replace",
-   "status": "needs_review"
+   "status": "replacement_applied_display_layer",
+   "replacementCandidate": {
+    "file": "File:Wall by Textile museum 1.jpg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a4/Wall_by_Textile_museum_1.jpg/1280px-Wall_by_Textile_museum_1.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "page": "https://commons.wikimedia.org/wiki/File:Wall_by_Textile_museum_1.jpg",
+    "license": "CC BY-SA 3.0",
+    "author": "Massimilianogalardi",
+    "score": -0.05
+   },
+   "license": "CC BY-SA 3.0",
+   "author": "Massimilianogalardi",
+   "replacedAt": "2026-12-15"
   },
   {
    "kind": "place",
@@ -4477,7 +5592,18 @@
    "imageUrl": "https://cdn-imgix.headout.com/tour/25846/TOUR-IMAGE/988fbb98-3094-4c48-9ceb-2304d3170418-13486-rome-skip-the-line-tickets-to-pantheon---audioguide-01.jpg",
    "domain": "cdn-imgix.headout.com",
    "classification": "third_party_site_rights_unknown_replace",
-   "status": "needs_review"
+   "status": "replacement_applied_display_layer",
+   "replacementCandidate": {
+    "file": "File:Rome Pantheon front.jpg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/06/Rome_Pantheon_front.jpg/1280px-Rome_Pantheon_front.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "page": "https://commons.wikimedia.org/wiki/File:Rome_Pantheon_front.jpg",
+    "license": "CC BY-SA 2.5",
+    "author": "Roberta Dragan",
+    "score": 1.97
+   },
+   "license": "CC BY-SA 2.5",
+   "author": "Roberta Dragan",
+   "replacedAt": "2026-12-15"
   },
   {
    "kind": "place",
@@ -4487,7 +5613,18 @@
    "imageUrl": "https://photo620x400.mnstatic.com/50e8fcf09c1533bd41c02e2c225687ae/galleria-borghese.jpg",
    "domain": "photo620x400.mnstatic.com",
    "classification": "third_party_site_rights_unknown_replace",
-   "status": "needs_review"
+   "status": "replacement_applied_display_layer",
+   "replacementCandidate": {
+    "file": "File:Ceiling in Galleria Borghese (Rome).jpg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/65/Ceiling_in_Galleria_Borghese_%28Rome%29.jpg/1280px-Ceiling_in_Galleria_Borghese_%28Rome%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "page": "https://commons.wikimedia.org/wiki/File:Ceiling_in_Galleria_Borghese_(Rome).jpg",
+    "license": "CC BY-SA 4.0",
+    "author": "Livioandronico2013",
+    "score": 1.95
+   },
+   "license": "CC BY-SA 4.0",
+   "author": "Livioandronico2013",
+   "replacedAt": "2026-12-15"
   },
   {
    "kind": "place",
@@ -4497,7 +5634,18 @@
    "imageUrl": "https://lh3.googleusercontent.com/p/AF1QipPZ_tTXIPjnl7vqS7Cr_LZwjT_49Hye_tjEhmFn=s1360-w1360-h1020",
    "domain": "lh3.googleusercontent.com",
    "classification": "google_collected_rights_unknown_replace",
-   "status": "needs_review"
+   "status": "replacement_applied_display_layer",
+   "replacementCandidate": {
+    "file": "File:Trevi Fountain detail 1 Rome.jpg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/08/Trevi_Fountain_detail_1_Rome.jpg/1280px-Trevi_Fountain_detail_1_Rome.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "page": "https://commons.wikimedia.org/wiki/File:Trevi_Fountain_detail_1_Rome.jpg",
+    "license": "CC0",
+    "author": "Jebulon",
+    "score": 1.95
+   },
+   "license": "CC0",
+   "author": "Jebulon",
+   "replacedAt": "2026-12-15"
   },
   {
    "kind": "place",
@@ -4517,7 +5665,18 @@
    "imageUrl": "https://lh3.googleusercontent.com/p/AF1QipPhFcZZNwMF4vhsS7bj92wNkR1Y8lQbphCApTQK=s1360-w1360-h1020",
    "domain": "lh3.googleusercontent.com",
    "classification": "google_collected_rights_unknown_replace",
-   "status": "needs_review"
+   "status": "replacement_applied_display_layer",
+   "replacementCandidate": {
+    "file": "File:Castel Sant'Angelo (Rome) at night.jpg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/ce/Castel_Sant%27Angelo_%28Rome%29_at_night.jpg/1280px-Castel_Sant%27Angelo_%28Rome%29_at_night.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "page": "https://commons.wikimedia.org/wiki/File:Castel_Sant%27Angelo_(Rome)_at_night.jpg",
+    "license": "CC BY-SA 4.0",
+    "author": "Livioandronico2013",
+    "score": 1.94
+   },
+   "license": "CC BY-SA 4.0",
+   "author": "Livioandronico2013",
+   "replacedAt": "2026-12-15"
   },
   {
    "kind": "place",
@@ -4537,7 +5696,8 @@
    "imageUrl": "https://images.adsttc.com/media/images/5012/0d42/28ba/0d55/8100/03bf/slideshow/stringio.jpg?1413944091",
    "domain": "images.adsttc.com",
    "classification": "third_party_site_rights_unknown_replace",
-   "status": "needs_review"
+   "status": "display_fallback_compass_no_unknown_rights_shown",
+   "displayFallbackAt": "2026-12-15"
   },
   {
    "kind": "place",
@@ -4547,7 +5707,18 @@
    "imageUrl": "https://www.artribune.com/wp-content/uploads/2019/06/Museo-nazionale-Etrusco-di-Villa-Giulia.jpg",
    "domain": "www.artribune.com",
    "classification": "third_party_site_rights_unknown_replace",
-   "status": "needs_review"
+   "status": "replacement_applied_display_layer",
+   "replacementCandidate": {
+    "file": "File:Model of an Etruscan temple, it was constructed between 1889 and 1890 on the basis of the ruins found in Alatri, National Etruscan Museum of Villa Giulia, Rome (32614445355).jpg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4f/Model_of_an_Etruscan_temple%2C_it_was_constructed_between_1889_and_1890_on_the_basis_of_the_ruins_found_in_Alatri%2C_National_Etruscan_Museum_of_Villa_Giulia%2C_Rome_%2832614445355%29.jpg/1280px-thumbnail.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "page": "https://commons.wikimedia.org/wiki/File:Model_of_an_Etruscan_temple,_it_was_constructed_between_1889_and_1890_on_the_basis_of_the_ruins_found_in_Alatri,_National_Etruscan_Museum_of_Villa_Giulia,_Rome_(32614445355).jpg",
+    "license": "CC BY-SA 2.0",
+    "author": "Carole Raddato from FRANKFURT, Germany",
+    "score": 1.75
+   },
+   "license": "CC BY-SA 2.0",
+   "author": "Carole Raddato from FRANKFURT, Germany",
+   "replacedAt": "2026-12-15"
   },
   {
    "kind": "place",
@@ -4567,7 +5738,18 @@
    "imageUrl": "https://lh3.googleusercontent.com/p/AF1QipNZ_cm1vdBrXFhxGWso1Ia0R3503S-KIk7QI-Ag=s1360-w1360-h1020",
    "domain": "lh3.googleusercontent.com",
    "classification": "google_collected_rights_unknown_replace",
-   "status": "needs_review"
+   "status": "replacement_applied_display_layer",
+   "replacementCandidate": {
+    "file": "File:Obelisk piazza Navona, Rome, Italy.jpg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/32/Obelisk_piazza_Navona%2C_Rome%2C_Italy.jpg/1280px-Obelisk_piazza_Navona%2C_Rome%2C_Italy.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "page": "https://commons.wikimedia.org/wiki/File:Obelisk_piazza_Navona,_Rome,_Italy.jpg",
+    "license": "CC0",
+    "author": "Jebulon",
+    "score": 1.95
+   },
+   "license": "CC0",
+   "author": "Jebulon",
+   "replacedAt": "2026-12-15"
   },
   {
    "kind": "place",
@@ -4587,7 +5769,8 @@
    "imageUrl": "https://romesite.com/images/basilica_santa_maria_maggiore.jpg",
    "domain": "romesite.com",
    "classification": "third_party_site_rights_unknown_replace",
-   "status": "needs_review"
+   "status": "display_fallback_compass_no_unknown_rights_shown",
+   "displayFallbackAt": "2026-12-15"
   },
   {
    "kind": "place",
@@ -4597,7 +5780,18 @@
    "imageUrl": "https://lh3.googleusercontent.com/p/AF1QipOfEHCDyq5Or1bUlzYA5Goh6KlS1bYEl537uBPb=s1360-w1360-h1020",
    "domain": "lh3.googleusercontent.com",
    "classification": "google_collected_rights_unknown_replace",
-   "status": "needs_review"
+   "status": "replacement_applied_display_layer",
+   "replacementCandidate": {
+    "file": "File:Rome Sistine Chapel 01.jpg",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/2/24/Rome_Sistine_Chapel_01.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+    "page": "https://commons.wikimedia.org/wiki/File:Rome_Sistine_Chapel_01.jpg",
+    "license": "Public domain",
+    "author": "Michelangelo",
+    "score": 1.96
+   },
+   "license": "Public domain",
+   "author": "Michelangelo",
+   "replacedAt": "2026-12-15"
   },
   {
    "kind": "place",
@@ -4607,7 +5801,8 @@
    "imageUrl": "http://www.walksinrome.com/uploads/2/5/1/0/25107996/editor/forced-perspective-gallery-by-borromini-palazzo-spada-rome.jpg?1608721394",
    "domain": "www.walksinrome.com",
    "classification": "third_party_site_rights_unknown_replace",
-   "status": "needs_review"
+   "status": "display_fallback_compass_no_unknown_rights_shown",
+   "displayFallbackAt": "2026-12-15"
   },
   {
    "kind": "place",
@@ -4617,7 +5812,18 @@
    "imageUrl": "https://lh3.googleusercontent.com/p/AF1QipOjtfEdk2TrowRwr8M4_tIWolgEoL0ML9kaNYt5=s1360-w1360-h1020",
    "domain": "lh3.googleusercontent.com",
    "classification": "google_collected_rights_unknown_replace",
-   "status": "needs_review"
+   "status": "replacement_applied_display_layer",
+   "replacementCandidate": {
+    "file": "File:Rome, Italy, St. Peter's Basilica.jpg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/70/Rome%2C_Italy%2C_St._Peter%27s_Basilica.jpg/1280px-Rome%2C_Italy%2C_St._Peter%27s_Basilica.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "page": "https://commons.wikimedia.org/wiki/File:Rome,_Italy,_St._Peter%27s_Basilica.jpg",
+    "license": "CC BY 4.0",
+    "author": "Vyacheslav Argenberg",
+    "score": 1.94
+   },
+   "license": "CC BY 4.0",
+   "author": "Vyacheslav Argenberg",
+   "replacedAt": "2026-12-15"
   },
   {
    "kind": "place",
@@ -4637,7 +5843,8 @@
    "imageUrl": "https://lh3.googleusercontent.com/p/AF1QipOrWDoctwXEZ30Lqc_6UndtC8pN0WRCNdZFRGDi=s1360-w1360-h1020",
    "domain": "lh3.googleusercontent.com",
    "classification": "google_collected_rights_unknown_replace",
-   "status": "needs_review"
+   "status": "display_fallback_compass_no_unknown_rights_shown",
+   "displayFallbackAt": "2026-12-15"
   },
   {
    "kind": "place",
@@ -4647,7 +5854,8 @@
    "imageUrl": "https://lh3.googleusercontent.com/p/AF1QipO9ftTzYLf_Mi93QPZHkdqQzmI9K6Gne68er5Hh=s1360-w1360-h1020",
    "domain": "lh3.googleusercontent.com",
    "classification": "google_collected_rights_unknown_replace",
-   "status": "needs_review"
+   "status": "display_fallback_compass_no_unknown_rights_shown",
+   "displayFallbackAt": "2026-12-15"
   },
   {
    "kind": "place",
@@ -4657,7 +5865,18 @@
    "imageUrl": "https://lh3.googleusercontent.com/p/AF1QipMbYigkfNr7xqfT4_EOQtQS8b29BVSAMIQfQQRL=s1360-w1360-h1020",
    "domain": "lh3.googleusercontent.com",
    "classification": "google_collected_rights_unknown_replace",
-   "status": "needs_review"
+   "status": "replacement_applied_display_layer",
+   "replacementCandidate": {
+    "file": "File:Rouen Donjon de Rouen 1.jpg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f7/Rouen_Donjon_de_Rouen_1.jpg/1280px-Rouen_Donjon_de_Rouen_1.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "page": "https://commons.wikimedia.org/wiki/File:Rouen_Donjon_de_Rouen_1.jpg",
+    "license": "CC BY-SA 4.0",
+    "author": "Zairon",
+    "score": 1.96
+   },
+   "license": "CC BY-SA 4.0",
+   "author": "Zairon",
+   "replacedAt": "2026-12-15"
   },
   {
    "kind": "place",
@@ -4667,7 +5886,18 @@
    "imageUrl": "https://lh3.googleusercontent.com/p/AF1QipNWPISYk7FCf89UPgRPGVA3cSsCka-prNDa7t42=s1360-w1360-h1020",
    "domain": "lh3.googleusercontent.com",
    "classification": "google_collected_rights_unknown_replace",
-   "status": "needs_review"
+   "status": "replacement_applied_display_layer",
+   "replacementCandidate": {
+    "file": "File:Cour Historial Jeanne d'Arc Rouen 1890.jpg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/79/Cour_Historial_Jeanne_d%27Arc_Rouen_1890.jpg/1280px-Cour_Historial_Jeanne_d%27Arc_Rouen_1890.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "page": "https://commons.wikimedia.org/wiki/File:Cour_Historial_Jeanne_d%27Arc_Rouen_1890.jpg",
+    "license": "Public domain",
+    "author": "Albert Lecrinier",
+    "score": 1.93
+   },
+   "license": "Public domain",
+   "author": "Albert Lecrinier",
+   "replacedAt": "2026-12-15"
   },
   {
    "kind": "place",
@@ -4677,7 +5907,8 @@
    "imageUrl": "https://farm9.staticflickr.com/8266/8646715702_10c700e29e_c.jpg",
    "domain": "farm9.staticflickr.com",
    "classification": "third_party_site_rights_unknown_replace",
-   "status": "needs_review"
+   "status": "display_fallback_compass_no_unknown_rights_shown",
+   "displayFallbackAt": "2026-12-15"
   },
   {
    "kind": "place",
@@ -4687,7 +5918,18 @@
    "imageUrl": "https://lh3.googleusercontent.com/p/AF1QipOQ7enbr7rWNeOw1wZ2qavczTKZAgoW7OJXw79d=s1360-w1360-h1020",
    "domain": "lh3.googleusercontent.com",
    "classification": "google_collected_rights_unknown_replace",
-   "status": "needs_review"
+   "status": "replacement_applied_display_layer",
+   "replacementCandidate": {
+    "file": "File:Rouen-Musée Le Secq des Tournelles (2).jpg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/29/Rouen-Mus%C3%A9e_Le_Secq_des_Tournelles_%282%29.jpg/1280px-Rouen-Mus%C3%A9e_Le_Secq_des_Tournelles_%282%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "page": "https://commons.wikimedia.org/wiki/File:Rouen-Mus%C3%A9e_Le_Secq_des_Tournelles_(2).jpg",
+    "license": "CC BY-SA 4.0",
+    "author": "Ji-Elle",
+    "score": 1.92
+   },
+   "license": "CC BY-SA 4.0",
+   "author": "Ji-Elle",
+   "replacedAt": "2026-12-15"
   },
   {
    "kind": "place",
@@ -4697,7 +5939,8 @@
    "imageUrl": "https://lh3.googleusercontent.com/p/AF1QipMh1vabhDy_2XmibgoMI3dr89KxNrMmqJO6eQ2H=s1360-w1360-h1020",
    "domain": "lh3.googleusercontent.com",
    "classification": "google_collected_rights_unknown_replace",
-   "status": "needs_review"
+   "status": "display_fallback_compass_no_unknown_rights_shown",
+   "displayFallbackAt": "2026-12-15"
   },
   {
    "kind": "place",
@@ -4707,7 +5950,18 @@
    "imageUrl": "https://lh3.googleusercontent.com/p/AF1QipMUyRpnZERNF5nH1P4i58V1-TByKfTCb-Q508tf=s1360-w1360-h1020",
    "domain": "lh3.googleusercontent.com",
    "classification": "google_collected_rights_unknown_replace",
-   "status": "needs_review"
+   "status": "replacement_applied_display_layer",
+   "replacementCandidate": {
+    "file": "File:Place du Vieux-Marché, Rouen.jpg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/57/Place_du_Vieux-March%C3%A9%2C_Rouen.jpg/1280px-Place_du_Vieux-March%C3%A9%2C_Rouen.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "page": "https://commons.wikimedia.org/wiki/File:Place_du_Vieux-March%C3%A9,_Rouen.jpg",
+    "license": "CC BY-SA 4.0",
+    "author": "Supercarwaar",
+    "score": 1.95
+   },
+   "license": "CC BY-SA 4.0",
+   "author": "Supercarwaar",
+   "replacedAt": "2026-12-15"
   },
   {
    "kind": "place",
@@ -4717,7 +5971,8 @@
    "imageUrl": "https://lh3.googleusercontent.com/p/AF1QipMKdIpHsd3ccTW_XXGaU0-ihcVVBqY4XiyMY92-=s1360-w1360-h1020",
    "domain": "lh3.googleusercontent.com",
    "classification": "google_collected_rights_unknown_replace",
-   "status": "needs_review"
+   "status": "display_fallback_compass_no_unknown_rights_shown",
+   "displayFallbackAt": "2026-12-15"
   },
   {
    "kind": "place",
@@ -4727,7 +5982,18 @@
    "imageUrl": "https://t4.ftcdn.net/jpg/02/23/71/67/360_F_223716757_f8TwZrKgY7dGhgjgyxT45uYKW1gYNJzs.jpg",
    "domain": "t4.ftcdn.net",
    "classification": "third_party_site_rights_unknown_replace",
-   "status": "needs_review"
+   "status": "replacement_applied_display_layer",
+   "replacementCandidate": {
+    "file": "File:Rouen Cathedral W1361.jpg",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/3/3d/Rouen_Cathedral_W1361.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+    "page": "https://commons.wikimedia.org/wiki/File:Rouen_Cathedral_W1361.jpg",
+    "license": "Public domain",
+    "author": "Claude Monet",
+    "score": 1.97
+   },
+   "license": "Public domain",
+   "author": "Claude Monet",
+   "replacedAt": "2026-12-15"
   },
   {
    "kind": "place",
@@ -4737,7 +6003,18 @@
    "imageUrl": "https://lh3.googleusercontent.com/p/AF1QipMR3q54AuKThAf_TjMqcp4eKRJsYJmtH1Ul8e1Q=s1360-w1360-h1020",
    "domain": "lh3.googleusercontent.com",
    "classification": "google_collected_rights_unknown_replace",
-   "status": "needs_review"
+   "status": "replacement_applied_display_layer",
+   "replacementCandidate": {
+    "file": "File:View of the Saint-Maclou church from the Saint-Ouen abbey church, Rouen, 2024.jpg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3e/View_of_the_Saint-Maclou_church_from_the_Saint-Ouen_abbey_church%2C_Rouen%2C_2024.jpg/1280px-View_of_the_Saint-Maclou_church_from_the_Saint-Ouen_abbey_church%2C_Rouen%2C_2024.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "page": "https://commons.wikimedia.org/wiki/File:View_of_the_Saint-Maclou_church_from_the_Saint-Ouen_abbey_church,_Rouen,_2024.jpg",
+    "license": "CC0",
+    "author": "DimiTalen",
+    "score": 1.89
+   },
+   "license": "CC0",
+   "author": "DimiTalen",
+   "replacedAt": "2026-12-15"
   },
   {
    "kind": "place",
@@ -4747,7 +6024,8 @@
    "imageUrl": "https://lh3.googleusercontent.com/p/AF1QipPSVFxgF6gEfC7ww3XLDab_yr6LCUOzQlvNRpGU=s1360-w1360-h1020",
    "domain": "lh3.googleusercontent.com",
    "classification": "google_collected_rights_unknown_replace",
-   "status": "needs_review"
+   "status": "display_fallback_compass_no_unknown_rights_shown",
+   "displayFallbackAt": "2026-12-15"
   },
   {
    "kind": "place",
@@ -4757,7 +6035,18 @@
    "imageUrl": "https://dynamic-media-cdn.tripadvisor.com/media/photo-o/1d/03/e3/07/caption.jpg?w=300&h=300&s=1",
    "domain": "dynamic-media-cdn.tripadvisor.com",
    "classification": "third_party_site_rights_unknown_replace",
-   "status": "needs_review"
+   "status": "replacement_applied_display_layer",
+   "replacementCandidate": {
+    "file": "File:The great clock, Rouen, France-LCCN2001698689.tif",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/06/The_great_clock%2C_Rouen%2C_France-LCCN2001698689.tif/lossy-page1-1280px-The_great_clock%2C_Rouen%2C_France-LCCN2001698689.tif.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "page": "https://commons.wikimedia.org/wiki/File:The_great_clock,_Rouen,_France-LCCN2001698689.tif",
+    "license": "Public domain",
+    "author": "Photochrom Print Collection",
+    "score": 1.94
+   },
+   "license": "Public domain",
+   "author": "Photochrom Print Collection",
+   "replacedAt": "2026-12-15"
   },
   {
    "kind": "place",
@@ -4767,7 +6056,8 @@
    "imageUrl": "https://lh3.googleusercontent.com/p/AF1QipMKdIpHsd3ccTW_XXGaU0-ihcVVBqY4XiyMY92-=s1360-w1360-h1020",
    "domain": "lh3.googleusercontent.com",
    "classification": "google_collected_rights_unknown_replace",
-   "status": "needs_review"
+   "status": "display_fallback_compass_no_unknown_rights_shown",
+   "displayFallbackAt": "2026-12-15"
   },
   {
    "kind": "place",
@@ -4777,7 +6067,8 @@
    "imageUrl": "https://lh3.googleusercontent.com/p/AF1QipN9f-58Ga2qs6kMblYuhkt6jaQWG4tFjj_4g8y-=s1360-w1360-h1020",
    "domain": "lh3.googleusercontent.com",
    "classification": "google_collected_rights_unknown_replace",
-   "status": "needs_review"
+   "status": "display_fallback_compass_no_unknown_rights_shown",
+   "displayFallbackAt": "2026-12-15"
   },
   {
    "kind": "place",
@@ -4947,7 +6238,18 @@
    "imageUrl": "https://www.sharjahmuseums.ae/CMSPages/GetFile.aspx?guid=9aae6d5c-87a0-406a-a787-9e760f17b5d4",
    "domain": "www.sharjahmuseums.ae",
    "classification": "third_party_site_rights_unknown_replace",
-   "status": "needs_review"
+   "status": "replacement_applied_display_layer",
+   "replacementCandidate": {
+    "file": "File:Sharjah Aquarium - panoramio.jpg",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/9/99/Sharjah_Aquarium_-_panoramio.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+    "page": "https://commons.wikimedia.org/wiki/File:Sharjah_Aquarium_-_panoramio.jpg",
+    "license": "CC BY 3.0",
+    "author": "Jaseem Hamza",
+    "score": 1.97
+   },
+   "license": "CC BY 3.0",
+   "author": "Jaseem Hamza",
+   "replacedAt": "2026-12-15"
   },
   {
    "kind": "place",
@@ -4957,7 +6259,18 @@
    "imageUrl": "https://lh3.googleusercontent.com/p/AF1QipMq-LyFhNoxZOUzvPsHNEofba5AWmxGvQI-6o2a=s1360-w1360-h1020",
    "domain": "lh3.googleusercontent.com",
    "classification": "google_collected_rights_unknown_replace",
-   "status": "needs_review"
+   "status": "replacement_applied_display_layer",
+   "replacementCandidate": {
+    "file": "File:Al Noor Mosque (10).jpg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/46/Al_Noor_Mosque_%2810%29.jpg/1280px-Al_Noor_Mosque_%2810%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "page": "https://commons.wikimedia.org/wiki/File:Al_Noor_Mosque_(10).jpg",
+    "license": "CC BY-SA 3.0",
+    "author": "Mohcinali",
+    "score": -0.04
+   },
+   "license": "CC BY-SA 3.0",
+   "author": "Mohcinali",
+   "replacedAt": "2026-12-15"
   },
   {
    "kind": "place",
@@ -4967,7 +6280,8 @@
    "imageUrl": "https://mybayutcdn.bayut.com/mybayut/wp-content/uploads/Feature-Photo-4.jpg",
    "domain": "mybayutcdn.bayut.com",
    "classification": "third_party_site_rights_unknown_replace",
-   "status": "needs_review"
+   "status": "display_fallback_compass_no_unknown_rights_shown",
+   "displayFallbackAt": "2026-12-15"
   },
   {
    "kind": "place",
@@ -4977,7 +6291,8 @@
    "imageUrl": "https://lh3.googleusercontent.com/p/AF1QipOOD5vrbkVp-sdWeKvTpKq8nnl7pXDg8oAfXk3z=s1360-w1360-h1020",
    "domain": "lh3.googleusercontent.com",
    "classification": "google_collected_rights_unknown_replace",
-   "status": "needs_review"
+   "status": "display_fallback_compass_no_unknown_rights_shown",
+   "displayFallbackAt": "2026-12-15"
   },
   {
    "kind": "place",
@@ -4987,7 +6302,18 @@
    "imageUrl": "https://lh3.googleusercontent.com/p/AF1QipNI2afVwMrQNANOvoCAZnwO2IIaATB5TBCB26WC=s1360-w1360-h1020",
    "domain": "lh3.googleusercontent.com",
    "classification": "google_collected_rights_unknown_replace",
-   "status": "needs_review"
+   "status": "replacement_applied_display_layer",
+   "replacementCandidate": {
+    "file": "File:Blue Souk, Sharjah, UAE (4323843389).jpg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e3/Blue_Souk%2C_Sharjah%2C_UAE_%284323843389%29.jpg/1280px-Blue_Souk%2C_Sharjah%2C_UAE_%284323843389%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "page": "https://commons.wikimedia.org/wiki/File:Blue_Souk,_Sharjah,_UAE_(4323843389).jpg",
+    "license": "CC BY 2.0",
+    "author": "yeowatzup",
+    "score": 1.95
+   },
+   "license": "CC BY 2.0",
+   "author": "yeowatzup",
+   "replacedAt": "2026-12-15"
   },
   {
    "kind": "place",
@@ -4997,7 +6323,8 @@
    "imageUrl": "http://www.sharjahupdate.com/wp-content/uploads/2017/03/al-majaz-waterfront-large.jpg",
    "domain": "www.sharjahupdate.com",
    "classification": "third_party_site_rights_unknown_replace",
-   "status": "needs_review"
+   "status": "display_fallback_compass_no_unknown_rights_shown",
+   "displayFallbackAt": "2026-12-15"
   },
   {
    "kind": "place",
@@ -5007,7 +6334,8 @@
    "imageUrl": "https://thumbs.dreamstime.com/b/sharjah-uae-march-interior-museum-islamic-civilization-u-188460242.jpg",
    "domain": "thumbs.dreamstime.com",
    "classification": "third_party_site_rights_unknown_replace",
-   "status": "needs_review"
+   "status": "display_fallback_compass_no_unknown_rights_shown",
+   "displayFallbackAt": "2026-12-15"
   },
   {
    "kind": "place",
@@ -5017,7 +6345,8 @@
    "imageUrl": "https://i.pinimg.com/736x/aa/0f/4f/aa0f4f82d6cf83e184e3e93cce19a299--arabian-peninsula-sharjah.jpg",
    "domain": "i.pinimg.com",
    "classification": "third_party_site_rights_unknown_replace",
-   "status": "needs_review"
+   "status": "display_fallback_compass_no_unknown_rights_shown",
+   "displayFallbackAt": "2026-12-15"
   },
   {
    "kind": "place",
@@ -5027,7 +6356,18 @@
    "imageUrl": "https://www.sharjahmuseums.ae/CMSPages/GetFile.aspx?guid=f3109da8-b615-43b3-a298-7f556a392cc9",
    "domain": "www.sharjahmuseums.ae",
    "classification": "third_party_site_rights_unknown_replace",
-   "status": "needs_review"
+   "status": "replacement_applied_display_layer",
+   "replacementCandidate": {
+    "file": "File:Sharjah Art Museum.jpg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/21/Sharjah_Art_Museum.jpg/1280px-Sharjah_Art_Museum.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "page": "https://commons.wikimedia.org/wiki/File:Sharjah_Art_Museum.jpg",
+    "license": "CC BY-SA 4.0",
+    "author": "Fatima1996",
+    "score": 1.97
+   },
+   "license": "CC BY-SA 4.0",
+   "author": "Fatima1996",
+   "replacedAt": "2026-12-15"
   },
   {
    "kind": "place",
@@ -5037,7 +6377,8 @@
    "imageUrl": "https://sceneryadventures.com/wp-content/uploads/2018/12/Sharjah-Classic-Cars-Museum.jpg",
    "domain": "sceneryadventures.com",
    "classification": "third_party_site_rights_unknown_replace",
-   "status": "needs_review"
+   "status": "display_fallback_compass_no_unknown_rights_shown",
+   "displayFallbackAt": "2026-12-15"
   },
   {
    "kind": "place",
@@ -5047,7 +6388,8 @@
    "imageUrl": "https://lh3.googleusercontent.com/p/AF1QipMtBxCkrzoXaOr1VqhO7BoaKJLewwyTjVLgqxvc=s1360-w1360-h1020",
    "domain": "lh3.googleusercontent.com",
    "classification": "google_collected_rights_unknown_replace",
-   "status": "needs_review"
+   "status": "display_fallback_compass_no_unknown_rights_shown",
+   "displayFallbackAt": "2026-12-15"
   },
   {
    "kind": "place",
@@ -5057,7 +6399,8 @@
    "imageUrl": "https://www.sharjahmuseums.ae/CMSPages/GetFile.aspx?guid=cf57dec5-535f-4c96-93a2-2078fa6eceb4",
    "domain": "www.sharjahmuseums.ae",
    "classification": "third_party_site_rights_unknown_replace",
-   "status": "needs_review"
+   "status": "display_fallback_compass_no_unknown_rights_shown",
+   "displayFallbackAt": "2026-12-15"
   },
   {
    "kind": "place",
@@ -5077,7 +6420,18 @@
    "imageUrl": "https://lh3.googleusercontent.com/p/AF1QipPTJNMxo15r8wenr_OhLfztizQab9gb6O4YZGit=s1360-w1360-h1020",
    "domain": "lh3.googleusercontent.com",
    "classification": "google_collected_rights_unknown_replace",
-   "status": "needs_review"
+   "status": "replacement_applied_display_layer",
+   "replacementCandidate": {
+    "file": "File:Sharjah National Park.jpg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/57/Sharjah_National_Park.jpg/1280px-Sharjah_National_Park.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "page": "https://commons.wikimedia.org/wiki/File:Sharjah_National_Park.jpg",
+    "license": "CC BY-SA 3.0",
+    "author": "The original uploader was Jaiprakashsingh at English Wikipedia.",
+    "score": 1.97
+   },
+   "license": "CC BY-SA 3.0",
+   "author": "The original uploader was Jaiprakashsingh at English Wikipedia.",
+   "replacedAt": "2026-12-15"
   },
   {
    "kind": "place",
@@ -5087,7 +6441,18 @@
    "imageUrl": "https://lh3.googleusercontent.com/p/AF1QipMkLaKXJoJBrZjFeIozmRaalKqDzuYYIu58TCv1=s1360-w1360-h1020",
    "domain": "lh3.googleusercontent.com",
    "classification": "google_collected_rights_unknown_replace",
-   "status": "needs_review"
+   "status": "replacement_applied_display_layer",
+   "replacementCandidate": {
+    "file": "File:Souq Al Jubail , Sharjah.jpg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/54/Souq_Al_Jubail_%2C_Sharjah.jpg/1280px-Souq_Al_Jubail_%2C_Sharjah.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "page": "https://commons.wikimedia.org/wiki/File:Souq_Al_Jubail_,_Sharjah.jpg",
+    "license": "CC BY-SA 4.0",
+    "author": "Ayshamarjana",
+    "score": 1.96
+   },
+   "license": "CC BY-SA 4.0",
+   "author": "Ayshamarjana",
+   "replacedAt": "2026-12-15"
   },
   {
    "kind": "place",
@@ -5257,7 +6622,8 @@
    "imageUrl": "https://www.otlaat.com/wp-content/uploads/2019/12/%D9%85%D8%AA%D8%AD%D9%81-%D9%83%D9%88%D8%B1%D9%8A%D8%B1-%D9%81%D9%8A%D9%86%D9%8A%D8%B3%D9%8A%D8%A7-%D8%A7%D9%8A%D8%B7%D8%A7%D9%84%D9%8A%D8%A7-1.jpg",
    "domain": "www.otlaat.com",
    "classification": "third_party_site_rights_unknown_replace",
-   "status": "needs_review"
+   "status": "display_fallback_compass_no_unknown_rights_shown",
+   "displayFallbackAt": "2026-12-15"
   },
   {
    "kind": "place",
@@ -5267,7 +6633,8 @@
    "imageUrl": "https://images.fineartamerica.com/images/artworkimages/mediumlarge/1/sunset-in-venice-rialto-bridge-henk-meijer-photography.jpg",
    "domain": "images.fineartamerica.com",
    "classification": "third_party_site_rights_unknown_replace",
-   "status": "needs_review"
+   "status": "display_fallback_compass_no_unknown_rights_shown",
+   "displayFallbackAt": "2026-12-15"
   },
   {
    "kind": "place",
@@ -5277,7 +6644,18 @@
    "imageUrl": "https://imageio.forbes.com/specials-images/imageserve/60965bf1f0e94f119f723c48/Facade-of-St-Mark-s-Basilica/960x0.jpg?format=jpg&width=960",
    "domain": "imageio.forbes.com",
    "classification": "third_party_site_rights_unknown_replace",
-   "status": "needs_review"
+   "status": "replacement_applied_display_layer",
+   "replacementCandidate": {
+    "file": "File:Saint Mark Basilica at night - West face - Venice 2016.jpg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b6/Saint_Mark_Basilica_at_night_-_West_face_-_Venice_2016.jpg/1280px-Saint_Mark_Basilica_at_night_-_West_face_-_Venice_2016.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "page": "https://commons.wikimedia.org/wiki/File:Saint_Mark_Basilica_at_night_-_West_face_-_Venice_2016.jpg",
+    "license": "CC BY-SA 4.0",
+    "author": "José Luiz",
+    "score": 1.91
+   },
+   "license": "CC BY-SA 4.0",
+   "author": "José Luiz",
+   "replacedAt": "2026-12-15"
   },
   {
    "kind": "place",
@@ -5287,7 +6665,18 @@
    "imageUrl": "https://theromanguy.com/wp-content/uploads/Venice-Bell-Tower.jpeg",
    "domain": "theromanguy.com",
    "classification": "third_party_site_rights_unknown_replace",
-   "status": "needs_review"
+   "status": "replacement_applied_display_layer",
+   "replacementCandidate": {
+    "file": "File:Campanile of St. Mark's Basilica Venice.jpg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4c/Campanile_of_St._Mark%27s_Basilica_Venice.jpg/1280px-Campanile_of_St._Mark%27s_Basilica_Venice.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "page": "https://commons.wikimedia.org/wiki/File:Campanile_of_St._Mark%27s_Basilica_Venice.jpg",
+    "license": "CC BY-SA 4.0",
+    "author": "kallerna",
+    "score": 1.93
+   },
+   "license": "CC BY-SA 4.0",
+   "author": "kallerna",
+   "replacedAt": "2026-12-15"
   },
   {
    "kind": "place",
@@ -5297,7 +6686,18 @@
    "imageUrl": "https://lh3.googleusercontent.com/p/AF1QipMf_7Rec6rF1iKb20O7hnHtIQ2MF4GIubAFdUFr=s1360-w1360-h1020",
    "domain": "lh3.googleusercontent.com",
    "classification": "google_collected_rights_unknown_replace",
-   "status": "needs_review"
+   "status": "replacement_applied_display_layer",
+   "replacementCandidate": {
+    "file": "File:Interior of Basilica di Santa Maria Gloriosa dei Frari, Venice by David Roberts, RA.jpg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9f/Interior_of_Basilica_di_Santa_Maria_Gloriosa_dei_Frari%2C_Venice_by_David_Roberts%2C_RA.jpg/1280px-Interior_of_Basilica_di_Santa_Maria_Gloriosa_dei_Frari%2C_Venice_by_David_Roberts%2C_RA.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "page": "https://commons.wikimedia.org/wiki/File:Interior_of_Basilica_di_Santa_Maria_Gloriosa_dei_Frari,_Venice_by_David_Roberts,_RA.jpg",
+    "license": "Public domain",
+    "author": "David Roberts",
+    "score": 1.8599999999999999
+   },
+   "license": "Public domain",
+   "author": "David Roberts",
+   "replacedAt": "2026-12-15"
   },
   {
    "kind": "place",
@@ -5307,7 +6707,18 @@
    "imageUrl": "https://lh3.googleusercontent.com/p/AF1QipPz_B1HpAUzi5U78ykAC_0OsAzl9A31V3QLosxf=s1360-w1360-h1020",
    "domain": "lh3.googleusercontent.com",
    "classification": "google_collected_rights_unknown_replace",
-   "status": "needs_review"
+   "status": "replacement_applied_display_layer",
+   "replacementCandidate": {
+    "file": "File:Venezia - Basilica di Santa Maria della Salute - 2023-09-14 18-33-04 001.jpg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f3/Venezia_-_Basilica_di_Santa_Maria_della_Salute_-_2023-09-14_18-33-04_001.jpg/1280px-Venezia_-_Basilica_di_Santa_Maria_della_Salute_-_2023-09-14_18-33-04_001.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "page": "https://commons.wikimedia.org/wiki/File:Venezia_-_Basilica_di_Santa_Maria_della_Salute_-_2023-09-14_18-33-04_001.jpg",
+    "license": "CC BY-SA 4.0",
+    "author": "Liridon",
+    "score": -0.14
+   },
+   "license": "CC BY-SA 4.0",
+   "author": "Liridon",
+   "replacedAt": "2026-12-15"
   },
   {
    "kind": "place",
@@ -5317,7 +6728,18 @@
    "imageUrl": "https://www.tripsavvy.com/thmb/EYoD7hBe2WTpiEVSMOiTxhhnMw8=/1500x0/filters:no_upscale():max_bytes(150000):strip_icc()/DSC_0041-5c76c96f46e0fb0001edc75b.jpg",
    "domain": "www.tripsavvy.com",
    "classification": "third_party_site_rights_unknown_replace",
-   "status": "needs_review"
+   "status": "replacement_applied_display_layer",
+   "replacementCandidate": {
+    "file": "File:Bridge of Sighs (Venice) 01.JPG",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/13/Bridge_of_Sighs_%28Venice%29_01.JPG/1280px-Bridge_of_Sighs_%28Venice%29_01.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "page": "https://commons.wikimedia.org/wiki/File:Bridge_of_Sighs_(Venice)_01.JPG",
+    "license": "CC BY-SA 4.0",
+    "author": "Superchilum",
+    "score": 1.95
+   },
+   "license": "CC BY-SA 4.0",
+   "author": "Superchilum",
+   "replacedAt": "2026-12-15"
   },
   {
    "kind": "place",
@@ -5327,7 +6749,8 @@
    "imageUrl": "https://lh3.googleusercontent.com/p/AF1QipOIK8C2Fb5HRYu9Iqh4CK-SFljRhMPiyiC_0m8T=s1360-w1360-h1020",
    "domain": "lh3.googleusercontent.com",
    "classification": "google_collected_rights_unknown_replace",
-   "status": "needs_review"
+   "status": "display_fallback_compass_no_unknown_rights_shown",
+   "displayFallbackAt": "2026-12-15"
   },
   {
    "kind": "place",
@@ -5367,7 +6790,8 @@
    "imageUrl": "https://lh3.googleusercontent.com/p/AF1QipMtj1ClCHGdm1aK4Ocm_OAc-QgwSsqZiu5s4Fdh=s1360-w1360-h1020",
    "domain": "lh3.googleusercontent.com",
    "classification": "google_collected_rights_unknown_replace",
-   "status": "needs_review"
+   "status": "display_fallback_compass_no_unknown_rights_shown",
+   "displayFallbackAt": "2026-12-15"
   },
   {
    "kind": "place",
@@ -5387,7 +6811,8 @@
    "imageUrl": "https://www.gpsmycity.com/img/gd_sight/19213.jpg",
    "domain": "www.gpsmycity.com",
    "classification": "third_party_site_rights_unknown_replace",
-   "status": "needs_review"
+   "status": "display_fallback_compass_no_unknown_rights_shown",
+   "displayFallbackAt": "2026-12-15"
   },
   {
    "kind": "place",
@@ -5417,7 +6842,8 @@
    "imageUrl": "https://lh3.googleusercontent.com/proxy/Ggz4htFCSVeMnI4z04FlXaTTNToWoE9Kyxnit4X1ooUO1nh3nIZzU8fyS7rCGbD_dgSHytQ5bS018S-6-d-WAREhkhm1GoOy6P29CdSckoHGE7LMoIhCTbMvRsWCvUe5pZmxYAyADfYEvZDiM417FITU556n4g=s1360-w1360-h1020",
    "domain": "lh3.googleusercontent.com",
    "classification": "google_collected_rights_unknown_replace",
-   "status": "needs_review"
+   "status": "display_fallback_compass_no_unknown_rights_shown",
+   "displayFallbackAt": "2026-12-15"
   },
   {
    "kind": "place",
@@ -5447,7 +6873,8 @@
    "imageUrl": "https://itin-dev.wanderlogstatic.com/freeImage/zYgsJBW3eFk15ev1FQ1Ph9Kp7ToDtz7i",
    "domain": "itin-dev.wanderlogstatic.com",
    "classification": "third_party_site_rights_unknown_replace",
-   "status": "needs_review"
+   "status": "display_fallback_compass_no_unknown_rights_shown",
+   "displayFallbackAt": "2026-12-15"
   },
   {
    "kind": "place",

@@ -1,3 +1,5 @@
+import 'package:tripso/shared/services/image_rights.dart';
+
 class BestPLanModel {
   String city;
   String country;
@@ -70,7 +72,7 @@ class Best {
 
   Best.fromFireStore(Map data, {String? documentId})
     : name = data['name'] as String? ?? '',
-      image = data['image'] as String? ?? '',
+      image = ImageRights.catalogImage(data['image'] as String? ?? ''),
       history = data['history'] as String? ?? '',
       location = data['location'] as String? ?? '',
       category = data['category'] is String ? data['category'] as String : '',

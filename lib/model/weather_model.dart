@@ -1,5 +1,20 @@
 import 'package:flutter/material.dart';
 
+class HourlyWeather {
+  const HourlyWeather({
+    required this.time,
+    required this.temp,
+    required this.condition,
+    required this.icon,
+    this.chanceOfRain,
+  });
+  final DateTime time;
+  final double temp;
+  final String condition;
+  final String icon;
+  final int? chanceOfRain;
+}
+
 class WeatherModel {
   DateTime date;
   double temp;
@@ -8,6 +23,7 @@ class WeatherModel {
   String weatherStateName;
   String image;
   DateTime? fetchedAt;
+  List<HourlyWeather> hours;
 
   WeatherModel({
     required this.date,
@@ -17,6 +33,7 @@ class WeatherModel {
     required this.weatherStateName,
     required this.image,
     this.fetchedAt,
+    this.hours = const [],
   });
 
   factory WeatherModel.fromJson(dynamic data) {
@@ -45,7 +62,36 @@ class WeatherModel {
       throw const FormatException('Invalid weather forecast');
     }
 
+    final rawHours = days.first['hour'];
+    final hours = <HourlyWeather>[];
+    if (rawHours is List) {
+      for (final h in rawHours) {
+        if (h is! Map) continue;
+        final t = h['time'] is String ? DateTime.tryParse(h['time']) : null;
+        final cond = h['condition'];
+        if (t == null ||
+            h['temp_c'] is! num ||
+            cond is! Map ||
+            cond['text'] is! String ||
+            cond['icon'] is! String) {
+          continue;
+        }
+        hours.add(
+          HourlyWeather(
+            time: t,
+            temp: (h['temp_c'] as num).toDouble(),
+            condition: cond['text'],
+            icon: cond['icon'],
+            chanceOfRain: h['chance_of_rain'] is num
+                ? (h['chance_of_rain'] as num).round()
+                : null,
+          ),
+        );
+      }
+      hours.sort((a, b) => a.time.compareTo(b.time));
+    }
     return WeatherModel(
+      hours: hours,
       date: date,
       temp: (current['temp_c'] as num).toDouble(),
       maxTemp: (day['maxtemp_c'] as num).toDouble(),

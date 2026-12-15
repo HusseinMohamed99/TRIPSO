@@ -10,7 +10,7 @@ Map<String, dynamic> completePlace() => {
   'location': 'Luxor',
   'tickets': '600 EGP',
   'rate': '4.8',
-  'image': 'https://photos.example/karnak.jpg',
+  'image': 'https://upload.wikimedia.org/wikipedia/commons/place.jpg',
   'category': 'History',
   'isPopular': true,
   'timeOfDay': List.filled(7, '06:00 - 17:30'),
@@ -70,7 +70,7 @@ void main() {
       'name': 'Luxor',
       'history': 'A city on the Nile.',
       'country': 'Egypt',
-      'image': 'https://photos.example/luxor.jpg',
+      'image': 'https://upload.wikimedia.org/wikipedia/commons/place.jpg',
       'isPopular': true,
     };
     expect(await filter.accepts(city, city: true), isTrue);

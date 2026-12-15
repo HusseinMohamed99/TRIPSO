@@ -167,6 +167,69 @@ class WeatherStrip extends StatelessWidget {
           ),
           if (day != days.last) SizedBox(height: 10.h),
         ],
+        if (days.first.hours.isNotEmpty) ...[
+          SizedBox(height: 10.h),
+          SizedBox(
+            height: 96.h,
+            child: ListView.separated(
+              scrollDirection: Axis.horizontal,
+              itemCount: days.first.hours.length,
+              separatorBuilder: (_, _) => SizedBox(width: 8.w),
+              itemBuilder: (context, i) {
+                final h = days.first.hours[i];
+                final isNow = h.time.hour == days.first.date.hour;
+                return Container(
+                  width: 64.w,
+                  padding: EdgeInsets.symmetric(vertical: 8.h, horizontal: 4.w),
+                  decoration: BoxDecoration(
+                    color: isNow
+                        ? theme.colorScheme.primaryContainer
+                        : theme.cardColor,
+                    borderRadius: BorderRadius.circular(6.r),
+                    border: Border.all(color: theme.dividerColor),
+                  ),
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Text(
+                        '${h.time.hour.toString().padLeft(2, '0')}:00',
+                        style: GoogleFonts.ibmPlexMono(
+                          fontSize: 11.sp,
+                          color: theme.colorScheme.onSurfaceVariant,
+                        ),
+                      ),
+                      SizedBox(height: 4.h),
+                      SizedBox(
+                        width: 28.w,
+                        height: 28.h,
+                        child: AtlasNetworkImage(
+                          imageUrl: _iconUrl(h.icon),
+                          fit: BoxFit.contain,
+                        ),
+                      ),
+                      Text(
+                        _temp(h.temp),
+                        style: GoogleFonts.outfit(
+                          fontSize: 13.sp,
+                          fontWeight: FontWeight.w600,
+                          color: theme.colorScheme.onSurface,
+                        ),
+                      ),
+                      if (h.chanceOfRain != null)
+                        Text(
+                          '${h.chanceOfRain}% rain',
+                          style: GoogleFonts.outfit(
+                            fontSize: 10.sp,
+                            color: theme.colorScheme.onSurfaceVariant,
+                          ),
+                        ),
+                    ],
+                  ),
+                );
+              },
+            ),
+          ),
+        ],
         if (days.length == 1) ...[
           SizedBox(height: 8.h),
           Text(

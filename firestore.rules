@@ -4,8 +4,80 @@ rules_version = '2';
 // Public content (cities, places, best plans) is readable by anyone, including
 // signed-out visitors. User data (profile, wishlist, custom plans) is readable
 // and writable only by its signed-in owner.
+//
+// Shared plans (stage 1, collection `sharedPlans`): a plan document carries a
+// `members` map (uid -> 'owner' | 'editor' | 'viewer'), a mirrored
+// `memberUids` array for queries, and pending email `invites` mirrored in
+// `invitedEmailList`. Members may read; owner/editor may edit content; only
+// the owner changes membership/invites or deletes. An invitee may read the
+// plan they were invited to and either accept (claim exactly the invited
+// role for themselves) or decline (remove only their own invite). A non-owner
+// member may leave (remove only themselves). Deploy steps and verification:
+// docs/shared-plans.md. These rules are NOT deployed by merging this file.
 service cloud.firestore {
   match /databases/{database}/documents {
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function authEmail() {
+      return signedIn() && 'email' in request.auth.token
+        ? request.auth.token.email.lower()
+        : '';
+    }
+
+    // Shape every sharedPlans document must keep, on create and update.
+    // memberUids/invitedEmailList must mirror their maps exactly so the
+    // arrayContains queries can never disagree with the permission maps.
+    function validSharedPlan(data) {
+      return data.keys().hasOnly([
+          'title', 'cityId', 'ownerUid', 'ownerEmail', 'members',
+          'memberEmails', 'memberUids', 'invites', 'invitedEmailList',
+          'stops', 'createdAt', 'updatedAt'
+        ])
+        && data.title is string
+        && data.title.size() > 0
+        && data.title.size() <= 120
+        && data.cityId is string
+        && data.ownerUid is string
+        && data.ownerEmail is string
+        && data.members is map
+        && data.members.size() >= 1
+        && data.members.size() <= 50
+        && data.members.values().hasOnly(['owner', 'editor', 'viewer'])
+        && data.members[data.ownerUid] == 'owner'
+        && data.memberEmails is map
+        && data.members.keys().hasAll(data.memberEmails.keys())
+        && data.memberUids is list
+        && data.memberUids.toSet() == data.members.keys()
+        && data.invites is map
+        && data.invites.size() <= 50
+        && data.invites.values().hasOnly(['editor', 'viewer'])
+        && data.invitedEmailList is list
+        && data.invitedEmailList.toSet() == data.invites.keys()
+        && data.stops is list
+        && data.stops.size() <= 200
+        && data.createdAt is int
+        && data.updatedAt is int;
+    }
+
+    function isSharedMember(data) {
+      return signedIn() && request.auth.uid in data.memberUids;
+    }
+
+    function isSharedOwner(data) {
+      return signedIn() && request.auth.uid == data.ownerUid;
+    }
+
+    function canEditSharedPlan(data) {
+      return isSharedMember(data)
+        && data.members[request.auth.uid] in ['owner', 'editor'];
+    }
+
+    function isInvitedTo(data) {
+      return authEmail() != '' && authEmail() in data.invitedEmailList;
+    }
+
     match /cities/{cId} {
       allow read: if true;
       match /places/{pId} {
@@ -23,6 +95,73 @@ service cloud.firestore {
     }
     match /customizePlan/{uId}/{document=**} {
       allow read, write: if request.auth != null && request.auth.uid == uId;
+    }
+
+    match /sharedPlans/{planId} {
+      // Members read their plans; an invitee reads the plan they were
+      // invited to (and nothing else) so they can accept or decline.
+      allow read: if isSharedMember(resource.data)
+        || isInvitedTo(resource.data);
+
+      // Create: you own it, you are its only member, shape is valid.
+      // Pending email invites may be included at creation time.
+      allow create: if signedIn()
+        && validSharedPlan(request.resource.data)
+        && request.resource.data.ownerUid == request.auth.uid
+        && request.resource.data.members.keys() == [request.auth.uid].toSet();
+
+      allow update: if validSharedPlan(request.resource.data)
+        && request.resource.data.ownerUid == resource.data.ownerUid
+        && request.resource.data.createdAt == resource.data.createdAt
+        && (
+          // Owner: content, membership and invites. The owner entry itself
+          // is protected by validSharedPlan (ownerUid must stay 'owner').
+          isSharedOwner(resource.data)
+          // Editor: content only — membership/invites/owner untouched.
+          || (canEditSharedPlan(resource.data)
+            && request.resource.data.diff(resource.data).affectedKeys()
+              .hasOnly(['title', 'cityId', 'stops', 'updatedAt'].toSet()))
+          // Invitee accepts: adds exactly themselves with exactly the
+          // invited role, and removes exactly their own invite.
+          || (isInvitedTo(resource.data)
+            && !isSharedMember(resource.data)
+            && request.resource.data.diff(resource.data).affectedKeys()
+              .hasOnly([
+                'members', 'memberUids', 'memberEmails', 'invites',
+                'invitedEmailList', 'updatedAt'
+              ].toSet())
+            && request.resource.data.members.diff(resource.data.members)
+              .affectedKeys() == [request.auth.uid].toSet()
+            && request.resource.data.members[request.auth.uid]
+              == resource.data.invites[authEmail()]
+            && request.resource.data.memberEmails
+              .diff(resource.data.memberEmails).affectedKeys()
+              .hasOnly([request.auth.uid].toSet())
+            && request.resource.data.invites.diff(resource.data.invites)
+              .affectedKeys() == [authEmail()].toSet())
+          // Invitee declines: removes exactly their own invite.
+          || (isInvitedTo(resource.data)
+            && request.resource.data.diff(resource.data).affectedKeys()
+              .hasOnly(['invites', 'invitedEmailList', 'updatedAt'].toSet())
+            && request.resource.data.invites.diff(resource.data.invites)
+              .affectedKeys() == [authEmail()].toSet())
+          // Non-owner member leaves: removes exactly themselves.
+          || (isSharedMember(resource.data)
+            && !isSharedOwner(resource.data)
+            && request.resource.data.diff(resource.data).affectedKeys()
+              .hasOnly([
+                'members', 'memberUids', 'memberEmails', 'updatedAt'
+              ].toSet())
+            && request.resource.data.members.diff(resource.data.members)
+              .affectedKeys() == [request.auth.uid].toSet()
+            && !(request.auth.uid in request.resource.data.memberUids)
+            && request.resource.data.memberEmails
+              .diff(resource.data.memberEmails).affectedKeys()
+              .hasOnly([request.auth.uid].toSet()))
+        );
+
+      // Only the owner deletes a shared plan, for everyone.
+      allow delete: if isSharedOwner(resource.data);
     }
   }
 }

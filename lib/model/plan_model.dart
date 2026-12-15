@@ -1,3 +1,5 @@
+import 'package:tripso/shared/services/image_rights.dart';
+
 class PlanModel {
   // Read-only presentation state; never included in Firestore writes.
   String? unavailableReason;
@@ -41,7 +43,11 @@ class PlanModel {
         uId: (data['uId'] as String?) ?? '',
         planCityID: (data['planCityID'] as String?) ?? '',
         planName: (data['planName'] as String?) ?? '',
-        planImage: (data['planImage'] as String?) ?? '',
+        planImage: ImageRights.catalogImage(
+          (data['planImage'] as String?) ?? '',
+          city: (data['planCityID'] as String?) ?? '',
+          place: (data['planName'] as String?) ?? '',
+        ),
         planHistory: (data['planHistory'] as String?) ?? '',
         planLocation: (data['planLocation'] as String?) ?? '',
         planTimeOfDay: (data['planTimeOfDay'] is List

@@ -1,5 +1,6 @@
 import 'package:tripso/shared/widget/atlas_network_image.dart';
 import 'package:flutter/material.dart';
+import 'package:tripso/shared/widget/atlas_skeleton.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -358,11 +359,7 @@ class _SearchScreenState extends State<SearchScreen> {
                   ] else if (searching)
                     Padding(
                       padding: EdgeInsets.only(top: 24.h),
-                      child: Center(
-                        child: CircularProgressIndicator(
-                          color: theme.colorScheme.primary,
-                        ),
-                      ),
+                      child: const AtlasSkeletonList(rows: 3),
                     )
                   else if (cubit.searchResults.isEmpty)
                     _SearchEmptyState(

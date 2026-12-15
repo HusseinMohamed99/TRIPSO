@@ -227,11 +227,13 @@ class OfflinePackDownloader {
   final Future<List<int>?> Function(String url) _fetchBytes;
 
   static Future<List<int>?> _httpFetch(String url) async {
+    final uri = Uri.tryParse(url);
+    if (uri == null || uri.scheme != 'https' || uri.host.isEmpty) return null;
     try {
-      final response = await http
-          .get(Uri.parse(url))
-          .timeout(const Duration(seconds: 20));
-      if (response.statusCode != 200 || response.bodyBytes.isEmpty) {
+      final response = await http.get(uri).timeout(const Duration(seconds: 20));
+      if (response.statusCode != 200 ||
+          response.bodyBytes.isEmpty ||
+          response.bodyBytes.length > 15 * 1024 * 1024) {
         return null;
       }
       return response.bodyBytes;

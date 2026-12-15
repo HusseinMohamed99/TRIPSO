@@ -1,6 +1,7 @@
 import 'package:tripso/shared/widget/atlas_network_image.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:tripso/shared/widget/atlas_skeleton.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
@@ -12,13 +13,11 @@ import 'package:tripso/model/best_plan_model.dart';
 import 'package:tripso/model/city_model.dart';
 import 'package:tripso/model/place_model.dart';
 import 'package:tripso/shared/adaptive/dialog.dart';
-import 'package:tripso/shared/adaptive/indicator.dart';
 import 'package:tripso/shared/components/maps_utils.dart';
 import 'package:tripso/shared/components/my_divider.dart';
 import 'package:tripso/shared/components/navigator.dart';
 import 'package:tripso/shared/components/show_toast.dart';
 import 'package:tripso/shared/components/sized_box.dart';
-import 'package:tripso/shared/constants/constants.dart';
 import 'package:tripso/shared/cubit/tripsoCubit/tripso_cubit.dart';
 import 'package:tripso/shared/cubit/tripsoCubit/tripso_state.dart';
 import 'package:tripso/shared/styles/colors.dart';
@@ -109,7 +108,7 @@ class ListViewWidget extends StatelessWidget {
   Widget build(BuildContext context) {
     final city = cubit.cityModel;
     if (city == null || cubit.placesLoading) {
-      return Center(child: AdaptiveIndicator(os: getOs()));
+      return const AtlasSkeletonList();
     }
     if (cubit.placesError != null) {
       return Center(child: Text(cubit.placesError!));

@@ -1,5 +1,6 @@
 import 'package:tripso/model/ticket_prices.dart';
 import 'package:tripso/shared/services/catalog_cleanup.dart';
+import 'package:tripso/shared/services/image_rights.dart';
 
 class PlaceModel {
   String category;
@@ -55,7 +56,7 @@ class PlaceModel {
 
   PlaceModel.fromFireStore(Map data, {String? documentId})
     : name = CatalogCleanup.cleanName(data['name'] as String? ?? ''),
-      image = data['image'] as String? ?? '',
+      image = ImageRights.catalogImage(data['image'] as String? ?? ''),
       history = data['history'] as String? ?? '',
       location = data['location'] as String? ?? '',
       category = data['category'] is String ? data['category'] as String : '',
