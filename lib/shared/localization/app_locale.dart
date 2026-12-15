@@ -85,7 +85,8 @@ const Map<String, Map<String, String>> _strings = {
     'keepsakes': 'Keepsakes',
     'notifications_soon': 'Notifications coming soon',
     'confirm_logout': 'Are you sure logOut?',
-    'confirm_delete': 'This permanently deletes your account, wishlist and plans. Enter your password to confirm.',
+    'confirm_delete':
+        'This permanently deletes your account, wishlist and plans. Enter your password to confirm.',
     'password': 'Password',
     'shared_plans': 'Shared plans',
     'shared_plans_subtitle': 'Plan together with your companions.',
@@ -99,10 +100,12 @@ const Map<String, Map<String, String>> _strings = {
     'shared_filter_with_me': 'Shared with me',
     'shared_filter_invites': 'Invites',
     'shared_empty_title': 'No shared plans yet',
-    'shared_empty_body': 'Create a shared plan and invite companions by email or user id. Editors can change the stops; viewers only follow along.',
+    'shared_empty_body':
+        'Create a shared plan and invite companions by email or user id. Editors can change the stops; viewers only follow along.',
     'shared_empty_filter': 'Nothing here yet for this filter.',
     'shared_sign_in_title': 'Sign in to share plans',
-    'shared_sign_in_body': 'Shared plans need your account so companions can be invited and roles can be checked.',
+    'shared_sign_in_body':
+        'Shared plans need your account so companions can be invited and roles can be checked.',
     'shared_load_error': 'Could not load shared plans.',
     'shared_retry': 'Retry',
     'shared_role_owner': 'Owner',
@@ -137,7 +140,8 @@ const Map<String, Map<String, String>> _strings = {
     'shared_unknown_member': 'Companion',
     'shared_plan_gone': 'This shared plan no longer exists.',
     'maintenance_title': 'TRIPSO is under maintenance',
-    'maintenance_body': 'We are improving your travel experience. Please close the app and try again in a little while.',
+    'maintenance_body':
+        'We are improving your travel experience. Please close the app and try again in a little while.',
   },
   'ar': {
     'explore': 'استكشف',
@@ -212,7 +216,8 @@ const Map<String, Map<String, String>> _strings = {
     'shared_filter_with_me': 'مشتركة معايا',
     'shared_filter_invites': 'الدعوات',
     'shared_empty_title': 'لسه مفيش خطط مشتركة',
-    'shared_empty_body': 'اعمل خطة مشتركة وادعُ رفاقك بالإيميل أو برقم المستخدم. المحرر يقدر يغيّر المحطات، والمشاهد بيتابع بس.',
+    'shared_empty_body':
+        'اعمل خطة مشتركة وادعُ رفاقك بالإيميل أو برقم المستخدم. المحرر يقدر يغيّر المحطات، والمشاهد بيتابع بس.',
     'shared_empty_filter': 'لسه مفيش حاجة في الاختيار ده.',
     'shared_sign_in_title': 'سجّل دخول عشان تشارك خطط',
     'shared_sign_in_body':
