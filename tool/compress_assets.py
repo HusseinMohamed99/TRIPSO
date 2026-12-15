@@ -4,7 +4,7 @@
 # ///
 """Run 'uv run tool/compress_assets.py' from a checkout with original images.
 
-Only oversized photos and the sign-in PNG are replaced, so reruns skip
+Only oversized JPEGs are replaced, so reruns skip
 already resized files. Restore originals before changing encoder settings.
 Review the diff and images, then run flutter analyze and flutter test.
 
@@ -29,18 +29,16 @@ def total_bytes():
 
 
 def compress(path):
-    jpeg = path.suffix.lower() in {".jpg", ".jpeg"}
-    if not jpeg and path != ASSETS / "images" / "sign in.png":
+    if path.suffix.lower() not in {".jpg", ".jpeg"}:
         return
     with Image.open(path) as source:
         if max(source.size) <= LIMIT:
             return
         image = ImageOps.exif_transpose(source)
-        if jpeg and image.mode != "RGB":
+        if image.mode != "RGB":
             image = image.convert("RGB")
         image.thumbnail((LIMIT, LIMIT), Image.Resampling.LANCZOS)
-    options = dict(quality=82, progressive=True) if jpeg else {}
-    image.save(path, optimize=True, **options)
+    image.save(path, optimize=True, quality=82, progressive=True)
     print(path.relative_to(ASSETS), image.size, path.stat().st_size)
 
 
