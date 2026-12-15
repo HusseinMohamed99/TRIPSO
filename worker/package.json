@@ -1,0 +1,20 @@
+{
+  "name": "tripso-passkeys",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "check": "prettier --check src test && tsc --noEmit",
+    "test": "node --experimental-strip-types --test test/*.test.mjs",
+    "dry-run": "wrangler deploy --dry-run"
+  },
+  "dependencies": {
+    "@simplewebauthn/server": "14.2.1",
+    "jose": "6.3.1"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "5.20261214.1",
+    "prettier": "3.10.3",
+    "typescript": "7.0.2",
+    "wrangler": "4.173.1"
+  }
+}

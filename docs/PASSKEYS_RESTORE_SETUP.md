@@ -1,18 +1,16 @@
 # Tripso passkeys and Restore Credentials readiness
 
-Status in 2.6.0: the Flutter client is implemented and fails closed, but
-passkey/restore sign-in is **not live** until a WebAuthn relying-party backend
-and domain association are deployed. Firebase Auth alone cannot verify
-WebAuthn attestation/assertions or store credential public keys.
+Tripso 2.6.0 uses Cloudflare Workers Free and D1 Free. The signed Android
+client defaults to `https://tripso-passkeys.hussein-mohamed-software.workers.dev` with the
+permanent RP ID `husseinmohamed99.github.io`. Other platforms are disabled.
+Override `PASSKEY_API_BASE_URL` with an empty value to disable the client.
 
-## Client contract implemented
+The Worker validates the Android signing origin. Registration and revocation
+require Firebase authentication within the last five minutes. Sign in again
+if the session is older. A successful options request alone does not verify
+Firebase sign-in or device transfer.
 
-Build-time configuration (no secrets in the app):
-
-```text
---dart-define=PASSKEY_API_BASE_URL=https://<backend-host>
---dart-define=PASSKEY_RP_ID=<relying-party-domain>
-```
+## Client contract
 
 Endpoints:
 
@@ -25,6 +23,8 @@ Endpoints:
   returns standard `PublicKeyCredentialRequestOptions` JSON.
 - `POST /passkeys/authenticate/verify` with `{purpose, response}`; returns
   `{customToken}` only after full server verification.
+
+- `POST /passkeys/revoke` with a recent Firebase ID token removes all credentials and pending registrations for that user.
 
 The client rejects a response whose RP ID differs from the configured RP ID.
 Restore credentials are created separately from user-facing passkeys and are
@@ -44,16 +44,22 @@ The backend must:
 6. Mint Firebase custom tokens with a least-privilege service account.
 7. Support credential revocation and account-deletion cleanup.
 
-Firebase Cloud Functions requires the Blaze plan. Because Tripso's standing
-rule is nothing paid, choosing Blaze or another hosted backend is an owner
-decision; this repository does not silently enable billing.
+## Operation
+
+In `worker/`, run `npm ci`, `npm run check`, `npm test` and `npm run dry-run`.
+Apply migrations with `npx wrangler d1 migrations apply DB --remote` before
+deploying with `npx wrangler deploy`. Keep SIGNER_EMAIL and SIGNER_KEY in
+Worker secrets. The dedicated signer only needs firebaseauth.users.get.
+Never put its private key in a Flutter build, repository, or CI output.
+
+For HTTP probes use a descriptive User-Agent and JSON content type.
+[Cloudflare error 1010](https://developers.cloudflare.com/support/troubleshooting/http-status-codes/cloudflare-1xxx-errors/error-1010/)
+can occur before the Worker runs with Python urllib's default header.
+The workers.dev integrity check is managed by Cloudflare.
 
 ## Domain association requirements
 
-The RP ID is permanent for issued credentials. Prefer an owner-controlled
-custom domain over a GitHub Pages subdomain. If
-`husseinmohamed99.github.io` is chosen, association files must be at the
-domain root, not under `/TRIPSO/`:
+Association files belong at the domain root.
 
 - `https://husseinmohamed99.github.io/.well-known/assetlinks.json`
   with `delegate_permission/common.get_login_creds`, package

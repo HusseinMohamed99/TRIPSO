@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:tripso/shared/services/catalog_cleanup.dart';
+import 'package:tripso/shared/services/passkey_service.dart';
 import 'package:tripso/shared/services/egypt_expansion_catalog.dart';
 import 'package:tripso/shared/services/image_rights.dart';
 import 'package:tripso/shared/services/content_quality.dart';
@@ -756,6 +757,8 @@ class TripsoNotifier extends Notifier<TripsoStates> {
       batch.delete(store.collection('wishList').doc(uid));
       batch.delete(store.collection('customizePlan').doc(uid));
       batch.delete(store.collection('users').doc(uid));
+      final passkeys = PasskeyService();
+      if (passkeys.isConfigured) await passkeys.revokeAll();
       await batch.commit();
       await user.delete();
       await CacheHelper.removeData(key: 'uId');

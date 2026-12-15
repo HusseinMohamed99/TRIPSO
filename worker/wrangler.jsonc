@@ -1,0 +1,15 @@
+{
+  "name": "tripso-passkeys",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-01-01",
+  "workers_dev": true,
+  "preview_urls": false,
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_id": "78006a0a-2d5b-41d3-ab8c-69002289ca6e",
+      "database_name": "tripso-passkeys",
+      "migrations_dir": "migrations",
+    },
+  ],
+}

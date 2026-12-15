@@ -265,42 +265,55 @@ class SignInScreen extends ConsumerWidget {
                           ),
                         ),
                       ),
-                      if (PasskeyService().isConfigured) ...[
-                        Space(width: 0.w, height: 10.h),
-                        Padding(
-                          padding: EdgeInsets.symmetric(horizontal: 20.w),
-                          child: OutlinedButton.icon(
-                            onPressed: () async {
-                              try {
-                                final credential = await PasskeyService()
-                                    .signIn(purpose: PasskeyPurpose.passkey);
-                                final uid = credential.user?.uid;
-                                if (uid == null) return;
-                                await CacheHelper.saveData(
-                                  key: 'uId',
-                                  value: uid,
-                                );
-                                if (!context.mounted) return;
-                                uId = uid;
-                                ref.read(tripsoProvider.notifier).getUserData();
-                                navigateAndFinish(
-                                  context,
-                                  routeName: CitiesScreen.routeName,
-                                );
-                              } catch (_) {
-                                if (context.mounted) {
-                                  showToast(
-                                    text: context.tr('passkey_failed'),
-                                    state: ToastStates.error,
+                      if (PasskeyService().isConfigured)
+                        for (final purpose in PasskeyPurpose.values) ...[
+                          Space(width: 0.w, height: 10.h),
+                          Padding(
+                            padding: EdgeInsets.symmetric(horizontal: 20.w),
+                            child: OutlinedButton.icon(
+                              onPressed: () async {
+                                try {
+                                  final credential = await PasskeyService()
+                                      .signIn(purpose: purpose);
+                                  final uid = credential.user?.uid;
+                                  if (uid == null) return;
+                                  await CacheHelper.saveData(
+                                    key: 'uId',
+                                    value: uid,
                                   );
+                                  if (!context.mounted) return;
+                                  uId = uid;
+                                  ref
+                                      .read(tripsoProvider.notifier)
+                                      .getUserData();
+                                  navigateAndFinish(
+                                    context,
+                                    routeName: CitiesScreen.routeName,
+                                  );
+                                } catch (_) {
+                                  if (context.mounted) {
+                                    showToast(
+                                      text: context.tr('passkey_failed'),
+                                      state: ToastStates.error,
+                                    );
+                                  }
                                 }
-                              }
-                            },
-                            icon: const Icon(Icons.fingerprint),
-                            label: Text(context.tr('passkey_sign_in')),
+                              },
+                              icon: Icon(
+                                purpose == PasskeyPurpose.passkey
+                                    ? Icons.fingerprint
+                                    : Icons.restore,
+                              ),
+                              label: Text(
+                                context.tr(
+                                  purpose == PasskeyPurpose.passkey
+                                      ? 'passkey_sign_in'
+                                      : 'passkey_restore_sign_in',
+                                ),
+                              ),
+                            ),
                           ),
-                        ),
-                      ],
+                        ],
                       Space(width: 0.w, height: 10.h),
                       Padding(
                         padding: const EdgeInsets.symmetric(horizontal: 20.0).r,
