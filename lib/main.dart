@@ -1,3 +1,6 @@
+import 'dart:async';
+
+import 'package:app_links/app_links.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/foundation.dart';
@@ -9,6 +12,9 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:tripso/firebase_options.dart';
 import 'package:tripso/layout/layout.dart';
+import 'package:tripso/model/arg_model.dart';
+import 'package:tripso/model/best_plan_model.dart';
+import 'package:tripso/model/place_model.dart';
 import 'package:tripso/mobile/screens/city/city_details_screen.dart';
 import 'package:tripso/mobile/screens/historical_city/historical_city.dart';
 import 'package:tripso/mobile/screens/guided_tour/guided_tour_screen.dart';
@@ -50,6 +56,7 @@ import 'package:tripso/shared/cubit/tripsoCubit/tripso_cubit.dart';
 import 'package:tripso/shared/network/cache_helper.dart';
 import 'package:tripso/shared/services/remote_config_service.dart';
 import 'package:tripso/shared/services/auth_identity.dart';
+import 'package:tripso/shared/services/deep_link.dart';
 import 'package:tripso/shared/services/sentry_service.dart';
 import 'package:tripso/shared/styles/theme.dart';
 import 'package:tripso/shared/theme_mode.dart';
@@ -96,10 +103,132 @@ void main() async {
   await SentryService.init(appRunner: launchApp);
 }
 
-class MyApp extends StatelessWidget {
+class MyApp extends ConsumerStatefulWidget {
   const MyApp({super.key});
 
-  // This widget is the root of your application.
+  @override
+  ConsumerState<MyApp> createState() => _MyAppState();
+}
+
+class _MyAppState extends ConsumerState<MyApp> {
+  final GlobalKey<NavigatorState> _navigatorKey = GlobalKey<NavigatorState>();
+  final AppLinks _appLinks = AppLinks();
+  StreamSubscription<Uri>? _linkSubscription;
+  String? _lastHandledLink;
+  DateTime? _lastHandledAt;
+
+  @override
+  void initState() {
+    super.initState();
+    _linkSubscription = _appLinks.uriLinkStream.listen(
+      (uri) => _handleDeepLink(uri),
+      onError: (_) {},
+    );
+    unawaited(_handleInitialLink());
+  }
+
+  @override
+  void dispose() {
+    _linkSubscription?.cancel();
+    super.dispose();
+  }
+
+  Future<void> _handleInitialLink() async {
+    try {
+      final uri = await _appLinks.getInitialLink();
+      if (uri != null) {
+        // Let the two-second splash finish so it cannot replace the
+        // destination the user explicitly opened.
+        await Future<void>.delayed(const Duration(milliseconds: 2300));
+        await _handleDeepLink(uri);
+      }
+    } catch (_) {
+      // A malformed or unavailable launch link must never block startup.
+    }
+  }
+
+  Future<void> _handleDeepLink(Uri uri) async {
+    final target = TripsoDeepLink.parse(uri);
+    if (target == null || target.kind == DeepLinkKind.home) return;
+    final now = DateTime.now();
+    if (_lastHandledLink == uri.toString() &&
+        _lastHandledAt != null &&
+        now.difference(_lastHandledAt!) < const Duration(seconds: 3)) {
+      return;
+    }
+    _lastHandledLink = uri.toString();
+    _lastHandledAt = now;
+
+    // The navigator is created by MaterialApp below; on a cold start a
+    // link can arrive one frame before it exists.
+    for (var attempt = 0; attempt < 50; attempt++) {
+      if (_navigatorKey.currentState != null) break;
+      await Future<void>.delayed(const Duration(milliseconds: 100));
+    }
+    final navigator = _navigatorKey.currentState;
+    if (navigator == null || !mounted) return;
+    final tripso = ref.read(tripsoProvider.notifier);
+
+    switch (target.kind) {
+      case DeepLinkKind.passport:
+        navigator.pushNamed(PassportScreen.routeName);
+      case DeepLinkKind.plans:
+        navigator.pushNamed(MyPlansScreen.routeName);
+      case DeepLinkKind.city:
+        final city = await tripso.resolveDeepLinkCity(target.cityId!);
+        if (!mounted || city == null) return;
+        navigator.pushNamed(
+          CityDetailsScreen.routeName,
+          arguments: ScreenArgs(
+            cityModel: city,
+            placeModel: tripso.placeModel ?? _emptyPlace(city.cId),
+            bestPLanModel: _emptyBestPlan(city.name, city.country),
+          ),
+        );
+      case DeepLinkKind.place:
+        final city = await tripso.resolveDeepLinkCity(target.cityId!);
+        if (!mounted || city == null) return;
+        final place = await tripso.resolveDeepLinkPlace(
+          cityId: target.cityId!,
+          placeId: target.placeId!,
+        );
+        if (!mounted || place == null) return;
+        navigator.pushNamed(
+          SightDetailsScreen.routeName,
+          arguments: ScreenArgs(
+            cityModel: city,
+            placeModel: place,
+            bestPLanModel: _emptyBestPlan(city.name, city.country),
+          ),
+        );
+      case DeepLinkKind.home:
+        return;
+    }
+  }
+
+  BestPLanModel _emptyBestPlan(String city, String country) => BestPLanModel(
+    city: city,
+    country: country,
+    name: '',
+    pId: '',
+    days: const [],
+  );
+
+  // ScreenArgs requires a place even for a city-only link. This empty
+  // stand-in is never rendered by CityDetailsScreen.
+  PlaceModel _emptyPlace(String cityId) => PlaceModel(
+    name: '',
+    history: '',
+    timeOfDay: const [],
+    image: '',
+    location: '',
+    tickets: '',
+    pId: '',
+    isPopular: false,
+    address: '',
+    rate: '',
+  );
+
   @override
   Widget build(BuildContext context) {
     // Rebuilds the whole app on every tripso state change, exactly as
@@ -135,6 +264,7 @@ class MyApp extends StatelessWidget {
                     valueListenable: appLocale,
                     builder: (context, locale, _) {
                       return MaterialApp(
+                        navigatorKey: _navigatorKey,
                         locale: locale,
                         supportedLocales: supportedLocales,
                         localizationsDelegates: const [

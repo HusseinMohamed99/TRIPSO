@@ -348,6 +348,95 @@ class TripsoNotifier extends Notifier<TripsoStates> {
     }
   }
 
+  /// Resolves a deep-link city without trusting the link payload: the
+  /// record still has to exist in the static catalog or pass the same
+  /// content filter as every other destination.
+  Future<CityModel?> resolveDeepLinkCity(String cityId) async {
+    final id = cityId.trim();
+    if (id.isEmpty) return null;
+    for (final item in city) {
+      if (item.cId == id) {
+        cityModel = item;
+        getDataPlaces(id);
+        getAllBestPlan(id);
+        return item;
+      }
+    }
+    final staticCity = EgyptExpansionCatalog.cities()
+        .where((item) => item.cId == id)
+        .firstOrNull;
+    if (staticCity != null) {
+      cityModel = staticCity;
+      getDataPlaces(id);
+      getAllBestPlan(id);
+      return staticCity;
+    }
+    try {
+      final doc = await _ownerStore.collection('cities').doc(id).get();
+      final data = doc.data();
+      if (!await _contentFilter.accepts(data, city: true) || _disposed) {
+        return null;
+      }
+      final resolved = CityModel.fromFireStore(data!, documentId: doc.id);
+      cityModel = resolved;
+      getDataPlaces(id);
+      getAllBestPlan(id);
+      publish(GetCityDataSuccessState());
+      return resolved;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  /// Resolves a deep-link place inside its city, again through the
+  /// static catalog or the normal content filter.
+  Future<PlaceModel?> resolveDeepLinkPlace({
+    required String cityId,
+    required String placeId,
+  }) async {
+    final cityKey = cityId.trim();
+    final placeKey = placeId.trim();
+    if (cityKey.isEmpty || placeKey.isEmpty) return null;
+    final staticPlaces = EgyptExpansionCatalog.placesByCity()[cityKey];
+    if (staticPlaces != null) {
+      for (final item in staticPlaces) {
+        if (item.pId == placeKey) {
+          placeModel = item;
+          return item;
+        }
+      }
+      return null;
+    }
+    if (placesCityId == cityKey) {
+      for (final item in place) {
+        if (item.pId == placeKey) {
+          placeModel = item;
+          return item;
+        }
+      }
+    }
+    try {
+      final doc = await _ownerStore
+          .collection('cities')
+          .doc(cityKey)
+          .collection('places')
+          .doc(placeKey)
+          .get();
+      final data = doc.data();
+      if (!await _contentFilter.accepts(data, city: false) || _disposed) {
+        return null;
+      }
+      final resolved = PlaceModel.fromFireStore(data!, documentId: doc.id);
+      final override = ImageRights.overrideFor(cityKey, resolved.name);
+      if (override != null) resolved.image = override;
+      placeModel = resolved;
+      publish(GetPlaceDataSuccessState());
+      return resolved;
+    } catch (_) {
+      return null;
+    }
+  }
+
   List<CityModel> city = [];
   List<String> cId = [];
 

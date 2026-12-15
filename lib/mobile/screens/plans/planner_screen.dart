@@ -6,8 +6,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:share_plus/share_plus.dart';
+import 'package:tripso/shared/services/deep_link.dart';
 import 'package:tripso/shared/services/trip_extras.dart';
+import 'package:tripso/shared/widget/share_card.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:tripso/model/city_model.dart';
 import 'package:tripso/model/day_timeline.dart';
@@ -280,19 +281,26 @@ class _PlannerScreenState extends ConsumerState<PlannerScreen> {
                 onPressed: tripDays.isEmpty
                     ? null
                     : () {
-                        final buffer = StringBuffer(
-                          'My TRIPSO plan: ${city?.name ?? 'My trip'}\n',
-                        );
                         final days = tripDays.keys.toList()..sort();
-                        for (final day in days) {
-                          buffer.writeln('Day $day:');
-                          for (final plan in tripDays[day]!) {
-                            buffer.writeln(
-                              '- ${plan.planName} (${plan.planTickets})',
-                            );
-                          }
-                        }
-                        Share.share(buffer.toString());
+                        final stops = <String>[
+                          for (final day in days)
+                            for (final plan in tripDays[day]!)
+                              'Day $day · ${plan.planName}',
+                        ];
+                        showTripsoShareCard(
+                          context,
+                          ShareCardData(
+                            eyebrow: 'TRIPSO plan',
+                            title: city?.name ?? 'My trip',
+                            subtitle: stops.take(4).join('\n'),
+                            meta: '${stops.length} stops · ${days.length} days',
+                            imageUrl: city?.image ?? '',
+                            deepLink: city == null
+                                ? TripsoDeepLink.plans()
+                                : TripsoDeepLink.city(city.cId),
+                            fileStem: 'tripso-plan-${city?.cId ?? 'trip'}',
+                          ),
+                        );
                       },
               ),
               IconButton(
