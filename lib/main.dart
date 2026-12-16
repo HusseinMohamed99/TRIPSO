@@ -69,7 +69,7 @@ import 'package:tripso/shared/theme_mode.dart';
 import 'package:tripso/shared/widget/atlas_widgets.dart';
 
 void main() async {
-  WidgetsFlutterBinding.ensureInitialized();
+  SentryService.ensureBinding();
   ScreenUtil.ensureScreenSize();
   await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
   // Offline: Firestore cache serves cities/places/plans without network;

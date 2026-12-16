@@ -7,6 +7,11 @@ import 'package:sentry_flutter/sentry_flutter.dart';
 /// bundle, exactly like a Firebase apiKey. Override it at build time with:
 ///   `flutter run --dart-define=SENTRY_DSN=<dsn>`
 class SentryService {
+  /// Use Sentry's binding so frame tracking works without warnings.
+  static void ensureBinding() {
+    SentryWidgetsFlutterBinding.ensureInitialized();
+  }
+
   static const String defaultDsn =
       'https://269924ae901eb3bcd99d5846482ce6de@o4508788140736512.ingest.de.sentry.io/4512537038159952';
 
