@@ -537,7 +537,7 @@ class _SightDetailsScreenState extends ConsumerState<SightDetailsScreen> {
                   ),
                 ),
                 SizedBox(height: 24.h),
-                const SectionHeader(title: 'Weather'),
+                SectionHeader(title: context.tr('weather_title')),
                 SizedBox(height: 12.h),
                 WeatherStrip(
                   days: weather == null

@@ -58,7 +58,7 @@ class MyProfileScreen extends StatelessWidget {
         var tripso = ref.watch(tripsoProvider.notifier);
         var userModel = tripso.userModel;
         final String displayName = userModel == null
-            ? 'Traveler'
+            ? context.tr('traveler')
             : '${userModel.firstName} ${userModel.lastName}'.trim();
         final String? avatarUrl = userModel?.image;
         final bool hasAvatar = avatarUrl != null && avatarUrl.isNotEmpty;
@@ -81,7 +81,7 @@ class MyProfileScreen extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        'Traveller’s passport',
+                        context.tr('passport_heading'),
                         style: GoogleFonts.dmSerifDisplay(fontSize: 22.sp),
                       ),
                       SizedBox(height: 16.h),
@@ -155,13 +155,13 @@ class MyProfileScreen extends StatelessWidget {
                     _statCard(
                       context,
                       value: '${_tripsPlanned(tripso)}',
-                      label: 'Trips planned',
+                      label: context.tr('trips_planned'),
                     ),
                     Space(width: 16.w, height: 0),
                     _statCard(
                       context,
                       value: '${tripso.wishList.length}',
-                      label: 'Places saved',
+                      label: context.tr('places_saved'),
                     ),
                     Space(width: 16.w, height: 0),
                     _statCard(
@@ -249,7 +249,7 @@ class MyProfileScreen extends StatelessWidget {
                       context,
                       icon: Icons.data_saver_on_outlined,
                       iconColor: Theme.of(context).colorScheme.secondary,
-                      label: 'Data saver',
+                      label: context.tr('data_saver'),
                       trailing: StatefulBuilder(
                         builder: (context, setLocal) => Switch(
                           value: TripExtras.dataSaver,
@@ -476,7 +476,7 @@ class MyProfileScreen extends StatelessWidget {
                 ),
                 Space(height: 24.h, width: 0),
                 Text(
-                  'Created by TEAM ①',
+                  context.tr('created_by'),
                   style: GoogleFonts.outfit(
                     fontWeight: FontWeight.w400,
                     fontSize: 14.sp,

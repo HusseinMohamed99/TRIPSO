@@ -181,7 +181,10 @@ class CityDetailsScreen extends ConsumerWidget {
                   places: selectedPlaces ? tripso.place : const [],
                 ),
                 SizedBox(height: 24.h),
-                SectionHeader(title: 'Weather', subtitle: city.name),
+                SectionHeader(
+                  title: context.tr('weather_title'),
+                  subtitle: city.name,
+                ),
                 SizedBox(height: 12.h),
                 if (sameWeatherCity && weather.isLoading)
                   const Padding(

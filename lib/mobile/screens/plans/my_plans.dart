@@ -127,7 +127,7 @@ class _MyPlansScreenState extends ConsumerState<MyPlansScreen> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    'My trips',
+                    context.tr('my_trips'),
                     style: GoogleFonts.dmSerifDisplay(
                       fontSize: 30.sp,
                       fontWeight: FontWeight.bold,
@@ -136,10 +136,8 @@ class _MyPlansScreenState extends ConsumerState<MyPlansScreen> {
                   SizedBox(height: 4.h),
                   Text(
                     trips.isEmpty
-                        ? 'Plan your next adventure.'
-                        : trips.length == 1
-                        ? '1 trip planned'
-                        : '${trips.length} trips planned',
+                        ? context.tr('next_adventure')
+                        : context.tripCount('planned', trips.length),
                     style: GoogleFonts.outfit(
                       fontSize: 14.sp,
                       color: Theme.of(
@@ -182,14 +180,16 @@ class _MyPlansScreenState extends ConsumerState<MyPlansScreen> {
                         child: Column(
                           mainAxisSize: MainAxisSize.min,
                           children: [
-                            const Text('Could not load your trips.'),
-                            Text(
-                              tripso.plansError!,
-                              textAlign: TextAlign.center,
-                            ),
+                            Text(context.tr('load_trips_error')),
+                            if (Localizations.localeOf(context).languageCode !=
+                                'ar')
+                              Text(
+                                tripso.plansError!,
+                                textAlign: TextAlign.center,
+                              ),
                             TextButton(
                               onPressed: tripso.retryPlanLoading,
-                              child: const Text('Retry'),
+                              child: Text(context.tr('shared_retry')),
                             ),
                           ],
                         ),
@@ -313,14 +313,14 @@ class _TripCard extends StatelessWidget {
               Text(city!.country),
             ],
             SizedBox(height: 8.h),
-            if (city == null) const Text('Destination unavailable'),
-            if (hasUnavailablePlaces) const Text('Contains unavailable places'),
+            if (city == null) Text(context.tr('destination_unavailable')),
+            if (hasUnavailablePlaces) Text(context.tr('places_unavailable')),
             Wrap(
               spacing: 16.w,
               runSpacing: 8.h,
               children: [
-                Text('$daysCount day${daysCount == 1 ? '' : 's'}'),
-                Text('$stopsCount stop${stopsCount == 1 ? '' : 's'}'),
+                Text(context.tripCount('days', daysCount)),
+                Text(context.tripCount('stops', stopsCount)),
                 MonoData(totalText),
               ],
             ),
@@ -345,7 +345,7 @@ class _EmptyTripsView extends StatelessWidget {
           const CompassMark(size: 100),
           SizedBox(height: 16.h),
           Text(
-            'No trips yet',
+            context.tr('no_trips'),
             textAlign: TextAlign.center,
             style: GoogleFonts.dmSerifDisplay(
               fontSize: 24.sp,
@@ -354,7 +354,7 @@ class _EmptyTripsView extends StatelessWidget {
           ),
           SizedBox(height: 8.h),
           Text(
-            'Pick a city and a start date, then add the places you want to visit — your trip will live here.',
+            context.tr('no_trips_tip'),
             textAlign: TextAlign.center,
             style: GoogleFonts.outfit(fontSize: 14.sp),
           ),
@@ -366,7 +366,7 @@ class _EmptyTripsView extends StatelessWidget {
             },
             icon: FaIcon(FontAwesomeIcons.compass, size: 18.sp),
             label: Text(
-              'Explore destinations',
+              context.tr('explore_destinations'),
               style: GoogleFonts.outfit(
                 fontSize: 15.sp,
                 fontWeight: FontWeight.w600,

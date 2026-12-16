@@ -1,3 +1,4 @@
+import 'package:tripso/shared/localization/app_locale.dart';
 import 'package:tripso/shared/widget/atlas_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -23,7 +24,7 @@ class WishListScreen extends StatelessWidget {
         ref.listen<TripsoStates>(tripsoProvider, (previous, state) {
           if (state is UnFavoriteSuccessState) {
             showToast(
-              text: 'Removed from wishlist',
+              text: context.tr('removed_saved'),
               state: ToastStates.success,
             );
           }
@@ -37,14 +38,15 @@ class WishListScreen extends StatelessWidget {
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  const Text('Could not load your keepsakes.'),
-                  Text(tripso.wishListError!, textAlign: TextAlign.center),
+                  Text(context.tr('load_saved_error')),
+                  if (Localizations.localeOf(context).languageCode != 'ar')
+                    Text(tripso.wishListError!, textAlign: TextAlign.center),
                   TextButton(
                     onPressed: () => tripso.getWishListData(
                       tripso.cityModel?.cId,
                       tripso.userModel?.uId,
                     ),
-                    child: const Text('Retry'),
+                    child: Text(context.tr('shared_retry')),
                   ),
                 ],
               ),
@@ -61,7 +63,7 @@ class WishListScreen extends StatelessWidget {
                   const CompassMark(size: 104),
                   Space(height: 24.h, width: 0),
                   Text(
-                    'No saved places yet',
+                    context.tr('empty_saved'),
                     textAlign: TextAlign.center,
                     style: GoogleFonts.dmSerifDisplay(
                       fontSize: 26.sp,
@@ -71,7 +73,7 @@ class WishListScreen extends StatelessWidget {
                   ),
                   Space(height: 12.h, width: 0),
                   Text(
-                    'Tap the heart on any place to keep it here\nfor your next trip.',
+                    context.tr('empty_saved_tip'),
                     textAlign: TextAlign.center,
                     style: GoogleFonts.outfit(
                       fontSize: 15.sp,
@@ -86,7 +88,7 @@ class WishListScreen extends StatelessWidget {
                       navigateTo(context, routeName: CitiesScreen.routeName);
                     },
                     child: Text(
-                      'Explore destinations',
+                      context.tr('explore_destinations'),
                       style: GoogleFonts.outfit(
                         fontSize: 15.sp,
                         fontWeight: FontWeight.w600,
@@ -104,7 +106,7 @@ class WishListScreen extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                'Keepsakes',
+                context.tr('keepsakes'),
                 style: GoogleFonts.dmSerifDisplay(
                   fontSize: 30.sp,
                   fontWeight: FontWeight.bold,
@@ -113,7 +115,7 @@ class WishListScreen extends StatelessWidget {
               ),
               Space(height: 4.h, width: 0),
               Text(
-                '${tripso.wishList.length} saved place${tripso.wishList.length == 1 ? '' : 's'}',
+                context.tripCount('saved', tripso.wishList.length),
                 style: GoogleFonts.outfit(
                   fontSize: 14.sp,
                   color: Theme.of(
@@ -242,7 +244,7 @@ class WishListScreen extends StatelessWidget {
               children: [
                 Text(
                   wishListModel.wishListName.trim().isEmpty
-                      ? 'Saved place'
+                      ? context.tr('saved_place')
                       : wishListModel.wishListName,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
@@ -280,7 +282,7 @@ class WishListScreen extends StatelessWidget {
                 Text(
                   wishListModel.unavailableReason == null
                       ? wishListModel.wishListTickets
-                      : 'Unavailable',
+                      : context.tr('unavailable'),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: GoogleFonts.outfit(

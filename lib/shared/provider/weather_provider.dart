@@ -1,3 +1,4 @@
+import 'package:tripso/shared/service/weather_service.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:tripso/model/weather_model.dart';
 
@@ -39,6 +40,31 @@ class WeatherNotifier extends Notifier<WeatherState> {
   @override
   WeatherState build() => const WeatherState();
 
+  // Other screens can set the loading indicator without starting a request.
+  // Only coalesce requests that this notifier actually started.
+  final _pending = <String, Future<void>>{};
+
+  Future<void> loadCity(String city) {
+    beginLoading(city);
+    return _pending.putIfAbsent(
+      city,
+      () => _fetch(city).whenComplete(() {
+        _pending.remove(city);
+      }),
+    );
+  }
+
+  Future<void> _fetch(String city) async {
+    try {
+      final forecast = await ref
+          .read(weatherServiceProvider)
+          .getWeather(cityName: city);
+      if (ref.mounted && state.cityName == city) setWeatherData(forecast);
+    } on WeatherException {
+      if (ref.mounted) finishWithoutWeather(city);
+    }
+  }
+
   void beginLoading(String city) {
     state = WeatherState(cityName: city, isLoading: true);
   }
@@ -77,3 +103,5 @@ class WeatherNotifier extends Notifier<WeatherState> {
 final weatherProvider = NotifierProvider<WeatherNotifier, WeatherState>(
   WeatherNotifier.new,
 );
+
+final weatherServiceProvider = Provider((ref) => WeatherService());

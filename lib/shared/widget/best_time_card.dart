@@ -1,3 +1,4 @@
+import 'package:tripso/shared/localization/app_locale.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -8,21 +9,6 @@ import 'package:tripso/shared/services/climate_normals.dart';
 class BestTimeCard extends StatelessWidget {
   const BestTimeCard({super.key, required this.cityName});
   final String cityName;
-  static const _months = [
-    'Jan',
-    'Feb',
-    'Mar',
-    'Apr',
-    'May',
-    'Jun',
-    'Jul',
-    'Aug',
-    'Sep',
-    'Oct',
-    'Nov',
-    'Dec',
-  ];
-
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
@@ -32,10 +18,7 @@ class BestTimeCard extends StatelessWidget {
       color: theme.colorScheme.onSurfaceVariant,
     );
     if (normals == null) {
-      return Text(
-        'Best time to visit: no sourced climate normals for $cityName yet.',
-        style: style,
-      );
+      return Text(context.tr('no_climate', {'city': cityName}), style: style);
     }
     final best = normals.bestMonths;
     return Container(
@@ -50,7 +33,7 @@ class BestTimeCard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            'Best time to visit',
+            context.tr('best_time'),
             style: GoogleFonts.outfit(
               fontSize: 15.sp,
               fontWeight: FontWeight.w600,
@@ -65,14 +48,14 @@ class BestTimeCard extends StatelessWidget {
               for (final m in best)
                 Chip(
                   label: Text(
-                    '${_months[m]} · ${normals.lows[m].round()}–${normals.highs[m].round()}°C',
+                    '${context.tripMonth(m)} · ${normals.lows[m].round()}–${normals.highs[m].round()}${context.tr('celsius')}',
                   ),
                 ),
             ],
           ),
           SizedBox(height: 8.h),
           Text(
-            'Ranked by comfort from monthly climate normals (mean high/low and rainfall). ${normals.attribution}.',
+            context.tr('climate_note', {'source': normals.sourceTitle}),
             style: style.copyWith(fontSize: 12.sp, fontStyle: FontStyle.italic),
           ),
         ],

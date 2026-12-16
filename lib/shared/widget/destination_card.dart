@@ -1,3 +1,4 @@
+import 'package:tripso/shared/localization/app_locale.dart';
 import 'package:flutter/material.dart';
 import 'package:tripso/shared/widget/atlas_network_image.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -7,11 +8,9 @@ import 'package:tripso/model/arg_model.dart';
 import 'package:tripso/model/best_plan_model.dart';
 import 'package:tripso/model/city_model.dart';
 import 'package:tripso/model/place_model.dart';
-import 'package:tripso/shared/components/navigator.dart';
 import 'package:tripso/shared/cubit/tripsoCubit/tripso_cubit.dart';
 import 'package:tripso/shared/provider/weather_provider.dart';
 import 'package:tripso/shared/services/arabic_content.dart';
-import 'package:tripso/shared/service/weather_service.dart';
 import 'package:tripso/shared/widget/atlas_widgets.dart';
 import 'package:google_fonts/google_fonts.dart';
 
@@ -56,10 +55,9 @@ Future<void> openCityDetails(
   CityModel city, {
   PlaceModel? placeModel,
   BestPLanModel? bestPLanModel,
-}) async {
-  final tripso = ProviderScope.containerOf(
-    context,
-  ).read(tripsoProvider.notifier);
+}) {
+  final tripsoContainer = ProviderScope.containerOf(context);
+  final tripso = tripsoContainer.read(tripsoProvider.notifier);
 
   // Synchronous tripso calls first, before any await.
   tripso.getUserData();
@@ -68,34 +66,22 @@ Future<void> openCityDetails(
   tripso.getDataForCity(city.cId);
   tripso.getAllBestPlan(city.cId);
 
-  navigateTo(
-    context,
-    routeName: CityDetailsScreen.routeName,
-    arguments: ScreenArgs(
+  return pushCityDetails(
+    Navigator.of(context),
+    ScreenArgs(
       cityModel: city,
       placeModel: placeModel ?? tripso.placeModel ?? fallbackPlaceModel(),
       bestPLanModel:
           bestPLanModel ?? tripso.bestPLanModel ?? fallbackBestPlanModel(),
     ),
   );
+}
 
-  debugPrint('City ID = ${city.cId}');
-
-  // Weather loads in the background, after navigation.
-  final container = ProviderScope.containerOf(context);
-  final weatherNotifier = container.read(weatherProvider.notifier);
-  weatherNotifier.beginLoading(city.name);
-  try {
-    final weather = await WeatherService().getWeather(cityName: city.name);
-    if (!context.mounted ||
-        container.read(weatherProvider).cityName != city.name) {
-      return;
-    }
-    weatherNotifier.setWeatherData(weather);
-  } on WeatherException catch (error) {
-    weatherNotifier.finishWithoutWeather(city.name);
-    debugPrint('City weather unavailable: $error');
-  }
+/// Share the same navigation and forecast request for taps and incoming links.
+Future<void> pushCityDetails(NavigatorState navigator, ScreenArgs args) {
+  final container = ProviderScope.containerOf(navigator.context, listen: false);
+  navigator.pushNamed(CityDetailsScreen.routeName, arguments: args);
+  return container.read(weatherProvider.notifier).loadCity(args.cityModel.name);
 }
 
 /// A destination sheet: full-bleed ink drawing, readable paper footer and data.
@@ -160,8 +146,8 @@ class DestinationCard extends StatelessWidget {
                       Positioned(
                         right: 12.w,
                         bottom: 12.h,
-                        child: const StampBadge(
-                          text: 'DESTINATION\nOF THE DAY',
+                        child: StampBadge(
+                          text: context.tr('day_stamp'),
                           size: 120,
                         ),
                       ),
@@ -182,7 +168,9 @@ class DestinationCard extends StatelessWidget {
                             ),
                             borderRadius: BorderRadius.circular(999.r),
                           ),
-                          child: MonoData('${temperature!.round()}°C'),
+                          child: MonoData(
+                            '${temperature!.round()}${context.tr('celsius')}',
+                          ),
                         ),
                       ),
                   ],
@@ -213,7 +201,10 @@ class DestinationCard extends StatelessWidget {
                           child: Text(
                             placesCount == null
                                 ? city.country
-                                : '${city.country}, $placesCount places',
+                                : context.tr('place_count', {
+                                    'country': city.country,
+                                    'n': '$placesCount',
+                                  }),
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: GoogleFonts.outfit(
@@ -225,7 +216,7 @@ class DestinationCard extends StatelessWidget {
                         if (placesCount == null) ...[
                           SizedBox(width: 6.w),
                           Text(
-                            'Explore',
+                            context.tr('explore'),
                             style: GoogleFonts.outfit(
                               fontSize: 12.sp,
                               fontWeight: FontWeight.w600,
