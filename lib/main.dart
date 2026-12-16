@@ -342,6 +342,12 @@ class _MyAppState extends ConsumerState<MyApp> {
                               const SelectDateScreen(),
                         },
                         initialRoute: SplashScreen.routeName,
+                        onUnknownRoute: (_) => MaterialPageRoute<void>(
+                          settings: const RouteSettings(
+                            name: SplashScreen.routeName,
+                          ),
+                          builder: (_) => const SplashScreen(),
+                        ),
                       );
                     },
                   );

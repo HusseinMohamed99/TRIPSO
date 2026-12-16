@@ -1,9 +1,29 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:tripso/shared/services/deep_link.dart';
 import 'package:tripso/shared/widget/share_card.dart';
 
 void main() {
+  test('Android delegates deep links and unknown routes have a fallback', () {
+    final manifest = File(
+      'android/app/src/main/AndroidManifest.xml',
+    ).readAsStringSync();
+    expect(
+      manifest,
+      matches(
+        RegExp(
+          r'android:name="flutter_deeplinking_enabled"\s+android:value="false"',
+        ),
+      ),
+    );
+    expect(
+      File('lib/main.dart').readAsStringSync(),
+      contains('onUnknownRoute:'),
+    );
+  });
+
   group('هدف المستخدم: مشاركة مكان برابط يفتح نفس المكان', () {
     test('يبني رابط HTTPS آمنًا ويقرأه كهدف مكان', () {
       final uri = TripsoDeepLink.place(
