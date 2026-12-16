@@ -55,6 +55,7 @@ import 'package:tripso/mobile/screens/sign_in/sign_in_screen.dart';
 import 'package:tripso/mobile/screens/sign_up/sign_up_screen.dart';
 import 'package:tripso/mobile/screens/splash/splash_screen.dart';
 import 'package:tripso/mobile/screens/wishlist/wishlist.dart';
+import 'package:tripso/shared/components/show_toast.dart';
 import 'package:tripso/shared/constants/constants.dart';
 import 'package:tripso/shared/cubit/tripsoCubit/tripso_cubit.dart';
 import 'package:tripso/shared/network/cache_helper.dart';
@@ -242,6 +243,7 @@ class _MyAppState extends ConsumerState<MyApp> {
                     builder: (context, locale, _) {
                       return MaterialApp(
                         navigatorKey: _navigatorKey,
+                        scaffoldMessengerKey: scaffoldMessengerKey,
                         navigatorObservers: [_startupLinks],
                         locale: locale,
                         supportedLocales: supportedLocales,
