@@ -1,18 +1,26 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:fluttertoast/fluttertoast.dart';
 import 'package:tripso/shared/styles/theme.dart';
 
+/// Global messenger so [showToast] can show a SnackBar from anywhere,
+/// including code without a BuildContext (cubits, services).
+final GlobalKey<ScaffoldMessengerState> scaffoldMessengerKey =
+    GlobalKey<ScaffoldMessengerState>();
+
 void showToast({required String text, required ToastStates state}) {
-  Fluttertoast.showToast(
-    msg: text,
-    toastLength: Toast.LENGTH_LONG,
-    gravity: ToastGravity.BOTTOM,
-    timeInSecForIosWeb: 10,
-    backgroundColor: chooseToastColor(state),
-    textColor: ThemeApp.secondaryColor,
-    fontSize: 16.0.sp,
-  );
+  scaffoldMessengerKey.currentState
+    ?..hideCurrentSnackBar()
+    ..showSnackBar(
+      SnackBar(
+        content: Text(
+          text,
+          style: TextStyle(color: ThemeApp.secondaryColor, fontSize: 16.0.sp),
+        ),
+        backgroundColor: chooseToastColor(state),
+        behavior: SnackBarBehavior.floating,
+        duration: const Duration(seconds: 4),
+      ),
+    );
 }
 
 // enum  كذا اختيار من حاجة
