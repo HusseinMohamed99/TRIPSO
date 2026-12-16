@@ -1,4 +1,7 @@
 import 'dart:async';
+import 'package:tripso/shared/services/startup_links.dart';
+import 'package:tripso/shared/widget/destination_card.dart'
+    show pushCityDetails;
 
 import 'package:app_links/app_links.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
@@ -118,17 +121,18 @@ class _MyAppState extends ConsumerState<MyApp> {
   final GlobalKey<NavigatorState> _navigatorKey = GlobalKey<NavigatorState>();
   final AppLinks _appLinks = AppLinks();
   StreamSubscription<Uri>? _linkSubscription;
-  String? _lastHandledLink;
-  DateTime? _lastHandledAt;
+  late final _startupLinks = StartupLinks(
+    startRoutes: {CitiesScreen.routeName, PrefScreen.routeName},
+    open: _handleDeepLink,
+  );
 
   @override
   void initState() {
     super.initState();
     _linkSubscription = _appLinks.uriLinkStream.listen(
-      (uri) => _handleDeepLink(uri),
+      _startupLinks.receive,
       onError: (_) {},
     );
-    unawaited(_handleInitialLink());
   }
 
   @override
@@ -137,38 +141,7 @@ class _MyAppState extends ConsumerState<MyApp> {
     super.dispose();
   }
 
-  Future<void> _handleInitialLink() async {
-    try {
-      final uri = await _appLinks.getInitialLink();
-      if (uri != null) {
-        // Let the two-second splash finish so it cannot replace the
-        // destination the user explicitly opened.
-        await Future<void>.delayed(const Duration(milliseconds: 2300));
-        await _handleDeepLink(uri);
-      }
-    } catch (_) {
-      // A malformed or unavailable launch link must never block startup.
-    }
-  }
-
-  Future<void> _handleDeepLink(Uri uri) async {
-    final target = TripsoDeepLink.parse(uri);
-    if (target == null || target.kind == DeepLinkKind.home) return;
-    final now = DateTime.now();
-    if (_lastHandledLink == uri.toString() &&
-        _lastHandledAt != null &&
-        now.difference(_lastHandledAt!) < const Duration(seconds: 3)) {
-      return;
-    }
-    _lastHandledLink = uri.toString();
-    _lastHandledAt = now;
-
-    // The navigator is created by MaterialApp below; on a cold start a
-    // link can arrive one frame before it exists.
-    for (var attempt = 0; attempt < 50; attempt++) {
-      if (_navigatorKey.currentState != null) break;
-      await Future<void>.delayed(const Duration(milliseconds: 100));
-    }
+  Future<void> _handleDeepLink(DeepLinkTarget target) async {
     final navigator = _navigatorKey.currentState;
     if (navigator == null || !mounted) return;
     final tripso = ref.read(tripsoProvider.notifier);
@@ -181,9 +154,9 @@ class _MyAppState extends ConsumerState<MyApp> {
       case DeepLinkKind.city:
         final city = await tripso.resolveDeepLinkCity(target.cityId!);
         if (!mounted || city == null) return;
-        navigator.pushNamed(
-          CityDetailsScreen.routeName,
-          arguments: ScreenArgs(
+        await pushCityDetails(
+          navigator,
+          ScreenArgs(
             cityModel: city,
             placeModel: tripso.placeModel ?? _emptyPlace(city.cId),
             bestPLanModel: _emptyBestPlan(city.name, city.country),
@@ -269,6 +242,7 @@ class _MyAppState extends ConsumerState<MyApp> {
                     builder: (context, locale, _) {
                       return MaterialApp(
                         navigatorKey: _navigatorKey,
+                        navigatorObservers: [_startupLinks],
                         locale: locale,
                         supportedLocales: supportedLocales,
                         localizationsDelegates: const [

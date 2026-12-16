@@ -27,6 +27,85 @@ Future<void> saveAppLocale(Locale locale) async {
 
 const Map<String, Map<String, String>> _strings = {
   'en': {
+    'traveler': 'Traveler',
+    'passport_heading': 'Traveller’s passport',
+    'trips_planned': 'Trips planned',
+    'places_saved': 'Places saved',
+    'created_by': 'Created by TEAM ①',
+    'removed_saved': 'Removed from wishlist',
+    'load_saved_error': 'Could not load your keepsakes.',
+    'empty_saved': 'No saved places yet',
+    'empty_saved_tip':
+        'Tap the heart on any place to keep it here\nfor your next trip.',
+    'explore_destinations': 'Explore destinations',
+    'saved_place': 'Saved place',
+    'unavailable': 'Unavailable',
+    'my_trips': 'My trips',
+    'next_adventure': 'Plan your next adventure.',
+    'load_trips_error': 'Could not load your trips.',
+    'destination_unavailable': 'Destination unavailable',
+    'places_unavailable': 'Contains unavailable places',
+    'no_trips': 'No trips yet',
+    'no_trips_tip':
+        'Pick a city and a start date, then add the places you want to visit — your trip will live here.',
+    'morning': 'Good morning',
+    'afternoon': 'Good afternoon',
+    'evening': 'Good evening',
+    'load_destinations_error':
+        'Unable to load destinations. Please check your connection and try again.',
+    'no_destinations': 'No destinations available yet.',
+    'guest_name': 'traveller',
+    'guided_tour': 'Guided tour',
+    'plan_ideas': 'Plan ideas',
+    'day_destination': 'Destination of the day',
+    'trending': 'Trending places',
+    'open_destination': 'Open a destination to see its trending places.',
+    'no_trending': 'No trending places match this filter right now.',
+    'curated': 'Curated plans',
+    'see_all': 'See all',
+    'flexible': 'Flexible itinerary',
+    'view_plan': 'View plan',
+    'destinations': 'Destinations',
+    'variable_prices': 'Ticket prices vary by stop',
+    'free_tickets': 'Free tickets',
+    'greeting': '{hello},\n{name}.',
+    'summary': '{city}, {temp}° and {sky}',
+    'search_hint': 'Where do you want to go?',
+    'estimate': 'Estimated tickets {amount}',
+    'estimate_units': 'Estimated tickets {amount} in listed units',
+    'filter_All': 'All',
+    'filter_History': 'History',
+    'filter_Beaches': 'Beaches',
+    'filter_Food': 'Food',
+    'filter_Adventure': 'Adventure',
+    'filter_Nature': 'Nature',
+    'saved_one': '{n} saved place',
+    'saved_many': '{n} saved places',
+    'planned_one': '{n} trip planned',
+    'planned_many': '{n} trips planned',
+    'days_one': '{n} day',
+    'days_many': '{n} days',
+    'stops_one': '{n} stop',
+    'stops_many': '{n} stops',
+    'waiting_one': '{n} destination waiting for you',
+    'waiting_many': '{n} destinations waiting for you',
+    'day_stamp': 'DESTINATION\nOF THE DAY',
+    'place_count': '{country}, {n} places',
+    'celsius': '°C',
+    'weather_title': 'Weather',
+    'weather_missing':
+        'Weather unavailable right now — check your connection and try again.',
+    'forecast_today':
+        'Forecast for today — the weather service returns one day at a time.',
+    'forecast_cache':
+        'Forecast for today, fetched {time} — cached for the rest of today.',
+    'rain_chance': '{n}% rain',
+    'sky_unknown': 'Condition unavailable',
+    'best_time': 'Best time to visit',
+    'no_climate':
+        'Best time to visit: no sourced climate normals for {city} yet.',
+    'climate_note':
+        'Ranked by comfort from monthly climate normals (mean high/low and rainfall). Climate normals: Wikipedia — {source} (CC BY-SA).',
     'explore': 'Explore',
     'plan': 'Plan',
     'wishlist': 'Wishlist',
@@ -196,6 +275,134 @@ const Map<String, Map<String, String>> _strings = {
         'We are improving your travel experience. Please close the app and try again in a little while.',
   },
   'ar': {
+    'traveler': 'مسافر',
+    'passport_heading': 'جواز سفر المسافر',
+    'trips_planned': 'رحلات مخططة',
+    'places_saved': 'أماكن محفوظة',
+    'created_by': 'من تصميم فريق ①',
+    'removed_saved': 'تمت الإزالة من المفضلة',
+    'load_saved_error': 'تعذّر تحميل الأماكن المحفوظة.',
+    'empty_saved': 'لم تحفظ أي أماكن بعد',
+    'empty_saved_tip': 'اضغط على القلب بجوار أي مكان لحفظه هنا لرحلتك القادمة.',
+    'explore_destinations': 'استكشف الوجهات',
+    'saved_place': 'مكان محفوظ',
+    'unavailable': 'غير متاح',
+    'my_trips': 'رحلاتي',
+    'next_adventure': 'خطّط لمغامرتك القادمة.',
+    'load_trips_error': 'تعذّر تحميل رحلاتك.',
+    'destination_unavailable': 'الوجهة غير متاحة',
+    'places_unavailable': 'تتضمن أماكن غير متاحة',
+    'no_trips': 'لا توجد رحلات بعد',
+    'no_trips_tip':
+        'اختر مدينة وتاريخ البدء، ثم أضف الأماكن التي تود زيارتها لتظهر رحلتك هنا.',
+    'morning': 'صباح الخير',
+    'afternoon': 'طاب يومك',
+    'evening': 'مساء الخير',
+    'load_destinations_error':
+        'تعذّر تحميل الوجهات. تحقق من اتصالك وحاول مرة أخرى.',
+    'no_destinations': 'لا توجد وجهات متاحة بعد.',
+    'guest_name': 'أيها المسافر',
+    'guided_tour': 'جولة إرشادية',
+    'plan_ideas': 'أفكار للرحلات',
+    'day_destination': 'وجهة اليوم',
+    'trending': 'أماكن رائجة',
+    'open_destination': 'افتح وجهة لعرض الأماكن الرائجة فيها.',
+    'no_trending': 'لا توجد أماكن رائجة تطابق هذا الاختيار حاليًا.',
+    'curated': 'خطط مختارة',
+    'see_all': 'عرض الكل',
+    'flexible': 'برنامج مرن',
+    'view_plan': 'عرض الخطة',
+    'destinations': 'الوجهات',
+    'variable_prices': 'تختلف أسعار التذاكر حسب المحطة',
+    'free_tickets': 'تذاكر مجانية',
+    'greeting': '{hello}،\n{name}.',
+    'summary': '{city}، {temp}° والجو {sky}',
+    'search_hint': 'إلى أين تريد الذهاب؟',
+    'estimate': 'تكلفة التذاكر التقديرية {amount}',
+    'estimate_units': 'تكلفة التذاكر التقديرية {amount} بالعملات المذكورة',
+    'filter_All': 'الكل',
+    'filter_History': 'تاريخ',
+    'filter_Beaches': 'شواطئ',
+    'filter_Food': 'طعام',
+    'filter_Adventure': 'مغامرة',
+    'filter_Nature': 'طبيعة',
+    'saved_one': 'الأماكن المحفوظة {n}',
+    'saved_many': 'الأماكن المحفوظة {n}',
+    'planned_one': 'الرحلات المخططة {n}',
+    'planned_many': 'الرحلات المخططة {n}',
+    'days_one': 'الأيام {n}',
+    'days_many': 'الأيام {n}',
+    'stops_one': 'المحطات {n}',
+    'stops_many': 'المحطات {n}',
+    'waiting_one': 'وجهات بانتظارك {n}',
+    'waiting_many': 'وجهات بانتظارك {n}',
+    'day_stamp': 'وجهة\nاليوم',
+    'place_count': '{country}، عدد الأماكن {n}',
+    'celsius': '°م',
+    'weather_title': 'الطقس',
+    'weather_missing': 'الطقس غير متاح حاليًا. تحقق من اتصالك وحاول مرة أخرى.',
+    'forecast_today':
+        'توقعات اليوم فقط، لأن خدمة الطقس تعرض يومًا واحدًا في كل مرة.',
+    'forecast_cache':
+        'توقعات اليوم، تم تحديثها الساعة {time} وحفظها لبقية اليوم.',
+    'rain_chance': 'احتمال المطر {n}٪',
+    'sky_unknown': 'وصف الطقس غير متاح',
+    'best_time': 'أفضل وقت للزيارة',
+    'no_climate':
+        'أفضل وقت للزيارة غير محدد لعدم توفر بيانات مناخية موثقة لمدينة {city}.',
+    'climate_note':
+        'الترتيب حسب الراحة وفق متوسطات الحرارة العظمى والصغرى والأمطار الشهرية. المصدر: ويكيبيديا — {source} (CC BY-SA).',
+    'sky_sunny': 'مشمس',
+    'sky_clear': 'صافٍ',
+    'sky_partly cloudy': 'غائم جزئيًا',
+    'sky_cloudy': 'غائم',
+    'sky_overcast': 'ملبّد بالغيوم',
+    'sky_mist': 'ضباب خفيف',
+    'sky_patchy rain possible': 'احتمال أمطار متفرقة',
+    'sky_patchy rain nearby': 'أمطار متفرقة بالقرب منك',
+    'sky_patchy snow possible': 'احتمال ثلوج متفرقة',
+    'sky_patchy sleet possible': 'احتمال أمطار ثلجية متفرقة',
+    'sky_patchy freezing drizzle possible': 'احتمال رذاذ متجمد متفرق',
+    'sky_thundery outbreaks possible': 'احتمال عواصف رعدية',
+    'sky_thundery outbreaks in nearby': 'عواصف رعدية قريبة',
+    'sky_blowing snow': 'ثلوج متطايرة',
+    'sky_blizzard': 'عاصفة ثلجية',
+    'sky_fog': 'ضباب',
+    'sky_freezing fog': 'ضباب متجمد',
+    'sky_patchy light drizzle': 'رذاذ خفيف متفرق',
+    'sky_light drizzle': 'رذاذ خفيف',
+    'sky_freezing drizzle': 'رذاذ متجمد',
+    'sky_heavy freezing drizzle': 'رذاذ متجمد كثيف',
+    'sky_patchy light rain': 'أمطار خفيفة متفرقة',
+    'sky_light rain': 'أمطار خفيفة',
+    'sky_moderate rain at times': 'أمطار متوسطة أحيانًا',
+    'sky_moderate rain': 'أمطار متوسطة',
+    'sky_heavy rain at times': 'أمطار غزيرة أحيانًا',
+    'sky_heavy rain': 'أمطار غزيرة',
+    'sky_light freezing rain': 'أمطار متجمدة خفيفة',
+    'sky_moderate or heavy freezing rain': 'أمطار متجمدة متوسطة أو غزيرة',
+    'sky_light sleet': 'أمطار ثلجية خفيفة',
+    'sky_moderate or heavy sleet': 'أمطار ثلجية متوسطة أو غزيرة',
+    'sky_patchy light snow': 'ثلوج خفيفة متفرقة',
+    'sky_light snow': 'ثلوج خفيفة',
+    'sky_patchy moderate snow': 'ثلوج متوسطة متفرقة',
+    'sky_moderate snow': 'ثلوج متوسطة',
+    'sky_patchy heavy snow': 'ثلوج كثيفة متفرقة',
+    'sky_heavy snow': 'ثلوج كثيفة',
+    'sky_ice pellets': 'حبّات جليد',
+    'sky_light rain shower': 'زخات مطر خفيفة',
+    'sky_moderate or heavy rain shower': 'زخات مطر متوسطة أو غزيرة',
+    'sky_torrential rain shower': 'زخات مطر شديدة الغزارة',
+    'sky_light sleet showers': 'زخات ثلجية خفيفة',
+    'sky_moderate or heavy sleet showers': 'زخات ثلجية متوسطة أو غزيرة',
+    'sky_light snow showers': 'زخات ثلج خفيفة',
+    'sky_moderate or heavy snow showers': 'زخات ثلج متوسطة أو كثيفة',
+    'sky_light showers of ice pellets': 'زخات جليد خفيفة',
+    'sky_moderate or heavy showers of ice pellets': 'زخات جليد متوسطة أو كثيفة',
+    'sky_patchy light rain with thunder': 'أمطار خفيفة متفرقة مع رعد',
+    'sky_moderate or heavy rain with thunder': 'أمطار متوسطة أو غزيرة مع رعد',
+    'sky_patchy light snow with thunder': 'ثلوج خفيفة متفرقة مع رعد',
+    'sky_moderate or heavy snow with thunder': 'ثلوج متوسطة أو كثيفة مع رعد',
     'explore': 'استكشف',
     'plan': 'خطتي',
     'wishlist': 'المفضلة',
@@ -360,10 +567,88 @@ const Map<String, Map<String, String>> _strings = {
 };
 
 extension AppStrings on BuildContext {
-  String tr(String key) {
-    final lang =
-        Localizations.maybeLocaleOf(this)?.languageCode ??
-        appLocale.value.languageCode;
-    return _strings[lang]?[key] ?? _strings['en']?[key] ?? key;
+  String get _language =>
+      Localizations.maybeLocaleOf(this)?.languageCode ??
+      appLocale.value.languageCode;
+
+  String tr(String key, [Map<String, String> values = const {}]) {
+    final text = _strings[_language]?[key] ?? _strings['en']?[key] ?? key;
+    if (values.isEmpty) return text;
+    return text.replaceAllMapped(
+      RegExp(r'\{(\w+)\}'),
+      (match) => values[match[1]] ?? match[0]!,
+    );
+  }
+
+  String tripCount(String key, int count) =>
+      tr('${key}_${count == 1 ? 'one' : 'many'}', {'n': '$count'});
+
+  // Calendar labels also render before intl has loaded its date symbols.
+  static const _monthsEn = [
+    'January',
+    'February',
+    'March',
+    'April',
+    'May',
+    'June',
+    'July',
+    'August',
+    'September',
+    'October',
+    'November',
+    'December',
+  ];
+  static const _monthsAr = [
+    'يناير',
+    'فبراير',
+    'مارس',
+    'أبريل',
+    'مايو',
+    'يونيو',
+    'يوليو',
+    'أغسطس',
+    'سبتمبر',
+    'أكتوبر',
+    'نوفمبر',
+    'ديسمبر',
+  ];
+  static const _weekEn = [
+    'Monday',
+    'Tuesday',
+    'Wednesday',
+    'Thursday',
+    'Friday',
+    'Saturday',
+    'Sunday',
+  ];
+  static const _weekAr = [
+    'الاثنين',
+    'الثلاثاء',
+    'الأربعاء',
+    'الخميس',
+    'الجمعة',
+    'السبت',
+    'الأحد',
+  ];
+
+  String tripDate(DateTime date, {bool short = false}) {
+    final month = date.month - 1;
+    final weekday = date.weekday - 1;
+    if (_language == 'ar') {
+      final separator = short ? ' ' : '، ';
+      return '${_weekAr[weekday]}$separator${date.day} ${_monthsAr[month]}';
+    }
+    final day = _weekEn[weekday];
+    if (short) return '${day.substring(0, 3)} ${tripMonth(month)} ${date.day}';
+    return '$day, ${date.day} ${_monthsEn[month]}';
+  }
+
+  String tripMonth(int index) =>
+      _language == 'ar' ? _monthsAr[index] : _monthsEn[index].substring(0, 3);
+
+  String weatherCondition(String condition) {
+    if (_language != 'ar') return condition;
+    final key = 'sky_${condition.trim().toLowerCase()}';
+    return _strings['ar']?[key] ?? tr('sky_unknown');
   }
 }

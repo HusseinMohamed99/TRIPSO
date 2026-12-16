@@ -1,3 +1,4 @@
+import 'package:tripso/shared/localization/app_locale.dart';
 import 'package:tripso/shared/widget/atlas_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -23,36 +24,14 @@ class WeatherStrip extends StatelessWidget {
   /// or contain a single day (the normal case today).
   final List<WeatherModel> days;
 
-  static const List<String> _weekdays = <String>[
-    'Mon',
-    'Tue',
-    'Wed',
-    'Thu',
-    'Fri',
-    'Sat',
-    'Sun',
-  ];
-
-  static const List<String> _months = <String>[
-    'Jan',
-    'Feb',
-    'Mar',
-    'Apr',
-    'May',
-    'Jun',
-    'Jul',
-    'Aug',
-    'Sep',
-    'Oct',
-    'Nov',
-    'Dec',
-  ];
-
   String _iconUrl(String raw) {
     if (raw.startsWith('http')) return raw;
     if (raw.startsWith('//')) return 'https:$raw';
     return raw;
   }
+
+  String _clock(DateTime time) =>
+      "${time.hour.toString().padLeft(2, '0')}:${time.minute.toString().padLeft(2, '0')}";
 
   String _temp(double value) {
     final bool isWhole = value.truncateToDouble() == value;
@@ -81,7 +60,7 @@ class WeatherStrip extends StatelessWidget {
             SizedBox(width: 10.w),
             Expanded(
               child: Text(
-                'Weather unavailable right now — check your connection and try again.',
+                context.tr('weather_missing'),
                 style: GoogleFonts.outfit(
                   fontSize: 13.sp,
                   color: theme.colorScheme.onSurfaceVariant,
@@ -110,9 +89,7 @@ class WeatherStrip extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                MonoData(
-                  '${_weekdays[day.date.toLocal().weekday - 1]} ${_months[day.date.toLocal().month - 1]} ${day.date.toLocal().day}',
-                ),
+                MonoData(context.tripDate(day.date.toLocal(), short: true)),
                 SizedBox(height: 12.h),
                 const RouteDivider(),
                 SizedBox(height: 12.h),
@@ -130,7 +107,7 @@ class WeatherStrip extends StatelessWidget {
                     SizedBox(width: 10.w),
                     Expanded(
                       child: Text(
-                        day.weatherStateName,
+                        context.weatherCondition(day.weatherStateName),
                         style: GoogleFonts.outfit(
                           fontSize: 14.sp,
                           height: 1.4,
@@ -179,7 +156,9 @@ class WeatherStrip extends StatelessWidget {
                 final h = days.first.hours[i];
                 final isNow = h.time.hour == days.first.date.hour;
                 return Container(
-                  width: 64.w,
+                  width: Localizations.localeOf(context).languageCode == 'ar'
+                      ? 100.w
+                      : 64.w,
                   padding: EdgeInsets.symmetric(vertical: 8.h, horizontal: 4.w),
                   decoration: BoxDecoration(
                     color: isNow
@@ -217,7 +196,7 @@ class WeatherStrip extends StatelessWidget {
                       ),
                       if (h.chanceOfRain != null)
                         Text(
-                          '${h.chanceOfRain}% rain',
+                          context.tr('rain_chance', {'n': '${h.chanceOfRain}'}),
                           style: GoogleFonts.outfit(
                             fontSize: 10.sp,
                             color: theme.colorScheme.onSurfaceVariant,
@@ -234,8 +213,10 @@ class WeatherStrip extends StatelessWidget {
           SizedBox(height: 8.h),
           Text(
             days.first.fetchedAt == null
-                ? 'Forecast for today — the weather service returns one day at a time.'
-                : 'Forecast for today, fetched ${days.first.fetchedAt!.hour.toString().padLeft(2, '0')}:${days.first.fetchedAt!.minute.toString().padLeft(2, '0')} — cached for the rest of today.',
+                ? context.tr('forecast_today')
+                : context.tr('forecast_cache', {
+                    'time': _clock(days.first.fetchedAt!),
+                  }),
             style: GoogleFonts.outfit(
               fontSize: 12.sp,
               fontStyle: FontStyle.italic,

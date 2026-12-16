@@ -74,9 +74,9 @@ class _HomeFeedState extends ConsumerState<HomeFeed> {
 
   String _greeting() {
     final int hour = DateTime.now().hour;
-    if (hour < 12) return 'Good morning';
-    if (hour < 17) return 'Good afternoon';
-    return 'Good evening';
+    if (hour < 12) return context.tr('morning');
+    if (hour < 17) return context.tr('afternoon');
+    return context.tr('evening');
   }
 
   /// Deterministic "destination of the day": the day of the year picks
@@ -169,8 +169,8 @@ class _HomeFeedState extends ConsumerState<HomeFeed> {
                 children: [
                   Text(
                     state is GetCityDataErrorState
-                        ? 'Unable to load destinations. Please check your connection and try again.'
-                        : 'No destinations available yet.',
+                        ? context.tr('load_destinations_error')
+                        : context.tr('no_destinations'),
                     textAlign: TextAlign.center,
                     style: GoogleFonts.outfit(
                       fontSize: 16.sp,
@@ -180,7 +180,7 @@ class _HomeFeedState extends ConsumerState<HomeFeed> {
                   SizedBox(height: 12.h),
                   TextButton(
                     onPressed: tripso.getCityData,
-                    child: const Text('Retry'),
+                    child: Text(context.tr('shared_retry')),
                   ),
                 ],
               ),
@@ -194,7 +194,7 @@ class _HomeFeedState extends ConsumerState<HomeFeed> {
         final trending = _trendingPlaces(tripso);
         final firstName = tripso.userModel?.firstName.trim().isNotEmpty == true
             ? tripso.userModel!.firstName.trim()
-            : 'traveller';
+            : context.tr('guest_name');
         return CustomScrollView(
           physics: const BouncingScrollPhysics(),
           slivers: [
@@ -209,7 +209,10 @@ class _HomeFeedState extends ConsumerState<HomeFeed> {
                       children: [
                         Expanded(
                           child: Text(
-                            '${_greeting()},\n$firstName.',
+                            context.tr('greeting', {
+                              'hello': _greeting(),
+                              'name': firstName,
+                            }),
                             style: GoogleFonts.dmSerifDisplay(
                               fontSize: 28.sp,
                               height: 1.12,
@@ -221,7 +224,7 @@ class _HomeFeedState extends ConsumerState<HomeFeed> {
                     ),
                     SizedBox(height: 10.h),
                     Text(
-                      DateFormat('EEEE, d MMMM').format(DateTime.now()),
+                      context.tripDate(DateTime.now()),
                       style: GoogleFonts.outfit(
                         fontSize: 14.sp,
                         color: theme.colorScheme.onSurfaceVariant,
@@ -231,7 +234,13 @@ class _HomeFeedState extends ConsumerState<HomeFeed> {
                         weather.cityName?.isNotEmpty == true) ...[
                       SizedBox(height: 4.h),
                       Text(
-                        '${weather.cityName}, ${weather.weatherData!.temp.round()}° and ${weather.weatherData!.weatherStateName.toLowerCase()}',
+                        context.tr('summary', {
+                          'city': weather.cityName ?? '',
+                          'temp': weather.weatherData!.temp.round().toString(),
+                          'sky': context.weatherCondition(
+                            weather.weatherData!.weatherStateName.toLowerCase(),
+                          ),
+                        }),
                         style: GoogleFonts.outfit(
                           fontSize: 14.sp,
                           color: theme.colorScheme.onSurfaceVariant,
@@ -246,7 +255,7 @@ class _HomeFeedState extends ConsumerState<HomeFeed> {
                           OutlinedButton.icon(
                             onPressed: _surpriseMe,
                             icon: FaIcon(FontAwesomeIcons.dice, size: 16.sp),
-                            label: const Text('Surprise me'),
+                            label: Text(context.tr('surprise_me')),
                             style: OutlinedButton.styleFrom(
                               foregroundColor: theme.colorScheme.primary,
                               side: BorderSide(
@@ -430,7 +439,7 @@ class _HomeFeedState extends ConsumerState<HomeFeed> {
                               routeName: GuidedTourScreen.routeName,
                             ),
                             icon: Icon(Icons.explore_outlined, size: 16.sp),
-                            label: const Text('Guided tour'),
+                            label: Text(context.tr('guided_tour')),
                             style: OutlinedButton.styleFrom(
                               foregroundColor: theme.colorScheme.primary,
                               side: BorderSide(
@@ -472,7 +481,7 @@ class _HomeFeedState extends ConsumerState<HomeFeed> {
                               routeName: PlanIdeasScreen.routeName,
                             ),
                             icon: Icon(Icons.route_outlined, size: 16.sp),
-                            label: const Text('Plan ideas'),
+                            label: Text(context.tr('plan_ideas')),
                             style: OutlinedButton.styleFrom(
                               foregroundColor: theme.colorScheme.primary,
                               side: BorderSide(
@@ -508,13 +517,14 @@ class _HomeFeedState extends ConsumerState<HomeFeed> {
                     ),
                     SizedBox(height: 16.h),
                     AppSearchBar(
+                      hintText: context.tr('search_hint'),
                       onTap: () => navigateTo(
                         context,
                         routeName: SearchScreen.routeName,
                       ),
                     ),
                     SizedBox(height: 24.h),
-                    const SectionHeader(title: 'Destination of the day'),
+                    SectionHeader(title: context.tr('day_destination')),
                     SizedBox(height: 12.h),
                     DestinationCard(
                       city: heroCity,
@@ -522,10 +532,13 @@ class _HomeFeedState extends ConsumerState<HomeFeed> {
                       temperature: heroTemperature,
                     ),
                     SizedBox(height: 24.h),
-                    const SectionHeader(title: 'Trending places'),
+                    SectionHeader(title: context.tr('trending')),
                     SizedBox(height: 12.h),
                     FilterChipRow(
-                      labels: kTripCategories,
+                      labels: [
+                        for (final category in kTripCategories)
+                          context.tr('filter_$category'),
+                      ],
                       selectedIndex: _selectedCategoryIndex,
                       onSelected: (index) =>
                           setState(() => _selectedCategoryIndex = index),
@@ -536,8 +549,8 @@ class _HomeFeedState extends ConsumerState<HomeFeed> {
                         padding: EdgeInsets.symmetric(vertical: 10.h),
                         child: Text(
                           tripso.cityModel == null
-                              ? 'Open a destination to see its trending places.'
-                              : 'No trending places match this filter right now.',
+                              ? context.tr('open_destination')
+                              : context.tr('no_trending'),
                           style: GoogleFonts.outfit(
                             fontSize: 14.sp,
                             color: theme.colorScheme.onSurfaceVariant,
@@ -564,8 +577,8 @@ class _HomeFeedState extends ConsumerState<HomeFeed> {
                     if (tripso.bestPlan.isNotEmpty) ...[
                       SizedBox(height: 24.h),
                       SectionHeader(
-                        title: 'Curated plans',
-                        actionLabel: 'See all',
+                        title: context.tr('curated'),
+                        actionLabel: context.tr('see_all'),
                         onActionTap: () =>
                             _openPlan(context, tripso.bestPlan.first),
                       ),
@@ -582,8 +595,11 @@ class _HomeFeedState extends ConsumerState<HomeFeed> {
                               children: [
                                 Text(
                                   plan.days == null || plan.days!.isEmpty
-                                      ? 'Flexible itinerary'
-                                      : '${plan.days!.length} ${plan.days!.length == 1 ? 'day' : 'days'}',
+                                      ? context.tr('flexible')
+                                      : context.tripCount(
+                                          'days',
+                                          plan.days!.length,
+                                        ),
                                 ),
                                 SizedBox(height: 6.h),
                                 Text(
@@ -594,7 +610,7 @@ class _HomeFeedState extends ConsumerState<HomeFeed> {
                                 ),
                                 SizedBox(height: 6.h),
                                 Text(
-                                  'View plan',
+                                  context.tr('view_plan'),
                                   style: TextStyle(
                                     color: theme.colorScheme.primary,
                                     fontWeight: FontWeight.w600,
@@ -609,9 +625,11 @@ class _HomeFeedState extends ConsumerState<HomeFeed> {
                     ],
                     SizedBox(height: 24.h),
                     SectionHeader(
-                      title: 'Destinations',
-                      subtitle:
-                          '${tripso.city.length} ${tripso.city.length == 1 ? 'destination' : 'destinations'} waiting for you',
+                      title: context.tr('destinations'),
+                      subtitle: context.tripCount(
+                        'waiting',
+                        tripso.city.length,
+                      ),
                     ),
                     SizedBox(height: 12.h),
                   ],
@@ -664,7 +682,7 @@ class _HomeFeedState extends ConsumerState<HomeFeed> {
 
   String _budgetLabel(BestPLanModel plan, List<PlaceModel> places) {
     final estimate = _estimatedPlanBudget(plan, places);
-    if (estimate == null) return 'Ticket prices vary by stop';
+    if (estimate == null) return context.tr('variable_prices');
     final ids = (plan.days ?? const <String>[])
         .expand((day) => day.split(','))
         .map((id) => id.trim())
@@ -675,8 +693,8 @@ class _HomeFeedState extends ConsumerState<HomeFeed> {
               stops.every(
                 (place) => place.tickets.toLowerCase().contains('free'),
               )
-          ? 'Free tickets'
-          : 'Ticket prices vary by stop';
+          ? context.tr('free_tickets')
+          : context.tr('variable_prices');
     }
     final units = <String>{};
     for (final stop in stops) {
@@ -689,8 +707,8 @@ class _HomeFeedState extends ConsumerState<HomeFeed> {
     final amount = NumberFormat('#,##0.##').format(estimate);
     // Preserve the existing estimate; never invent dollars or convert currencies.
     return units.length == 1 && units.single.isNotEmpty
-        ? 'Estimated tickets ${units.single} $amount'
-        : 'Estimated tickets $amount in listed units';
+        ? context.tr('estimate', {'amount': '${units.single} $amount'})
+        : context.tr('estimate_units', {'amount': amount});
   }
 }
 
