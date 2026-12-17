@@ -1,155 +1,107 @@
+<div align="center">
+
+<img src="docs/assets/app-icon.png" width="120" alt="TRIPSO app icon" />
+
 # TRIPSO
 
-**TRIPSO** is a Flutter travel companion app: explore cities and sights,
-follow ready-made "best plans", build your own multi-day trip plan, and
-keep the places you love in a wishlist.
+**Your travel companion — explore cities, follow ready-made plans, and build your own multi-day trip.**
 
-Current release: **2.6.0+11** — landing page: https://husseinmohamed99.github.io/TRIPSO/ · Android APK: https://github.com/HusseinMohamed99/TRIPSO/releases/download/v2.6.0/tripso-2.6.0-arm64-v8a.apk
+A paper-and-ink travel journal for your pocket: 72 cities, 549 places and 59 ready-made itineraries, in Arabic and English, light and dark.
 
-The app currently displays 72 cities and 549 places from live content, with 59 ready-made plans. Network images are cached with shimmer placeholders and a compass fallback; content with definitively dead images or missing essential data is filtered out.
+[![Download Android APK](https://img.shields.io/badge/Download-Android%20APK%20v2.6.0-1B7F5A?style=for-the-badge&logo=android&logoColor=white)](https://github.com/HusseinMohamed99/TRIPSO/releases/download/v2.6.0/tripso-2.6.0-arm64-v8a.apk)
+[![Landing page](https://img.shields.io/badge/Landing%20page-Visit-0F2A43?style=for-the-badge&logo=googlechrome&logoColor=white)](https://husseinmohamed99.github.io/TRIPSO/)
+[![Privacy policy](https://img.shields.io/badge/Privacy-Policy-5B4A2F?style=for-the-badge&logo=shield&logoColor=white)](https://husseinmohamed99.github.io/privacy/tripso/)
 
-## What's new in 2.1.0
+![Flutter](https://img.shields.io/badge/Flutter-02569B?logo=flutter&logoColor=white)
+![Dart](https://img.shields.io/badge/Dart-0175C2?logo=dart&logoColor=white)
+![Riverpod](https://img.shields.io/badge/State-Riverpod-6E56CF)
+![Firebase](https://img.shields.io/badge/Backend-Firebase-FFCA28?logo=firebase&logoColor=black)
+![Tests](https://img.shields.io/badge/Tests-290%20passing-2EA44F)
+![Release](https://img.shields.io/badge/Release-v2.6.0%2B11-blue)
 
-- Paper-and-ink light/dark themes use DM Serif Display, Outfit, and mono data text.
-- A compass splash and app icon accompany the three-page onboarding.
-- Unified Home, recent searches, and city/sight details retain live weather.
-- Ticket-style plans include the departure countdown, packing checklist, and budget ledger.
-- Keepsakes, passport-style profiles, and journal auth forms share the new tokens.
-- Regression tests cover plan loading, incomplete hours, narrow layouts, and profile edits.
+*Huawei AppGallery submission is currently in review; until it is approved, the signed Android APK above is the official download.*
 
-## Features
+</div>
 
-- **Explore cities** — browse 72 cities and by popularity, with a hero carousel and city cards.
-- **Sights** — sights per city with photos, history, opening hours,
-  ticket prices and ratings; tap to hear the description read aloud
-  (text-to-speech).
-- **Historical cities** — a dedicated view for ancient/historical places.
-- **Best plans** — ready-made itineraries per city ("Abu Dhabi Fast
-  Visit", ...), with day-by-day stops.
-- **Custom multi-day plans** — build your own plan: pick a date, then
-  add sights to Day 1, Day 2, ... and manage them from My Plans.
-- **Wishlist** — save sights you want to visit later.
-- **Search** — find a city by name.
-- **Weather** — live weather for the city you are exploring
-  (WeatherAPI).
-- **Profile** — edit your name, photo and details; change password;
-  delete account.
-- **NEW in v2.0.0 — Trip budget summary** — My Plans now shows a budget
-  card above the day's stops: total ticket cost, a row per day, and a
-  star on the most expensive day. Ticket prices are parsed from the
-  free-form strings stored in Firestore (`"$20"`, `"20 EGP"`, `"Free"`).
-- **NEW in v2.0.0 — Day timeline** — a day's stops can be shown as a
-  vertical timeline (time, duration, ticket price), sorted earliest
-  first, with the day's total time and total ticket cost in the footer.
+## Screenshots
+
+| Home | City | Sight | Planner |
+| --- | --- | --- | --- |
+| <img src="docs/assets/screenshots/home-light.webp" width="200" alt="TRIPSO home screen, light theme" /> | <img src="docs/assets/screenshots/city-dark.webp" width="200" alt="TRIPSO city screen, dark theme" /> | <img src="docs/assets/screenshots/sight-dark.webp" width="200" alt="TRIPSO sight details, dark theme" /> | <img src="docs/assets/screenshots/planner-ios-light.webp" width="200" alt="TRIPSO trip planner" /> |
+
+| Onboarding | Search | Keepsakes | Profile |
+| --- | --- | --- | --- |
+| <img src="docs/assets/screenshots/onboarding-dark.webp" width="200" alt="TRIPSO onboarding" /> | <img src="docs/assets/screenshots/search-dark.webp" width="200" alt="TRIPSO search" /> | <img src="docs/assets/screenshots/keepsakes-light.webp" width="200" alt="TRIPSO keepsakes" /> | <img src="docs/assets/screenshots/profile-light.webp" width="200" alt="TRIPSO passport-style profile" /> |
+
+## What TRIPSO does
+
+- **Explore** — browse 72 cities and 549 places with photos, history, opening hours, ticket prices and ratings; hear a sight's story read aloud with text-to-speech.
+- **Ready-made plans** — 59 curated itineraries with day-by-day stops, a departure countdown, a packing checklist and a budget ledger.
+- **Build your own trip** — pick a date, add sights to Day 1, Day 2, … and see each day as a timeline with total time and ticket cost.
+- **Live weather** — current conditions for the city you are exploring, including when you open a shared city link.
+- **Wishlist & keepsakes** — save the places you love and keep trip memories in one place.
+- **Share beautifully** — identity-styled share cards with deep links that open the exact city, sight or plan in the app, cold start included.
+- **Your data, backed up** — export/import a real backup file, or back up to your own Google Drive (app-data folder only).
+- **Modern sign-in** — email, Google, guest mode, and passkey sign-in backed by a Cloudflare Worker.
+- **Arabic & English** — full RTL support with Arabic search, in light and dark paper-and-ink themes.
+
+## Engineering highlights
+
+- **State management** — Riverpod notifiers for catalog, plans, wishlist, auth and weather; no `setState` spaghetti.
+- **Backend** — Firebase Auth, Cloud Firestore and Storage, with security rules for shared plans.
+- **Passkeys** — WebAuthn registration/sign-in served by a Cloudflare Worker + D1 database on a custom relying-party domain.
+- **Deep linking** — custom-scheme and HTTPS app links with verified association files, handled on cold and warm starts.
+- **Content quality** — live catalog filtering drops places with dead images or missing essential data; images are cached with shimmer placeholders and a compass fallback.
+- **Quality gates** — `flutter analyze` at zero issues, 290 automated tests (including Arabic user-journey goal tests), and CI on every pull request; releases are signed, split-per-ABI APKs verified before publishing.
 
 ## Tech stack
 
 | Area | Choice |
 | --- | --- |
-| UI | Flutter, Material 3, `flutter_screenutil`, `google_fonts` (Roboto) |
-| State | `flutter_riverpod` (TripsoNotifier + weather/auth notifiers) |
+| UI | Flutter, Material 3, `flutter_screenutil`, DM Serif Display + Outfit |
+| State | `flutter_riverpod` |
 | Backend | Firebase Auth, Cloud Firestore, Firebase Storage |
-| Weather | WeatherAPI (`weatherapi.com`) via `http` |
+| Passkeys | Cloudflare Workers + D1 (WebAuthn) |
+| Backup | Google Drive `drive.appdata`, file export/import |
+| Weather | WeatherAPI via `http`, key injected at build time |
 | Media | `cached_network_image`, `carousel_slider`, `flutter_tts` |
-| Language | Dart (`sdk: ^3.8.0`), Flutter stable |
+| Language | Dart `^3.13.0`, Flutter stable |
 
-No new packages were added in the v2.0.0 revamp — everything new is
-built on packages already in `pubspec.yaml`.
+## Run it locally
 
-## How to run
-
-Prerequisites: Flutter stable (3.x), a Firebase project, and a free
-WeatherAPI key from [weatherapi.com](https://www.weatherapi.com/).
+Prerequisites: Flutter stable, and a free [WeatherAPI](https://www.weatherapi.com/) key for live weather.
 
 ```bash
 git clone https://github.com/HusseinMohamed99/TRIPSO.git
 cd TRIPSO
 flutter pub get
-flutter run --dart-define=WEATHER_API_KEY=YOUR_KEY
+flutter run --dart-define=WEATHER_API_KEY=YOUR_WEATHERAPI_KEY
 ```
 
-**About the weather key:** the old WeatherAPI key was hardcoded in
-`lib/shared/service/weather_service.dart` and committed to this public
-repo, so it was removed in this revamp for security. The app now reads
-the key from `--dart-define=WEATHER_API_KEY=...` at build/run time.
-If the key is missing, weather loading fails gracefully and the rest of
-the app keeps working — but get a fresh key from weatherapi.com and
-never commit it to the repo. (If you rotate the key in the WeatherAPI
-dashboard, the old committed key stops working everywhere.)
+The weather key is never committed to this repository — it is injected at build time with `--dart-define`. Without it, weather loading fails gracefully and the rest of the app keeps working.
 
-Firebase setup is the standard FlutterFire flow: the project
-(`tripso-ac883`) is already configured in `lib/firebase_options.dart`
-and `android/app/google-services.json` / `ios/Runner/GoogleService-Info.plist`.
-If you point the app at a different Firebase project, re-run
-`flutterfire configure`.
-
-## Firestore layout
-
-```
-users/{uid}                 — profile: firstName, lastName, email, phone, image, address
-cities/{cityId}             — name, country, history, image, isPopular
-  places/{placeId}          — name, history, image, location, timeOfDay[7],
-                              tickets, address, rate, isPopular
-  bestplan/{planId}         — name, city, country, pId, days[...]
-wishList/{uid}/yourWishList/{placeId}
-customizePlan/{uid}/Day{n}/{placeId}   — a PlanModel per stop, per day
-```
-
-Models live in `lib/model/` (`CityModel`, `PlaceModel`, `PlanModel`,
-`BestPLanModel`, `WishListModel`, `UserModel`, plus the new pure-Dart
-`TripBudget`/`TripBudgetSummary` in `trip_budget.dart` and `DayTimeline`/
-`DayStop` in `day_timeline.dart`).
+Firebase is already configured for the `tripso-ac883` project (`lib/firebase_options.dart`, `android/app/google-services.json`, `ios/Runner/GoogleService-Info.plist`). To point the app at your own Firebase project, run `flutterfire configure`.
 
 ## Project structure
 
 ```
 lib/
-  main.dart                  — Firebase init, Riverpod container setup, routes
+  main.dart                  — Firebase init, Riverpod container, routes
   firebase_options.dart      — generated FlutterFire options
-  layout/layout.dart         — bottom nav shell (Explore / Wishlist / My Plans / Profile)
-  mobile/screens/            — splash, onboarding, auth, cities, explore,
-                               sights, plans, search, wishlist, profile
+  layout/                    — bottom-nav shell (Explore / Wishlist / My Plans / Profile)
+  mobile/screens/            — splash, onboarding, auth, cities, sights,
+                               plans, search, wishlist, profile
   shared/
-    cubit/                   — Riverpod notifiers (TripsoNotifier:
-                               cities/places/plans/wishlist; sign-in /
-                               sign-up / reset-password)
-    components/              — reusable buttons, fields, dialogs, maps utils
-    styles/                  — ThemeApp (Sunset Explorer palette), asset paths
-    widget/                  — grid items, plan items, BudgetCard, DayTimelineWidget
-  model/                     — Firestore models + pure-Dart budget/timeline models
-test/
-  trip_budget_test.dart      — unit tests for budget parsing, summaries, timeline
+    cubit/                   — Riverpod notifiers (catalog, plans, auth, weather)
+    components/              — reusable buttons, fields, dialogs
+  model/                     — City, Place, Plan, User models + pure-Dart
+                               budget and day-timeline logic
+docs/                        — landing page, privacy page, release notes,
+                               architecture and security documents
 ```
 
-## Revamp history (v2.0.0)
+## About this project
 
-| Commit group | What it did |
-| --- | --- |
-| **C1 — Foundation** | Fixed the crash-prone spots (search with no results, forced `!` on nullable models), removed the hardcoded Abu Dhabi/Aswan defaults, took the WeatherAPI key out of source, stopped the always-on wakelock, and cleaned up dead/abandoned dependencies. |
-| **C2 — Design** | Sunset Explorer identity: sunset `#FF6B35`, teal `#0F5257`, night `#101820`, sand `#F7EDE2`, gold `#FFB703`; real dark theme (the old one was a copy of light); redesigned Home/Cities hero and Explore screens. |
-| **C3 — Features** | Trip budget summary (`TripBudget`, `TripBudgetSummary`, `BudgetCard` wired into My Plans) and day timeline (`DayTimeline`, `DayStop`, `DayTimelineWidget`), both dependency-free and unit-tested. |
-| **C4 — Docs & tests** | This README, the `trip_budget_test.dart` unit tests, and the interactive HTML design preview (`tripso_ui_preview.html`). |
+TRIPSO began as my graduation project (2022–2023) and has since been revived and rebuilt into a production-quality product: a full redesign, Arabic localization, passkey sign-in, Drive backup, deep-link sharing, and a signed public release — each stage shipped through reviewed pull requests with green CI.
 
-## Known limitations
-
-- **Not compiled/tested here** — no Flutter/Dart SDK in the preparation
-  environment. Run `flutter pub get` + `flutter run` and report the
-  first error back.
-- **Package id still `com.example.tripso`** — changing it needs a new
-  Firebase Android/iOS app registration (new `google-services.json` /
-  `GoogleService-Info.plist`), so it was deliberately **not** changed in
-  this revamp.
-- **Release signing** still points at the debug keystore in
-  `android/app/build.gradle.kts`. A real release needs a real keystore
-  and a `key.properties` file (never committed).
-- **Currency**: the budget card adds ticket prices as-is and shows one
-  currency symbol. If a trip mixes currencies (EGP + USD), the total
-  is misleading — a future step is storing a currency per ticket.
-- **Budget scope**: My Plans loads one day at a time (`getMyAllPlan`
-  loads `Day$n` for the selected day), so the budget card normally
-  shows that single day. A true whole-trip total needs loading all
-  days — left for a follow-up, not faked here.
-- **Images**: the repo carries large uncompressed photos (~95 MB).
-  Compressing them to WebP is planned but not done in this revamp.
-- **Maps**: "Go" opens the location in an external maps app
-  (`url_launcher`). There is no in-app map yet.
+Built by **Hussein Mohamed**, Mobile Developer (Flutter) — [Portfolio](https://HusseinMohamed99.github.io) · [LinkedIn](https://www.linkedin.com/in/husseinmohamed99/) · [GitHub](https://github.com/HusseinMohamed99)
