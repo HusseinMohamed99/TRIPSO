@@ -4,7 +4,7 @@
 follow ready-made "best plans", build your own multi-day trip plan, and
 keep the places you love in a wishlist.
 
-Current release: **2.1.0+3** — landing page: https://husseinmohamed99.github.io/TRIPSO/ · Android APK: https://github.com/HusseinMohamed99/TRIPSO/releases/download/v2.1.0/tripso-2.1.0.apk
+Current release: **2.6.0+11** — landing page: https://husseinmohamed99.github.io/TRIPSO/ · Android APK: https://github.com/HusseinMohamed99/TRIPSO/releases/download/v2.6.0/tripso-2.6.0-arm64-v8a.apk
 
 The app currently displays 72 cities and 549 places from live content, with 59 ready-made plans. Network images are cached with shimmer placeholders and a compass fallback; content with definitively dead images or missing essential data is filtered out.
 
