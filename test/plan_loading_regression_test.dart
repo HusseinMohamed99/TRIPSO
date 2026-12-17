@@ -310,6 +310,16 @@ void main() {
   );
 
   testWidgets(
+    'guest edit profile shows local preview and sign in without waiting for a user',
+    (tester) async {
+      await pump(tester, _FakeNotifier(), EditProfile());
+      expect(find.text('Preview photo'), findsOneWidget);
+      expect(find.text('Sign in'), findsOneWidget);
+      expect(find.byType(CircularProgressIndicator), findsNothing);
+      expect(tester.takeException(), isNull);
+    },
+  );
+  testWidgets(
     'profile rebuild preserves attached field edits without build-time notifications',
     (tester) async {
       final tripso = _FakeNotifier()

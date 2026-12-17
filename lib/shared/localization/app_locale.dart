@@ -1,3 +1,4 @@
+import 'package:tripso/shared/services/arabic_content.dart';
 import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
@@ -27,6 +28,49 @@ Future<void> saveAppLocale(Locale locale) async {
 
 const Map<String, Map<String, String>> _strings = {
   'en': {
+    'intro_0': 'Chart your route',
+    'intro_1': 'Build an itinerary you can adjust as plans change.',
+    'intro_2': 'Real places, real travellers',
+    'intro_3': 'Explore real ratings and plans shared by real travellers.',
+    'intro_4': 'Your journal, everywhere',
+    'intro_5': 'Keep your saved plans and wishlist with you, even offline.',
+    'intro_skip': 'Skip',
+    'intro_start': 'Get Started',
+    'intro_next': 'Next',
+    'intro_page': 'Page {n} of {total}',
+    'plan_custom': 'Customize',
+    'plan_from': 'Starts on',
+    'plan_to': 'Ends on',
+    'plan_date': 'Select date',
+    'plan_limit': 'Select up to 7 days.',
+    'plan_day': 'Day {n}',
+    'plan_days': 'Number of days: {n}',
+    'plan_added': 'Added to your plan',
+    'plan_go': 'Go',
+    'plan_open': 'Open',
+    'plan_closed': 'Closed',
+    'plan_hours': 'Opening hours unavailable.',
+    'plan_tickets': 'Tickets: {price}',
+    'find_tip': 'Try a place name, such as pyramids or beach.',
+    'find_hint': 'Search places…',
+    'find_recent': 'Recent searches',
+    'find_clear': 'Clear all',
+    'find_scope': 'Search the places catalogue',
+    'find_empty': 'No places found. Try another name or filter.',
+    'price_site': 'Price on site',
+    'price_any': 'Any',
+    'price_free': 'Free',
+    'price_under': 'Under \${n}',
+    'img_loading': 'Loading image',
+    'img_missing': 'Image unavailable',
+    'photo_gallery': 'Browse Gallery',
+    'photo_or': 'OR',
+    'photo_camera': 'Use a Camera',
+    'guest_photo':
+        'Preview a photo here. Sign in to save changes to your profile.',
+    'photo_error': 'Could not open the photo. Try another image.',
+    'photo_preview': 'Preview photo',
+
     'traveler': 'Traveler',
     'passport_heading': 'Traveller’s passport',
     'trips_planned': 'Trips planned',
@@ -118,7 +162,7 @@ const Map<String, Map<String, String>> _strings = {
     'delete_account': 'Delete account',
     'privacy_policy': 'Privacy policy',
     'log_out': 'Log out',
-    'cities_explored': 'Cities explored',
+    'cities_explored': 'Cities to explore',
     'yes': 'Yes',
     'cancel': 'Cancel',
     'loading': 'Loading',
@@ -275,6 +319,49 @@ const Map<String, Map<String, String>> _strings = {
         'We are improving your travel experience. Please close the app and try again in a little while.',
   },
   'ar': {
+    'intro_0': 'خطّط لرحلتك',
+    'intro_1': 'رتّب أيام رحلتك وعدّلها في أي وقت.',
+    'intro_2': 'أماكن حقيقية وتجارب مسافرين',
+    'intro_3': 'اكتشف تقييمات وخططًا شاركها مسافرون آخرون.',
+    'intro_4': 'يومياتك معك أينما كنت',
+    'intro_5': 'احتفظ بخططك ومفضلاتك حتى من دون إنترنت.',
+    'intro_skip': 'تخطَّ',
+    'intro_start': 'ابدأ الآن',
+    'intro_next': 'التالي',
+    'intro_page': 'صفحة {n} من {total}',
+    'plan_custom': 'تخصيص الرحلة',
+    'plan_from': 'تاريخ البداية',
+    'plan_to': 'تاريخ النهاية',
+    'plan_date': 'اختر التاريخ',
+    'plan_limit': 'اختر سبعة أيام على الأكثر',
+    'plan_day': 'اليوم {n}',
+    'plan_days': 'عدد الأيام: {n}',
+    'plan_added': 'تمت الإضافة إلى خطتك',
+    'plan_go': 'الاتجاهات',
+    'plan_open': 'مفتوح',
+    'plan_closed': 'مغلق',
+    'plan_hours': 'مواعيد العمل غير متاحة.',
+    'plan_tickets': 'التذاكر: {price}',
+    'find_tip': 'جرّب اسم مكان مثل الأهرامات أو الشاطئ.',
+    'find_hint': 'ابحث عن مكان…',
+    'find_recent': 'عمليات البحث الأخيرة',
+    'find_clear': 'مسح الكل',
+    'find_scope': 'ابحث في دليل الأماكن',
+    'find_empty': 'لا توجد نتائج. جرّب كلمة أخرى أو غيّر الفلاتر.',
+    'price_site': 'السعر في الموقع',
+    'price_any': 'أي سعر',
+    'price_free': 'مجاني',
+    'price_under': 'أقل من {n} دولارًا',
+    'img_loading': 'جارٍ تحميل الصورة',
+    'img_missing': 'الصورة غير متاحة',
+    'photo_gallery': 'اختيار من المعرض',
+    'photo_or': 'أو',
+    'photo_camera': 'استخدام الكاميرا',
+    'guest_photo':
+        'يمكنك معاينة صورة هنا. سجّل الدخول لحفظ التعديلات في حسابك.',
+    'photo_error': 'تعذّر فتح الصورة. جرّب صورة أخرى.',
+    'photo_preview': 'معاينة صورة',
+
     'traveler': 'مسافر',
     'passport_heading': 'جواز سفر المسافر',
     'trips_planned': 'رحلات مخططة',
@@ -567,6 +654,62 @@ const Map<String, Map<String, String>> _strings = {
 };
 
 extension AppStrings on BuildContext {
+  String cityLabel(String name) =>
+      ArabicContent.displayName(name: name, languageCode: _language);
+  String countryLabel(String country) {
+    if (_language != 'ar') return country;
+    const names = {
+      'egypt': 'مصر',
+      'spain': 'إسبانيا',
+      'uae': 'الإمارات',
+      'united arab emirates': 'الإمارات',
+      'india': 'الهند',
+      'peru': 'بيرو',
+      'jordan': 'الأردن',
+      'thailand': 'تايلاند',
+      'greece': 'اليونان',
+      'united kingdom': 'المملكة المتحدة',
+      'uk': 'المملكة المتحدة',
+      'cambodia': 'كمبوديا',
+      'china': 'الصين',
+      'germany': 'ألمانيا',
+      'france': 'فرنسا',
+      'mexico': 'المكسيك',
+      'morocco': 'المغرب',
+      'turkey': 'تركيا',
+      'japan': 'اليابان',
+      'indonesia': 'إندونيسيا',
+      'italy': 'إيطاليا',
+      'australia': 'أستراليا',
+      'usa': 'الولايات المتحدة',
+      'united states': 'الولايات المتحدة',
+      'brazil': 'البرازيل',
+      'canada': 'كندا',
+      'argentina': 'الأرجنتين',
+      'belgium': 'بلجيكا',
+      'netherlands': 'هولندا',
+      'south africa': 'جنوب أفريقيا',
+      'vietnam': 'فيتنام',
+      'portugal': 'البرتغال',
+      'switzerland': 'سويسرا',
+      'saudi arabia': 'السعودية',
+      'austria': 'النمسا',
+      'malaysia': 'ماليزيا',
+      'singapore': 'سنغافورة',
+      'south korea': 'كوريا الجنوبية',
+      'hungary': 'المجر',
+      'czech republic': 'التشيك',
+      'russia': 'روسيا',
+      'maldives': 'المالديف',
+      'new zealand': 'نيوزيلندا',
+      'lebanon': 'لبنان',
+    };
+    return names[country.trim().toLowerCase()] ?? country;
+  }
+
+  String ticketPrice(String value) =>
+      value.trim().toLowerCase() == 'free' ? tr('price_free') : value;
+
   String get _language =>
       Localizations.maybeLocaleOf(this)?.languageCode ??
       appLocale.value.languageCode;

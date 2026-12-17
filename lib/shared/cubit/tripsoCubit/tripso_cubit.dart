@@ -14,6 +14,7 @@ import 'package:firebase_storage/firebase_storage.dart' as firebase_storage;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:tripso/shared/services/arabic_content.dart';
 import 'package:image_cropper/image_cropper.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:tripso/mobile/screens/home/home_screen.dart';
@@ -834,15 +835,20 @@ class TripsoNotifier extends Notifier<TripsoStates> {
   File? profileImage;
 
   Future<void> getProfileImage(ImageSource source) async {
-    final pickedFile = await picker.pickImage(source: source);
-    if (pickedFile != null) {
-      profileImage = File(pickedFile.path);
-      profileImage = await cropImage(imageFile: profileImage!);
+    try {
+      final cropped = await pickAndCrop(source);
+      if (cropped == null) return;
+      profileImage = cropped;
       publish(GetProfileImagePickedSuccessState());
-    } else {
-      debugPrint('No image selected');
+    } on Exception {
       publish(GetProfileImagePickedErrorState());
     }
+  }
+
+  Future<File?> pickAndCrop(ImageSource source) async {
+    final picked = await picker.pickImage(source: source);
+    if (picked == null) return null;
+    return cropImage(imageFile: File(picked.path));
   }
 
   Future<File?> cropImage({required File imageFile}) async {
@@ -1411,7 +1417,12 @@ class TripsoNotifier extends Notifier<TripsoStates> {
         if (text.isNotEmpty) {
           final String name = item.name.toLowerCase();
           final String location = item.location.toLowerCase();
-          if (!name.contains(text) && !location.contains(text)) continue;
+          if (!name.contains(text) &&
+              !location.contains(text) &&
+              !item.address.toLowerCase().contains(text) &&
+              !ArabicContent.placeName(item, 'ar').contains(text)) {
+            continue;
+          }
         }
         if (!_matchesCategory(item, category)) continue;
         if (maxPrice != null &&

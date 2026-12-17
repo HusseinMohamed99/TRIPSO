@@ -200,9 +200,11 @@ class DestinationCard extends StatelessWidget {
                         Expanded(
                           child: Text(
                             placesCount == null
-                                ? city.country
+                                ? context.countryLabel(city.country)
                                 : context.tr('place_count', {
-                                    'country': city.country,
+                                    'country': context.countryLabel(
+                                      city.country,
+                                    ),
                                     'n': '$placesCount',
                                   }),
                             maxLines: 1,

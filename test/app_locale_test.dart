@@ -8,6 +8,7 @@ import 'package:tripso/shared/network/cache_helper.dart';
 void main() {
   testWidgets('arabic locale translates and is RTL', (tester) async {
     late String explore;
+    late BuildContext localized;
     late TextDirection direction;
     await tester.pumpWidget(
       MaterialApp(
@@ -20,6 +21,7 @@ void main() {
         ],
         home: Builder(
           builder: (context) {
+            localized = context;
             explore = context.tr('explore');
             direction = Directionality.of(context);
             return const SizedBox();
@@ -29,6 +31,12 @@ void main() {
     );
     await tester.pump();
     expect(explore, 'استكشف');
+    final context = localized;
+    expect(context.tr('intro_next'), 'التالي');
+    expect(context.tr('plan_day', {'n': '2'}), 'اليوم 2');
+    expect(context.countryLabel('Egypt'), 'مصر');
+    expect(context.cityLabel('Cairo'), 'القاهرة');
+    expect(context.tr('find_empty'), contains('نتائج'));
     expect(direction, TextDirection.rtl);
   });
 

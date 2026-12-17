@@ -1,3 +1,6 @@
+import 'package:tripso/shared/services/arabic_content.dart';
+import 'package:tripso/mobile/screens/sign_in/sign_in_screen.dart';
+import 'package:tripso/shared/localization/app_locale.dart';
 import 'package:tripso/shared/widget/atlas_network_image.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
@@ -35,7 +38,7 @@ class PickPlans extends StatelessWidget {
         ref.listen<TripsoStates>(tripsoProvider, (previous, state) {
           if (state is AddPlanSuccessState) {
             showToast(
-              text: 'Add To Your Plan Successfully',
+              text: context.tr('plan_added'),
               state: ToastStates.success,
             );
           }
@@ -46,9 +49,9 @@ class PickPlans extends StatelessWidget {
             body: Stack(
               children: [
                 const PickPlansWidget(),
-                Positioned(
+                PositionedDirectional(
                   top: 10.sp,
-                  left: 10.sp,
+                  start: 10.sp,
                   child: Card(
                     elevation: 0,
                     color: Theme.of(context).cardColor,
@@ -177,7 +180,7 @@ class GridPlans extends StatelessWidget {
         child: Column(
           children: [
             Stack(
-              alignment: Alignment.topRight,
+              alignment: AlignmentDirectional.topEnd,
               children: [
                 SizedBox(
                   height: 130.h,
@@ -196,30 +199,36 @@ class GridPlans extends StatelessWidget {
                     backgroundColor: Theme.of(context).colorScheme.primary,
                     child: IconButton(
                       onPressed: () {
-                        ProviderScope.containerOf(context)
-                            .read(tripsoProvider.notifier)
-                            .addMyPlan(
-                              dateTime: DateTime.now(),
-                              index: numOf.index,
-                              planCityID: cityModel.cId,
-                              planName: placeModel.name,
-                              planImage: placeModel.image,
-                              planHistory: placeModel.history,
-                              planLocation: placeModel.location,
-                              planTimeOfDay: placeModel.timeOfDay,
-                              planTickets: placeModel.tickets,
-                              planId: placeModel.pId,
-                              planAddress: placeModel.address,
-                              planRate: placeModel.rate,
-                              planIsPopular: placeModel.isPopular,
-                              // v3: was numOf.numOfDays (total days), which
-                              // lumped every day under one index; the day being
-                              // picked is numOf.index.
-                              indexOfDay: numOf.index,
-                              // v3: store the trip start date on Day 1 docs so
-                              // the planner can show a countdown.
-                              startDate: numOf.startDate,
-                            );
+                        final tripso = ProviderScope.containerOf(
+                          context,
+                          listen: false,
+                        ).read(tripsoProvider.notifier);
+                        if (tripso.userModel == null) {
+                          Navigator.pushNamed(context, SignInScreen.routeName);
+                          return;
+                        }
+                        tripso.addMyPlan(
+                          dateTime: DateTime.now(),
+                          index: numOf.index,
+                          planCityID: cityModel.cId,
+                          planName: placeModel.name,
+                          planImage: placeModel.image,
+                          planHistory: placeModel.history,
+                          planLocation: placeModel.location,
+                          planTimeOfDay: placeModel.timeOfDay,
+                          planTickets: placeModel.tickets,
+                          planId: placeModel.pId,
+                          planAddress: placeModel.address,
+                          planRate: placeModel.rate,
+                          planIsPopular: placeModel.isPopular,
+                          // v3: was numOf.numOfDays (total days), which
+                          // lumped every day under one index; the day being
+                          // picked is numOf.index.
+                          indexOfDay: numOf.index,
+                          // v3: store the trip start date on Day 1 docs so
+                          // the planner can show a countdown.
+                          startDate: numOf.startDate,
+                        );
                         if (kDebugMode) {
                           print(placeModel.isPopular);
                         }
@@ -251,7 +260,10 @@ class GridPlans extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    placeModel.name,
+                    ArabicContent.placeName(
+                      placeModel,
+                      Localizations.localeOf(context).languageCode,
+                    ),
                     style: GoogleFonts.dmSerifDisplay(
                       fontWeight: FontWeight.w500,
                       color: Theme.of(context).colorScheme.onSurface,
@@ -315,10 +327,17 @@ class GridPlans extends StatelessWidget {
                     ),
                   const Space(height: 6, width: 0),
                   Text(
-                    placeModel.history,
+                    ArabicContent.displayHistory(
+                      name: placeModel.name,
+                      history: placeModel.history,
+                      historyAr: placeModel.historyAr,
+                      languageCode: Localizations.localeOf(
+                        context,
+                      ).languageCode,
+                    ).text,
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
-                    textAlign: TextAlign.left,
+                    textAlign: TextAlign.start,
                     style: GoogleFonts.outfit(
                       fontSize: 15.sp,
                       fontWeight: FontWeight.normal,
@@ -342,7 +361,11 @@ class GridPlans extends StatelessWidget {
                           child: Align(
                             alignment: Alignment.center,
                             child: Text(
-                              'Tickets : ${placeModel.tickets}',
+                              context.tr('plan_tickets', {
+                                'price': context.ticketPrice(
+                                  placeModel.tickets,
+                                ),
+                              }),
                               softWrap: true,
                               style: GoogleFonts.outfit(
                                 color: Theme.of(context).colorScheme.onSurface,
@@ -372,7 +395,7 @@ class GridPlans extends StatelessWidget {
                             ),
                           ),
                           Text(
-                            'Go',
+                            context.tr('plan_go'),
                             textAlign: TextAlign.center,
                             style: GoogleFonts.outfit(
                               color: Theme.of(context).colorScheme.onSurface,
@@ -383,9 +406,9 @@ class GridPlans extends StatelessWidget {
                         ],
                       ),
                       if (placeModel.timeOfDay.isEmpty)
-                        const Flexible(
+                        Flexible(
                           child: Text(
-                            'Opening hours unavailable.',
+                            context.tr('plan_hours'),
                             textAlign: TextAlign.center,
                           ),
                         )
@@ -465,7 +488,11 @@ class GridPlans extends StatelessWidget {
                                                       context,
                                                     );
                                                   },
-                                                  child: const Text('Close'),
+                                                  child: Text(
+                                                    MaterialLocalizations.of(
+                                                      context,
+                                                    ).closeButtonLabel,
+                                                  ),
                                                 ),
                                               ],
                                             ),
@@ -483,7 +510,7 @@ class GridPlans extends StatelessWidget {
                                     ),
                                   ),
                                   Text(
-                                    'Closed',
+                                    context.tr('plan_closed'),
                                     textAlign: TextAlign.center,
                                     style: GoogleFonts.outfit(
                                       color: Theme.of(
@@ -507,7 +534,7 @@ class GridPlans extends StatelessWidget {
                                     ),
                                   ),
                                   Text(
-                                    'Open',
+                                    context.tr('plan_open'),
                                     textAlign: TextAlign.center,
                                     style: GoogleFonts.outfit(
                                       color: TripColors.success,

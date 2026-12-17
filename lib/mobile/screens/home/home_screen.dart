@@ -235,7 +235,7 @@ class _HomeFeedState extends ConsumerState<HomeFeed> {
                       SizedBox(height: 4.h),
                       Text(
                         context.tr('summary', {
-                          'city': weather.cityName ?? '',
+                          'city': context.cityLabel(weather.cityName ?? ''),
                           'temp': weather.weatherData!.temp.round().toString(),
                           'sky': context.weatherCondition(
                             weather.weatherData!.weatherStateName.toLowerCase(),

@@ -1,3 +1,4 @@
+import 'package:tripso/shared/localization/app_locale.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -36,26 +37,35 @@ class SelectPhotoOptions extends StatelessWidget {
             children: [
               SelectPhoto(
                 onTap: () {
-                  ProviderScope.containerOf(context)
-                      .read(tripsoProvider.notifier)
-                      .getProfileImage(ImageSource.gallery);
+                  final owner = ProviderScope.containerOf(
+                    context,
+                    listen: false,
+                  ).read(tripsoProvider.notifier);
+                  Navigator.pop(context);
+                  owner.getProfileImage(ImageSource.gallery);
                 },
                 icon: Icons.image,
-                textLabel: 'Browse Gallery',
+                textLabel: context.tr('photo_gallery'),
               ),
               Space(height: 10.h, width: 0.w),
               Center(
-                child: Text('OR', style: GoogleFonts.roboto(fontSize: 18.sp)),
+                child: Text(
+                  context.tr('photo_or'),
+                  style: GoogleFonts.roboto(fontSize: 18.sp),
+                ),
               ),
               Space(height: 10.h, width: 0.w),
               SelectPhoto(
                 onTap: () {
-                  ProviderScope.containerOf(context)
-                      .read(tripsoProvider.notifier)
-                      .getProfileImage(ImageSource.camera);
+                  final owner = ProviderScope.containerOf(
+                    context,
+                    listen: false,
+                  ).read(tripsoProvider.notifier);
+                  Navigator.pop(context);
+                  owner.getProfileImage(ImageSource.camera);
                 },
                 icon: Icons.camera_alt_outlined,
-                textLabel: 'Use a Camera',
+                textLabel: context.tr('photo_camera'),
               ),
             ],
           ),

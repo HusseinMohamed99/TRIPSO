@@ -6,13 +6,15 @@ import 'package:tripso/shared/widget/atlas_widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:tripso/shared/adaptive/indicator.dart';
+import 'package:tripso/shared/localization/app_locale.dart';
+import 'package:image_picker/image_picker.dart';
+import 'package:tripso/mobile/screens/sign_in/sign_in_screen.dart';
 import 'package:tripso/shared/components/app_bar.dart';
 import 'package:tripso/shared/components/buttons.dart';
 import 'package:tripso/shared/components/navigator.dart';
 import 'package:tripso/shared/components/show_toast.dart';
 import 'package:tripso/shared/components/sized_box.dart';
-import 'package:tripso/shared/constants/constants.dart';
+
 import 'package:tripso/shared/cubit/tripsoCubit/tripso_cubit.dart';
 import 'package:tripso/shared/cubit/tripsoCubit/tripso_state.dart';
 import 'package:tripso/shared/widget/select_photo_options.dart';
@@ -34,6 +36,26 @@ class _EditProfileState extends ConsumerState<EditProfile> {
 
   final formKey = GlobalKey<FormState>();
   bool _initialized = false;
+  File? _preview;
+  bool _picking = false;
+  Future<void> _previewCrop() async {
+    if (_picking) return;
+    setState(() => _picking = true);
+    try {
+      final image = await ref
+          .read(tripsoProvider.notifier)
+          .pickAndCrop(ImageSource.gallery);
+      if (mounted && image != null) setState(() => _preview = image);
+    } on Exception {
+      if (mounted) {
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text(context.tr('photo_error'))));
+      }
+    } finally {
+      if (mounted) setState(() => _picking = false);
+    }
+  }
 
   // Updating attached controllers during build can notify FormFieldState and
   // schedule a frame while layout is still in progress. Populate before the
@@ -72,6 +94,11 @@ class _EditProfileState extends ConsumerState<EditProfile> {
       builder: (context, ref, child) {
         ref.listen<TripsoStates>(tripsoProvider, (previous, state) {
           _initializeControllers();
+          if (state is GetProfileImagePickedErrorState) {
+            ScaffoldMessenger.of(
+              context,
+            ).showSnackBar(SnackBar(content: Text(context.tr('photo_error'))));
+          }
           if (state is UpdateUserSuccessState) {
             showToast(
               text: 'Update Data Successfully',
@@ -82,14 +109,45 @@ class _EditProfileState extends ConsumerState<EditProfile> {
         final state = ref.watch(tripsoProvider);
         if (!_initialized) {
           return Scaffold(
-            body: Center(child: AdaptiveIndicator(os: getOs())),
+            appBar: AppBar(title: Text(context.tr('edit_profile'))),
+            body: SafeArea(
+              child: ListView(
+                padding: const EdgeInsets.all(24),
+                children: [
+                  Center(
+                    child: CircleAvatar(
+                      radius: 68,
+                      backgroundImage: _preview == null
+                          ? null
+                          : FileImage(_preview!),
+                      child: _preview == null
+                          ? const Icon(Icons.person_outline, size: 48)
+                          : null,
+                    ),
+                  ),
+                  const SizedBox(height: 20),
+                  Text(context.tr('guest_photo'), textAlign: TextAlign.center),
+                  const SizedBox(height: 20),
+                  OutlinedButton.icon(
+                    onPressed: _picking ? null : _previewCrop,
+                    icon: const Icon(Icons.crop),
+                    label: Text(context.tr('photo_preview')),
+                  ),
+                  FilledButton(
+                    onPressed: () =>
+                        Navigator.pushNamed(context, SignInScreen.routeName),
+                    child: Text(context.tr('sign_in')),
+                  ),
+                ],
+              ),
+            ),
           );
         }
         var tripso = ref.watch(tripsoProvider.notifier);
         File? profileImage = tripso.profileImage;
         return Scaffold(
           appBar: primaryAppBar(
-            title: 'Edit profile',
+            title: context.tr('edit_profile'),
             function: () {
               pop(context);
             },
@@ -143,7 +201,7 @@ class _EditProfileState extends ConsumerState<EditProfile> {
                                             ).r,
                                             child: AtlasNetworkImage(
                                               imageUrl:
-                                                  tripso.userModel!.image!,
+                                                  tripso.userModel?.image ?? '',
                                               fit: BoxFit.fill,
                                               height: 200.h,
                                               width: double.infinity,
