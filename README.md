@@ -1,4 +1,4 @@
-<img src="docs/assets/cover.png" width="100%" alt="TRIPSO — Your trip, your way. 72 cities, 549 places, 59 plans" />
+<img src="docs/assets/cover.svg" width="100%" alt="TRIPSO — Your trip, your way. 72 cities, 549 places, 59 plans" />
 
 <div align="center">
 
