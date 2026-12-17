@@ -57,9 +57,11 @@ class _PassportScreenState extends State<PassportScreen> {
       final dir = await getTemporaryDirectory();
       final file = File('${dir.path}/tripso_passport_recap.png');
       await file.writeAsBytes(bytes.buffer.asUint8List(), flush: true);
-      await Share.shareXFiles([XFile(file.path)], text: text);
+      await SharePlus.instance.share(
+        ShareParams(files: [XFile(file.path)], text: text),
+      );
     } catch (_) {
-      await Share.share(text);
+      await SharePlus.instance.share(ShareParams(text: text));
     } finally {
       if (mounted) setState(() => _sharing = false);
     }

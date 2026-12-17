@@ -36,7 +36,9 @@ class TripExtras {
     final dir = await getTemporaryDirectory();
     final file = File('${dir.path}/tripso-plan.txt');
     await file.writeAsString(planText(cityName, days));
-    await Share.shareXFiles([XFile(file.path)], text: 'My TRIPSO plan');
+    await SharePlus.instance.share(
+      ShareParams(files: [XFile(file.path)], text: 'My TRIPSO plan'),
+    );
   }
 
   /// Snapshot plan ticket prices/hours; returns human-readable changes

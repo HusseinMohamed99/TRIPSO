@@ -251,13 +251,17 @@ class _ShareCardSheetState extends State<_ShareCardSheet> {
       );
       final file = File('${directory.path}/$safeStem.png');
       await file.writeAsBytes(bytes.buffer.asUint8List(), flush: true);
-      await Share.shareXFiles(
-        [XFile(file.path, mimeType: 'image/png')],
-        text: widget.data.shareText,
-        subject: widget.data.title,
+      await SharePlus.instance.share(
+        ShareParams(
+          files: [XFile(file.path, mimeType: 'image/png')],
+          text: widget.data.shareText,
+          subject: widget.data.title,
+        ),
       );
     } catch (_) {
-      await Share.share(widget.data.shareText, subject: widget.data.title);
+      await SharePlus.instance.share(
+        ShareParams(text: widget.data.shareText, subject: widget.data.title),
+      );
     } finally {
       if (mounted) setState(() => _sharing = false);
     }
