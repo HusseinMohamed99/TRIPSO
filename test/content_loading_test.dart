@@ -1,6 +1,7 @@
 // SDK query interfaces are intentionally faked at the Firestore boundary.
 // ignore_for_file: subtype_of_sealed_class
 import 'dart:async';
+
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -162,123 +163,108 @@ class DocumentData implements DocumentSnapshot<Map<String, dynamic>> {
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   tearDown(() => uId = null);
-  test(
-    'city admission and displayed ID/count lists exclude incomplete and dead photos',
-    () async {
-      final store = Store();
-      store.lists['cities'] = [
-        city(),
-        {...city(), 'cId': 'bad', 'name': ' '},
-        {...city(), 'cId': 'dead', 'image': 'https://photos.example/dead.jpg'},
-      ];
-      final (:container, tripso: c) = harness(store);
-      await c.getCityData();
-      expect(c.city.map((e) => e.name), [
-        'Luxor',
-        'Sharm El Sheikh',
-        'Dahab',
-        'Marsa Alam',
-        'Fayoum',
-        'El Gouna',
-      ]);
-      expect(c.cId, [
-        'Luxor',
-        'Sharm El Sheikh',
-        'Dahab',
-        'Marsa Alam',
-        'Fayoum',
-        'El Gouna',
-      ]);
-      expect(c.city.length, c.cId.length);
-      container.dispose();
-      await store.events.close();
-    },
-  );
-  test(
-    'places stream filters malformed data before model parsing and picker/search consumption',
-    () async {
-      final store = Store();
-      final (:container, tripso: actual) = harness(store);
-      actual.getDataPlaces('Luxor');
-      store.events.add(
-        Snapshot([
-          place(),
-          {...place(), 'name': null},
-          {
-            ...place(),
-            'pId': 'short-hours',
-            'name': 'Luxor Temple',
-            'timeOfDay': ['Closed'],
-          },
-          {...place(), 'image': 'https://photos.example/dead.jpg'},
-        ]),
-      );
-      await Future<void>.delayed(Duration.zero);
-      expect(actual.place.map((p) => p.name), [
-        'Karnak Temple',
-        'Luxor Temple',
-      ]);
-      expect(actual.place.last.timeOfDay, ['Closed']);
-      expect(actual.pId.length, 2);
-      actual.searchPlaces(query: 'Karnak');
-      expect(actual.searchResults.length, 1);
-      container.dispose();
-      await store.events.close();
-    },
-  );
-  test(
-    'filtered public place leaves saved plan entry and stored ticket totals intact',
-    () async {
-      uId = 'owner';
-      final store = Store();
-      store.documents['cities/Luxor'] = city();
-      store.documents['cities/Luxor/places/Karnak Temple'] = {
-        ...place(),
-        'image': '',
-      };
-      store.lists['customizePlan/owner/Day1'] = [saved('plan')];
-      final (:container, tripso: c) = harness(store);
-      await c.loadAllPlanDays();
-      final entries = c.allDaysPlans[1]!;
-      expect(entries.length, 1);
-      expect(entries.single.planName, 'Karnak Temple');
-      expect(entries.single.planTickets, '600 EGP');
-      expect(entries.single.unavailableReason, 'Place unavailable');
-      expect(
-        entries.single.toFireStore().containsKey('unavailableReason'),
-        isFalse,
-      );
-      expect(c.plansError, isNull);
-      container.dispose();
-      await store.events.close();
-    },
-  );
-  test(
-    'missing optional rating keeps a Keepsakes entry available without a rating',
-    () async {
-      final store = Store();
-      store.documents['cities/Luxor'] = city();
-      store.documents['cities/Luxor/places/Karnak Temple'] = place();
-      final (:container, tripso: c) = harness(store);
-      c.getWishListData('Luxor', 'owner');
-      await Future<void>.delayed(Duration.zero);
-      final data = saved('wishList')..remove('wishListRate');
-      store.events.add(Snapshot([data]));
-      await Future<void>.delayed(Duration.zero);
-      await Future<void>.delayed(Duration.zero);
-      expect(c.wishList.length, 1);
-      expect(c.wishList.single.wishListName, 'Karnak Temple');
-      expect(c.wishList.single.unavailableReason, isNull);
-      expect(c.wishList.single.wishListRate, isEmpty);
-      expect(
-        c.wishList.single.toFireStore().containsKey('unavailableReason'),
-        isFalse,
-      );
-      expect(c.wishListError, isNull);
-      container.dispose();
-      await store.events.close();
-    },
-  );
+  test('city admission and displayed ID/count lists exclude incomplete and dead photos', () async {
+    final store = Store();
+    store.lists['cities'] = [
+      city(),
+      {...city(), 'cId': 'bad', 'name': ' '},
+      {...city(), 'cId': 'dead', 'image': 'https://photos.example/dead.jpg'},
+    ];
+    final (:container, tripso: c) = harness(store);
+    await c.getCityData();
+    expect(c.city.map((e) => e.name), [
+      'Luxor',
+      'Sharm El Sheikh',
+      'Dahab',
+      'Marsa Alam',
+      'Fayoum',
+      'El Gouna',
+    ]);
+    expect(c.cId, [
+      'Luxor',
+      'Sharm El Sheikh',
+      'Dahab',
+      'Marsa Alam',
+      'Fayoum',
+      'El Gouna',
+    ]);
+    expect(c.city.length, c.cId.length);
+    container.dispose();
+    await store.events.close();
+  });
+  test('places stream filters malformed data before model parsing and picker/search consumption', () async {
+    final store = Store();
+    final (:container, tripso: actual) = harness(store);
+    actual.getDataPlaces('Luxor');
+    store.events.add(
+      Snapshot([
+        place(),
+        {...place(), 'name': null},
+        {
+          ...place(),
+          'pId': 'short-hours',
+          'name': 'Luxor Temple',
+          'timeOfDay': ['Closed'],
+        },
+        {...place(), 'image': 'https://photos.example/dead.jpg'},
+      ]),
+    );
+    await Future<void>.delayed(Duration.zero);
+    expect(actual.place.map((p) => p.name), ['Karnak Temple', 'Luxor Temple']);
+    expect(actual.place.last.timeOfDay, ['Closed']);
+    expect(actual.pId.length, 2);
+    actual.searchPlaces(query: 'Karnak');
+    expect(actual.searchResults.length, 1);
+    container.dispose();
+    await store.events.close();
+  });
+  test('filtered public place leaves saved plan entry and stored ticket totals intact', () async {
+    uId = 'owner';
+    final store = Store();
+    store.documents['cities/Luxor'] = city();
+    store.documents['cities/Luxor/places/Karnak Temple'] = {
+      ...place(),
+      'image': '',
+    };
+    store.lists['customizePlan/owner/Day1'] = [saved('plan')];
+    final (:container, tripso: c) = harness(store);
+    await c.loadAllPlanDays();
+    final entries = c.allDaysPlans[1]!;
+    expect(entries.length, 1);
+    expect(entries.single.planName, 'Karnak Temple');
+    expect(entries.single.planTickets, '600 EGP');
+    expect(entries.single.unavailableReason, 'Place unavailable');
+    expect(
+      entries.single.toFireStore().containsKey('unavailableReason'),
+      isFalse,
+    );
+    expect(c.plansError, isNull);
+    container.dispose();
+    await store.events.close();
+  });
+  test('missing optional rating keeps a Keepsakes entry available without a rating', () async {
+    final store = Store();
+    store.documents['cities/Luxor'] = city();
+    store.documents['cities/Luxor/places/Karnak Temple'] = place();
+    final (:container, tripso: c) = harness(store);
+    c.getWishListData('Luxor', 'owner');
+    await Future<void>.delayed(Duration.zero);
+    final data = saved('wishList')..remove('wishListRate');
+    store.events.add(Snapshot([data]));
+    await Future<void>.delayed(Duration.zero);
+    await Future<void>.delayed(Duration.zero);
+    expect(c.wishList.length, 1);
+    expect(c.wishList.single.wishListName, 'Karnak Temple');
+    expect(c.wishList.single.unavailableReason, isNull);
+    expect(c.wishList.single.wishListRate, isEmpty);
+    expect(
+      c.wishList.single.toFireStore().containsKey('unavailableReason'),
+      isFalse,
+    );
+    expect(c.wishListError, isNull);
+    container.dispose();
+    await store.events.close();
+  });
   test(
     'audited non-image photos never reach picker or search during rate limits',
     () async {

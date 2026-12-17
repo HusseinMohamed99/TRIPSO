@@ -34,7 +34,9 @@ class CompassMark extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     return Semantics(
-      label: 'Compass',
+      label: Localizations.localeOf(context).languageCode == 'ar'
+          ? 'بوصلة'
+          : 'Compass',
       image: true,
       child: SizedBox.square(
         dimension: scaleWithScreen ? size.r : size,

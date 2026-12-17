@@ -10,9 +10,8 @@ import 'package:tripso/model/shared_plan_model.dart';
 /// `memberUids` / `invitedEmailList` arrays in sync with their maps, because
 /// the "shared with me" and "my invites" queries run on those arrays.
 class SharedPlanService {
-  SharedPlanService({FirebaseFirestore? firestore, User? Function()? user})
-    : _firestore = firestore,
-      _user = user ?? (() => FirebaseAuth.instance.currentUser);
+  SharedPlanService({this._firestore, User? Function()? user})
+    : _user = user ?? (() => FirebaseAuth.instance.currentUser);
 
   final FirebaseFirestore? _firestore;
   final User? Function() _user;

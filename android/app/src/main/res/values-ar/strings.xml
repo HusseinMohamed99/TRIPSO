@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ucrop_crop">قص</string>
+    <string name="ucrop_label_edit_photo">تعديل الصورة</string>
+    <string name="ucrop_label_original">الأصل</string>
+    <string name="ucrop_menu_crop">قص</string>
+    <string name="ucrop_rotate">تدوير</string>
+    <string name="ucrop_scale">تكبير وتصغير</string>
+</resources>

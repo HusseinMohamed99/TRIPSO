@@ -26,12 +26,11 @@ class PasskeyService {
   PasskeyService({
     http.Client? client,
     PasskeyAuthenticator? authenticator,
-    FirebaseAuth? firebaseAuth,
+    this._firebaseAuth,
     String? apiBaseUrl,
     String? relyingPartyId,
   }) : _client = client ?? http.Client(),
        _authenticator = authenticator ?? PasskeyAuthenticator(),
-       _firebaseAuth = firebaseAuth,
        _apiBaseUrl = apiBaseUrl ?? _configuredApiBaseUrl,
        _relyingPartyId = relyingPartyId ?? _configuredRelyingPartyId;
 

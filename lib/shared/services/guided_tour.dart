@@ -25,10 +25,8 @@ const List<TourPoint> gizaTourPoints = [
     nameAr: 'هرم خوفو الأكبر',
     lat: 29.97917,
     lng: 31.13417,
-    historyEn:
-        'Built c. 2580–2560 BC for Pharaoh Khufu, the largest Egyptian pyramid and the oldest of the Seven Wonders of the Ancient World.',
-    historyAr:
-        'بُني حوالي 2580–2560 ق.م للملك خوفو، وهو أكبر أهرامات مصر وأقدم عجائب الدنيا السبع.',
+    historyEn: 'Built c. 2580–2560 BC for Pharaoh Khufu, the largest Egyptian pyramid and the oldest of the Seven Wonders of the Ancient World.',
+    historyAr: 'بُني حوالي 2580–2560 ق.م للملك خوفو، وهو أكبر أهرامات مصر وأقدم عجائب الدنيا السبع.',
   ),
   TourPoint(
     id: 'khafre',
@@ -36,10 +34,8 @@ const List<TourPoint> gizaTourPoints = [
     nameAr: 'هرم خفرع',
     lat: 29.97611,
     lng: 31.13083,
-    historyEn:
-        'Built c. 2570 BC for Pharaoh Khafre, son of Khufu. It appears tallest because it stands on higher ground.',
-    historyAr:
-        'بُني حوالي 2570 ق.م للملك خفرع ابن خوفو، ويبدو الأطول لأنه على أرض أعلى.',
+    historyEn: 'Built c. 2570 BC for Pharaoh Khafre, son of Khufu. It appears tallest because it stands on higher ground.',
+    historyAr: 'بُني حوالي 2570 ق.م للملك خفرع ابن خوفو، ويبدو الأطول لأنه على أرض أعلى.',
   ),
   TourPoint(
     id: 'menkaure',
@@ -47,10 +43,8 @@ const List<TourPoint> gizaTourPoints = [
     nameAr: 'هرم منكاورع',
     lat: 29.97250,
     lng: 31.12833,
-    historyEn:
-        'Built c. 2532–2504 BC for Pharaoh Menkaure, the smallest of the three Giza pyramids.',
-    historyAr:
-        'بُني حوالي 2532–2504 ق.م للملك منكاورع، وهو أصغر أهرامات الجيزة الثلاثة.',
+    historyEn: 'Built c. 2532–2504 BC for Pharaoh Menkaure, the smallest of the three Giza pyramids.',
+    historyAr: 'بُني حوالي 2532–2504 ق.م للملك منكاورع، وهو أصغر أهرامات الجيزة الثلاثة.',
   ),
 ];
 

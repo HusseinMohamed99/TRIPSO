@@ -77,9 +77,8 @@ class WishListScreen extends StatelessWidget {
                     textAlign: TextAlign.center,
                     style: GoogleFonts.outfit(
                       fontSize: 15.sp,
-                      color: Theme.of(
-                        context,
-                      ).colorScheme.onSurface.withValues(alpha: 0.65),
+                      color: Theme.of(context).colorScheme.onSurface
+                          .withValues(alpha: 0.65),
                     ),
                   ),
                   Space(height: 24.h, width: 0),
@@ -118,9 +117,8 @@ class WishListScreen extends StatelessWidget {
                 context.tripCount('saved', tripso.wishList.length),
                 style: GoogleFonts.outfit(
                   fontSize: 14.sp,
-                  color: Theme.of(
-                    context,
-                  ).colorScheme.onSurface.withValues(alpha: 0.65),
+                  color: Theme.of(context).colorScheme.onSurface
+                      .withValues(alpha: 0.65),
                 ),
               ),
               Space(height: 16.h, width: 0),
@@ -270,9 +268,8 @@ class WishListScreen extends StatelessWidget {
                         overflow: TextOverflow.ellipsis,
                         style: GoogleFonts.outfit(
                           fontSize: 12.sp,
-                          color: Theme.of(
-                            context,
-                          ).colorScheme.onSurface.withValues(alpha: 0.65),
+                          color: Theme.of(context).colorScheme.onSurface
+                              .withValues(alpha: 0.65),
                         ),
                       ),
                     ),

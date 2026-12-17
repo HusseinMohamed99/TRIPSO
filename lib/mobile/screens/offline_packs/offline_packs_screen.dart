@@ -286,9 +286,9 @@ class _OfflinePacksScreenState extends State<OfflinePacksScreen> {
                           label: Text(context.tr('delete_pack')),
                           style: OutlinedButton.styleFrom(
                             minimumSize: const Size(0, 48),
-                            foregroundColor: Theme.of(
-                              context,
-                            ).colorScheme.error,
+                            foregroundColor: Theme.of(context)
+                                .colorScheme
+                                .error,
                           ),
                         ),
                       ],

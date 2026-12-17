@@ -116,12 +116,12 @@ class CreateCustomizePlan extends StatelessWidget {
                               width: double.infinity,
                               child: ElevatedButton(
                                 style: ElevatedButton.styleFrom(
-                                  backgroundColor: Theme.of(
-                                    context,
-                                  ).colorScheme.primary,
-                                  foregroundColor: Theme.of(
-                                    context,
-                                  ).colorScheme.onPrimary,
+                                  backgroundColor: Theme.of(context)
+                                      .colorScheme
+                                      .primary,
+                                  foregroundColor: Theme.of(context)
+                                      .colorScheme
+                                      .onPrimary,
                                   padding: const EdgeInsets.symmetric(
                                     vertical: 14,
                                   ).r,
@@ -165,9 +165,8 @@ class CreateCustomizePlan extends StatelessWidget {
                       'You\'ll pick your trip\'s start date on the next screen.',
                       style: GoogleFonts.outfit(
                         fontSize: 13.sp,
-                        color: Theme.of(
-                          context,
-                        ).colorScheme.onSurface.withValues(alpha: 0.65),
+                        color: Theme.of(context).colorScheme.onSurface
+                            .withValues(alpha: 0.65),
                       ),
                     ),
                   ),

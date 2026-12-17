@@ -65,9 +65,7 @@ class _JournalScreenState extends State<JournalScreen> {
       builder: (context) => AlertDialog(
         title: Text(ar ? 'حذف المذكرة؟' : 'Delete this entry?'),
         content: Text(
-          ar
-              ? 'المذكرة وصورها هيتمسحوا من الجهاز نهائيًا.'
-              : 'The entry and its photos will be permanently deleted from this device.',
+          ar ? 'المذكرة وصورها هيتمسحوا من الجهاز نهائيًا.' : 'The entry and its photos will be permanently deleted from this device.',
         ),
         actions: [
           TextButton(
@@ -157,9 +155,7 @@ class _JournalScreenState extends State<JournalScreen> {
                   ),
                   const SizedBox(height: 12),
                   Text(
-                    ar
-                        ? 'لسه ما كتبتش مذكرات. اكتب أول ذكرى من رحلتك.'
-                        : 'No entries yet. Write the first memory from your trip.',
+                    ar ? 'لسه ما كتبتش مذكرات. اكتب أول ذكرى من رحلتك.' : 'No entries yet. Write the first memory from your trip.',
                     textAlign: TextAlign.center,
                   ),
                 ],

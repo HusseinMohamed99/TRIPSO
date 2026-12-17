@@ -28,9 +28,8 @@ class GridCitiesItem extends StatelessWidget {
     return DestinationCard(
       city: cityModel,
       onTap: () async {
-        final tripso = ProviderScope.containerOf(
-          context,
-        ).read(tripsoProvider.notifier);
+        final tripso = ProviderScope.containerOf(context)
+            .read(tripsoProvider.notifier);
 
         // استدعاءات متزامنة قبل أي await
         tripso.getUserData();
@@ -59,9 +58,8 @@ class GridCitiesItem extends StatelessWidget {
         // ✅ تحقق أن الـ context لسه موجود
         if (!context.mounted) return;
 
-        final weatherNotifier = ProviderScope.containerOf(
-          context,
-        ).read(weatherProvider.notifier);
+        final weatherNotifier = ProviderScope.containerOf(context)
+            .read(weatherProvider.notifier);
         weatherNotifier.setCityWeather(
           cityName: cityModel.name,
           weather: weather,
@@ -88,9 +86,8 @@ class GridEGItem extends StatelessWidget {
     return DestinationCard(
       city: cityModel,
       onTap: () async {
-        final tripso = ProviderScope.containerOf(
-          context,
-        ).read(tripsoProvider.notifier);
+        final tripso = ProviderScope.containerOf(context)
+            .read(tripsoProvider.notifier);
 
         tripso.getUserData();
         tripso.getDataPlaces(cityModel.cId);
@@ -115,9 +112,8 @@ class GridEGItem extends StatelessWidget {
 
         if (!context.mounted) return; // ✅ تأكد من أن الـ context ما زال موجودًا
 
-        final weatherNotifier = ProviderScope.containerOf(
-          context,
-        ).read(weatherProvider.notifier);
+        final weatherNotifier = ProviderScope.containerOf(context)
+            .read(weatherProvider.notifier);
         weatherNotifier.setCityWeather(
           cityName: cityModel.name,
           weather: weather,
@@ -144,12 +140,10 @@ class GridITItem extends StatelessWidget {
     return DestinationCard(
       city: cityModel,
       onTap: () async {
-        final tripso = ProviderScope.containerOf(
-          context,
-        ).read(tripsoProvider.notifier);
-        final weatherNotifier = ProviderScope.containerOf(
-          context,
-        ).read(weatherProvider.notifier);
+        final tripso = ProviderScope.containerOf(context)
+            .read(tripsoProvider.notifier);
+        final weatherNotifier = ProviderScope.containerOf(context)
+            .read(weatherProvider.notifier);
 
         // تحميل البيانات المتزامنة
         tripso.getUserData();
@@ -204,12 +198,10 @@ class GridUAEItem extends StatelessWidget {
     return DestinationCard(
       city: cityModel,
       onTap: () async {
-        final tripso = ProviderScope.containerOf(
-          context,
-        ).read(tripsoProvider.notifier);
-        final weatherNotifier = ProviderScope.containerOf(
-          context,
-        ).read(weatherProvider.notifier);
+        final tripso = ProviderScope.containerOf(context)
+            .read(tripsoProvider.notifier);
+        final weatherNotifier = ProviderScope.containerOf(context)
+            .read(weatherProvider.notifier);
 
         // ✅ تحميل البيانات المرتبطة بالمدينة
         tripso.getUserData();
@@ -263,12 +255,10 @@ class GridFRItem extends StatelessWidget {
     return DestinationCard(
       city: cityModel,
       onTap: () async {
-        final tripso = ProviderScope.containerOf(
-          context,
-        ).read(tripsoProvider.notifier);
-        final weatherNotifier = ProviderScope.containerOf(
-          context,
-        ).read(weatherProvider.notifier);
+        final tripso = ProviderScope.containerOf(context)
+            .read(tripsoProvider.notifier);
+        final weatherNotifier = ProviderScope.containerOf(context)
+            .read(weatherProvider.notifier);
 
         // ✅ تحميل البيانات المرتبطة بالمدينة
         tripso.getUserData();
@@ -322,12 +312,10 @@ class GridPopularItem extends StatelessWidget {
     return DestinationCard(
       city: cityModel,
       onTap: () async {
-        final tripso = ProviderScope.containerOf(
-          context,
-        ).read(tripsoProvider.notifier);
-        final weatherNotifier = ProviderScope.containerOf(
-          context,
-        ).read(weatherProvider.notifier);
+        final tripso = ProviderScope.containerOf(context)
+            .read(tripsoProvider.notifier);
+        final weatherNotifier = ProviderScope.containerOf(context)
+            .read(weatherProvider.notifier);
 
         // ✅ تحميل البيانات المرتبطة بالمدينة
         tripso.getUserData();

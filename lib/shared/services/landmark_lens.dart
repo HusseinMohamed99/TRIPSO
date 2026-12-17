@@ -55,10 +55,8 @@ final List<LensCatalogEntry> landmarkCatalog = [
     nameEn: 'A Giza pyramid',
     nameAr: 'هرم من أهرامات الجيزة',
     keywords: const ['pyramid'],
-    historyEn:
-        'One of the Giza pyramids, built in the Old Kingdom c. 2580–2504 BC. A photo alone cannot reliably tell which of the three — use the guided tour location to know exactly.',
-    historyAr:
-        'أحد أهرامات الجيزة، بُني في عصر الدولة القديمة حوالي 2580–2504 ق.م. الصورة لوحدها ما تقدرش تحدد أنهي هرم بثقة — استخدم موقع الجولة الإرشادية عشان تعرف بالظبط.',
+    historyEn: 'One of the Giza pyramids, built in the Old Kingdom c. 2580–2504 BC. A photo alone cannot reliably tell which of the three — use the guided tour location to know exactly.',
+    historyAr: 'أحد أهرامات الجيزة، بُني في عصر الدولة القديمة حوالي 2580–2504 ق.م. الصورة لوحدها ما تقدرش تحدد أنهي هرم بثقة — استخدم موقع الجولة الإرشادية عشان تعرف بالظبط.',
     siteLat: _gizaAnchor.lat,
     siteLng: _gizaAnchor.lng,
     siteNameEn: 'Giza Plateau',
@@ -82,8 +80,7 @@ final List<LensCatalogEntry> landmarkCatalog = [
     nameEn: 'Ancient Egyptian temple',
     nameAr: 'معبد مصري قديم',
     keywords: ['temple', 'column', 'pillar'],
-    historyEn:
-        'An ancient Egyptian temple structure. Exact identification needs location or a clearer view.',
+    historyEn: 'An ancient Egyptian temple structure. Exact identification needs location or a clearer view.',
     historyAr: 'بناء معبد مصري قديم. التحديد الدقيق محتاج الموقع أو صورة أوضح.',
   ),
   const LensCatalogEntry(

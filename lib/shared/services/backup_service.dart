@@ -331,12 +331,10 @@ class BackupService {
     final api = await _driveApi(interactive: true);
     final existing = await _driveBackups(api);
     if (existing.isEmpty || existing.first.id == null) return null;
-    final media =
-        await api.files.get(
-              existing.first.id!,
-              downloadOptions: drive.DownloadOptions.fullMedia,
-            )
-            as drive.Media;
+    final media = await api.files.get(
+      existing.first.id!,
+      downloadOptions: drive.DownloadOptions.fullMedia,
+    ) as drive.Media;
     final bytes = await media.stream.fold<List<int>>(
       <int>[],
       (all, chunk) => all..addAll(chunk),

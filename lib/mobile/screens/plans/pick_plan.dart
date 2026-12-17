@@ -331,9 +331,8 @@ class GridPlans extends StatelessWidget {
                       name: placeModel.name,
                       history: placeModel.history,
                       historyAr: placeModel.historyAr,
-                      languageCode: Localizations.localeOf(
-                        context,
-                      ).languageCode,
+                      languageCode: Localizations.localeOf(context)
+                          .languageCode,
                     ).text,
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
@@ -504,18 +503,18 @@ class GridPlans extends StatelessWidget {
                                     icon: Icon(
                                       Icons.watch_later_outlined,
                                       size: 30,
-                                      color: Theme.of(
-                                        context,
-                                      ).colorScheme.error,
+                                      color: Theme.of(context)
+                                          .colorScheme
+                                          .error,
                                     ),
                                   ),
                                   Text(
                                     context.tr('plan_closed'),
                                     textAlign: TextAlign.center,
                                     style: GoogleFonts.outfit(
-                                      color: Theme.of(
-                                        context,
-                                      ).colorScheme.error,
+                                      color: Theme.of(context)
+                                          .colorScheme
+                                          .error,
                                       fontSize: 12,
                                       fontWeight: FontWeight.w600,
                                     ),

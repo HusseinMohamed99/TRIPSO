@@ -117,9 +117,9 @@ class SignInScreen extends ConsumerWidget {
                               Text(
                                 'Email Address',
                                 style: GoogleFonts.outfit(
-                                  color: Theme.of(
-                                    context,
-                                  ).colorScheme.onSurface,
+                                  color: Theme.of(context)
+                                      .colorScheme
+                                      .onSurface,
                                   fontSize: 14.sp,
                                   fontWeight: FontWeight.w600,
                                 ),
@@ -132,9 +132,9 @@ class SignInScreen extends ConsumerWidget {
                                 autofocus: false,
                                 style: GoogleFonts.outfit(
                                   fontSize: 16.sp,
-                                  color: Theme.of(
-                                    context,
-                                  ).colorScheme.onSurface,
+                                  color: Theme.of(context)
+                                      .colorScheme
+                                      .onSurface,
                                 ),
                                 controller: emailController,
                                 keyboardType: TextInputType.emailAddress,
@@ -153,9 +153,9 @@ class SignInScreen extends ConsumerWidget {
                                   prefix: Icon(
                                     Icons.alternate_email,
                                     size: 22.sp,
-                                    color: Theme.of(
-                                      context,
-                                    ).colorScheme.onSurfaceVariant,
+                                    color: Theme.of(context)
+                                        .colorScheme
+                                        .onSurfaceVariant,
                                   ),
                                 ),
                               ),
@@ -163,9 +163,9 @@ class SignInScreen extends ConsumerWidget {
                               Text(
                                 'Password',
                                 style: GoogleFonts.outfit(
-                                  color: Theme.of(
-                                    context,
-                                  ).colorScheme.onSurface,
+                                  color: Theme.of(context)
+                                      .colorScheme
+                                      .onSurface,
                                   fontSize: 14.sp,
                                   fontWeight: FontWeight.w600,
                                 ),
@@ -178,9 +178,9 @@ class SignInScreen extends ConsumerWidget {
                                 autofocus: false,
                                 style: GoogleFonts.outfit(
                                   fontSize: 16.sp,
-                                  color: Theme.of(
-                                    context,
-                                  ).colorScheme.onSurface,
+                                  color: Theme.of(context)
+                                      .colorScheme
+                                      .onSurface,
                                 ),
                                 controller: passwordController,
                                 keyboardType: TextInputType.visiblePassword,
@@ -199,9 +199,9 @@ class SignInScreen extends ConsumerWidget {
                                   prefix: Icon(
                                     Icons.lock_outline_sharp,
                                     size: 22.sp,
-                                    color: Theme.of(
-                                      context,
-                                    ).colorScheme.onSurfaceVariant,
+                                    color: Theme.of(context)
+                                        .colorScheme
+                                        .onSurfaceVariant,
                                   ),
                                   suffix: IconButton(
                                     onPressed: () {
@@ -210,9 +210,9 @@ class SignInScreen extends ConsumerWidget {
                                     icon: Icon(
                                       signIn.suffix,
                                       size: 22.sp,
-                                      color: Theme.of(
-                                        context,
-                                      ).colorScheme.onSurfaceVariant,
+                                      color: Theme.of(context)
+                                          .colorScheme
+                                          .onSurfaceVariant,
                                     ),
                                   ),
                                 ),

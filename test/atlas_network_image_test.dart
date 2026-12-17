@@ -1,4 +1,5 @@
 import 'dart:io';
+
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -124,13 +125,11 @@ void main() {
               ),
             ),
           );
-          final cached =
-              AtlasNetworkImage(
-                    imageUrl: 'https://photos.example/image.jpg',
-                    width: size,
-                    height: size,
-                  ).build(context)
-                  as CachedNetworkImage;
+          final cached = AtlasNetworkImage(
+            imageUrl: 'https://photos.example/image.jpg',
+            width: size,
+            height: size,
+          ).build(context) as CachedNetworkImage;
           for (final state in ['loading', 'error', 'loaded']) {
             final child = switch (state) {
               'loading' => cached.placeholder!(context, cached.imageUrl),

@@ -21,9 +21,8 @@ void main() {
         data: const MediaQueryData(textScaler: TextScaler.linear(2.0)),
         child: Builder(
           builder: (context) {
-            seen = MediaQuery.textScalerOf(
-              context,
-            ).clamp(minScaleFactor: 0.8, maxScaleFactor: 1.6);
+            seen = MediaQuery.textScalerOf(context)
+                .clamp(minScaleFactor: 0.8, maxScaleFactor: 1.6);
             return const SizedBox();
           },
         ),

@@ -83,9 +83,8 @@ ScreenArgs screenArgsForPlace(
   PlaceModel place, {
   String? cityName,
 }) {
-  final tripso = ProviderScope.containerOf(
-    context,
-  ).read(tripsoProvider.notifier);
+  final tripso = ProviderScope.containerOf(context)
+      .read(tripsoProvider.notifier);
   return ScreenArgs(
     placeModel: place,
     cityModel:
@@ -134,9 +133,10 @@ class PlaceCard extends StatelessWidget {
     final theme = Theme.of(context);
     final city =
         cityName ??
-        ProviderScope.containerOf(
-          context,
-        ).read(tripsoProvider.notifier).cityModel?.name ??
+        ProviderScope.containerOf(context)
+            .read(tripsoProvider.notifier)
+            .cityModel
+            ?.name ??
         '';
     return SizedBox(
       width: width ?? 210.w,
@@ -192,9 +192,10 @@ class PlaceCardRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final city =
         cityName ??
-        ProviderScope.containerOf(
-          context,
-        ).read(tripsoProvider.notifier).cityModel?.name ??
+        ProviderScope.containerOf(context)
+            .read(tripsoProvider.notifier)
+            .cityModel
+            ?.name ??
         '';
     return InkWell(
       borderRadius: BorderRadius.circular(6.r),
@@ -230,9 +231,8 @@ class PlaceCardRow extends StatelessWidget {
                         name: place.name,
                         history: place.history,
                         historyAr: place.historyAr,
-                        languageCode: Localizations.localeOf(
-                          context,
-                        ).languageCode,
+                        languageCode: Localizations.localeOf(context)
+                            .languageCode,
                       ).text,
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,

@@ -465,9 +465,10 @@ class _JournalResultRow extends StatelessWidget {
     final theme = Theme.of(context);
     final city =
         cityName ??
-        ProviderScope.containerOf(
-          context,
-        ).read(tripsoProvider.notifier).cityModel?.name ??
+        ProviderScope.containerOf(context)
+            .read(tripsoProvider.notifier)
+            .cityModel
+            ?.name ??
         '';
     return InkWell(
       onTap: () => openPlaceDetails(context, place, cityName: city),

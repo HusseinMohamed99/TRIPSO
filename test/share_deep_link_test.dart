@@ -7,9 +7,8 @@ import 'package:tripso/shared/widget/share_card.dart';
 
 void main() {
   test('Android delegates deep links and unknown routes have a fallback', () {
-    final manifest = File(
-      'android/app/src/main/AndroidManifest.xml',
-    ).readAsStringSync();
+    final manifest = File('android/app/src/main/AndroidManifest.xml')
+        .readAsStringSync();
     expect(
       manifest,
       matches(

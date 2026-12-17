@@ -80,9 +80,10 @@ class CatalogCleanup {
   }
 
   /// Comparison key: lowercase, punctuation/space-insensitive.
-  static String duplicateKey(String name) => cleanName(
-    name,
-  ).toLowerCase().replaceAll(RegExp(r'[^a-z0-9\u0600-\u06FF]'), '');
+  static String duplicateKey(String name) =>
+      cleanName(name)
+          .toLowerCase()
+          .replaceAll(RegExp(r'[^a-z0-9\u0600-\u06FF]'), '');
 
   /// Hide deterministic duplicates in a list, keeping the best record
   /// (popular first, then rated, then first seen). IDs are untouched;

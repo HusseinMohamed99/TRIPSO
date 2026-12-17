@@ -1,4 +1,5 @@
 import 'package:tripso/shared/services/arabic_content.dart';
+
 import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
@@ -90,13 +91,11 @@ const Map<String, Map<String, String>> _strings = {
     'destination_unavailable': 'Destination unavailable',
     'places_unavailable': 'Contains unavailable places',
     'no_trips': 'No trips yet',
-    'no_trips_tip':
-        'Pick a city and a start date, then add the places you want to visit — your trip will live here.',
+    'no_trips_tip': 'Pick a city and a start date, then add the places you want to visit — your trip will live here.',
     'morning': 'Good morning',
     'afternoon': 'Good afternoon',
     'evening': 'Good evening',
-    'load_destinations_error':
-        'Unable to load destinations. Please check your connection and try again.',
+    'load_destinations_error': 'Unable to load destinations. Please check your connection and try again.',
     'no_destinations': 'No destinations available yet.',
     'guest_name': 'traveller',
     'guided_tour': 'Guided tour',
@@ -148,8 +147,7 @@ const Map<String, Map<String, String>> _strings = {
     'best_time': 'Best time to visit',
     'no_climate':
         'Best time to visit: no sourced climate normals for {city} yet.',
-    'climate_note':
-        'Ranked by comfort from monthly climate normals (mean high/low and rainfall). Climate normals: Wikipedia — {source} (CC BY-SA).',
+    'climate_note': 'Ranked by comfort from monthly climate normals (mean high/low and rainfall). Climate normals: Wikipedia — {source} (CC BY-SA).',
     'explore': 'Explore',
     'plan': 'Plan',
     'wishlist': 'Wishlist',
@@ -212,8 +210,7 @@ const Map<String, Map<String, String>> _strings = {
     'keepsakes': 'Keepsakes',
     'notifications_soon': 'Notifications coming soon',
     'confirm_logout': 'Are you sure logOut?',
-    'confirm_delete':
-        'This permanently deletes your account, wishlist and plans. Enter your password to confirm.',
+    'confirm_delete': 'This permanently deletes your account, wishlist and plans. Enter your password to confirm.',
     'password': 'Password',
     'shared_plans': 'Shared plans',
     'shared_plans_subtitle': 'Plan together with your companions.',
@@ -227,12 +224,10 @@ const Map<String, Map<String, String>> _strings = {
     'shared_filter_with_me': 'Shared with me',
     'shared_filter_invites': 'Invites',
     'shared_empty_title': 'No shared plans yet',
-    'shared_empty_body':
-        'Create a shared plan and invite companions by email or user id. Editors can change the stops; viewers only follow along.',
+    'shared_empty_body': 'Create a shared plan and invite companions by email or user id. Editors can change the stops; viewers only follow along.',
     'shared_empty_filter': 'Nothing here yet for this filter.',
     'shared_sign_in_title': 'Sign in to share plans',
-    'shared_sign_in_body':
-        'Shared plans need your account so companions can be invited and roles can be checked.',
+    'shared_sign_in_body': 'Shared plans need your account so companions can be invited and roles can be checked.',
     'shared_load_error': 'Could not load shared plans.',
     'shared_retry': 'Retry',
     'shared_role_owner': 'Owner',
@@ -267,16 +262,14 @@ const Map<String, Map<String, String>> _strings = {
     'shared_unknown_member': 'Companion',
     'shared_plan_gone': 'This shared plan no longer exists.',
     'backup_title': 'Backup & restore',
-    'backup_intro':
-        'Save your passport, journal, trip tools and preferences in a real file, or keep a private copy in your Google Drive app folder.',
+    'backup_intro': 'Save your passport, journal, trip tools and preferences in a real file, or keep a private copy in your Google Drive app folder.',
     'backup_export_file': 'Export backup file',
     'backup_export_file_subtitle': 'Share or save a Tripso JSON file.',
     'backup_import_file': 'Import backup file',
     'backup_import_file_subtitle':
         'Choose a Tripso backup and preview it before restoring.',
     'backup_drive_title': 'Google Drive',
-    'backup_drive_subtitle':
-        'Private app-data storage in your own Drive. Tripso retries automatically when a connection is available.',
+    'backup_drive_subtitle': 'Private app-data storage in your own Drive. Tripso retries automatically when a connection is available.',
     'backup_drive_now': 'Back up to Drive now',
     'backup_drive_restore': 'Restore from Drive',
     'backup_drive_restore_subtitle':
@@ -285,38 +278,32 @@ const Map<String, Map<String, String>> _strings = {
     'backup_drive_last': 'Last Drive backup:',
     'backup_drive_done': 'Drive backup saved.',
     'backup_drive_empty': 'No Tripso backup was found in Drive.',
-    'backup_drive_not_configured':
-        'Google Drive backup needs Google sign-in configuration for this build.',
+    'backup_drive_not_configured': 'Google Drive backup needs Google sign-in configuration for this build.',
     'backup_drive_reconnect': 'Reconnect Google Drive to continue.',
     'backup_restore_title': 'Restore this backup?',
-    'backup_restore_body':
-        'This replaces the local passport, journal, trip tools and preferences on this device.',
+    'backup_restore_body': 'This replaces the local passport, journal, trip tools and preferences on this device.',
     'backup_restore': 'Restore',
     'backup_restored': 'Backup restored.',
     'backup_owner_mismatch':
         'Warning: this backup was created for a different Tripso account.',
     'backup_invalid':
         'That backup file is invalid; your current data was not changed.',
-    'backup_unsupported':
-        'That backup belongs to another app or version; your current data was not changed.',
+    'backup_unsupported': 'That backup belongs to another app or version; your current data was not changed.',
     'backup_failed': 'Backup could not be completed. Please try again.',
     'passkey_title': 'Passkey & phone restore',
-    'passkey_not_configured':
-        'Passkey restore needs secure server and domain setup before it can be enabled.',
+    'passkey_not_configured': 'Passkey restore needs secure server and domain setup before it can be enabled.',
     'passkey_add': 'Add passkey',
     'passkey_restore_add': 'Enable restore on a new phone',
     'passkey_sign_in': 'Sign in with passkey',
     'passkey_restore_sign_in': 'Restore sign-in on this phone',
     'passkey_revoke': 'Revoke all passkeys and restore keys',
-    'passkey_revoke_confirm':
-        'This stops key sign-in on every device. Make sure you can sign in another way first.',
+    'passkey_revoke_confirm': 'This stops key sign-in on every device. Make sure you can sign in another way first.',
     'passkey_revoked': 'All sign-in keys revoked.',
     'passkey_restore_done': 'Phone restore enabled.',
     'passkey_done': 'Passkey saved.',
     'passkey_failed': 'Passkey could not be completed.',
     'maintenance_title': 'TRIPSO is under maintenance',
-    'maintenance_body':
-        'We are improving your travel experience. Please close the app and try again in a little while.',
+    'maintenance_body': 'We are improving your travel experience. Please close the app and try again in a little while.',
   },
   'ar': {
     'intro_0': 'خطّط لرحلتك',
@@ -380,8 +367,7 @@ const Map<String, Map<String, String>> _strings = {
     'destination_unavailable': 'الوجهة غير متاحة',
     'places_unavailable': 'تتضمن أماكن غير متاحة',
     'no_trips': 'لا توجد رحلات بعد',
-    'no_trips_tip':
-        'اختر مدينة وتاريخ البدء، ثم أضف الأماكن التي تود زيارتها لتظهر رحلتك هنا.',
+    'no_trips_tip': 'اختر مدينة وتاريخ البدء، ثم أضف الأماكن التي تود زيارتها لتظهر رحلتك هنا.',
     'morning': 'صباح الخير',
     'afternoon': 'طاب يومك',
     'evening': 'مساء الخير',
@@ -435,10 +421,8 @@ const Map<String, Map<String, String>> _strings = {
     'rain_chance': 'احتمال المطر {n}٪',
     'sky_unknown': 'وصف الطقس غير متاح',
     'best_time': 'أفضل وقت للزيارة',
-    'no_climate':
-        'أفضل وقت للزيارة غير محدد لعدم توفر بيانات مناخية موثقة لمدينة {city}.',
-    'climate_note':
-        'الترتيب حسب الراحة وفق متوسطات الحرارة العظمى والصغرى والأمطار الشهرية. المصدر: ويكيبيديا — {source} (CC BY-SA).',
+    'no_climate': 'أفضل وقت للزيارة غير محدد لعدم توفر بيانات مناخية موثقة لمدينة {city}.',
+    'climate_note': 'الترتيب حسب الراحة وفق متوسطات الحرارة العظمى والصغرى والأمطار الشهرية. المصدر: ويكيبيديا — {source} (CC BY-SA).',
     'sky_sunny': 'مشمس',
     'sky_clear': 'صافٍ',
     'sky_partly cloudy': 'غائم جزئيًا',
@@ -566,8 +550,7 @@ const Map<String, Map<String, String>> _strings = {
     'shared_filter_with_me': 'مشتركة معايا',
     'shared_filter_invites': 'الدعوات',
     'shared_empty_title': 'لسه مفيش خطط مشتركة',
-    'shared_empty_body':
-        'اعمل خطة مشتركة وادعُ رفاقك بالإيميل أو برقم المستخدم. المحرر يقدر يغيّر المحطات، والمشاهد بيتابع بس.',
+    'shared_empty_body': 'اعمل خطة مشتركة وادعُ رفاقك بالإيميل أو برقم المستخدم. المحرر يقدر يغيّر المحطات، والمشاهد بيتابع بس.',
     'shared_empty_filter': 'لسه مفيش حاجة في الاختيار ده.',
     'shared_sign_in_title': 'سجّل دخول عشان تشارك خطط',
     'shared_sign_in_body':
@@ -604,15 +587,13 @@ const Map<String, Map<String, String>> _strings = {
     'shared_unknown_member': 'رفيق رحلة',
     'shared_plan_gone': 'الخطة المشتركة دي مبقتش موجودة.',
     'backup_title': 'النسخ الاحتياطي والاستعادة',
-    'backup_intro':
-        'احفظ جوازك ومذكراتك وأدوات رحلتك وتفضيلاتك في ملف حقيقي، أو احتفظ بنسخة خاصة في مجلد التطبيق بحسابك على Google Drive.',
+    'backup_intro': 'احفظ جوازك ومذكراتك وأدوات رحلتك وتفضيلاتك في ملف حقيقي، أو احتفظ بنسخة خاصة في مجلد التطبيق بحسابك على Google Drive.',
     'backup_export_file': 'تصدير ملف نسخة احتياطية',
     'backup_export_file_subtitle': 'شارك أو احفظ ملف Tripso بصيغة JSON.',
     'backup_import_file': 'استيراد ملف نسخة احتياطية',
     'backup_import_file_subtitle': 'اختر نسخة Tripso وعاينها قبل الاستعادة.',
     'backup_drive_title': 'Google Drive',
-    'backup_drive_subtitle':
-        'تخزين خاص بالتطبيق داخل Drive الخاص بك. يعيد Tripso المحاولة تلقائيًا عند توفر الاتصال.',
+    'backup_drive_subtitle': 'تخزين خاص بالتطبيق داخل Drive الخاص بك. يعيد Tripso المحاولة تلقائيًا عند توفر الاتصال.',
     'backup_drive_now': 'النسخ إلى Drive الآن',
     'backup_drive_restore': 'الاستعادة من Drive',
     'backup_drive_restore_subtitle':
@@ -625,8 +606,7 @@ const Map<String, Map<String, String>> _strings = {
         'نسخ Google Drive يحتاج تهيئة تسجيل دخول Google لهذا الإصدار.',
     'backup_drive_reconnect': 'أعد ربط Google Drive للمتابعة.',
     'backup_restore_title': 'استعادة النسخة دي؟',
-    'backup_restore_body':
-        'ده هيستبدل جواز السفر والمذكرات وأدوات الرحلة والتفضيلات المحلية على الجهاز.',
+    'backup_restore_body': 'ده هيستبدل جواز السفر والمذكرات وأدوات الرحلة والتفضيلات المحلية على الجهاز.',
     'backup_restore': 'استعادة',
     'backup_restored': 'تمت استعادة النسخة الاحتياطية.',
     'backup_owner_mismatch': 'تنبيه: النسخة دي اتعملت لحساب Tripso مختلف.',
@@ -642,8 +622,7 @@ const Map<String, Map<String, String>> _strings = {
     'passkey_sign_in': 'تسجيل الدخول بمفتاح المرور',
     'passkey_restore_sign_in': 'استعادة تسجيل الدخول على الهاتف ده',
     'passkey_revoke': 'إلغاء كل مفاتيح المرور والاستعادة',
-    'passkey_revoke_confirm':
-        'هيتوقف الدخول بالمفاتيح على كل الأجهزة. اتأكد الأول إنك تقدر تدخل بطريقة تانية.',
+    'passkey_revoke_confirm': 'هيتوقف الدخول بالمفاتيح على كل الأجهزة. اتأكد الأول إنك تقدر تدخل بطريقة تانية.',
     'passkey_revoked': 'تم إلغاء كل مفاتيح الدخول.',
     'passkey_restore_done': 'تم تفعيل استعادة الهاتف.',
     'passkey_done': 'تم حفظ مفتاح المرور.',
