@@ -24,8 +24,8 @@ tasks.register<Delete>("clean") {
 // their AndroidX dependencies require 34+; AGP 9 checks AAR metadata and
 // fails. Force every Android subproject to compile against API 36.
 subprojects {
-    plugins.withId("com.android.library") {
-        extensions.configure<com.android.build.gradle.LibraryExtension> {
+    afterEvaluate {
+        extensions.findByType<com.android.build.gradle.LibraryExtension>()?.apply {
             compileSdk = 36
         }
     }
