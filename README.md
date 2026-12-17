@@ -1,6 +1,6 @@
-<div align="center">
+<img src="docs/assets/cover.png" width="100%" alt="TRIPSO — Your trip, your way. 72 cities, 549 places, 59 plans" />
 
-<img src="docs/assets/app-icon.png" width="120" alt="TRIPSO app icon" />
+<div align="center">
 
 # TRIPSO
 
