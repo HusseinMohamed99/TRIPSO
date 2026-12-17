@@ -242,8 +242,14 @@ class _IdeaCard extends StatelessWidget {
                     ),
                     SizedBox(width: 10.w),
                     OutlinedButton.icon(
-                      onPressed: () => Share.share(
-                        WeekendExplorer.shareText(idea, friday: friday, ar: ar),
+                      onPressed: () => SharePlus.instance.share(
+                        ShareParams(
+                          text: WeekendExplorer.shareText(
+                            idea,
+                            friday: friday,
+                            ar: ar,
+                          ),
+                        ),
                       ),
                       icon: const Icon(Icons.share_outlined),
                       label: Text(ar ? 'شارك' : 'Share'),

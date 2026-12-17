@@ -176,23 +176,22 @@ class BackupService {
 
   Future<void> shareBackupFile() async {
     final file = await exportToFile();
-    await Share.shareXFiles(<XFile>[
-      XFile(file.path, mimeType: 'application/json'),
-    ], text: 'Tripso backup');
+    await SharePlus.instance.share(
+      ShareParams(
+        files: <XFile>[XFile(file.path, mimeType: 'application/json')],
+        text: 'Tripso backup',
+      ),
+    );
   }
 
   Future<TripsoBackup?> pickBackupFile() async {
-    final result = await FilePicker.pickFiles(
+    final picked = await FilePicker.pickFile(
       type: FileType.custom,
       allowedExtensions: const <String>['json'],
-      withData: true,
     );
-    if (result == null || result.files.isEmpty) return null;
-    final picked = result.files.single;
-    final bytes =
-        picked.bytes ??
-        (picked.path == null ? null : await File(picked.path!).readAsBytes());
-    if (bytes == null || bytes.length > 5 * 1024 * 1024) {
+    if (picked == null) return null;
+    final bytes = await picked.readAsBytes();
+    if (bytes.length > 5 * 1024 * 1024) {
       throw const BackupException('invalid', 'Backup file is too large.');
     }
     return TripsoBackup.decode(utf8.decode(bytes));

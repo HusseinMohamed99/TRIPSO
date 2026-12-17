@@ -97,11 +97,13 @@ class _TripToolsScreenState extends State<TripToolsScreen> {
           IconButton(
             tooltip: _ar ? 'مشاركة' : 'Share',
             icon: const Icon(Icons.share_outlined),
-            onPressed: () => Share.share(
-              TripTools.exportText(
-                packing: _packing,
-                expenses: _expenses,
-                languageCode: _lang,
+            onPressed: () => SharePlus.instance.share(
+              ShareParams(
+                text: TripTools.exportText(
+                  packing: _packing,
+                  expenses: _expenses,
+                  languageCode: _lang,
+                ),
               ),
             ),
           ),
