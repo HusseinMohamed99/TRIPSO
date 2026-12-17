@@ -1,3 +1,4 @@
+import 'package:tripso/shared/localization/app_locale.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -28,7 +29,7 @@ class FilterChipRow extends StatelessWidget {
         children: List.generate(labels.length, (index) {
           final bool selected = index == selectedIndex;
           return Padding(
-            padding: EdgeInsets.only(right: 8.w),
+            padding: EdgeInsetsDirectional.only(end: 8.w),
             child: ChoiceChip(
               label: Text(labels[index]),
               selected: selected,
@@ -100,7 +101,17 @@ class PriceFilterChips extends StatelessWidget {
       (option) => option.maxPrice == selectedMaxPrice,
     );
     return FilterChipRow(
-      labels: kPriceFilterOptions.map((option) => option.label).toList(),
+      labels: kPriceFilterOptions
+          .map(
+            (option) => option.maxPrice == null
+                ? context.tr('price_any')
+                : option.maxPrice == 0
+                ? context.tr('price_free')
+                : context.tr('price_under', {
+                    'n': option.maxPrice!.toInt().toString(),
+                  }),
+          )
+          .toList(),
       selectedIndex: selectedIndex < 0 ? 0 : selectedIndex,
       onSelected: (index) => onSelected(kPriceFilterOptions[index].maxPrice),
     );

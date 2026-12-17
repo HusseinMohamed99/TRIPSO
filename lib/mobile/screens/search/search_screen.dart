@@ -1,3 +1,5 @@
+import 'package:tripso/shared/services/arabic_content.dart';
+import 'package:tripso/shared/localization/app_locale.dart';
 import 'package:tripso/shared/widget/atlas_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:tripso/shared/widget/atlas_skeleton.dart';
@@ -166,7 +168,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
             elevation: 0,
             scrolledUnderElevation: 0,
             leading: IconButton(
-              tooltip: 'Back',
+              tooltip: MaterialLocalizations.of(context).backButtonTooltip,
               icon: Icon(
                 Icons.arrow_back,
                 color: theme.colorScheme.onSurface,
@@ -175,7 +177,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
               onPressed: () => Navigator.pop(context),
             ),
             title: Text(
-              'Search',
+              context.tr('search'),
               style: GoogleFonts.dmSerifDisplay(
                 fontSize: 28.sp,
                 color: theme.colorScheme.onSurface,
@@ -218,7 +220,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                               color: theme.colorScheme.onSurface,
                             ),
                             decoration: InputDecoration(
-                              hintText: 'Search places…',
+                              hintText: context.tr('find_hint'),
                               hintStyle: GoogleFonts.ibmPlexMono(
                                 fontSize: 12.sp,
                                 color: theme.colorScheme.onSurfaceVariant,
@@ -242,7 +244,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                     ),
                   ),
                   SizedBox(height: 10.h),
-                  // Search still covers only the already-loaded city.
+                  // The search catalogue spans destinations.
                   Row(
                     children: [
                       Icon(
@@ -253,9 +255,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                       SizedBox(width: 6.w),
                       Expanded(
                         child: Text(
-                          cityName == null
-                              ? 'Searching places in your current city — open a destination first to set it.'
-                              : 'Searching places in $cityName',
+                          context.tr('find_scope'),
                           style: GoogleFonts.outfit(
                             fontSize: 12.sp,
                             color: theme.colorScheme.onSurfaceVariant,
@@ -266,7 +266,10 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                   ),
                   SizedBox(height: 18.h),
                   FilterChipRow(
-                    labels: kTripCategories,
+                    labels: [
+                      for (final category in kTripCategories)
+                        context.tr('filter_$category'),
+                    ],
                     selectedIndex: _selectedCategoryIndex,
                     onSelected: (index) {
                       setState(() => _selectedCategoryIndex = index);
@@ -296,7 +299,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                         elevation: 0,
                       ),
                       child: Text(
-                        'Search',
+                        context.tr('search'),
                         style: GoogleFonts.outfit(
                           fontSize: 16.sp,
                           fontWeight: FontWeight.w600,
@@ -309,8 +312,8 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                   if (!_hasSearched) ...[
                     if (_recents.isNotEmpty) ...[
                       SectionHeader(
-                        title: 'Recent searches',
-                        actionLabel: 'Clear all',
+                        title: context.tr('find_recent'),
+                        actionLabel: context.tr('find_clear'),
                         onActionTap: _clearRecents,
                       ),
                       SizedBox(height: 12.h),
@@ -372,27 +375,20 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                         ),
                       ),
                     ] else
-                      const _SearchEmptyState(
-                        message:
-                            'Try a place name — e.g. “pyramids” or “beach”. '
-                            'Your recent searches will show up here.',
-                      ),
+                      _SearchEmptyState(message: context.tr('find_tip')),
                   ] else if (searching)
                     Padding(
                       padding: EdgeInsets.only(top: 24.h),
                       child: const AtlasSkeletonList(rows: 3),
                     )
                   else if (tripso.searchResults.isEmpty)
-                    _SearchEmptyState(
-                      message: cityName == null
-                          ? 'No places found. Open a destination first, then search its places.'
-                          : 'No places matching “${_controller.text.trim()}” in $cityName. Try another word or a different filter.',
-                    )
+                    _SearchEmptyState(message: context.tr('find_empty'))
                   else ...[
                     SectionHeader(
                       title:
-                          '${tripso.searchResults.length} result${tripso.searchResults.length == 1 ? '' : 's'}',
-                      subtitle: cityName == null ? null : 'In $cityName',
+                          Localizations.localeOf(context).languageCode == 'ar'
+                          ? '${tripso.searchResults.length} نتيجة'
+                          : '${tripso.searchResults.length} result${tripso.searchResults.length == 1 ? '' : 's'}',
                     ),
                     SizedBox(height: 12.h),
                     Divider(height: 1, thickness: 1, color: theme.dividerColor),
@@ -454,12 +450,12 @@ class _JournalResultRow extends StatelessWidget {
   final PlaceModel place;
   final String? cityName;
 
-  String get _ticketLabel {
+  String _ticketLabel(BuildContext context) {
     final tickets = place.tickets.trim();
-    if (tickets.isEmpty) return 'Price on site';
+    if (tickets.isEmpty) return context.tr('price_site');
     if (TripBudget.parseTicketPrice(tickets) == 0 &&
         tickets.toLowerCase().contains('free')) {
-      return 'Free';
+      return context.ticketPrice(tickets);
     }
     return tickets;
   }
@@ -497,7 +493,10 @@ class _JournalResultRow extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    place.name.trim(),
+                    ArabicContent.placeName(
+                      place,
+                      Localizations.localeOf(context).languageCode,
+                    ),
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
                     style: GoogleFonts.dmSerifDisplay(
@@ -508,7 +507,9 @@ class _JournalResultRow extends StatelessWidget {
                   ),
                   SizedBox(height: 6.h),
                   Text(
-                    city.isEmpty ? place.address.trim() : city,
+                    place.address.trim().isNotEmpty
+                        ? place.address.trim()
+                        : context.cityLabel(city),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: GoogleFonts.outfit(
@@ -542,7 +543,7 @@ class _JournalResultRow extends StatelessWidget {
                           ],
                         ),
                       Text(
-                        _ticketLabel,
+                        _ticketLabel(context),
                         style: GoogleFonts.outfit(
                           fontSize: 12.sp,
                           fontWeight: FontWeight.w600,

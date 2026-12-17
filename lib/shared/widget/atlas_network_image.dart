@@ -1,3 +1,4 @@
+import 'package:tripso/shared/localization/app_locale.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:shimmer/shimmer.dart';
@@ -66,7 +67,7 @@ class AtlasImagePlaceholder extends StatelessWidget {
   Widget build(BuildContext context) {
     final dark = Theme.of(context).brightness == Brightness.dark;
     return Semantics(
-      label: 'Loading image',
+      label: context.tr('img_loading'),
       child: Shimmer.fromColors(
         enabled: !MediaQuery.disableAnimationsOf(context),
         baseColor: dark ? TripColors.deepInk : TripColors.paperCream,
@@ -85,7 +86,7 @@ class AtlasImageFallback extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Semantics(
-    label: 'Image unavailable',
+    label: context.tr('img_missing'),
     child: ColoredBox(
       color: Theme.of(context).cardColor,
       child: const Center(

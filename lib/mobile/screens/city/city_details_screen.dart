@@ -62,7 +62,7 @@ class CityDetailsScreen extends ConsumerWidget {
                 onPressed: () => showTripsoShareCard(
                   context,
                   ShareCardData(
-                    eyebrow: city.country,
+                    eyebrow: context.countryLabel(city.country),
                     title: ArabicContent.cityName(
                       city,
                       Localizations.localeOf(context).languageCode,
@@ -111,7 +111,7 @@ class CityDetailsScreen extends ConsumerWidget {
                 ),
                 SizedBox(height: 6.h),
                 Text(
-                  city.country,
+                  context.countryLabel(city.country),
                   style: GoogleFonts.outfit(
                     fontSize: 14.sp,
                     color: Theme.of(context).colorScheme.onSurfaceVariant,
@@ -183,7 +183,7 @@ class CityDetailsScreen extends ConsumerWidget {
                 SizedBox(height: 24.h),
                 SectionHeader(
                   title: context.tr('weather_title'),
-                  subtitle: city.name,
+                  subtitle: context.cityLabel(city.name),
                 ),
                 SizedBox(height: 12.h),
                 if (sameWeatherCity && weather.isLoading)

@@ -1,3 +1,4 @@
+import 'package:tripso/shared/localization/app_locale.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -29,18 +30,18 @@ class _PrefScreenState extends State<PrefScreen> {
   final List<BoardingModel> boarding = const [
     BoardingModel(
       motif: BoardingMotif.compass,
-      title: 'Chart your route',
-      body: 'Build an itinerary you can adjust as plans change.',
+      title: 'intro_0',
+      body: 'intro_1',
     ),
     BoardingModel(
       motif: BoardingMotif.stamp,
-      title: 'Real places, real travellers',
-      body: 'Explore real ratings and plans shared by real travellers.',
+      title: 'intro_2',
+      body: 'intro_3',
     ),
     BoardingModel(
       motif: BoardingMotif.journal,
-      title: 'Your journal, everywhere',
-      body: 'Keep your saved plans and wishlist with you, even offline.',
+      title: 'intro_4',
+      body: 'intro_5',
     ),
   ];
   bool isLast = false;
@@ -66,7 +67,7 @@ class _PrefScreenState extends State<PrefScreen> {
           child: Column(
             children: [
               Align(
-                alignment: Alignment.topRight,
+                alignment: AlignmentDirectional.topEnd,
                 child: TextButton(
                   onPressed: submit,
                   style: TextButton.styleFrom(
@@ -76,7 +77,7 @@ class _PrefScreenState extends State<PrefScreen> {
                       fontWeight: FontWeight.w600,
                     ),
                   ),
-                  child: const Text('Skip'),
+                  child: Text(context.tr('intro_skip')),
                 ),
               ),
               Expanded(
@@ -110,7 +111,10 @@ class _PrefScreenState extends State<PrefScreen> {
               ),
               SizedBox(height: 10.h),
               Text(
-                'Page ${_pageIndex + 1} of ${boarding.length}',
+                context.tr('intro_page', {
+                  'n': (_pageIndex + 1).toString(),
+                  'total': boarding.length.toString(),
+                }),
                 style: GoogleFonts.outfit(
                   fontSize: 12.sp,
                   color: theme.colorScheme.onSurfaceVariant,
@@ -143,7 +147,11 @@ class _PrefScreenState extends State<PrefScreen> {
                       fontWeight: FontWeight.w600,
                     ),
                   ),
-                  child: Text(isLast ? 'Get Started' : 'Next'),
+                  child: Text(
+                    isLast
+                        ? context.tr('intro_start')
+                        : context.tr('intro_next'),
+                  ),
                 ),
               ),
             ],
@@ -187,7 +195,7 @@ class _PrefScreenState extends State<PrefScreen> {
                 _motif(model.motif),
                 SizedBox(height: 28.h),
                 Text(
-                  model.title,
+                  context.tr(model.title),
                   textAlign: TextAlign.center,
                   style: GoogleFonts.dmSerifDisplay(
                     fontSize: 28.sp,
@@ -198,7 +206,7 @@ class _PrefScreenState extends State<PrefScreen> {
                 ),
                 SizedBox(height: 14.h),
                 Text(
-                  model.body,
+                  context.tr(model.body),
                   textAlign: TextAlign.center,
                   style: GoogleFonts.outfit(
                     fontSize: 16.sp,

@@ -1,3 +1,4 @@
+import 'package:tripso/shared/localization/app_locale.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -45,8 +46,8 @@ class SelectDateScreenState extends State<SelectDateScreen> {
             title: Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Text('Day $index'),
-                Icon(Icons.arrow_circle_right_outlined, size: 24.sp),
+                Text(context.tr('plan_day', {'n': '$index'})),
+                Icon(Icons.arrow_forward, size: 24.sp),
               ],
             ),
             onTap: () {
@@ -93,7 +94,7 @@ class SelectDateScreenState extends State<SelectDateScreen> {
           centerTitle: true,
           backgroundColor: Theme.of(context).cardColor,
           title: Text(
-            'Customize',
+            context.tr('plan_custom'),
             style: GoogleFonts.dmSerifDisplay(
               fontSize: 22.sp,
               fontWeight: FontWeight.bold,
@@ -110,7 +111,7 @@ class SelectDateScreenState extends State<SelectDateScreen> {
                 child: Row(
                   children: [
                     Text(
-                      'Starts on',
+                      context.tr('plan_from'),
                       style: GoogleFonts.outfit(
                         fontSize: 12.sp,
                         fontWeight: FontWeight.bold,
@@ -119,7 +120,7 @@ class SelectDateScreenState extends State<SelectDateScreen> {
                     ),
                     Space(height: 0, width: 120.w),
                     Text(
-                      'Ends on',
+                      context.tr('plan_to'),
                       style: GoogleFonts.outfit(
                         fontSize: 12.sp,
                         fontWeight: FontWeight.bold,
@@ -151,7 +152,7 @@ class SelectDateScreenState extends State<SelectDateScreen> {
                           children: [
                             Text(
                               _firstDate == null
-                                  ? 'Select date'
+                                  ? context.tr('plan_date')
                                   : DateTimeUtils.formatTasksDate(_firstDate),
                               style: GoogleFonts.outfit(
                                 fontSize: 12.sp,
@@ -193,7 +194,7 @@ class SelectDateScreenState extends State<SelectDateScreen> {
                           children: [
                             Text(
                               _lastDate == null
-                                  ? 'Select date'
+                                  ? context.tr('plan_date')
                                   : DateTimeUtils.formatTasksDate(_lastDate),
                               style: GoogleFonts.outfit(
                                 fontSize: 12.sp,
@@ -219,14 +220,14 @@ class SelectDateScreenState extends State<SelectDateScreen> {
               ),
               Space(height: 16.h, width: 0),
               Text(
-                'Number of Days: ${_numberOfDays()}',
+                context.tr('plan_days', {'n': _numberOfDays().toString()}),
                 style: GoogleFonts.outfit(fontSize: 20.sp),
               ),
               if (_numberOfDays() >= 8)
                 Padding(
                   padding: const EdgeInsets.only(top: 60.0).r,
                   child: Text(
-                    'You Can Selected Only 7 Days',
+                    context.tr('plan_limit'),
                     style: GoogleFonts.outfit(
                       fontSize: 24.sp,
                       fontWeight: FontWeight.bold,
