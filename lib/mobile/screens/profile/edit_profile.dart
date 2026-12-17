@@ -48,9 +48,8 @@ class _EditProfileState extends ConsumerState<EditProfile> {
       if (mounted && image != null) setState(() => _preview = image);
     } on Exception {
       if (mounted) {
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(SnackBar(content: Text(context.tr('photo_error'))));
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text(context.tr('photo_error'))));
       }
     } finally {
       if (mounted) setState(() => _picking = false);
@@ -184,13 +183,13 @@ class _EditProfileState extends ConsumerState<EditProfile> {
                             children: [
                               CircleAvatar(
                                 radius: 67.r,
-                                backgroundColor: Theme.of(
-                                  context,
-                                ).colorScheme.primary,
+                                backgroundColor: Theme.of(context)
+                                    .colorScheme
+                                    .primary,
                                 child: CircleAvatar(
-                                  backgroundColor: Theme.of(
-                                    context,
-                                  ).colorScheme.onSurface,
+                                  backgroundColor: Theme.of(context)
+                                      .colorScheme
+                                      .onSurface,
                                   radius: 65.r,
                                   child: CircleAvatar(
                                     radius: 65.r,
@@ -223,9 +222,9 @@ class _EditProfileState extends ConsumerState<EditProfile> {
                                 left: 90.w,
                                 child: CircleAvatar(
                                   radius: 22.r,
-                                  backgroundColor: Theme.of(
-                                    context,
-                                  ).colorScheme.primary,
+                                  backgroundColor: Theme.of(context)
+                                      .colorScheme
+                                      .primary,
                                   child: IconButton(
                                     splashRadius: 1,
                                     onPressed: () {
@@ -233,9 +232,9 @@ class _EditProfileState extends ConsumerState<EditProfile> {
                                     },
                                     icon: Icon(
                                       Icons.image_outlined,
-                                      color: Theme.of(
-                                        context,
-                                      ).colorScheme.onSurface,
+                                      color: Theme.of(context)
+                                          .colorScheme
+                                          .onSurface,
                                       size: 30.sp,
                                     ),
                                   ),
@@ -270,9 +269,9 @@ class _EditProfileState extends ConsumerState<EditProfile> {
                               prefix: Icon(
                                 Icons.account_circle_outlined,
                                 size: 22.sp,
-                                color: Theme.of(
-                                  context,
-                                ).colorScheme.onSurfaceVariant,
+                                color: Theme.of(context)
+                                    .colorScheme
+                                    .onSurfaceVariant,
                               ),
                             ),
                           ),
@@ -303,9 +302,9 @@ class _EditProfileState extends ConsumerState<EditProfile> {
                               prefix: Icon(
                                 Icons.account_circle_outlined,
                                 size: 22.sp,
-                                color: Theme.of(
-                                  context,
-                                ).colorScheme.onSurfaceVariant,
+                                color: Theme.of(context)
+                                    .colorScheme
+                                    .onSurfaceVariant,
                               ),
                             ),
                           ),
@@ -336,9 +335,9 @@ class _EditProfileState extends ConsumerState<EditProfile> {
                               prefix: Icon(
                                 Icons.location_city,
                                 size: 22.sp,
-                                color: Theme.of(
-                                  context,
-                                ).colorScheme.onSurfaceVariant,
+                                color: Theme.of(context)
+                                    .colorScheme
+                                    .onSurfaceVariant,
                               ),
                             ),
                           ),
@@ -371,9 +370,9 @@ class _EditProfileState extends ConsumerState<EditProfile> {
                               prefix: Icon(
                                 Icons.phone,
                                 size: 22.sp,
-                                color: Theme.of(
-                                  context,
-                                ).colorScheme.onSurfaceVariant,
+                                color: Theme.of(context)
+                                    .colorScheme
+                                    .onSurfaceVariant,
                               ),
                             ),
                           ),
@@ -404,9 +403,9 @@ class _EditProfileState extends ConsumerState<EditProfile> {
                               prefix: Icon(
                                 Icons.alternate_email,
                                 size: 22.sp,
-                                color: Theme.of(
-                                  context,
-                                ).colorScheme.onSurfaceVariant,
+                                color: Theme.of(context)
+                                    .colorScheme
+                                    .onSurfaceVariant,
                               ),
                             ),
                           ),

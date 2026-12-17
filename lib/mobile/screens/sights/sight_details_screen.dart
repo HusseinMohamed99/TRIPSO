@@ -311,9 +311,8 @@ class _SightDetailsScreenState extends ConsumerState<SightDetailsScreen> {
                       name: screenArgs.placeModel.name,
                       history: screenArgs.placeModel.history,
                       historyAr: screenArgs.placeModel.historyAr,
-                      languageCode: Localizations.localeOf(
-                        context,
-                      ).languageCode,
+                      languageCode: Localizations.localeOf(context)
+                          .languageCode,
                     ).text,
                     meta: screenArgs.placeModel.address,
                     imageUrl: screenArgs.placeModel.image,
@@ -402,9 +401,8 @@ class _SightDetailsScreenState extends ConsumerState<SightDetailsScreen> {
                             name: screenArgs.placeModel.name,
                             history: screenArgs.placeModel.history,
                             historyAr: screenArgs.placeModel.historyAr,
-                            languageCode: Localizations.localeOf(
-                              context,
-                            ).languageCode,
+                            languageCode: Localizations.localeOf(context)
+                                .languageCode,
                           ).text,
                         ),
                         icon: FaIcon(FontAwesomeIcons.circlePlay, size: 18.sp),
@@ -490,9 +488,8 @@ class _SightDetailsScreenState extends ConsumerState<SightDetailsScreen> {
                       name: screenArgs.placeModel.name,
                       history: screenArgs.placeModel.history,
                       historyAr: screenArgs.placeModel.historyAr,
-                      languageCode: Localizations.localeOf(
-                        context,
-                      ).languageCode,
+                      languageCode: Localizations.localeOf(context)
+                          .languageCode,
                     ).attribution !=
                     null)
                   Text(
@@ -500,9 +497,8 @@ class _SightDetailsScreenState extends ConsumerState<SightDetailsScreen> {
                       name: screenArgs.placeModel.name,
                       history: screenArgs.placeModel.history,
                       historyAr: screenArgs.placeModel.historyAr,
-                      languageCode: Localizations.localeOf(
-                        context,
-                      ).languageCode,
+                      languageCode: Localizations.localeOf(context)
+                          .languageCode,
                     ).attribution!,
                     style: GoogleFonts.outfit(
                       fontSize: 12.sp,

@@ -106,9 +106,8 @@ class DestinationCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final tripso = ProviderScope.containerOf(
-      context,
-    ).read(tripsoProvider.notifier);
+    final tripso = ProviderScope.containerOf(context)
+        .read(tripsoProvider.notifier);
     final theme = Theme.of(context);
     final radius = BorderRadius.circular(20.r);
     return SizedBox(

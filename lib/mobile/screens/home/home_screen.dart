@@ -699,9 +699,8 @@ class _HomeFeedState extends ConsumerState<HomeFeed> {
     final units = <String>{};
     for (final stop in stops) {
       if (TripBudget.parseTicketPrice(stop.tickets) <= 0) continue;
-      final match = RegExp(
-        r'([A-Z]{1,3}\$|[A-Z]{3}|[€£$¥₹₺฿])',
-      ).firstMatch(stop.tickets);
+      final match = RegExp(r'([A-Z]{1,3}\$|[A-Z]{3}|[€£$¥₹₺฿])')
+          .firstMatch(stop.tickets);
       units.add(match?.group(0) ?? '');
     }
     final amount = NumberFormat('#,##0.##').format(estimate);

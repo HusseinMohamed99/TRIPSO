@@ -140,9 +140,8 @@ class _MyPlansScreenState extends ConsumerState<MyPlansScreen> {
                         : context.tripCount('planned', trips.length),
                     style: GoogleFonts.outfit(
                       fontSize: 14.sp,
-                      color: Theme.of(
-                        context,
-                      ).textTheme.bodySmall?.color?.withValues(alpha: 0.65),
+                      color: Theme.of(context).textTheme.bodySmall?.color
+                          ?.withValues(alpha: 0.65),
                     ),
                   ),
                   SizedBox(height: 16.h),

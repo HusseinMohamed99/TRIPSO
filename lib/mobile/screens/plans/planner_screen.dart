@@ -415,9 +415,9 @@ class _PlannerScreenState extends ConsumerState<PlannerScreen> {
                                         shape: BoxShape.circle,
                                         color: Theme.of(context).cardColor,
                                         border: Border.all(
-                                          color: Theme.of(
-                                            context,
-                                          ).colorScheme.primary,
+                                          color: Theme.of(context)
+                                              .colorScheme
+                                              .primary,
                                         ),
                                       ),
                                       child: Text(
@@ -558,15 +558,15 @@ class _CountdownCard extends StatelessWidget {
                               ? GoogleFonts.ibmPlexMono(
                                   fontSize: 28.sp,
                                   letterSpacing: 3,
-                                  color: Theme.of(
-                                    context,
-                                  ).colorScheme.onSurface,
+                                  color: Theme.of(context)
+                                      .colorScheme
+                                      .onSurface,
                                 )
                               : GoogleFonts.outfit(
                                   fontSize: 18.sp,
-                                  color: Theme.of(
-                                    context,
-                                  ).colorScheme.onSurface,
+                                  color: Theme.of(context)
+                                      .colorScheme
+                                      .onSurface,
                                 ),
                         ),
                     ],
@@ -650,9 +650,8 @@ class _PackingCard extends StatelessWidget {
                   '$packedCount/${items.length} packed',
                   style: GoogleFonts.outfit(
                     fontSize: 13.sp,
-                    color: Theme.of(
-                      context,
-                    ).textTheme.bodySmall?.color?.withValues(alpha: 0.65),
+                    color: Theme.of(context).textTheme.bodySmall?.color
+                        ?.withValues(alpha: 0.65),
                   ),
                 ),
               ],

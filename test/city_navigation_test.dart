@@ -361,9 +361,9 @@ void main() {
         await tester.pump();
         expect(find.byType(SightDetailsScreen), findsOneWidget);
         final args =
-            ModalRoute.of(
-                  tester.element(find.byType(SightDetailsScreen)),
-                )!.settings.arguments
+            ModalRoute.of(tester.element(find.byType(SightDetailsScreen)))!
+                    .settings
+                    .arguments
                 as ScreenArgs;
         expect(args.cityModel, same(_city));
         expect(args.placeModel, same(_place));

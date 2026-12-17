@@ -2,6 +2,7 @@ import 'package:tripso/shared/localization/app_locale.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:shimmer/shimmer.dart';
+
 import 'dart:io';
 
 import 'package:tripso/shared/services/offline_pack.dart';

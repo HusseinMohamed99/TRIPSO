@@ -69,13 +69,11 @@ void main() {
     });
 
     test('encoded data round-trips city and places', () {
-      final decoded =
-          jsonDecode(
-                OfflinePackPlanner.encodeData(_city(), [
-                  _place('A', 'https://example.com/a.jpg'),
-                ]),
-              )
-              as Map<String, dynamic>;
+      final decoded = jsonDecode(
+        OfflinePackPlanner.encodeData(_city(), [
+          _place('A', 'https://example.com/a.jpg'),
+        ]),
+      ) as Map<String, dynamic>;
       expect((decoded['city'] as Map)['name'], 'Fayoum');
       expect((decoded['places'] as List).length, 1);
     });
@@ -143,9 +141,8 @@ void main() {
     });
 
     test('delete removes the registry entry', () async {
-      await OfflinePackDownloader(
-        fetchBytes: (_) async => null,
-      ).download(_city(), const [], dataSaver: true);
+      await OfflinePackDownloader(fetchBytes: (_) async => null)
+          .download(_city(), const [], dataSaver: true);
       expect(OfflinePackStore.packs, hasLength(1));
       await OfflinePackDownloader().deletePack('Fayoum');
       expect(OfflinePackStore.packs, isEmpty);

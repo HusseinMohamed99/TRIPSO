@@ -68,9 +68,8 @@ class DayTimelineWidget extends StatelessWidget {
                     dateText,
                     style: GoogleFonts.ibmPlexMono(
                       fontSize: 13.sp,
-                      color: Theme.of(
-                        context,
-                      ).colorScheme.onSurface.withValues(alpha: 0.6),
+                      color: Theme.of(context).colorScheme.onSurface
+                          .withValues(alpha: 0.6),
                     ),
                   ),
               ],
@@ -81,9 +80,8 @@ class DayTimelineWidget extends StatelessWidget {
                 'No stops planned for this day yet.',
                 style: GoogleFonts.outfit(
                   fontSize: 13.sp,
-                  color: Theme.of(
-                    context,
-                  ).colorScheme.onSurface.withValues(alpha: 0.6),
+                  color: Theme.of(context).colorScheme.onSurface
+                      .withValues(alpha: 0.6),
                 ),
               )
             else
@@ -143,9 +141,9 @@ class DayTimelineWidget extends StatelessWidget {
                                 style: GoogleFonts.outfit(
                                   fontSize: 15.sp,
                                   fontWeight: FontWeight.w600,
-                                  color: Theme.of(
-                                    context,
-                                  ).colorScheme.onSurface,
+                                  color: Theme.of(context)
+                                      .colorScheme
+                                      .onSurface,
                                 ),
                               ),
                               SizedBox(height: 2.h),
@@ -168,9 +166,8 @@ class DayTimelineWidget extends StatelessWidget {
               }),
             Divider(
               height: 1.h,
-              color: Theme.of(
-                context,
-              ).colorScheme.onSurface.withValues(alpha: 0.15),
+              color: Theme.of(context).colorScheme.onSurface
+                  .withValues(alpha: 0.15),
             ),
             SizedBox(height: 8.h),
             Wrap(

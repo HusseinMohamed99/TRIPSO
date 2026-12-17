@@ -71,9 +71,8 @@ class CityDetailsScreen extends ConsumerWidget {
                       name: city.name,
                       history: city.history,
                       historyAr: city.historyAr,
-                      languageCode: Localizations.localeOf(
-                        context,
-                      ).languageCode,
+                      languageCode: Localizations.localeOf(context)
+                          .languageCode,
                     ).text,
                     imageUrl: city.image,
                     deepLink: TripsoDeepLink.city(city.cId),
@@ -129,9 +128,8 @@ class CityDetailsScreen extends ConsumerWidget {
                       name: city.name,
                       history: city.history,
                       historyAr: city.historyAr,
-                      languageCode: Localizations.localeOf(
-                        context,
-                      ).languageCode,
+                      languageCode: Localizations.localeOf(context)
+                          .languageCode,
                     ).text,
                     maxLines: 3,
                     overflow: TextOverflow.ellipsis,
@@ -141,9 +139,8 @@ class CityDetailsScreen extends ConsumerWidget {
                         name: city.name,
                         history: city.history,
                         historyAr: city.historyAr,
-                        languageCode: Localizations.localeOf(
-                          context,
-                        ).languageCode,
+                        languageCode: Localizations.localeOf(context)
+                            .languageCode,
                       ).attribution !=
                       null)
                     Text(
@@ -151,9 +148,8 @@ class CityDetailsScreen extends ConsumerWidget {
                         name: city.name,
                         history: city.history,
                         historyAr: city.historyAr,
-                        languageCode: Localizations.localeOf(
-                          context,
-                        ).languageCode,
+                        languageCode: Localizations.localeOf(context)
+                            .languageCode,
                       ).attribution!,
                       style: GoogleFonts.outfit(
                         fontSize: 12.sp,

@@ -15,12 +15,11 @@ class WeatherException implements Exception {
 
 class WeatherService {
   WeatherService({
-    http.Client? client,
+    this._client,
     String? apiKey,
     this.requestTimeout = const Duration(seconds: 10),
     DateTime Function()? now,
-  }) : _client = client,
-       _now = now ?? DateTime.now,
+  }) : _now = now ?? DateTime.now,
        _apiKey = apiKey ?? WeatherService.apiKey;
 
   final http.Client? _client;
@@ -60,9 +59,8 @@ class WeatherService {
         '--dart-define=WEATHER_API_KEY=your_key_here',
       );
     }
-    final url = Uri.parse(
-      '$baseUrl/forecast.json',
-    ).replace(queryParameters: {'key': _apiKey, 'q': cityName, 'days': '1'});
+    final url = Uri.parse('$baseUrl/forecast.json')
+        .replace(queryParameters: {'key': _apiKey, 'q': cityName, 'days': '1'});
     final client = _client ?? http.Client();
     debugPrint(
       'Weather fetch started: city=$cityName, timeout=${requestTimeout.inSeconds}s',

@@ -167,9 +167,9 @@ class SignUpScreen extends ConsumerWidget {
                               prefix: Icon(
                                 Icons.edit_outlined,
                                 size: 22.sp,
-                                color: Theme.of(
-                                  context,
-                                ).colorScheme.onSurfaceVariant,
+                                color: Theme.of(context)
+                                    .colorScheme
+                                    .onSurfaceVariant,
                               ),
                             ),
                           ),
@@ -209,9 +209,9 @@ class SignUpScreen extends ConsumerWidget {
                               prefix: Icon(
                                 Icons.edit_outlined,
                                 size: 22.sp,
-                                color: Theme.of(
-                                  context,
-                                ).colorScheme.onSurfaceVariant,
+                                color: Theme.of(context)
+                                    .colorScheme
+                                    .onSurfaceVariant,
                               ),
                             ),
                           ),
@@ -251,9 +251,9 @@ class SignUpScreen extends ConsumerWidget {
                               prefix: Icon(
                                 Icons.alternate_email,
                                 size: 22.sp,
-                                color: Theme.of(
-                                  context,
-                                ).colorScheme.onSurfaceVariant,
+                                color: Theme.of(context)
+                                    .colorScheme
+                                    .onSurfaceVariant,
                               ),
                             ),
                           ),
@@ -295,9 +295,9 @@ class SignUpScreen extends ConsumerWidget {
                               prefix: Icon(
                                 Icons.phone_android,
                                 size: 22.sp,
-                                color: Theme.of(
-                                  context,
-                                ).colorScheme.onSurfaceVariant,
+                                color: Theme.of(context)
+                                    .colorScheme
+                                    .onSurfaceVariant,
                               ),
                             ),
                           ),
@@ -342,9 +342,9 @@ class SignUpScreen extends ConsumerWidget {
                               prefix: Icon(
                                 Icons.lock_outline_sharp,
                                 size: 22.sp,
-                                color: Theme.of(
-                                  context,
-                                ).colorScheme.onSurfaceVariant,
+                                color: Theme.of(context)
+                                    .colorScheme
+                                    .onSurfaceVariant,
                               ),
                               suffix: IconButton(
                                 onPressed: () {
@@ -353,9 +353,9 @@ class SignUpScreen extends ConsumerWidget {
                                 icon: Icon(
                                   signUp.suffix,
                                   size: 22.sp,
-                                  color: Theme.of(
-                                    context,
-                                  ).colorScheme.onSurfaceVariant,
+                                  color: Theme.of(context)
+                                      .colorScheme
+                                      .onSurfaceVariant,
                                 ),
                               ),
                             ),

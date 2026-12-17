@@ -59,9 +59,8 @@ class DayTimeline {
   /// "HH:MM" -> minutes since midnight, or null when [time] is not a
   /// valid 24-hour time (e.g. "Closed", "", "9am").
   static int? _minutesOf(String time) {
-    final RegExpMatch? match = RegExp(
-      r'^(\d{1,2}):(\d{2})$',
-    ).firstMatch(time.trim());
+    final RegExpMatch? match = RegExp(r'^(\d{1,2}):(\d{2})$')
+        .firstMatch(time.trim());
     if (match == null) return null;
     final int? hours = int.tryParse(match.group(1)!);
     final int? minutes = int.tryParse(match.group(2)!);

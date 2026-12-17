@@ -144,64 +144,55 @@ void main() {
     );
   }
 
-  test(
-    'Plan get permission denial is an error state and Retry uses the same owner paths',
-    () async {
-      final store = _Store()
-        ..error = FirebaseException(
-          plugin: 'cloud_firestore',
-          code: 'permission-denied',
-        );
-      final container = ProviderContainer(
-        overrides: [
-          tripsoProvider.overrideWith(() => TripsoNotifier(firestore: store)),
-        ],
+  test('Plan get permission denial is an error state and Retry uses the same owner paths', () async {
+    final store = _Store()
+      ..error = FirebaseException(
+        plugin: 'cloud_firestore',
+        code: 'permission-denied',
       );
-      addTearDown(container.dispose);
-      final tripso = container.read(tripsoProvider.notifier);
-      addTearDown(store.events.close);
-      uId = 'auth-user';
-      await tripso.loadAllPlanDays();
-      expect(container.read(tripsoProvider), isA<LoadAllPlanDaysErrorState>());
-      expect(tripso.plansError, contains('permission-denied'));
-      expect(tripso.plansLoading, isFalse);
-      expect(store.reads, ['customizePlan/auth-user/Day1']);
-      store.error = null;
-      await tripso.retryPlanLoading();
-      expect(
-        container.read(tripsoProvider),
-        isA<LoadAllPlanDaysSuccessState>(),
-      );
-      expect(tripso.plansError, isNull);
-      expect(store.reads.skip(1), [
-        for (var day = 1; day <= 7; day++) 'customizePlan/auth-user/Day$day',
-      ]);
-    },
-  );
+    final container = ProviderContainer(
+      overrides: [
+        tripsoProvider.overrideWith(() => TripsoNotifier(firestore: store)),
+      ],
+    );
+    addTearDown(container.dispose);
+    final tripso = container.read(tripsoProvider.notifier);
+    addTearDown(store.events.close);
+    uId = 'auth-user';
+    await tripso.loadAllPlanDays();
+    expect(container.read(tripsoProvider), isA<LoadAllPlanDaysErrorState>());
+    expect(tripso.plansError, contains('permission-denied'));
+    expect(tripso.plansLoading, isFalse);
+    expect(store.reads, ['customizePlan/auth-user/Day1']);
+    store.error = null;
+    await tripso.retryPlanLoading();
+    expect(container.read(tripsoProvider), isA<LoadAllPlanDaysSuccessState>());
+    expect(tripso.plansError, isNull);
+    expect(store.reads.skip(1), [
+      for (var day = 1; day <= 7; day++) 'customizePlan/auth-user/Day$day',
+    ]);
+  });
 
-  test(
-    'Plan snapshot permission denial is handled instead of escaping the listener',
-    () async {
-      final store = _Store();
-      final container = ProviderContainer(
-        overrides: [
-          tripsoProvider.overrideWith(() => TripsoNotifier(firestore: store)),
-        ],
-      );
-      addTearDown(container.dispose);
-      final tripso = container.read(tripsoProvider.notifier);
-      addTearDown(store.events.close);
-      uId = 'auth-user';
-      await tripso.getMyAllPlan('Luxor', uId, 1);
-      store.events.addError(
-        FirebaseException(plugin: 'cloud_firestore', code: 'permission-denied'),
-      );
-      await Future<void>.delayed(Duration.zero);
-      expect(container.read(tripsoProvider), isA<LoadAllPlanDaysErrorState>());
-      expect(tripso.plansError, contains('permission-denied'));
-      expect(tripso.allPlan, isEmpty);
-    },
-  );
+  test('Plan snapshot permission denial is handled instead of escaping the listener', () async {
+    final store = _Store();
+    final container = ProviderContainer(
+      overrides: [
+        tripsoProvider.overrideWith(() => TripsoNotifier(firestore: store)),
+      ],
+    );
+    addTearDown(container.dispose);
+    final tripso = container.read(tripsoProvider.notifier);
+    addTearDown(store.events.close);
+    uId = 'auth-user';
+    await tripso.getMyAllPlan('Luxor', uId, 1);
+    store.events.addError(
+      FirebaseException(plugin: 'cloud_firestore', code: 'permission-denied'),
+    );
+    await Future<void>.delayed(Duration.zero);
+    expect(container.read(tripsoProvider), isA<LoadAllPlanDaysErrorState>());
+    expect(tripso.plansError, contains('permission-denied'));
+    expect(tripso.allPlan, isEmpty);
+  });
 
   test('Signed-out wishlist never accesses Firestore', () async {
     final store = _Store();

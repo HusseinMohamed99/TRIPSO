@@ -108,9 +108,9 @@ class MyProfileScreen extends StatelessWidget {
                                 : Icon(
                                     Icons.person_outline,
                                     size: 40.sp,
-                                    color: Theme.of(
-                                      context,
-                                    ).colorScheme.secondary,
+                                    color: Theme.of(context)
+                                        .colorScheme
+                                        .secondary,
                                   ),
                           ),
                           SizedBox(width: 16.w),
@@ -185,9 +185,9 @@ class MyProfileScreen extends StatelessWidget {
                           label: context.tr('dark_mode'),
                           trailing: Switch(
                             value: mode == ThemeMode.dark,
-                            activeThumbColor: Theme.of(
-                              context,
-                            ).colorScheme.primary,
+                            activeThumbColor: Theme.of(context)
+                                .colorScheme
+                                .primary,
                             onChanged: (value) {
                               saveThemeMode(
                                 value ? ThemeMode.dark : ThemeMode.light,
@@ -206,9 +206,9 @@ class MyProfileScreen extends StatelessWidget {
                       trailing: StatefulBuilder(
                         builder: (context, setLocal) => Switch(
                           value: NotificationService.instance.enabled,
-                          activeThumbColor: Theme.of(
-                            context,
-                          ).colorScheme.primary,
+                          activeThumbColor: Theme.of(context)
+                              .colorScheme
+                              .primary,
                           onChanged: (value) async {
                             final ok = await NotificationService.instance
                                 .setEnabled(value);
@@ -234,9 +234,9 @@ class MyProfileScreen extends StatelessWidget {
                           label: context.tr('language'),
                           trailing: Switch(
                             value: locale.languageCode == 'ar',
-                            activeThumbColor: Theme.of(
-                              context,
-                            ).colorScheme.primary,
+                            activeThumbColor: Theme.of(context)
+                                .colorScheme
+                                .primary,
                             onChanged: (value) {
                               saveAppLocale(Locale(value ? 'ar' : 'en'));
                             },
@@ -253,9 +253,9 @@ class MyProfileScreen extends StatelessWidget {
                       trailing: StatefulBuilder(
                         builder: (context, setLocal) => Switch(
                           value: TripExtras.dataSaver,
-                          activeThumbColor: Theme.of(
-                            context,
-                          ).colorScheme.primary,
+                          activeThumbColor: Theme.of(context)
+                              .colorScheme
+                              .primary,
                           onChanged: (value) async {
                             await TripExtras.setDataSaver(value);
                             setLocal(() {});
@@ -434,9 +434,8 @@ class MyProfileScreen extends StatelessWidget {
                     );
                     if (!context.mounted) return;
                     if (error != null) {
-                      ScaffoldMessenger.of(
-                        context,
-                      ).showSnackBar(SnackBar(content: Text(error)));
+                      ScaffoldMessenger.of(context)
+                          .showSnackBar(SnackBar(content: Text(error)));
                       return;
                     }
                     tripso.currentIndex = 0;
@@ -480,9 +479,8 @@ class MyProfileScreen extends StatelessWidget {
                   style: GoogleFonts.outfit(
                     fontWeight: FontWeight.w400,
                     fontSize: 14.sp,
-                    color: Theme.of(
-                      context,
-                    ).colorScheme.onSurface.withValues(alpha: 0.5),
+                    color: Theme.of(context).colorScheme.onSurface
+                        .withValues(alpha: 0.5),
                   ),
                 ),
                 Space(height: 20.h, width: 0),
@@ -524,9 +522,8 @@ class MyProfileScreen extends StatelessWidget {
                 textAlign: TextAlign.center,
                 style: GoogleFonts.outfit(
                   fontSize: 12.sp,
-                  color: Theme.of(
-                    context,
-                  ).colorScheme.onSurface.withValues(alpha: 0.65),
+                  color: Theme.of(context).colorScheme.onSurface
+                      .withValues(alpha: 0.65),
                 ),
               ),
             ],
@@ -624,9 +621,8 @@ class MyProfileScreen extends StatelessWidget {
               Icon(
                 Icons.chevron_right,
                 size: 22.sp,
-                color: Theme.of(
-                  context,
-                ).colorScheme.onSurface.withValues(alpha: 0.4),
+                color: Theme.of(context).colorScheme.onSurface
+                    .withValues(alpha: 0.4),
               ),
             ],
           ),

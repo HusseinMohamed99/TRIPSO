@@ -209,9 +209,7 @@ class _LandmarkLensScreenState extends State<LandmarkLensScreen> {
                     const SizedBox(width: 10),
                     Expanded(
                       child: Text(
-                        ar
-                            ? 'بنحدد موقعك عشان نقارنه بالمكان...'
-                            : 'Getting your location to cross-check the site...',
+                        ar ? 'بنحدد موقعك عشان نقارنه بالمكان...' : 'Getting your location to cross-check the site...',
                       ),
                     ),
                   ],

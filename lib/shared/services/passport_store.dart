@@ -1,4 +1,5 @@
 import 'dart:convert';
+
 import 'package:tripso/shared/network/cache_helper.dart';
 
 /// Digital passport stored locally: visited stamps, personal ratings,

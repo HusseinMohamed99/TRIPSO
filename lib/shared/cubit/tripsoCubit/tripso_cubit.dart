@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:io';
 
+import 'package:tripso/shared/localization/app_locale.dart';
 import 'package:tripso/shared/services/catalog_cleanup.dart';
 import 'package:tripso/shared/services/passkey_service.dart';
 import 'package:tripso/shared/services/egypt_expansion_catalog.dart';
@@ -854,6 +855,18 @@ class TripsoNotifier extends Notifier<TripsoStates> {
   Future<File?> cropImage({required File imageFile}) async {
     CroppedFile? croppedImage = await ImageCropper().cropImage(
       sourcePath: imageFile.path,
+      uiSettings: [
+        AndroidUiSettings(
+          toolbarTitle: appLocale.value.languageCode == 'ar'
+              ? 'تعديل الصورة'
+              : 'Edit Photo',
+        ),
+        IOSUiSettings(
+          title: appLocale.value.languageCode == 'ar'
+              ? 'تعديل الصورة'
+              : 'Edit Photo',
+        ),
+      ],
     );
     if (croppedImage == null) {
       return null;

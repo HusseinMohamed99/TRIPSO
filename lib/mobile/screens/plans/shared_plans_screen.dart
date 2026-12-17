@@ -36,9 +36,8 @@ class _SharedPlansScreenState extends State<SharedPlansScreen> {
       await action();
     } catch (error) {
       if (!mounted) return;
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text(_errorText(error))));
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(_errorText(error))));
     }
   }
 
@@ -540,9 +539,8 @@ class _CreateSharedPlanDialogState extends State<_CreateSharedPlanDialog> {
         FilledButton(
           onPressed: () {
             if (_title.text.trim().isEmpty) return;
-            Navigator.of(
-              context,
-            ).pop((title: _title.text, firstStop: _firstStop.text));
+            Navigator.of(context)
+                .pop((title: _title.text, firstStop: _firstStop.text));
           },
           child: Text(context.tr('shared_create_action')),
         ),
@@ -590,9 +588,8 @@ class SharedPlanDetailScreen extends StatelessWidget {
             await action();
           } catch (error) {
             if (!context.mounted) return;
-            ScaffoldMessenger.of(
-              context,
-            ).showSnackBar(SnackBar(content: Text(_errorText(error))));
+            ScaffoldMessenger.of(context)
+                .showSnackBar(SnackBar(content: Text(_errorText(error))));
           }
         }
 
@@ -1125,9 +1122,8 @@ class _StopDialogState extends State<_StopDialog> {
         FilledButton(
           onPressed: () {
             if (_title.text.trim().isEmpty) return;
-            Navigator.of(
-              context,
-            ).pop((title: _title.text, note: _note.text, day: _day));
+            Navigator.of(context)
+                .pop((title: _title.text, note: _note.text, day: _day));
           },
           child: Text(context.tr('shared_save')),
         ),

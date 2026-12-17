@@ -101,10 +101,8 @@ class StoryTrails {
     storyEn: point.historyEn,
     storyAr: point.historyAr,
     sourceUrl: 'https://en.wikipedia.org/wiki/Giza_pyramid_complex',
-    attributionEn:
-        'History & coordinates: published references (Wikipedia / UNESCO-listed Giza complex), verified 2026-12-10',
-    attributionAr:
-        'التاريخ والإحداثيات: مراجع منشورة (ويكيبيديا / مجمع الجيزة المدرج لدى اليونسكو)، تم التحقق 2026-12-10',
+    attributionEn: 'History & coordinates: published references (Wikipedia / UNESCO-listed Giza complex), verified 2026-12-10',
+    attributionAr: 'التاريخ والإحداثيات: مراجع منشورة (ويكيبيديا / مجمع الجيزة المدرج لدى اليونسكو)، تم التحقق 2026-12-10',
     lat: point.lat,
     lng: point.lng,
   );
@@ -151,20 +149,16 @@ class StoryTrails {
       id: 'giza-plateau',
       titleEn: 'Giza plateau story',
       titleAr: 'حكاية هضبة الجيزة',
-      introEn:
-          'Three pyramids, one plateau: father, son and grandson in story order, with real distances between verified points.',
-      introAr:
-          'ثلاثة أهرامات على هضبة واحدة: الأب والابن والحفيد بترتيب الحكاية، وبمسافات حقيقية بين نقاط موثقة.',
+      introEn: 'Three pyramids, one plateau: father, son and grandson in story order, with real distances between verified points.',
+      introAr: 'ثلاثة أهرامات على هضبة واحدة: الأب والابن والحفيد بترتيب الحكاية، وبمسافات حقيقية بين نقاط موثقة.',
       stops: [for (final point in gizaTourPoints) _gizaStop(point)],
     ),
     StoryTrail(
       id: 'south-sinai-coast',
       titleEn: 'South Sinai protected coast',
       titleAr: 'ساحل جنوب سيناء المحمي',
-      introEn:
-          'Protected areas along the Sinai coast, from Ras Muhammad towards Dahab. Story order only — distances are not verified on-device yet.',
-      introAr:
-          'محميات على ساحل سيناء، من رأس محمد في اتجاه دهب. ده ترتيب حكاية بس — المسافات لسه مش موثقة على الجهاز.',
+      introEn: 'Protected areas along the Sinai coast, from Ras Muhammad towards Dahab. Story order only — distances are not verified on-device yet.',
+      introAr: 'محميات على ساحل سيناء، من رأس محمد في اتجاه دهب. ده ترتيب حكاية بس — المسافات لسه مش موثقة على الجهاز.',
       stops: _catalogStops(const [
         ('Sharm El Sheikh', 'Ras Muhammad National Park'),
         ('Sharm El Sheikh', 'Nabq Reserve'),
@@ -175,10 +169,8 @@ class StoryTrails {
       id: 'fayoum-deep-time',
       titleEn: 'Fayoum deep time',
       titleAr: 'الفيوم عبر الزمن',
-      introEn:
-          'From an ancient lake and Greco-Roman towns to 40-million-year-old whale fossils. Story order only — distances are not verified on-device yet.',
-      introAr:
-          'من بحيرة قديمة ومدن يونانية رومانية لحفريات حيتان عمرها 40 مليون سنة. ده ترتيب حكاية بس — المسافات لسه مش موثقة على الجهاز.',
+      introEn: 'From an ancient lake and Greco-Roman towns to 40-million-year-old whale fossils. Story order only — distances are not verified on-device yet.',
+      introAr: 'من بحيرة قديمة ومدن يونانية رومانية لحفريات حيتان عمرها 40 مليون سنة. ده ترتيب حكاية بس — المسافات لسه مش موثقة على الجهاز.',
       stops: _catalogStops(const [
         ('Fayoum', 'Lake Qarun Protected Area'),
         ('Fayoum', 'Karanis'),
