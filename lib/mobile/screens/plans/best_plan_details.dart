@@ -9,6 +9,7 @@ import 'package:tripso/shared/constants/constants.dart';
 import 'package:tripso/shared/cubit/tripsoCubit/tripso_cubit.dart';
 import 'package:tripso/shared/cubit/tripsoCubit/tripso_state.dart';
 import 'package:tripso/shared/widget/atlas_widgets.dart';
+import 'package:tripso/shared/localization/app_locale.dart';
 
 class BestPlanDetailsScreen extends StatelessWidget {
   const BestPlanDetailsScreen({
@@ -33,7 +34,9 @@ class BestPlanDetailsScreen extends StatelessWidget {
             best.pId != pId.trim()) {
           return Scaffold(
             appBar: AppBar(
-              title: Text(tripso.unavailablePlaceName ?? 'Place details'),
+              title: Text(
+                tripso.unavailablePlaceName ?? context.tr('place_details'),
+              ),
             ),
             body: Center(
               child: error == null
@@ -43,14 +46,14 @@ class BestPlanDetailsScreen extends StatelessWidget {
                       children: [
                         Text(
                           tripso.unavailablePlaceName == null
-                              ? 'Could not load this place.'
-                              : 'Place unavailable. Your plan entry is retained.',
+                              ? context.tr('could_not_load_place')
+                              : context.tr('place_unavailable_retained'),
                         ),
                         Text(error),
                         TextButton(
                           onPressed: () =>
                               tripso.getDataPlaceForBestPlan(cId, pId),
-                          child: const Text('Retry'),
+                          child: Text(context.tr('retry')),
                         ),
                       ],
                     ),
@@ -96,12 +99,12 @@ class BestPlanDetailsScreen extends StatelessWidget {
                   SizedBox(height: 16.h),
                   TicketCard(
                     route: MonoData(best.tickets),
-                    title: const Text('Admission'),
-                    subtitle: const Text('Tickets'),
+                    title: Text(context.tr('admission')),
+                    subtitle: Text(context.tr('tickets_label')),
                   ),
                   SizedBox(height: 24.h),
                   Text(
-                    'Field notes',
+                    context.tr('field_notes'),
                     style: GoogleFonts.dmSerifDisplay(fontSize: 22.sp),
                   ),
                   SizedBox(height: 8.h),
@@ -134,30 +137,20 @@ class BestPlanDetailsScreen extends StatelessWidget {
                       color: theme.colorScheme.primary,
                     ),
                     title: Text(
-                      'Open',
+                      context.tr('open_label'),
                       style: GoogleFonts.outfit(fontSize: 16.sp),
                     ),
                     children: [
                       if (best.timeOfDay.isEmpty)
-                        const ListTile(
-                          title: Text('Opening hours unavailable.'),
+                        ListTile(
+                          title: Text(context.tr('opening_hours_unavailable')),
                         ),
                       for (var i = 0; i < best.timeOfDay.length && i < 7; i++)
                         ListTile(
                           title: Row(
                             children: [
                               Expanded(
-                                child: Text(
-                                  const [
-                                    'Saturday',
-                                    'Sunday',
-                                    'Monday',
-                                    'Tuesday',
-                                    'Wednesday',
-                                    'Thursday',
-                                    'Friday',
-                                  ][i],
-                                ),
+                                child: Text(localizedWeekdaySaturdayFirst(i)),
                               ),
                               Expanded(
                                 child: Text(
@@ -218,7 +211,7 @@ class ExpandableTextState extends State<ExpandableText>
                   color: Theme.of(context).colorScheme.primary,
                 ),
                 label: Text(
-                  'Close Text / Read Less',
+                  context.tr('read_less_close'),
                   style: GoogleFonts.outfit(
                     color: Theme.of(context).colorScheme.primary,
                   ),
@@ -231,7 +224,7 @@ class ExpandableTextState extends State<ExpandableText>
                   color: Theme.of(context).colorScheme.primary,
                 ),
                 label: Text(
-                  'Read More Here',
+                  context.tr('read_more_here'),
                   style: GoogleFonts.outfit(
                     color: Theme.of(context).colorScheme.primary,
                   ),

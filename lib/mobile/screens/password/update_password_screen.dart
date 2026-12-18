@@ -12,6 +12,7 @@ import 'package:tripso/shared/components/scrollable_form.dart';
 import 'package:tripso/shared/components/sized_box.dart';
 import 'package:tripso/shared/cubit/tripsoCubit/tripso_cubit.dart';
 import 'package:tripso/shared/cubit/tripsoCubit/tripso_state.dart';
+import 'package:tripso/shared/localization/app_locale.dart';
 
 class UpdatePassword extends StatelessWidget {
   static const String routeName = 'update_password_screen';
@@ -31,23 +32,26 @@ class UpdatePassword extends StatelessWidget {
         builder: (context, ref, child) {
           ref.listen<TripsoStates>(tripsoProvider, (previous, state) {
             if (state is ChangeUserPasswordLoadingState) {
-              MyDialog.showLoadingDialog(context, 'Loading...');
+              MyDialog.showLoadingDialog(context, context.tr('loading_label'));
             }
 
             if (state is ChangeUserPasswordSuccessState) {
               MyDialog.showLoadingDialog(
                 context,
-                'Change password is successfully',
+                context.tr('change_password_success'),
               );
               MyDialog.hideDialog(context);
               navigateAndFinish(context, routeName: SignInScreen.routeName);
             } else if (state is ChangeUserPasswordErrorState) {
-              MyDialog.showLoadingDialog(context, 'Change password is Error');
+              MyDialog.showLoadingDialog(
+                context,
+                context.tr('change_password_error'),
+              );
               MyDialog.hideDialog(context);
               MyDialog.showMessage(
                 context,
-                'Change password is Error',
-                negActionTitle: 'Cancel',
+                context.tr('change_password_error'),
+                negActionTitle: context.tr('cancel'),
                 negAction: () {
                   Navigator.pop(context);
                 },
@@ -125,7 +129,7 @@ class UpdatePassword extends StatelessWidget {
   ) => defaultButton(
     color: Theme.of(context).colorScheme.primary,
     widget: Text(
-      'Change Password',
+      context.tr('change_password_title'),
       textAlign: TextAlign.center,
       style: GoogleFonts.outfit(
         fontSize: 16.sp,
@@ -144,7 +148,7 @@ class UpdatePassword extends StatelessWidget {
     child: Column(
       children: [
         Text(
-          'Create a new password',
+          context.tr('create_new_password'),
           style: GoogleFonts.dmSerifDisplay(
             color: Theme.of(context).colorScheme.onSurface,
             fontSize: 25.sp,
@@ -153,8 +157,7 @@ class UpdatePassword extends StatelessWidget {
         ),
         Space(width: 0.w, height: 10.h),
         Text(
-          'Your new password must be different\n'
-          '         from previous used password',
+          context.tr('new_password_different'),
           style: GoogleFonts.outfit(
             fontSize: 20.sp,
             fontWeight: FontWeight.w500,
@@ -202,10 +205,10 @@ class PasswordFormField extends StatelessWidget {
             keyboardType: TextInputType.visiblePassword,
             validator: (String? value) {
               if (value!.isEmpty) {
-                return 'Password is Required';
+                return context.tr('password_required');
               }
               if (value != confirmationPasswordController.text) {
-                return ' Password is not the same';
+                return context.tr('password_mismatch');
               }
               return null;
             },
@@ -214,7 +217,7 @@ class PasswordFormField extends StatelessWidget {
             enabled: true,
             decoration: _journalDecoration(
               context,
-              hint: 'Password',
+              hint: context.tr('password'),
               prefix: Icon(
                 Icons.lock_outline_sharp,
                 size: 22.sp,
@@ -246,10 +249,10 @@ class PasswordFormField extends StatelessWidget {
             keyboardType: TextInputType.visiblePassword,
             validator: (value) {
               if (value!.isEmpty) {
-                return 'Password is Required';
+                return context.tr('password_required');
               }
               if (value != newPasswordController.text) {
-                return ' Password is not the same';
+                return context.tr('password_mismatch');
               }
               return null;
             },
@@ -258,7 +261,7 @@ class PasswordFormField extends StatelessWidget {
             enabled: true,
             decoration: _journalDecoration(
               context,
-              hint: 'Confirm Password',
+              hint: context.tr('confirm_password'),
               prefix: Icon(
                 Icons.lock_outline_sharp,
                 size: 22.sp,

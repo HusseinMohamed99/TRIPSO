@@ -1,5 +1,6 @@
 import 'package:tripso/shared/widget/atlas_network_image.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -25,7 +26,9 @@ import 'package:tripso/model/ticket_prices.dart';
 import 'package:tripso/shared/localization/app_locale.dart';
 import 'package:tripso/shared/services/ticket_catalog.dart';
 import 'package:tripso/shared/services/arabic_content.dart';
+import 'package:tripso/shared/services/content_trust.dart';
 import 'package:tripso/shared/services/deep_link.dart';
+import 'package:share_plus/share_plus.dart';
 import 'package:tripso/shared/widget/share_card.dart';
 import 'package:url_launcher/url_launcher.dart';
 
@@ -48,10 +51,10 @@ class _SightDetailsScreenState extends ConsumerState<SightDetailsScreen> {
   /// `timeOfDay` is stored Saturday-first: [0] Saturday … [6] Friday.
   /// Maps [DateTime.weekday] (Mon 1 … Sun 7) onto that order.
   String _todayHours(List<String> timeOfDay) {
-    if (timeOfDay.isEmpty) return 'Hours unavailable';
+    if (timeOfDay.isEmpty) return trStatic('hours_unavailable');
     const List<int> weekdayToIndex = <int>[2, 3, 4, 5, 6, 0, 1];
     final int index = weekdayToIndex[DateTime.now().weekday - 1];
-    if (index >= timeOfDay.length) return 'Hours unavailable';
+    if (index >= timeOfDay.length) return trStatic('hours_unavailable');
     return timeOfDay[index];
   }
 
@@ -149,6 +152,73 @@ class _SightDetailsScreenState extends ConsumerState<SightDetailsScreen> {
     );
   }
 
+  void _reportWrongInfo(BuildContext context, ScreenArgs args) {
+    final language = Localizations.localeOf(context).languageCode;
+    final text = ContentTrust.reportText(
+      placeName: args.placeModel.name,
+      cityName: args.cityModel.name,
+      placeId: args.placeModel.pId,
+      languageCode: language,
+    );
+    showModalBottomSheet<void>(
+      context: context,
+      builder: (sheetContext) => SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.all(20),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Text(
+                sheetContext.tr('report_wrong_info'),
+                style: GoogleFonts.outfit(
+                  fontSize: 18,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+              const SizedBox(height: 8),
+              Text(
+                sheetContext.tr('report_wrong_info_body', {
+                  'place': args.placeModel.name,
+                  'city': args.cityModel.name,
+                }),
+              ),
+              const SizedBox(height: 16),
+              FilledButton.icon(
+                onPressed: () {
+                  Navigator.of(sheetContext).pop();
+                  SharePlus.instance.share(ShareParams(text: text));
+                },
+                icon: const Icon(Icons.share_outlined),
+                label: Text(sheetContext.tr('report_send_email')),
+                style: FilledButton.styleFrom(
+                  minimumSize: const Size.fromHeight(52),
+                ),
+              ),
+              const SizedBox(height: 8),
+              OutlinedButton.icon(
+                onPressed: () async {
+                  await Clipboard.setData(ClipboardData(text: text));
+                  if (!sheetContext.mounted) return;
+                  Navigator.of(sheetContext).pop();
+                  showToast(
+                    text: sheetContext.tr('report_copied'),
+                    state: ToastStates.success,
+                  );
+                },
+                icon: const Icon(Icons.copy_outlined),
+                label: Text(sheetContext.tr('report_copy')),
+                style: OutlinedButton.styleFrom(
+                  minimumSize: const Size.fromHeight(52),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
   void _showDayPicker(BuildContext context, ScreenArgs args) {
     showModalBottomSheet<void>(
       context: context,
@@ -177,7 +247,7 @@ class _SightDetailsScreenState extends ConsumerState<SightDetailsScreen> {
                 ),
                 SizedBox(height: 16.h),
                 Text(
-                  'Add to trip',
+                  context.tr('add_to_trip'),
                   style: GoogleFonts.dmSerifDisplay(
                     fontSize: 22.sp,
                     fontWeight: FontWeight.w400,
@@ -185,7 +255,10 @@ class _SightDetailsScreenState extends ConsumerState<SightDetailsScreen> {
                 ),
                 SizedBox(height: 4.h),
                 Text(
-                  'Pick a day in ${args.cityModel.name} for ${args.placeModel.name}.',
+                  context.tr('pick_day_for', {
+                    'city': args.cityModel.name,
+                    'place': args.placeModel.name,
+                  }),
                   style: GoogleFonts.outfit(fontSize: 14.sp),
                 ),
                 SizedBox(height: 16.h),
@@ -202,7 +275,7 @@ class _SightDetailsScreenState extends ConsumerState<SightDetailsScreen> {
                       ),
                     ),
                     title: Text(
-                      'Day $day',
+                      context.tr('day_label', {'n': '$day'}),
                       style: GoogleFonts.outfit(
                         fontSize: 16.sp,
                         fontWeight: FontWeight.w600,
@@ -224,14 +297,14 @@ class _SightDetailsScreenState extends ConsumerState<SightDetailsScreen> {
                     child: FaIcon(FontAwesomeIcons.calendarPlus, size: 18.sp),
                   ),
                   title: Text(
-                    'New trip (pick start date)',
+                    context.tr('new_trip_pick_dates'),
                     style: GoogleFonts.outfit(
                       fontSize: 16.sp,
                       fontWeight: FontWeight.w600,
                     ),
                   ),
                   subtitle: Text(
-                    'Choose dates first, then add places day by day.',
+                    context.tr('choose_dates_first'),
                     style: GoogleFonts.outfit(fontSize: 12.sp),
                   ),
                   trailing: const Icon(Icons.arrow_forward_ios, size: 16),
@@ -253,8 +326,8 @@ class _SightDetailsScreenState extends ConsumerState<SightDetailsScreen> {
     final weatherState = ref.watch(weatherProvider);
     final Object? args = ModalRoute.of(context)?.settings.arguments;
     if (args is! ScreenArgs) {
-      return const Scaffold(
-        body: Center(child: Text('Place details unavailable.')),
+      return Scaffold(
+        body: Center(child: Text(context.tr('place_details_unavailable'))),
       );
     }
     final ScreenArgs screenArgs = args;
@@ -265,16 +338,22 @@ class _SightDetailsScreenState extends ConsumerState<SightDetailsScreen> {
       builder: (context, ref, child) {
         ref.listen<TripsoStates>(tripsoProvider, (previous, state) {
           if (state is AddToFavoriteSuccessState) {
-            showToast(text: 'Added to favorites', state: ToastStates.success);
+            showToast(
+              text: context.tr('added_favorites'),
+              state: ToastStates.success,
+            );
           }
           if (state is UnFavoriteSuccessState) {
             showToast(
-              text: 'Removed from favorites',
+              text: context.tr('removed_favorites'),
               state: ToastStates.success,
             );
           }
           if (state is AddPlanSuccessState) {
-            showToast(text: 'Added to your plan', state: ToastStates.success);
+            showToast(
+              text: context.tr('added_to_plan'),
+              state: ToastStates.success,
+            );
           }
         });
         ref.watch(tripsoProvider);
@@ -287,7 +366,7 @@ class _SightDetailsScreenState extends ConsumerState<SightDetailsScreen> {
           appBar: AppBar(
             title: Text(screenArgs.cityModel.name),
             leading: IconButton(
-              tooltip: 'Back',
+              tooltip: context.tr('back'),
               icon: const Icon(Icons.arrow_back),
               onPressed: () async {
                 if (Navigator.canPop(context)) {
@@ -326,7 +405,9 @@ class _SightDetailsScreenState extends ConsumerState<SightDetailsScreen> {
                 icon: const Icon(Icons.ios_share_rounded),
               ),
               IconButton(
-                tooltip: isFav ? 'Remove from wishlist' : 'Save to wishlist',
+                tooltip: isFav
+                    ? context.tr('remove_wishlist')
+                    : context.tr('save_wishlist'),
                 onPressed: () => _toggleWishlist(context, screenArgs),
                 icon: FaIcon(
                   isFav ? FontAwesomeIcons.solidHeart : FontAwesomeIcons.heart,
@@ -386,7 +467,9 @@ class _SightDetailsScreenState extends ConsumerState<SightDetailsScreen> {
                 SizedBox(height: 14.h),
                 _Chip(
                   icon: FontAwesomeIcons.clock,
-                  label: isClosedToday ? 'Closed today' : 'Today: $todayHours',
+                  label: isClosedToday
+                      ? context.tr('closed_today')
+                      : context.tr('today_hours', {'hours': todayHours}),
                   color: isClosedToday
                       ? theme.colorScheme.error
                       : theme.colorScheme.secondary,
@@ -406,7 +489,7 @@ class _SightDetailsScreenState extends ConsumerState<SightDetailsScreen> {
                           ).text,
                         ),
                         icon: FaIcon(FontAwesomeIcons.circlePlay, size: 18.sp),
-                        label: const Text('Listen'),
+                        label: Text(context.tr('listen')),
                         style: ElevatedButton.styleFrom(
                           minimumSize: Size(0, 48.h),
                           elevation: 0,
@@ -430,7 +513,7 @@ class _SightDetailsScreenState extends ConsumerState<SightDetailsScreen> {
                           FontAwesomeIcons.locationArrow,
                           size: 18.sp,
                         ),
-                        label: const Text('Map'),
+                        label: Text(context.tr('map_label')),
                         style: OutlinedButton.styleFrom(
                           minimumSize: Size(0, 48.h),
                           foregroundColor: theme.colorScheme.secondary,
@@ -444,7 +527,7 @@ class _SightDetailsScreenState extends ConsumerState<SightDetailsScreen> {
                   ],
                 ),
                 SizedBox(height: 24.h),
-                const SectionHeader(title: 'Field notes'),
+                SectionHeader(title: context.tr('field_notes')),
                 SizedBox(height: 10.h),
                 Text(
                   ArabicContent.displayHistory(
@@ -469,21 +552,57 @@ class _SightDetailsScreenState extends ConsumerState<SightDetailsScreen> {
                       _aboutExpanded = !_aboutExpanded;
                     });
                   },
-                  child: Text(_aboutExpanded ? 'Show less' : 'Read more'),
+                  child: Text(
+                    _aboutExpanded
+                        ? context.tr('show_less')
+                        : context.tr('read_more'),
+                  ),
                 ),
-                if (screenArgs.placeModel.verifiedAt != null)
+                Text(
+                  ContentTrust.verifiedDateLabel(
+                            screenArgs.placeModel.verifiedAt,
+                          ) !=
+                          null
+                      ? '${context.tr('info_verified', {'date': ContentTrust.verifiedDateLabel(screenArgs.placeModel.verifiedAt)!})}'
+                            '${screenArgs.placeModel.source != null ? ' · ${screenArgs.placeModel.source}' : ''}'
+                      : context.tr('info_not_verified_yet'),
+                  style: GoogleFonts.outfit(
+                    fontSize: 12.sp,
+                    fontStyle: FontStyle.italic,
+                    color: theme.colorScheme.onSurfaceVariant,
+                  ),
+                ),
+                if (ContentTrust.photoAttribution(
+                      imageUrl: screenArgs.placeModel.image,
+                      author: screenArgs.placeModel.imageAuthor,
+                      license: screenArgs.placeModel.license,
+                      languageCode: Localizations.localeOf(context)
+                          .languageCode,
+                    ) !=
+                    null)
                   Text(
-                    'Info verified '
-                    '${screenArgs.placeModel.verifiedAt!.year}-'
-                    '${screenArgs.placeModel.verifiedAt!.month.toString().padLeft(2, '0')}-'
-                    '${screenArgs.placeModel.verifiedAt!.day.toString().padLeft(2, '0')}'
-                    '${screenArgs.placeModel.source != null ? ' · ${screenArgs.placeModel.source}' : ''}',
+                    ContentTrust.photoAttribution(
+                      imageUrl: screenArgs.placeModel.image,
+                      author: screenArgs.placeModel.imageAuthor,
+                      license: screenArgs.placeModel.license,
+                      languageCode: Localizations.localeOf(context)
+                          .languageCode,
+                    )!,
                     style: GoogleFonts.outfit(
                       fontSize: 12.sp,
                       fontStyle: FontStyle.italic,
                       color: theme.colorScheme.onSurfaceVariant,
                     ),
                   ),
+                Align(
+                  alignment: AlignmentDirectional.centerStart,
+                  child: TextButton.icon(
+                    onPressed: () => _reportWrongInfo(context, screenArgs),
+                    icon: const Icon(Icons.flag_outlined, size: 18),
+                    label: Text(context.tr('report_wrong_info')),
+                    style: TextButton.styleFrom(minimumSize: const Size(0, 48)),
+                  ),
+                ),
                 if (ArabicContent.displayHistory(
                       name: screenArgs.placeModel.name,
                       history: screenArgs.placeModel.history,
@@ -549,7 +668,7 @@ class _SightDetailsScreenState extends ConsumerState<SightDetailsScreen> {
                     size: 20.sp,
                   ),
                   title: Text(
-                    'Opening hours',
+                    context.tr('opening_hours'),
                     style: GoogleFonts.outfit(
                       fontSize: 16.sp,
                       fontWeight: FontWeight.w600,
@@ -566,7 +685,7 @@ class _SightDetailsScreenState extends ConsumerState<SightDetailsScreen> {
                   child: ElevatedButton.icon(
                     onPressed: () => _showDayPicker(context, screenArgs),
                     icon: FaIcon(FontAwesomeIcons.calendarPlus, size: 18.sp),
-                    label: const Text('Add to trip'),
+                    label: Text(context.tr('add_to_trip')),
                     style: ElevatedButton.styleFrom(
                       minimumSize: Size(0, 48.h),
                       elevation: 0,
@@ -588,14 +707,8 @@ class _SightDetailsScreenState extends ConsumerState<SightDetailsScreen> {
   }
 
   List<Widget> _openingHoursRows(BuildContext context, List<String> timeOfDay) {
-    const List<String> days = <String>[
-      'Saturday',
-      'Sunday',
-      'Monday',
-      'Tuesday',
-      'Wednesday',
-      'Thursday',
-      'Friday',
+    final List<String> days = <String>[
+      for (int i = 0; i < 7; i++) localizedWeekdaySaturdayFirst(i),
     ];
     final List<Widget> rows = <Widget>[];
     for (int i = 0; i < days.length; i++) {

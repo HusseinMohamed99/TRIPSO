@@ -11,6 +11,7 @@ import 'package:tripso/shared/components/navigator.dart';
 import 'package:tripso/shared/components/scrollable_form.dart';
 import 'package:tripso/shared/components/sized_box.dart';
 import 'package:tripso/shared/cubit/restPasswordCubit/rest_password_cubit.dart';
+import 'package:tripso/shared/localization/app_locale.dart';
 
 enum AuthMode { forgot, verify }
 
@@ -60,7 +61,7 @@ class _ForgotPasswordState extends ConsumerState<ForgotPassword> {
                       Space(width: 10.w, height: 0.h),
                       Expanded(
                         child: Text(
-                          'Forgot your password?',
+                          context.tr('forgot_your_password'),
                           style: GoogleFonts.dmSerifDisplay(
                             color: Theme.of(context).colorScheme.onSurface,
                             fontSize: 25.sp,
@@ -82,12 +83,15 @@ class _ForgotPasswordState extends ConsumerState<ForgotPassword> {
                       ref
                           .read(resetPasswordProvider.notifier)
                           .resetPassword(email: emailController.text);
-                      MyDialog.showLoadingDialog(context, 'Loading...');
+                      MyDialog.showLoadingDialog(
+                        context,
+                        context.tr('loading_label'),
+                      );
                       MyDialog.hideDialog(context);
                       MyDialog.showMessage(
                         context,
-                        'Check your mail',
-                        posActionTitle: 'OK',
+                        context.tr('check_your_mail'),
+                        posActionTitle: context.tr('ok_label'),
                         posAction: () {
                           navigateAndFinish(
                             context,
@@ -99,7 +103,7 @@ class _ForgotPasswordState extends ConsumerState<ForgotPassword> {
                     }
                   },
                   color: Theme.of(context).colorScheme.primary,
-                  text: 'Verify Email',
+                  text: context.tr('verify_email'),
                 ),
               ],
             ),
@@ -115,14 +119,14 @@ class _ForgotPasswordState extends ConsumerState<ForgotPassword> {
       child: Column(
         children: [
           Text(
-            'Enter the Email address associated with',
+            trStatic('forgot_email_intro'),
             style: GoogleFonts.outfit(
               fontSize: 20.sp,
               fontWeight: FontWeight.w500,
               color: Theme.of(context).colorScheme.onSurfaceVariant,
             ),
           ),
-          Text('your account', style: GoogleFonts.outfit(fontSize: 17.sp)),
+          const SizedBox.shrink(),
         ],
       ),
     ),
@@ -148,7 +152,7 @@ class _ForgotPasswordState extends ConsumerState<ForgotPassword> {
       keyboardType: TextInputType.emailAddress,
       validator: (value) {
         if (value!.isEmpty) {
-          return 'Email is Required';
+          return context.tr('email_required');
         }
         return null;
       },
@@ -157,7 +161,7 @@ class _ForgotPasswordState extends ConsumerState<ForgotPassword> {
       enabled: true,
       decoration: _journalDecoration(
         context,
-        hint: 'E-mail Address',
+        hint: context.tr('email_address'),
         prefix: Icon(
           Icons.alternate_email,
           size: 22.sp,

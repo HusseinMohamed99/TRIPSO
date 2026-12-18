@@ -1,5 +1,4 @@
 import 'package:tripso/shared/services/arabic_content.dart';
-import 'package:tripso/mobile/screens/sign_in/sign_in_screen.dart';
 import 'package:tripso/shared/localization/app_locale.dart';
 import 'package:tripso/shared/widget/atlas_network_image.dart';
 import 'package:flutter/foundation.dart';
@@ -203,10 +202,8 @@ class GridPlans extends StatelessWidget {
                           context,
                           listen: false,
                         ).read(tripsoProvider.notifier);
-                        if (tripso.userModel == null) {
-                          Navigator.pushNamed(context, SignInScreen.routeName);
-                          return;
-                        }
+                        // Guests plan on device; data merges into the
+                        // account on sign-in (GuestMerge).
                         tripso.addMyPlan(
                           dateTime: DateTime.now(),
                           index: numOf.index,
@@ -446,15 +443,7 @@ class GridPlans extends StatelessWidget {
                                                       children: [
                                                         Expanded(
                                                           child: Text(
-                                                            const [
-                                                              'Saturday:',
-                                                              'Sunday:',
-                                                              'Monday:',
-                                                              'Tuesday:',
-                                                              'Wednesday:',
-                                                              'Thursday:',
-                                                              'Friday:',
-                                                            ][i],
+                                                            '${localizedWeekdaySaturdayFirst(i)}:',
                                                             softWrap: true,
                                                             style:
                                                                 Theme.of(

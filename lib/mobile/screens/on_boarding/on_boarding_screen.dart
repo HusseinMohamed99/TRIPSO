@@ -7,6 +7,7 @@ import 'package:tripso/mobile/screens/sign_up/sign_up_screen.dart';
 import 'package:tripso/shared/components/navigator.dart';
 import 'package:tripso/shared/styles/colors.dart';
 import 'package:tripso/shared/widget/atlas_widgets.dart';
+import 'package:tripso/shared/localization/app_locale.dart';
 
 class OnBoard extends StatelessWidget {
   static const String routeName = 'onBoard_screen';
@@ -73,9 +74,9 @@ class OnBoard extends StatelessWidget {
   Widget welcomeText() => Text.rich(
     TextSpan(
       children: [
-        const TextSpan(text: 'BE READY TO UR NEXT '),
-        const TextSpan(
-          text: 'ADVENTURE',
+        TextSpan(text: trStatic('onboard_ready')),
+        TextSpan(
+          text: trStatic('onboard_adventure'),
           style: TextStyle(color: TripColors.darkAirmailRed),
         ),
       ],
@@ -111,7 +112,7 @@ class OnBoard extends StatelessWidget {
                 fontWeight: FontWeight.w600,
               ),
             ),
-            child: const Text('Sign in'),
+            child: Text(context.tr('sign_in')),
           ),
         ),
         SizedBox(height: 12.h),
@@ -130,7 +131,7 @@ class OnBoard extends StatelessWidget {
                 fontWeight: FontWeight.w600,
               ),
             ),
-            child: const Text('Sign up'),
+            child: Text(context.tr('sign_up')),
           ),
         ),
       ],

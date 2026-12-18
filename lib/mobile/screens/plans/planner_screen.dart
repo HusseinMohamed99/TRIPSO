@@ -20,6 +20,7 @@ import 'package:tripso/shared/styles/colors.dart';
 import 'package:tripso/shared/widget/budget_card.dart';
 import 'package:tripso/shared/widget/atlas_widgets.dart';
 import 'package:tripso/shared/widget/day_timeline_widget.dart';
+import 'package:tripso/shared/localization/app_locale.dart';
 
 /// Atlas Journal trip detail screen.
 ///
@@ -55,27 +56,12 @@ class PlannerScreen extends ConsumerStatefulWidget {
 }
 
 class _PlannerScreenState extends ConsumerState<PlannerScreen> {
-  static const List<String> _defaultPacking = <String>[
-    'Passport / ID',
-    'Tickets',
-    'Charger',
-    'Sunscreen',
-    'Water bottle',
-  ];
-
-  static const List<String> _months = <String>[
-    'Jan',
-    'Feb',
-    'Mar',
-    'Apr',
-    'May',
-    'Jun',
-    'Jul',
-    'Aug',
-    'Sep',
-    'Oct',
-    'Nov',
-    'Dec',
+  static List<String> get _defaultPacking => <String>[
+    trStatic('pack_passport'),
+    trStatic('tickets_label'),
+    trStatic('pack_charger'),
+    trStatic('pack_sunscreen'),
+    trStatic('pack_water'),
   ];
 
   String? _cityId;
@@ -188,11 +174,11 @@ class _PlannerScreenState extends ConsumerState<PlannerScreen> {
 
   String _formatDate(DateTime date) {
     final DateTime d = date.toLocal();
-    return '${_months[d.month - 1]} ${d.day}, ${d.year}';
+    return '${localizedMonthShort(d.month)} ${d.day}, ${d.year}';
   }
 
   String _countdownText(DateTime? startDate) {
-    if (startDate == null) return 'No start date set';
+    if (startDate == null) return trStatic('no_start_date_set');
     final DateTime now = DateTime.now();
     final DateTime startDay = DateTime(
       startDate.year,
@@ -201,10 +187,10 @@ class _PlannerScreenState extends ConsumerState<PlannerScreen> {
     );
     final DateTime today = DateTime(now.year, now.month, now.day);
     final int diff = startDay.difference(today).inDays;
-    if (diff > 1) return '$diff days to go';
-    if (diff == 1) return 'Tomorrow — 1 day to go';
-    if (diff == 0) return 'Your trip starts today!';
-    return 'Trip started ${-diff} day${-diff == 1 ? '' : 's'} ago';
+    if (diff > 1) return trStatic('days_to_go', {'n': '$diff'});
+    if (diff == 1) return trStatic('tomorrow_one_day');
+    if (diff == 0) return trStatic('trip_starts_today');
+    return trStatic('trip_started_ago', {'n': '${-diff}'});
   }
 
   @override
@@ -270,13 +256,13 @@ class _PlannerScreenState extends ConsumerState<PlannerScreen> {
               icon: const Icon(Icons.arrow_back),
             ),
             title: Text(
-              city?.name ?? 'My trip',
+              city?.name ?? context.tr('my_trip'),
               style: GoogleFonts.dmSerifDisplay(fontWeight: FontWeight.bold),
             ),
             centerTitle: true,
             actions: [
               IconButton(
-                tooltip: 'Share plan',
+                tooltip: context.tr('share_plan'),
                 icon: const Icon(Icons.share_outlined),
                 onPressed: tripDays.isEmpty
                     ? null
@@ -285,15 +271,18 @@ class _PlannerScreenState extends ConsumerState<PlannerScreen> {
                         final stops = <String>[
                           for (final day in days)
                             for (final plan in tripDays[day]!)
-                              'Day $day · ${plan.planName}',
+                              '${context.tr('day_label', {'n': '$day'})} · ${plan.planName}',
                         ];
                         showTripsoShareCard(
                           context,
                           ShareCardData(
-                            eyebrow: 'TRIPSO plan',
-                            title: city?.name ?? 'My trip',
+                            eyebrow: context.tr('tripso_plan_eyebrow'),
+                            title: city?.name ?? context.tr('my_trip'),
                             subtitle: stops.take(4).join('\n'),
-                            meta: '${stops.length} stops · ${days.length} days',
+                            meta: context.tr('stops_days_meta', {
+                              'stops': '${stops.length}',
+                              'days': '${days.length}',
+                            }),
                             imageUrl: city?.image ?? '',
                             deepLink: city == null
                                 ? TripsoDeepLink.plans()
@@ -304,12 +293,12 @@ class _PlannerScreenState extends ConsumerState<PlannerScreen> {
                       },
               ),
               IconButton(
-                tooltip: 'Export plan file',
+                tooltip: context.tr('export_plan_file'),
                 icon: const Icon(Icons.file_download_outlined),
                 onPressed: tripDays.isEmpty
                     ? null
                     : () => TripExtras.exportPlanFile(
-                        city?.name ?? 'My trip',
+                        city?.name ?? context.tr('my_trip'),
                         tripDays,
                       ),
               ),
@@ -322,11 +311,11 @@ class _PlannerScreenState extends ConsumerState<PlannerScreen> {
                     child: Column(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        const Text('Could not load your trip.'),
+                        Text(context.tr('could_not_load_trip')),
                         Text(tripso.plansError!, textAlign: TextAlign.center),
                         TextButton(
                           onPressed: tripso.retryPlanLoading,
-                          child: const Text('Retry'),
+                          child: Text(context.tr('retry')),
                         ),
                       ],
                     ),
@@ -355,25 +344,25 @@ class _PlannerScreenState extends ConsumerState<PlannerScreen> {
                         ),
                       SizedBox(height: 16.h),
                       Text(
-                        city?.name ?? 'My trip',
+                        city?.name ?? context.tr('my_trip'),
                         style: GoogleFonts.dmSerifDisplay(
                           fontSize: 28.sp,
                           fontWeight: FontWeight.bold,
                         ),
                       ),
                       if (city == null)
-                        const Text(
-                          'Destination unavailable; your trip is retained.',
-                        ),
+                        Text(context.tr('destination_unavailable_retained')),
                       if (tripDays.values
                           .expand((plans) => plans)
                           .any((plan) => plan.unavailableReason != null))
-                        const Text(
-                          'Some saved places are unavailable. Stored ticket amounts are retained.',
-                        ),
+                        Text(context.tr('some_places_unavailable')),
                       if (city != null)
                         Text(
-                          '${city.country}\n${tripDays.length} day${tripDays.length == 1 ? '' : 's'}, $stopCount stop${stopCount == 1 ? '' : 's'}',
+                          context.tr('country_days_stops', {
+                            'country': context.countryLabel(city.country),
+                            'days': '${tripDays.length}',
+                            'stops': '$stopCount',
+                          }),
                           style: GoogleFonts.outfit(
                             fontSize: 14.sp,
                             color: Theme.of(context).textTheme.bodySmall?.color
@@ -390,7 +379,7 @@ class _PlannerScreenState extends ConsumerState<PlannerScreen> {
                       BudgetCard(summary: budget),
                       SizedBox(height: 24.h),
                       Text(
-                        'Day by day',
+                        context.tr('day_by_day'),
                         style: GoogleFonts.dmSerifDisplay(
                           fontSize: 22.sp,
                           fontWeight: FontWeight.bold,
@@ -539,7 +528,7 @@ class _CountdownCard extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'Departure',
+                  context.tr('departure_label'),
                   style: GoogleFonts.dmSerifDisplay(
                     fontSize: 13.sp,
                     color: Theme.of(context).colorScheme.onSurfaceVariant,
@@ -574,7 +563,9 @@ class _CountdownCard extends StatelessWidget {
                 ),
                 if (startDate != null)
                   Text(
-                    'Starts ${formatDate(startDate!)}',
+                    context.tr('starts_on_date', {
+                      'date': formatDate(startDate!),
+                    }),
                     style: GoogleFonts.outfit(
                       fontSize: 13.sp,
                       color: Theme.of(context).colorScheme.onSurfaceVariant,
@@ -582,7 +573,7 @@ class _CountdownCard extends StatelessWidget {
                   )
                 else
                   Text(
-                    'Pick a start date when creating the trip to see the countdown.',
+                    context.tr('pick_start_countdown'),
                     style: GoogleFonts.outfit(
                       fontSize: 12.sp,
                       color: Theme.of(context).colorScheme.onSurfaceVariant,
@@ -639,7 +630,7 @@ class _PackingCard extends StatelessWidget {
                 SizedBox(width: 10.w),
                 Expanded(
                   child: Text(
-                    'Packing checklist',
+                    context.tr('packing_checklist'),
                     style: GoogleFonts.dmSerifDisplay(
                       fontSize: 18.sp,
                       fontWeight: FontWeight.bold,
@@ -647,7 +638,10 @@ class _PackingCard extends StatelessWidget {
                   ),
                 ),
                 Text(
-                  '$packedCount/${items.length} packed',
+                  context.tr('packed_count', {
+                    'packed': '$packedCount',
+                    'total': '${items.length}',
+                  }),
                   style: GoogleFonts.outfit(
                     fontSize: 13.sp,
                     color: Theme.of(context).textTheme.bodySmall?.color
@@ -666,7 +660,7 @@ class _PackingCard extends StatelessWidget {
               Padding(
                 padding: const EdgeInsets.symmetric(vertical: 8).r,
                 child: Text(
-                  'Nothing to pack yet — add your first item below.',
+                  context.tr('nothing_pack_yet'),
                   style: GoogleFonts.outfit(fontSize: 14.sp),
                 ),
               )
@@ -702,7 +696,7 @@ class _PackingCard extends StatelessWidget {
                     IconButton(
                       onPressed: () => onRemove(index),
                       icon: const Icon(Icons.delete_outline),
-                      tooltip: 'Remove item',
+                      tooltip: context.tr('remove_item'),
                     ),
                   ],
                 );
@@ -714,7 +708,7 @@ class _PackingCard extends StatelessWidget {
                   child: TextField(
                     controller: controller,
                     decoration: InputDecoration(
-                      hintText: 'Add an item…',
+                      hintText: context.tr('add_item_hint'),
                       hintStyle: GoogleFonts.outfit(fontSize: 14.sp),
                       border: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(14).r,
@@ -736,7 +730,7 @@ class _PackingCard extends StatelessWidget {
                     backgroundColor: Theme.of(context).colorScheme.primary,
                     foregroundColor: TripColors.paperWhite,
                   ),
-                  tooltip: 'Add item',
+                  tooltip: context.tr('add_item'),
                 ),
               ],
             ),
@@ -767,7 +761,7 @@ class _EmptyTripView extends StatelessWidget {
             ),
             SizedBox(height: 16.h),
             Text(
-              'No stops in this trip yet',
+              context.tr('no_stops_trip_yet'),
               textAlign: TextAlign.center,
               style: GoogleFonts.dmSerifDisplay(
                 fontSize: 22.sp,
@@ -777,8 +771,8 @@ class _EmptyTripView extends StatelessWidget {
             SizedBox(height: 8.h),
             Text(
               cityName == null
-                  ? 'Add places to a day from their details page and they will show up here.'
-                  : 'Add places in $cityName to a day from their details page and they will show up here.',
+                  ? context.tr('add_places_details_page')
+                  : context.tr('add_places_city_details', {'city': cityName!}),
               textAlign: TextAlign.center,
               style: GoogleFonts.outfit(fontSize: 14.sp),
             ),

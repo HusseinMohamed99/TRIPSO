@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:tripso/shared/styles/theme.dart';
+import 'package:tripso/shared/localization/app_locale.dart';
 
 class CustomSearchBar extends StatelessWidget {
   const CustomSearchBar({
@@ -71,7 +72,7 @@ class CustomSearchBar extends StatelessWidget {
                 color: styleColor ?? ThemeApp.secondaryColor,
               ),
             ),
-            hintText: title ?? 'Search',
+            hintText: title ?? context.tr('search_hint_generic'),
             prefixIcon:
                 iconData ??
                 Icon(

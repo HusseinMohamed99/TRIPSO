@@ -6,6 +6,7 @@ import 'package:tripso/mobile/screens/plans/select_date_screen.dart';
 import 'package:tripso/shared/components/navigator.dart';
 import 'package:tripso/shared/components/sized_box.dart';
 import 'package:tripso/shared/styles/asset_path.dart';
+import 'package:tripso/shared/localization/app_locale.dart';
 
 /// Atlas Journal entry screen for building a custom plan.
 ///
@@ -45,7 +46,7 @@ class CreateCustomizePlan extends StatelessWidget {
         appBar: AppBar(
           backgroundColor: Theme.of(context).scaffoldBackgroundColor,
           title: Text(
-            'Customize Plan',
+            context.tr('customize_plan_title'),
             style: GoogleFonts.dmSerifDisplay(
               fontSize: 22.sp,
               fontWeight: FontWeight.bold,
@@ -99,7 +100,7 @@ class CreateCustomizePlan extends StatelessWidget {
                           mainAxisSize: MainAxisSize.min,
                           children: [
                             Text(
-                              'Build it your way',
+                              context.tr('build_it_your_way'),
                               style: GoogleFonts.dmSerifDisplay(
                                 fontSize: 20.sp,
                                 fontWeight: FontWeight.bold,
@@ -107,7 +108,7 @@ class CreateCustomizePlan extends StatelessWidget {
                             ),
                             SizedBox(height: 4.h),
                             Text(
-                              'Can\'t find what you\'re looking for? Create your plan from the start — pick a start date, then add places day by day.',
+                              context.tr('customize_plan_body'),
                               maxLines: 3,
                               style: GoogleFonts.outfit(fontSize: 14.sp),
                             ),
@@ -136,7 +137,7 @@ class CreateCustomizePlan extends StatelessWidget {
                                   );
                                 },
                                 child: Text(
-                                  'Create',
+                                  context.tr('create_label'),
                                   style: GoogleFonts.outfit(
                                     fontSize: 16.sp,
                                     fontWeight: FontWeight.w600,
@@ -162,7 +163,7 @@ class CreateCustomizePlan extends StatelessWidget {
                   Space(height: 0, width: 8.w),
                   Expanded(
                     child: Text(
-                      'You\'ll pick your trip\'s start date on the next screen.',
+                      context.tr('pick_start_next'),
                       style: GoogleFonts.outfit(
                         fontSize: 13.sp,
                         color: Theme.of(context).colorScheme.onSurface

@@ -52,6 +52,7 @@ class _BackupScreenState extends State<BackupScreen> {
         content: Text(
           '${context.tr('backup_restore_body')}\n\n'
           '${backup.exportedAt.toLocal()} • ${backup.itemCount}'
+          '${backup.skippedJournalPhotos > 0 ? '\n\n${context.tr('backup_photos_skipped', {'n': '${backup.skippedJournalPhotos}'})}' : ''}'
           '${mismatch ? '\n\n${context.tr('backup_owner_mismatch')}' : ''}',
         ),
         actions: [
@@ -107,6 +108,14 @@ class _BackupScreenState extends State<BackupScreen> {
           Text(
             context.tr('backup_intro'),
             style: Theme.of(context).textTheme.bodyLarge,
+          ),
+          const SizedBox(height: 8),
+          Text(
+            context.tr('backup_includes', {
+              'mb':
+                  '${BackupService.maxJournalPhotosTotalBytes ~/ (1024 * 1024)}',
+            }),
+            style: Theme.of(context).textTheme.bodyMedium,
           ),
           const SizedBox(height: 20),
           _action(

@@ -58,7 +58,7 @@ class _CityNotifier extends TripsoNotifier {
   void fail() => publish(GetCityDataErrorState('offline'));
 
   @override
-  Future<void> getCityData() async {
+  Future<void> getCityData({bool forceRefresh = false}) async {
     retries++;
     loading();
   }

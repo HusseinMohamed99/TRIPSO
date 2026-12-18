@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:tripso/model/place_model.dart';
 import 'package:tripso/shared/cubit/tripsoCubit/tripso_cubit.dart';
 import 'package:tripso/shared/services/plan_ideas.dart';
+import 'package:tripso/shared/localization/app_locale.dart';
 
 /// One day in a city, budget/free/top-3/mood/open-now ideas and city
 /// comparison — all from real stored places, prices and hours.
@@ -79,7 +80,14 @@ class _PlanIdeasScreenState extends State<PlanIdeasScreen> {
                         padding: const EdgeInsetsDirectional.only(end: 8),
                         child: ChoiceChip(
                           avatar: const Icon(Icons.explore_outlined, size: 18),
-                          label: Text(mode),
+                          label: Text(switch (mode) {
+                            'One day' => context.tr('mode_one_day'),
+                            'Free' => context.tr('mode_free'),
+                            'Top 3' => context.tr('mode_top3'),
+                            'Open now' => context.tr('mode_open_now'),
+                            'Photo' => context.tr('mode_photo'),
+                            _ => context.tr('filter_$mode'),
+                          }),
                           selected: _mode == mode,
                           onSelected: (_) => setState(() => _mode = mode),
                         ),
@@ -171,7 +179,11 @@ class _PlanIdeasScreenState extends State<PlanIdeasScreen> {
                         subtitle: Text(
                           similar.isEmpty
                               ? city.history
-                              : 'Similar: ${similar.map((c) => c.name).join(', ')}',
+                              : context.tr('similar_cities', {
+                                  'cities': similar
+                                      .map((c) => c.name)
+                                      .join(', '),
+                                }),
                           maxLines: 3,
                           overflow: TextOverflow.ellipsis,
                         ),
@@ -194,7 +206,7 @@ class _PlanIdeasScreenState extends State<PlanIdeasScreen> {
     return DropdownButton<String>(
       isExpanded: true,
       value: value,
-      hint: const Text('City'),
+      hint: Text(context.tr('city_label')),
       items: [
         for (final c in tripso.city)
           DropdownMenuItem(value: c.name, child: Text(c.name)),

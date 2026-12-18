@@ -7,6 +7,7 @@ import 'package:tripso/model/place_model.dart';
 import 'package:tripso/shared/cubit/tripsoCubit/tripso_cubit.dart';
 import 'package:tripso/shared/widget/place_card.dart';
 import 'package:tripso/shared/components/speak.dart';
+import 'package:tripso/shared/localization/app_locale.dart';
 
 class SightsScreen extends StatelessWidget {
   const SightsScreen({super.key});
@@ -16,9 +17,9 @@ class SightsScreen extends StatelessWidget {
     final screenArgs = ModalRoute.of(context)!.settings.arguments as ScreenArgs;
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Sights'),
+        title: Text(context.tr('sights_label')),
         leading: IconButton(
-          tooltip: 'Back',
+          tooltip: context.tr('back'),
           icon: const Icon(Icons.arrow_back),
           onPressed: () async {
             if (Navigator.canPop(context)) {

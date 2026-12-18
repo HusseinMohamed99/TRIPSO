@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:tripso/shared/localization/app_locale.dart';
 
 /// Atlas Journal search field: a quiet paper sheet with a hairline border.
 ///
@@ -12,7 +13,7 @@ import 'package:google_fonts/google_fonts.dart';
 class AppSearchBar extends StatelessWidget {
   const AppSearchBar({
     super.key,
-    this.hintText = 'Where do you want to go?',
+    this.hintText,
     this.readOnly = true,
     this.onTap,
     this.controller,
@@ -21,7 +22,7 @@ class AppSearchBar extends StatelessWidget {
     this.autofocus = false,
   });
 
-  final String hintText;
+  final String? hintText;
   final bool readOnly;
   final VoidCallback? onTap;
   final TextEditingController? controller;
@@ -56,7 +57,7 @@ class AppSearchBar extends StatelessWidget {
                       alignment: Alignment.centerLeft,
                       height: double.infinity,
                       child: Text(
-                        hintText,
+                        hintText ?? context.tr('search_hint'),
                         style: GoogleFonts.outfit(
                           fontSize: 15.sp,
                           color: Theme.of(context).colorScheme.onSurfaceVariant,
@@ -75,7 +76,7 @@ class AppSearchBar extends StatelessWidget {
                       color: Theme.of(context).colorScheme.onSurface,
                     ),
                     decoration: InputDecoration(
-                      hintText: hintText,
+                      hintText: hintText ?? context.tr('search_hint'),
                       hintStyle: GoogleFonts.outfit(
                         fontSize: 15.sp,
                         color: Theme.of(context).colorScheme.onSurfaceVariant,
