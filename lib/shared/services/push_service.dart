@@ -81,16 +81,23 @@ class FirebasePushGateway implements PushGateway {
   }
 
   @override
-  Future<String?> token() => _messaging.getToken();
+  Future<String?> token() async {
+    final registered = _messaging.onRegistered.first;
+    await _messaging.register();
+    return registered
+        .timeout(const Duration(seconds: 10), onTimeout: () => '')
+        .then((value) => value.isEmpty ? null : value);
+  }
+
   @override
-  Stream<String> get tokenRefreshes => _messaging.onTokenRefresh;
+  Stream<String> get tokenRefreshes => _messaging.onRegistered;
   @override
   Future<void> subscribe(String topic) => _messaging.subscribeToTopic(topic);
   @override
   Future<void> unsubscribe(String topic) =>
       _messaging.unsubscribeFromTopic(topic);
   @override
-  Future<void> deleteToken() => _messaging.deleteToken();
+  Future<void> deleteToken() => _messaging.unregister();
 }
 
 enum PushPermissionState { unknown, granted, denied }
