@@ -28,7 +28,7 @@ without shipping a new build. Code: `lib/shared/services/remote_config_service.d
 | `maintenance_until` | string | `''` | ISO date/time (e.g. `2026-12-19T09:30:00+02:00`); shown as "expected back by …" when valid, hidden when empty/invalid. |
 | `min_supported_version` | string | `2.0.0` | Oldest allowed version (`x.y.z`). Below it: blocking forced-update screen with the official update button. Raise only when an old version is genuinely broken (e.g. 2.6.1 search). |
 | `recommended_version` | string | `''` | Below it (but at/above minimum): dismissible optional-update prompt. "Later" snoozes 3 days for that version only. Empty = no prompt. |
-| `update_url` | string | `''` | Official update link (store/landing). Must be `https://` with a real host; anything else falls back to `https://husseinmohamed99.github.io/tripso/`. |
+| `update_url` | string | `''` | Official update link (store/landing). Must be `https://` with a real host; anything else falls back to `https://husseinmohamed99.github.io/TRIPSO/`. |
 | `seasonal_icon_variant` | string | `''` | Seasonal «المسار» icon variant Hussein selects for an occasion: `''` = original icon, `ramadan`, `eid_fitr`, `eid_adha` (extensible). Unknown ids fall back to the original. The user never changes the icon; no religious dates are hardcoded — Hussein sets this when he decides. Icon switching itself is Stage 3. |
 | `occasion_banner_enabled` | bool | `false` | Master switch for the occasion banner on app open. |
 | `occasion_banner_text_ar` | string | `''` | Short Arabic banner message. Empty = no banner in Arabic. |

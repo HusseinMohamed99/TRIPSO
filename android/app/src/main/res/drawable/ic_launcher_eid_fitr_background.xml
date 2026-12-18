@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- TRIPSO Eid al-Fitr adaptive background - navy/cobalt, sunny ring -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp"
+    android:viewportWidth="108" android:viewportHeight="108">
+    <path android:fillColor="#0B1E3A" android:pathData="M 0 0 h 108 v 108 h -108 Z"/>
+    <path android:fillColor="#2456E6" android:pathData="M 32 10 a 56 56 0 1 0 112 0 a 56 56 0 1 0 -112 0 Z"/>
+    <path android:fillColor="#59173A9E" android:pathData="M 32 10 a 56 56 0 1 0 112 0 a 56 56 0 1 0 -112 0 Z"/>
+    <path android:fillColor="#173A9E" android:pathData="M -36 104 a 38 38 0 1 0 76 0 a 38 38 0 1 0 -76 0 Z"/>
+    <path android:strokeColor="#F2FFB020" android:strokeWidth="2.6" android:pathData="M 5.5 54 a 48.5 48.5 0 1 0 97 0 a 48.5 48.5 0 1 0 -97 0 Z"/>
+    <path android:fillColor="#D9FFFFFF" android:pathData="M 22.3 22 a 1.7 1.7 0 1 0 3.4 0 a 1.7 1.7 0 1 0 -3.4 0 Z"/>
+    <path android:fillColor="#E62BD9BE" android:pathData="M 82.3 82 a 1.7 1.7 0 1 0 3.4 0 a 1.7 1.7 0 1 0 -3.4 0 Z"/>
+    <path android:fillColor="#E6FFD166" android:pathData="M 16.6 58 a 1.4 1.4 0 1 0 2.8 0 a 1.4 1.4 0 1 0 -2.8 0 Z"/>
+    <path android:fillColor="#B2FFFFFF" android:pathData="M 90.6 44 a 1.4 1.4 0 1 0 2.8 0 a 1.4 1.4 0 1 0 -2.8 0 Z"/>
+</vector>
