@@ -16,7 +16,13 @@ class _PlannerFontManifest implements AssetManifest {
   @override
   List<String> listAssets() => [
     for (final family in ['Outfit', 'DMSerifDisplay', 'IBMPlexMono'])
-      for (final weight in ['Regular', 'Medium', 'SemiBold', 'Bold', 'ExtraBold'])
+      for (final weight in [
+        'Regular',
+        'Medium',
+        'SemiBold',
+        'Bold',
+        'ExtraBold',
+      ])
         'test-fonts/$family-$weight.ttf',
   ];
   @override
