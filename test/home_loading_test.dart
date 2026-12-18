@@ -191,12 +191,19 @@ void main() {
     (tester) async {
       final (tripso, _) = await showHome(tester);
       tripso.screens[1] = const Center(child: Text('Plan content'));
-      tripso.screens[2] = const Center(child: Text('Wishlist content'));
-      tripso.screens[3] = const Center(child: Text('Profile content'));
-      for (final label in ['Explore', 'Plan', 'Wishlist', 'Profile']) {
+      tripso.screens[2] = const Center(child: Text('Search content'));
+      tripso.screens[3] = const Center(child: Text('Wishlist content'));
+      tripso.screens[4] = const Center(child: Text('Profile content'));
+      for (final label in [
+        'Explore',
+        'Plan',
+        'Search',
+        'Wishlist',
+        'Profile',
+      ]) {
         expect(find.text(label), findsWidgets);
       }
-      for (var index = 1; index < 4; index++) {
+      for (var index = 1; index < 5; index++) {
         await tester.tap(find.text(tripso.titles[index]).last);
         await tester.pumpAndSettle();
         expect(tripso.currentIndex, index);
@@ -204,7 +211,7 @@ void main() {
       }
       await tester.tap(find.text('Explore').last);
       await tester.pumpAndSettle();
-      expect(tripso.tabs, [1, 2, 3, 0]);
+      expect(tripso.tabs, [1, 2, 3, 4, 0]);
       expect(find.byType(HomeFeed), findsOneWidget);
       expect(tester.takeException(), isNull);
     },

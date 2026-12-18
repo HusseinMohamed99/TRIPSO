@@ -40,6 +40,8 @@ import 'package:tripso/shared/widget/destination_card.dart';
 import 'package:tripso/shared/widget/filter_chip_row.dart';
 import 'package:tripso/shared/widget/place_card.dart';
 import 'package:tripso/shared/widget/section_header.dart';
+import 'package:tripso/shared/widget/occasion_banner.dart';
+import 'package:tripso/shared/widget/location_map_card.dart';
 
 /// Existing entry route; all entries now open the same four-tab shell.
 class CitiesScreen extends ConsumerStatefulWidget {
@@ -248,6 +250,8 @@ class _HomeFeedState extends ConsumerState<HomeFeed> {
                         ),
                       ),
                     ],
+                    const OccasionBanner(),
+                    const LocationMapCard(),
                     SizedBox(height: 14.h),
                     SingleChildScrollView(
                       scrollDirection: Axis.horizontal,
