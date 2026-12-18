@@ -38,11 +38,6 @@ class _PrefScreenState extends State<PrefScreen> {
       title: 'intro_2',
       body: 'intro_3',
     ),
-    BoardingModel(
-      motif: BoardingMotif.journal,
-      title: 'intro_4',
-      body: 'intro_5',
-    ),
   ];
   bool isLast = false;
   int _pageIndex = 0;

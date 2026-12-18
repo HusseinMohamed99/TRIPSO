@@ -22,6 +22,7 @@ import 'package:image_picker/image_picker.dart';
 import 'package:tripso/mobile/screens/home/home_screen.dart';
 import 'package:tripso/mobile/screens/plans/my_plans.dart';
 import 'package:tripso/mobile/screens/profile/my_profile.dart';
+import 'package:tripso/mobile/screens/search/search_screen.dart';
 import 'package:tripso/mobile/screens/wishlist/wishlist.dart';
 import 'package:tripso/model/best_plan_model.dart';
 import 'package:tripso/model/city_model.dart';
@@ -205,11 +206,12 @@ class TripsoNotifier extends Notifier<TripsoStates> {
   List<Widget> screens = [
     const HomeFeed(),
     const MyPlansScreen(),
+    const SearchScreen(),
     const WishListScreen(),
     const MyProfileScreen(),
   ];
 
-  List<String> titles = ['Explore', 'Plan', 'Wishlist', 'Profile'];
+  List<String> titles = ['Explore', 'Plan', 'Search', 'Wishlist', 'Profile'];
 
   void changeIndex(int index) {
     // Null-safe: if no city/user is loaded yet, just switch the tab and
@@ -233,7 +235,7 @@ class TripsoNotifier extends Notifier<TripsoStates> {
         getMyAllPlan(cId, userId, 1);
       }
     }
-    if (index == 2) {
+    if (index == 3) {
       if (cId != null) {
         getDataPlaces(cId);
         getDataForCity(cId);
@@ -241,7 +243,7 @@ class TripsoNotifier extends Notifier<TripsoStates> {
         getWishListData(cId, userId);
       }
     }
-    if (index == 3) getUserData();
+    if (index == 4) getUserData();
     // Assigned before publishing (the cubit published first and relied on
     // its async stream): Riverpod listeners run synchronously, so they
     // must already observe the new index. Builders saw the new index

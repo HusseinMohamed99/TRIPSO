@@ -73,6 +73,7 @@ import 'package:tripso/shared/services/analytics_service.dart';
 import 'package:tripso/shared/services/crash_reporting.dart';
 import 'package:tripso/shared/services/performance_service.dart';
 import 'package:tripso/shared/services/push_service.dart';
+import 'package:tripso/shared/services/seasonal_icon.dart';
 import 'package:tripso/shared/styles/theme.dart';
 import 'package:tripso/shared/theme_mode.dart';
 
@@ -122,6 +123,11 @@ void main() async {
 
   // Remote Config never blocks startup; defaults apply on failure.
   await RemoteConfigService.instance.init();
+  unawaited(
+    applySeasonalIcon(
+      RemoteConfigService.instance.seasonal.effectiveIconVariant,
+    ),
+  );
 
   Future<void> launchApp() async {
     // App-scoped container, mirroring the old root BlocProvider: the

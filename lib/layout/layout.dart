@@ -18,6 +18,7 @@ class HomeLayout extends StatelessWidget {
   static const List<(TripsoIconName, String)> _tabs = [
     (TripsoIconName.compass, 'explore'),
     (TripsoIconName.route, 'plan'),
+    (TripsoIconName.search, 'search'),
     (TripsoIconName.heart, 'wishlist'),
     (TripsoIconName.user, 'profile'),
   ];
