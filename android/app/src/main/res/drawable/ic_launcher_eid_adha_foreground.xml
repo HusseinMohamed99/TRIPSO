@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- TRIPSO Eid al-Adha adaptive foreground - original almasar artwork -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp"
+    android:viewportWidth="108" android:viewportHeight="108">
+    <path android:fillColor="#BFFFFFFF" android:pathData="M 19.6 72 a 2.4 2.4 0 1 0 4.8 0 a 2.4 2.4 0 1 0 -4.8 0 Z"/>
+    <path android:fillColor="#BFFFFFFF" android:pathData="M 23.89 65.5 a 2.4 2.4 0 1 0 4.8 0 a 2.4 2.4 0 1 0 -4.8 0 Z"/>
+    <path android:fillColor="#BFFFFFFF" android:pathData="M 35.6 60.74 a 2.4 2.4 0 1 0 4.8 0 a 2.4 2.4 0 1 0 -4.8 0 Z"/>
+    <path android:fillColor="#BFFFFFFF" android:pathData="M 51.6 59 a 2.4 2.4 0 1 0 4.8 0 a 2.4 2.4 0 1 0 -4.8 0 Z"/>
+    <path android:fillColor="#BFFFFFFF" android:pathData="M 67.6 60.74 a 2.4 2.4 0 1 0 4.8 0 a 2.4 2.4 0 1 0 -4.8 0 Z"/>
+    <path android:fillColor="#BFFFFFFF" android:pathData="M 79.31 65.5 a 2.4 2.4 0 1 0 4.8 0 a 2.4 2.4 0 1 0 -4.8 0 Z"/>
+    <path android:fillColor="#BFFFFFFF" android:pathData="M 83.6 72 a 2.4 2.4 0 1 0 4.8 0 a 2.4 2.4 0 1 0 -4.8 0 Z"/>
+    <path android:fillColor="#173A9E" android:pathData="M 35 49.5 L 43 41.5 L 73 41.5 L 65 49.5 Z"/>
+    <path android:fillColor="#12294D" android:pathData="M 35 49.5 L 65 49.5 L 65 78.5 L 35 78.5 Z"/>
+    <path android:fillColor="#071426" android:pathData="M 65 49.5 L 73 41.5 L 73 70.5 L 65 78.5 Z"/>
+    <path android:fillColor="#FFB020" android:pathData="M 35 54.5 h 30 v 4.6 h -30 Z"/>
+    <path android:fillColor="#FFD166" android:pathData="M 65 54.5 L 73 46.5 L 73 51.1 L 65 59.1 Z"/>
+    <path android:fillColor="#071426" android:pathData="M 53 63.5 h 6 a 1 1 0 0 1 1 1 v 10 a 1 1 0 0 1 -1 1 h -6 a 1 1 0 0 1 -1 -1 v -10 a 1 1 0 0 1 1 -1 Z"/>
+    <path android:fillColor="#00FFB020" android:pathData="M 53 63.5 h 6 a 1 1 0 0 1 1 1 v 10 a 1 1 0 0 1 -1 1 h -6 a 1 1 0 0 1 -1 -1 v -10 a 1 1 0 0 1 1 -1 Z"/>
+    <path android:strokeColor="#FFD166" android:strokeWidth="1.6" android:strokeLineCap="round" android:pathData="M 52 63.5 L 60 63.5 L 60 75.5"/>
+    <path android:strokeColor="#2BD9BE" android:strokeWidth="2.2" android:strokeLineCap="round" android:pathData="M 35 49.5 L 65 49.5"/>
+    <path android:fillColor="#D92456E6" android:pathData="M 35 75.5 h 30 v 3 h -30 Z"/>
+    <path android:fillColor="#FFFFFF" android:pathData="M 82.41 75.36 a 2.5 2.5 0 1 0 5 0 a 2.5 2.5 0 1 0 -5 0 Z"/>
+    <path android:fillColor="#FFFFFF" android:pathData="M 76.01 80.36 a 2.5 2.5 0 1 0 5 0 a 2.5 2.5 0 1 0 -5 0 Z"/>
+    <path android:fillColor="#FFFFFF" android:pathData="M 65.02 83.78 a 2.5 2.5 0 1 0 5 0 a 2.5 2.5 0 1 0 -5 0 Z"/>
+    <path android:fillColor="#FFFFFF" android:pathData="M 51.5 85 a 2.5 2.5 0 1 0 5 0 a 2.5 2.5 0 1 0 -5 0 Z"/>
+    <path android:fillColor="#FFFFFF" android:pathData="M 37.98 83.78 a 2.5 2.5 0 1 0 5 0 a 2.5 2.5 0 1 0 -5 0 Z"/>
+    <path android:fillColor="#FFFFFF" android:pathData="M 26.99 80.36 a 2.5 2.5 0 1 0 5 0 a 2.5 2.5 0 1 0 -5 0 Z"/>
+    <path android:fillColor="#FFFFFF" android:pathData="M 20.59 75.36 a 2.5 2.5 0 1 0 5 0 a 2.5 2.5 0 1 0 -5 0 Z"/>
+    <path android:fillColor="#FFFFFF" android:pathData="M 18.4 76 a 5.6 5.6 0 1 0 11.2 0 a 5.6 5.6 0 1 0 -11.2 0 Z"/>
+    <path android:strokeColor="#00A896" android:strokeWidth="2.8" android:pathData="M 19.8 76 a 4.2 4.2 0 1 0 8.4 0 a 4.2 4.2 0 1 0 -8.4 0 Z"/>
+    <path android:fillColor="#00A896" android:pathData="M 22.1 76 a 1.9 1.9 0 1 0 3.81 0 a 1.9 1.9 0 1 0 -3.81 0 Z"/>
+    <path android:fillColor="#FFB020" android:pathData="M 80 74 a 4 4 0 1 0 8 0 a 4 4 0 1 0 -8 0 Z"/>
+    <path android:fillColor="#FFFFFF" android:pathData="M 82.3 74 a 1.7 1.7 0 1 0 3.4 0 a 1.7 1.7 0 1 0 -3.4 0 Z"/>
+    <path android:fillColor="#FF5A3C" android:pathData="M 60.50 34.00 A 13.50 13.50 0 1 1 87.50 34.00 C 87.50 45.48 79.13 49.93 74.00 54.92 C 68.87 49.93 60.50 45.48 60.50 34.00 Z"/>
+    <path android:fillColor="#FFFFFF" android:pathData="M 65.4 34 a 8.6 8.6 0 1 0 17.2 0 a 8.6 8.6 0 1 0 -17.2 0 Z"/>
+    <path android:fillColor="#2456E6" android:pathData="M 70.4 34 a 3.6 3.6 0 1 0 7.2 0 a 3.6 3.6 0 1 0 -7.2 0 Z"/>
+    <path android:fillColor="#FFB020" android:pathData="M 32 25.6 L 33.19 28.36 L 36.18 28.64 L 33.92 30.63 L 34.59 33.56 L 32 32.02 L 29.41 33.56 L 30.08 30.63 L 27.82 28.64 L 30.81 28.36 Z"/>
+    <path android:fillColor="#2BD9BE" android:pathData="M 42.2 22 a 1.8 1.8 0 1 0 3.6 0 a 1.8 1.8 0 1 0 -3.6 0 Z"/>
+</vector>

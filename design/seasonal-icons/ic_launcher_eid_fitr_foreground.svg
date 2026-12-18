@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 108 108" width="108" height="108" role="img" aria-label="TRIPSO Eid al-Fitr foreground">
+  <title>TRIPSO Eid al-Fitr foreground</title>
+  <circle cx="42" cy="60" r="2.5" fill="#FFFFFF" fill-opacity="1.0"/>
+  <circle cx="50.03" cy="55.16" r="2.5" fill="#FFFFFF" fill-opacity="1.0"/>
+  <circle cx="56.75" cy="52.75" r="2.5" fill="#FFFFFF" fill-opacity="1.0"/>
+  <circle cx="63.09" cy="52.97" r="2.5" fill="#FFFFFF" fill-opacity="1.0"/>
+  <circle cx="70" cy="56" r="2.5" fill="#FFFFFF" fill-opacity="1.0"/>
+  <path d="M 23.5 33 a 11.5 11.5 0 1 0 23 0 a 11.5 11.5 0 1 0 -23 0 Z M 30.2 30.6 a 9.4 9.4 0 1 0 18.8 0 a 9.4 9.4 0 1 0 -18.8 0 Z" fill="#FFB020" fill-opacity="1.0" fill-rule="evenodd"/>
+  <polygon points="47,20.8 48.14,23.44 50.99,23.7 48.84,25.6 49.47,28.4 47,26.93 44.53,28.4 45.16,25.6 43.01,23.7 45.86,23.44" fill="#2BD9BE" fill-opacity="1.0"/>
+  <circle cx="28" cy="50" r="1.8" fill="#FFFFFF" fill-opacity="0.9"/>
+  <ellipse cx="32" cy="57.5" rx="6" ry="3.6" fill="#FFB020" fill-opacity="1.0" transform="rotate(-28 32 57.5)"/>
+  <ellipse cx="44" cy="57.5" rx="6" ry="3.6" fill="#FFD166" fill-opacity="1.0" transform="rotate(28 44 57.5)"/>
+  <circle cx="38" cy="60" r="3" fill="#FF5A3C" fill-opacity="1.0"/>
+  <rect x="24" y="62" width="28" height="7" rx="2.5" fill="#00A896" fill-opacity="1.0"/>
+  <rect x="26" y="69" width="24" height="19" rx="2.5" fill="#FF5A3C" fill-opacity="1.0"/>
+  <rect x="26" y="69" width="24" height="19" rx="2.5" fill="#FFFFFF" fill-opacity="0.1"/>
+  <rect x="35" y="62" width="6" height="26" rx="0" fill="#FFB020" fill-opacity="1.0"/>
+  <path d="M 59.00 40.00 A 15.00 15.00 0 1 1 89.00 40.00 C 89.00 52.75 79.70 57.70 74.00 63.25 C 68.30 57.70 59.00 52.75 59.00 40.00 Z" fill="#FF5A3C" fill-opacity="1.0"/>
+  <circle cx="74" cy="40" r="9.6" fill="#FFFFFF" fill-opacity="1.0"/>
+  <polygon points="74,33.6 75.73,37.62 80.09,38.02 76.8,40.91 77.76,45.18 74,42.94 70.24,45.18 71.2,40.91 67.91,38.02 72.27,37.62" fill="#FFB020" fill-opacity="1.0"/>
+  <circle cx="74" cy="40" r="2" fill="#FF5A3C" fill-opacity="1.0"/>
+  <circle cx="60" cy="78" r="4.2" fill="#00A896" fill-opacity="1.0"/>
+  <circle cx="60" cy="78" r="1.8" fill="#FFFFFF" fill-opacity="1.0"/>
+  <circle cx="52" cy="84" r="2.2" fill="#FFFFFF" fill-opacity="0.9"/>
+  <circle cx="59.75" cy="80.75" r="2.2" fill="#FFFFFF" fill-opacity="0.9"/>
+  <circle cx="66" cy="76" r="2.2" fill="#FFFFFF" fill-opacity="0.9"/>
+</svg>
