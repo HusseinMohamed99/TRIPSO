@@ -141,9 +141,116 @@ List<({double x, double y})> projectPins({
   ];
 }
 
+/// Pin footprint on the drawn map (photo + label). Two pins whose
+/// footprints intersect would obscure each other — the Giza pyramids
+/// seen from Cairo project within a few pixels of each other.
+const double mapPinWidth = 96;
+const double mapPinHeight = 84;
+
+/// A group of pins rendered as one marker. Destination pins whose
+/// footprints overlap cluster into a single count pin at the centroid
+/// of their true projected points (geography stays honest: east is
+/// right, north is up, never mirrored); tapping it lists every place
+/// by name. The user pin never clusters.
+class MapPinCluster {
+  const MapPinCluster({required this.pins, required this.center});
+
+  final List<MapPinData> pins;
+
+  /// Physical anchor point in map pixels.
+  final Offset center;
+
+  bool get isCluster => pins.length > 1;
+  bool get isUser => pins.first.isUser;
+
+  Rect get rect => Rect.fromLTWH(
+    center.dx - mapPinWidth / 2,
+    center.dy - 34,
+    mapPinWidth,
+    mapPinHeight,
+  );
+}
+
+/// Groups overlapping destination pins and nudges groups apart so no
+/// two rendered footprints intersect. Deterministic: same pins and
+/// size always produce the same layout, in both languages.
+List<MapPinCluster> clusterMapPins(List<MapPinData> pins, Size size) {
+  Offset anchor(MapPinData p) => Offset(p.x * size.width, p.y * size.height);
+  bool overlaps(Offset a, Offset b) =>
+      (a.dx - b.dx).abs() < mapPinWidth + 2 &&
+      (a.dy - b.dy).abs() < mapPinHeight + 2;
+
+  // Union-find over destination pins with intersecting footprints.
+  final parent = List.generate(pins.length, (i) => i);
+  int find(int i) => parent[i] == i ? i : parent[i] = find(parent[i]);
+  for (var i = 0; i < pins.length; i++) {
+    for (var j = i + 1; j < pins.length; j++) {
+      if (pins[i].isUser || pins[j].isUser) continue;
+      if (overlaps(anchor(pins[i]), anchor(pins[j]))) {
+        parent[find(i)] = find(j);
+      }
+    }
+  }
+  final groups = <int, List<int>>{};
+  for (var i = 0; i < pins.length; i++) {
+    groups.putIfAbsent(find(i), () => []).add(i);
+  }
+  final clusters = [
+    for (final indexes in groups.values)
+      MapPinCluster(
+        pins: [for (final i in indexes) pins[i]],
+        center:
+            indexes.map((i) => anchor(pins[i])).reduce((a, b) => a + b) /
+            indexes.length.toDouble(),
+      ),
+  ];
+
+  // Resolve remaining footprint intersections between groups (e.g. a
+  // cluster sitting on the user pin) by moving destination groups
+  // the smallest distance that clears the overlap. The user pin and
+  // the map bounds are never violated.
+  Offset clampCenter(Offset c) => Offset(
+    c.dx.clamp(
+      mapPinWidth / 2,
+      math.max(mapPinWidth / 2, size.width - mapPinWidth / 2),
+    ),
+    c.dy.clamp(34, math.max(34, size.height - (mapPinHeight - 34))),
+  );
+  final centers = [for (final c in clusters) clampCenter(c.center)];
+  for (var pass = 0; pass < 60; pass++) {
+    var moved = false;
+    for (var i = 0; i < clusters.length; i++) {
+      for (var j = 0; j < clusters.length; j++) {
+        if (i == j || clusters[j].isUser) continue;
+        if (!overlaps(centers[i], centers[j])) continue;
+        final dx = centers[j].dx - centers[i].dx;
+        final dy = centers[j].dy - centers[i].dy;
+        final pushX = mapPinWidth + 2 - dx.abs();
+        final pushY = mapPinHeight + 2 - dy.abs();
+        // Prefer the axis needing the smaller move; ties go vertical
+        // so a cluster beside the user slides up/down, not off-map.
+        final next = pushX < pushY
+            ? centers[j].translate(dx >= 0 ? pushX : -pushX, 0)
+            : centers[j].translate(0, dy >= 0 ? pushY : -pushY);
+        final clamped = clampCenter(next);
+        if (clamped != centers[j]) {
+          centers[j] = clamped;
+          moved = true;
+        }
+      }
+    }
+    if (!moved) break;
+  }
+  return [
+    for (var i = 0; i < clusters.length; i++)
+      MapPinCluster(pins: clusters[i].pins, center: centers[i]),
+  ];
+}
+
 /// The drawn map itself: street grid, river band, dashed route from
 /// the user pin to [routeTo] (index into [pins], -1 for none), and
-/// photo pins. Physical positions only — never mirrored.
+/// photo pins. Physical positions only — never mirrored. Overlapping
+/// destination pins cluster into one count pin (see [clusterMapPins]).
 class DrawnLocationMap extends StatelessWidget {
   const DrawnLocationMap({
     super.key,
@@ -167,28 +274,38 @@ class DrawnLocationMap extends StatelessWidget {
         child: LayoutBuilder(
           builder: (context, constraints) {
             final size = Size(constraints.maxWidth, height);
-            Offset at(MapPinData p) =>
-                Offset(p.x * size.width, p.y * size.height);
+            final clusters = clusterMapPins(pins, size);
+            Offset? centerOf(MapPinData pin) {
+              for (final cluster in clusters) {
+                if (cluster.pins.contains(pin)) return cluster.center;
+              }
+              return null;
+            }
+
             return Stack(
               children: [
                 Positioned.fill(
                   child: CustomPaint(
                     painter: _DrawnMapPainter(
                       dark: dark,
-                      routeFrom: userIndex >= 0 ? at(pins[userIndex]) : null,
+                      routeFrom: userIndex >= 0
+                          ? centerOf(pins[userIndex])
+                          : null,
                       routeTo: routeTo >= 0 && routeTo < pins.length
-                          ? at(pins[routeTo])
+                          ? centerOf(pins[routeTo])
                           : null,
                     ),
                   ),
                 ),
-                for (final pin in pins)
+                for (final cluster in clusters)
                   Positioned(
                     // Physical left/top: geography never flips (DESIGN §8).
-                    left: (pin.x * size.width - 48).clamp(0, size.width - 96),
-                    top: (pin.y * size.height - 34).clamp(0, size.height - 84),
-                    width: 96,
-                    child: _MapPin(pin: pin),
+                    left: cluster.rect.left,
+                    top: cluster.rect.top,
+                    width: mapPinWidth,
+                    child: cluster.isCluster
+                        ? _ClusterPin(cluster: cluster)
+                        : _MapPin(pin: cluster.pins.single),
                   ),
               ],
             );
@@ -288,6 +405,164 @@ class _MapPin extends StatelessWidget {
                   ),
                 ),
               ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Count pin for clustered destinations: first place's photo, a count
+/// badge, and a readable label. Tapping lists every clustered place
+/// by name in a bottom sheet; each row keeps its own tap target.
+class _ClusterPin extends StatelessWidget {
+  const _ClusterPin({required this.cluster});
+  final MapPinCluster cluster;
+
+  @override
+  Widget build(BuildContext context) {
+    final ar = Localizations.maybeLocaleOf(context)?.languageCode == 'ar';
+    final count = cluster.pins.length;
+    final label = ar ? '$count أماكن قريبة' : '$count nearby places';
+    final first = cluster.pins.first;
+    final hasPhoto = first.imageUrl.trim().startsWith('https://');
+    return Semantics(
+      button: true,
+      label: label,
+      child: GestureDetector(
+        onTap: () => _showClusterSheet(context, ar, label),
+        behavior: HitTestBehavior.opaque,
+        child: SizedBox(
+          height: mapPinHeight,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Stack(
+                clipBehavior: Clip.none,
+                children: [
+                  Container(
+                    width: 46,
+                    height: 46,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      border: Border.all(color: Colors.white, width: 3),
+                      boxShadow: const [
+                        BoxShadow(
+                          color: Color(0x590B1E3A),
+                          blurRadius: 14,
+                          offset: Offset(0, 6),
+                        ),
+                      ],
+                    ),
+                    child: ClipOval(
+                      child: hasPhoto
+                          ? AtlasNetworkImage(
+                              imageUrl: first.imageUrl,
+                              fit: BoxFit.cover,
+                            )
+                          : const ColoredBox(
+                              color: TripColors.chipBg,
+                              child: Center(
+                                child: TripsoIcon(TripsoIconName.pin, size: 26),
+                              ),
+                            ),
+                    ),
+                  ),
+                  PositionedDirectional(
+                    end: -6,
+                    top: -6,
+                    child: Container(
+                      constraints: const BoxConstraints(
+                        minWidth: 22,
+                        minHeight: 22,
+                      ),
+                      padding: const EdgeInsets.symmetric(horizontal: 5),
+                      decoration: const BoxDecoration(
+                        color: TripColors.coral,
+                        shape: BoxShape.circle,
+                      ),
+                      child: Center(
+                        child: Text(
+                          '$count',
+                          style: GoogleFonts.outfit(
+                            color: Colors.white,
+                            fontSize: 12,
+                            fontWeight: FontWeight.w900,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 3),
+              Container(
+                constraints: const BoxConstraints(maxWidth: mapPinWidth),
+                padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 3),
+                decoration: BoxDecoration(
+                  color: TripColors.ink,
+                  borderRadius: BorderRadius.circular(999),
+                ),
+                child: Text(
+                  label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  textAlign: TextAlign.center,
+                  style: GoogleFonts.outfit(
+                    color: Colors.white,
+                    fontSize: 11,
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  void _showClusterSheet(BuildContext context, bool ar, String title) {
+    showModalBottomSheet<void>(
+      context: context,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
+      ),
+      builder: (sheetContext) => SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(20, 16, 20, 12),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                title,
+                style: GoogleFonts.outfit(
+                  fontSize: 17,
+                  fontWeight: FontWeight.w800,
+                ),
+              ),
+              const SizedBox(height: 8),
+              for (final pin in cluster.pins)
+                ListTile(
+                  contentPadding: EdgeInsets.zero,
+                  minTileHeight: 52,
+                  leading: const TripsoIcon(TripsoIconName.pin, size: 24),
+                  title: Text(
+                    pin.label,
+                    style: GoogleFonts.outfit(
+                      fontSize: 15,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                  onTap: pin.onTap == null
+                      ? null
+                      : () {
+                          Navigator.of(sheetContext).pop();
+                          pin.onTap!();
+                        },
+                ),
             ],
           ),
         ),
