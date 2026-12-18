@@ -129,8 +129,8 @@ const Map<String, Map<String, String>> _strings = {
     'saved_many': '{n} saved places',
     'planned_one': '{n} trip planned',
     'planned_many': '{n} trips planned',
-    'days_one': '{n} day',
-    'days_many': '{n} days',
+    'days_one': '{n} planned day',
+    'days_many': '{n} planned days',
     'stops_one': '{n} stop',
     'stops_many': '{n} stops',
     'waiting_one': '{n} destination waiting for you',
@@ -386,7 +386,7 @@ const Map<String, Map<String, String>> _strings = {
     'email_required': 'Email is Required',
     'email_address_required': 'Email Address is Required',
     'email_length':
-        'Sorry, your mail must be\\n between 16 and 30 characters long.',
+        'Sorry, your mail must be\n between 16 and 30 characters long.',
     'password_required': 'Password is Required',
     'password_mismatch': ' Password is not the same',
     'enter_password': 'Enter Password',
@@ -404,7 +404,7 @@ const Map<String, Map<String, String>> _strings = {
     'last_name_required': 'Last Name is Required',
     'mobile_number': 'Mobile Number',
     'egyptian_phone': 'An Egyptian phone number consisting of 11 digits',
-    'password_strength': 'Uppercase and lowercase letters,\\nnumbers and signs, and not less than 8 letters',
+    'password_strength': 'Uppercase and lowercase letters,\nnumbers and signs, and not less than 8 letters',
     'forgot_your_password': 'Forgot your password?',
     'check_your_mail': 'Check your mail',
     'verify_email': 'Verify Email',
@@ -414,10 +414,10 @@ const Map<String, Map<String, String>> _strings = {
     'change_password_success': 'Change password is successfully',
     'change_password_error': 'Change password is Error',
     'create_new_password': 'Create a new password',
-    'new_password_different': 'Your new password must be different\\n         from previous used password',
+    'new_password_different': 'Your new password must be different\n         from previous used password',
     'change_successful': 'Change Successful',
     'relogin_change_password':
-        'process failed\\nYou Should Re-login Before Change Password',
+        'process failed\nYou Should Re-login Before Change Password',
     'update_data_success': 'Update Data Successfully',
     'first_name_empty': 'First name must not be empty !',
     'last_name_empty': 'Last name must not be empty !',
@@ -460,8 +460,8 @@ const Map<String, Map<String, String>> _strings = {
     'trip_starts_today': 'Your trip starts today!',
     'trip_started_ago': 'Trip started {n} day(s) ago',
     'tripso_plan_eyebrow': 'TRIPSO plan',
-    'stops_days_meta': '{stops} stops · {days} days',
-    'country_days_stops': '{country}\\n{days} day(s), {stops} stop(s)',
+    'stops_days_meta': '{stops} stops · {days} planned days',
+    'country_days_stops': '{country}\n{days} planned day(s), {stops} stop(s)',
     'pack_passport': 'Passport / ID',
     'pack_charger': 'Charger',
     'pack_sunscreen': 'Sunscreen',
@@ -691,8 +691,8 @@ const Map<String, Map<String, String>> _strings = {
     'saved_many': 'الأماكن المحفوظة {n}',
     'planned_one': 'الرحلات المخططة {n}',
     'planned_many': 'الرحلات المخططة {n}',
-    'days_one': 'الأيام {n}',
-    'days_many': 'الأيام {n}',
+    'days_one': 'الأيام المخططة {n}',
+    'days_many': 'الأيام المخططة {n}',
     'stops_one': 'المحطات {n}',
     'stops_many': 'المحطات {n}',
     'waiting_one': 'وجهات بانتظارك {n}',
@@ -1024,7 +1024,7 @@ const Map<String, Map<String, String>> _strings = {
         'كلمة السر الجديدة لازم تختلف عن اللي استخدمتها قبل كده',
     'change_successful': 'تم التغيير بنجاح',
     'relogin_change_password':
-        'العملية فشلت\\nلازم تسجل دخول تاني قبل تغيير كلمة السر',
+        'العملية فشلت\nلازم تسجل دخول تاني قبل تغيير كلمة السر',
     'update_data_success': 'تم تحديث البيانات بنجاح',
     'first_name_empty': 'الاسم الأول مينفعش يكون فاضي!',
     'last_name_empty': 'اسم العيلة مينفعش يكون فاضي!',
@@ -1067,8 +1067,8 @@ const Map<String, Map<String, String>> _strings = {
     'trip_starts_today': 'رحلتك تبدأ النهارده!',
     'trip_started_ago': 'الرحلة بدأت من {n} يوم',
     'tripso_plan_eyebrow': 'خطة TRIPSO',
-    'stops_days_meta': '{stops} محطة · {days} يوم',
-    'country_days_stops': '{country}\\n{days} يوم، {stops} محطة',
+    'stops_days_meta': '{stops} محطة · {days} يوم مخطط',
+    'country_days_stops': '{country}\n{days} يوم مخطط، {stops} محطة',
     'pack_passport': 'جواز السفر / البطاقة',
     'pack_charger': 'الشاحن',
     'pack_sunscreen': 'واقي الشمس',
@@ -1210,6 +1210,11 @@ String trStatic(String key, [Map<String, String> values = const {}]) {
 /// the map above is the single localization source).
 Map<String, Set<String>> get appStringKeySets => {
   for (final entry in _strings.entries) entry.key: entry.value.keys.toSet(),
+};
+
+/// All localized values per language, for escape-sequence guard tests.
+Map<String, Iterable<String>> get appStringValues => {
+  for (final entry in _strings.entries) entry.key: entry.value.values,
 };
 
 /// Weekday name for catalogue opening-hours rows, which are stored
