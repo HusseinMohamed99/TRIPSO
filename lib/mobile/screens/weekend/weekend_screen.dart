@@ -177,9 +177,13 @@ class _IdeaCard extends StatelessWidget {
                 ),
                 SizedBox(height: 12.h),
                 for (var i = 0; i < idea.days.length; i++) ...[
-                  MonoData(
-                    '${ar ? 'يوم' : 'DAY'} ${i + 1} · '
-                    '${DateFormat('EEE d MMM', ar ? 'ar' : 'en').format(friday.add(Duration(days: i)))}',
+                  FittedBox(
+                    fit: BoxFit.scaleDown,
+                    alignment: AlignmentDirectional.centerStart,
+                    child: MonoData(
+                      '${ar ? 'يوم' : 'DAY'} ${i + 1} · '
+                      '${DateFormat('EEE d MMM', ar ? 'ar' : 'en').format(friday.add(Duration(days: i)))}',
+                    ),
                   ),
                   SizedBox(height: 6.h),
                   for (var j = 0; j < idea.days[i].length; j++)
@@ -234,7 +238,11 @@ class _IdeaCard extends StatelessWidget {
                       child: FilledButton.icon(
                         onPressed: () => openCityDetails(context, city),
                         icon: const Icon(Icons.explore_outlined),
-                        label: Text(ar ? 'استكشف المدينة' : 'Explore the city'),
+                        label: Text(
+                          ar ? 'استكشف المدينة' : 'Explore the city',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
                         style: FilledButton.styleFrom(
                           minimumSize: const Size.fromHeight(48),
                         ),
@@ -252,7 +260,11 @@ class _IdeaCard extends StatelessWidget {
                         ),
                       ),
                       icon: const Icon(Icons.share_outlined),
-                      label: Text(ar ? 'شارك' : 'Share'),
+                      label: Text(
+                        ar ? 'شارك' : 'Share',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
                       style: OutlinedButton.styleFrom(
                         minimumSize: const Size(0, 48),
                       ),

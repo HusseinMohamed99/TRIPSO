@@ -41,7 +41,9 @@ import 'package:tripso/shared/widget/filter_chip_row.dart';
 import 'package:tripso/shared/widget/place_card.dart';
 import 'package:tripso/shared/widget/section_header.dart';
 import 'package:tripso/shared/widget/occasion_banner.dart';
+import 'package:tripso/shared/services/arabic_content.dart';
 import 'package:tripso/shared/widget/location_map_card.dart';
+import 'package:tripso/shared/widget/route_spine.dart';
 
 /// Existing entry route; all entries now open the same four-tab shell.
 class CitiesScreen extends ConsumerStatefulWidget {
@@ -74,13 +76,6 @@ class HomeFeed extends ConsumerStatefulWidget {
 
 class _HomeFeedState extends ConsumerState<HomeFeed> {
   int _selectedCategoryIndex = 0;
-
-  String _greeting() {
-    final int hour = DateTime.now().hour;
-    if (hour < 12) return context.tr('morning');
-    if (hour < 17) return context.tr('afternoon');
-    return context.tr('evening');
-  }
 
   /// Deterministic "destination of the day": the day of the year picks
   /// the city, so every user sees the same city on the same day.
@@ -198,346 +193,315 @@ class _HomeFeedState extends ConsumerState<HomeFeed> {
         final firstName = tripso.userModel?.firstName.trim().isNotEmpty == true
             ? tripso.userModel!.firstName.trim()
             : context.tr('guest_name');
+        final ar = Localizations.maybeLocaleOf(context)?.languageCode == 'ar';
+        final user = tripso.userModel;
+        // Quick tools (preview steps 5/14): one horizontally scrollable
+        // row of identity tiles — never wraps, every target >= 48.
+        final tools =
+            <({TripsoIconName icon, String label, VoidCallback onTap})>[
+              (
+                icon: TripsoIconName.compass,
+                label: context.tr('surprise_me'),
+                onTap: _surpriseMe,
+              ),
+              (
+                icon: TripsoIconName.route,
+                label: context.tr('start_my_trip'),
+                onTap: () =>
+                    navigateTo(context, routeName: TripModeScreen.routeName),
+              ),
+              (
+                icon: TripsoIconName.near,
+                label: context.tr('near_me'),
+                onTap: () =>
+                    navigateTo(context, routeName: NearMeScreen.routeName),
+              ),
+              (
+                icon: TripsoIconName.cal,
+                label: context.tr('weekend'),
+                onTap: () =>
+                    navigateTo(context, routeName: WeekendScreen.routeName),
+              ),
+              (
+                icon: TripsoIconName.map,
+                label: context.tr('city_map'),
+                onTap: () =>
+                    navigateTo(context, routeName: CityMapScreen.routeName),
+              ),
+              (
+                icon: TripsoIconName.suitcase,
+                label: context.tr('trip_tools'),
+                onTap: () =>
+                    navigateTo(context, routeName: TripToolsScreen.routeName),
+              ),
+              (
+                icon: TripsoIconName.lens,
+                label: context.tr('landmark_lens'),
+                onTap: () => navigateTo(
+                  context,
+                  routeName: LandmarkLensScreen.routeName,
+                ),
+              ),
+              (
+                icon: TripsoIconName.passport,
+                label: context.tr('living_passport'),
+                onTap: () =>
+                    navigateTo(context, routeName: PassportScreen.routeName),
+              ),
+              (
+                icon: TripsoIconName.download,
+                label: context.tr('offline_packs'),
+                onTap: () => navigateTo(
+                  context,
+                  routeName: OfflinePacksScreen.routeName,
+                ),
+              ),
+              (
+                icon: TripsoIconName.journal,
+                label: context.tr('travel_journal'),
+                onTap: () =>
+                    navigateTo(context, routeName: JournalScreen.routeName),
+              ),
+              (
+                icon: TripsoIconName.station,
+                label: context.tr('story_trails'),
+                onTap: () =>
+                    navigateTo(context, routeName: StoryTrailsScreen.routeName),
+              ),
+              (
+                icon: TripsoIconName.landmark,
+                label: context.tr('guided_tour'),
+                onTap: () =>
+                    navigateTo(context, routeName: GuidedTourScreen.routeName),
+              ),
+              (
+                icon: TripsoIconName.route,
+                label: context.tr('plan_ideas'),
+                onTap: () =>
+                    navigateTo(context, routeName: PlanIdeasScreen.routeName),
+              ),
+            ];
         return CustomScrollView(
           physics: const BouncingScrollPhysics(),
           slivers: [
             SliverPadding(
-              padding: EdgeInsets.fromLTRB(20.w, 16.h, 20.w, 0),
+              padding: EdgeInsets.fromLTRB(20.w, 16.h, 20.w, 32.h),
               sliver: SliverToBoxAdapter(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
+                    // Header (preview steps 5/14).
                     Row(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Expanded(
-                          child: Text(
-                            context.tr('greeting', {
-                              'hello': _greeting(),
-                              'name': firstName,
-                            }),
-                            style: GoogleFonts.outfit(
-                              fontSize: 28.sp,
-                              height: 1.12,
-                              color: theme.colorScheme.onSurface,
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                ar
+                                    ? 'مسارك الجاي يبدأ منين؟'
+                                    : 'Where does your next route start?',
+                                style: GoogleFonts.outfit(
+                                  fontSize: 26.sp,
+                                  height: 1.2,
+                                  fontWeight: FontWeight.w900,
+                                  color: theme.colorScheme.onSurface,
+                                ),
+                              ),
+                              SizedBox(height: 4.h),
+                              Text(
+                                user == null
+                                    ? (ar
+                                          ? 'بتتصفح كضيف — اعمل حساب عشان تحفظ خططك.'
+                                          : 'Browsing as a guest — create an account to save your plans.')
+                                    : (ar
+                                          ? 'أهلًا $firstName، اختار محطتك الجاية.'
+                                          : 'Hi $firstName, pick your next station.'),
+                                style: GoogleFonts.outfit(
+                                  fontSize: 13.5.sp,
+                                  height: 1.6,
+                                  color: theme.colorScheme.onSurfaceVariant,
+                                ),
+                              ),
+                              Text(
+                                context.tripDate(DateTime.now()),
+                                style: GoogleFonts.outfit(
+                                  fontSize: 13.sp,
+                                  height: 1.6,
+                                  color: theme.colorScheme.onSurfaceVariant,
+                                ),
+                              ),
+                              if (weather.weatherData != null &&
+                                  weather.cityName?.isNotEmpty == true)
+                                Text(
+                                  context.tr('summary', {
+                                    'city': context.cityLabel(
+                                      weather.cityName ?? '',
+                                    ),
+                                    'temp': weather.weatherData!.temp
+                                        .round()
+                                        .toString(),
+                                    'sky': context.weatherCondition(
+                                      weather.weatherData!.weatherStateName
+                                          .toLowerCase(),
+                                    ),
+                                  }),
+                                  style: GoogleFonts.outfit(
+                                    fontSize: 13.sp,
+                                    height: 1.6,
+                                    color: theme.colorScheme.onSurfaceVariant,
+                                  ),
+                                ),
+                            ],
+                          ),
+                        ),
+                        SizedBox(width: 12.w),
+                        Semantics(
+                          button: true,
+                          label: ar ? 'حسابي' : 'My account',
+                          child: InkWell(
+                            borderRadius: BorderRadius.circular(999.r),
+                            onTap: () => tripso.changeIndex(4),
+                            child: Container(
+                              width: 48,
+                              height: 48,
+                              decoration: BoxDecoration(
+                                color: theme.cardColor,
+                                shape: BoxShape.circle,
+                                border: Border.all(
+                                  color: theme.dividerColor,
+                                  width: 1.5,
+                                ),
+                              ),
+                              clipBehavior: Clip.antiAlias,
+                              child:
+                                  user?.image?.trim().startsWith('https://') ==
+                                      true
+                                  ? AtlasNetworkImage(
+                                      imageUrl: user!.image!,
+                                      fit: BoxFit.cover,
+                                    )
+                                  : const Center(
+                                      child: TripsoIcon(
+                                        TripsoIconName.user,
+                                        size: 24,
+                                      ),
+                                    ),
                             ),
                           ),
                         ),
                       ],
                     ),
-                    SizedBox(height: 10.h),
-                    Text(
-                      context.tripDate(DateTime.now()),
-                      style: GoogleFonts.outfit(
-                        fontSize: 14.sp,
-                        color: theme.colorScheme.onSurfaceVariant,
-                      ),
-                    ),
-                    if (weather.weatherData != null &&
-                        weather.cityName?.isNotEmpty == true) ...[
-                      SizedBox(height: 4.h),
-                      Text(
-                        context.tr('summary', {
-                          'city': context.cityLabel(weather.cityName ?? ''),
-                          'temp': weather.weatherData!.temp.round().toString(),
-                          'sky': context.weatherCondition(
-                            weather.weatherData!.weatherStateName.toLowerCase(),
-                          ),
-                        }),
-                        style: GoogleFonts.outfit(
-                          fontSize: 14.sp,
-                          color: theme.colorScheme.onSurfaceVariant,
+                    if (user == null) ...[
+                      SizedBox(height: 12.h),
+                      Container(
+                        padding: EdgeInsets.symmetric(
+                          horizontal: 15.w,
+                          vertical: 13.h,
+                        ),
+                        decoration: BoxDecoration(
+                          color: theme.colorScheme.surfaceContainerHighest,
+                          borderRadius: BorderRadius.circular(18.r),
+                        ),
+                        child: Row(
+                          children: [
+                            const TripsoIcon(TripsoIconName.user, size: 20),
+                            SizedBox(width: 9.w),
+                            Expanded(
+                              child: Text(
+                                ar
+                                    ? 'وضع الضيف: التصفح والبحث شغالين، والحفظ محتاج حساب.'
+                                    : 'Guest mode: browsing and search work; saving needs an account.',
+                                style: GoogleFonts.outfit(
+                                  fontSize: 13.5.sp,
+                                  height: 1.6,
+                                  fontWeight: FontWeight.w700,
+                                  color: theme.colorScheme.onSurface,
+                                ),
+                              ),
+                            ),
+                          ],
                         ),
                       ),
                     ],
                     const OccasionBanner(),
-                    const LocationMapCard(),
                     SizedBox(height: 14.h),
-                    SingleChildScrollView(
-                      scrollDirection: Axis.horizontal,
-                      child: Row(
-                        children: [
-                          OutlinedButton.icon(
-                            onPressed: _surpriseMe,
-                            icon: TripsoIcon(
-                              TripsoIconName.compass,
-                              size: 16.sp,
-                            ),
-                            label: Text(context.tr('surprise_me')),
-                            style: OutlinedButton.styleFrom(
-                              foregroundColor: theme.colorScheme.primary,
-                              side: BorderSide(
-                                color: theme.dividerColor,
-                                width: 1,
-                              ),
-                              textStyle: GoogleFonts.outfit(
-                                fontSize: 14.sp,
-                                fontWeight: FontWeight.w600,
-                              ),
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(14.r),
-                              ),
-                            ),
-                          ),
-                          SizedBox(width: 10.w),
-                          FilledButton.icon(
-                            onPressed: () => navigateTo(
-                              context,
-                              routeName: TripModeScreen.routeName,
-                            ),
-                            icon: Icon(Icons.flag_outlined, size: 16.sp),
-                            label: Text(context.tr('start_my_trip')),
-                            style: FilledButton.styleFrom(
-                              minimumSize: const Size(0, 48),
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(14.r),
-                              ),
-                            ),
-                          ),
-                          SizedBox(width: 10.w),
-                          OutlinedButton.icon(
-                            onPressed: () => navigateTo(
-                              context,
-                              routeName: NearMeScreen.routeName,
-                            ),
-                            icon: Icon(Icons.near_me_outlined, size: 16.sp),
-                            label: Text(context.tr('near_me')),
-                            style: OutlinedButton.styleFrom(
-                              minimumSize: const Size(0, 48),
-                              foregroundColor: theme.colorScheme.primary,
-                              side: BorderSide(
-                                color: theme.dividerColor,
-                                width: 1,
-                              ),
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(14.r),
-                              ),
-                            ),
-                          ),
-                          SizedBox(width: 10.w),
-                          OutlinedButton.icon(
-                            onPressed: () => navigateTo(
-                              context,
-                              routeName: WeekendScreen.routeName,
-                            ),
-                            icon: Icon(Icons.weekend_outlined, size: 16.sp),
-                            label: Text(context.tr('weekend')),
-                            style: OutlinedButton.styleFrom(
-                              minimumSize: const Size(0, 48),
-                              foregroundColor: theme.colorScheme.primary,
-                              side: BorderSide(
-                                color: theme.dividerColor,
-                                width: 1,
-                              ),
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(14.r),
-                              ),
-                            ),
-                          ),
-                          SizedBox(width: 10.w),
-                          OutlinedButton.icon(
-                            onPressed: () => navigateTo(
-                              context,
-                              routeName: CityMapScreen.routeName,
-                            ),
-                            icon: Icon(Icons.map_outlined, size: 16.sp),
-                            label: Text(context.tr('city_map')),
-                            style: OutlinedButton.styleFrom(
-                              minimumSize: const Size(0, 48),
-                              foregroundColor: theme.colorScheme.primary,
-                              side: BorderSide(
-                                color: theme.dividerColor,
-                                width: 1,
-                              ),
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(14.r),
-                              ),
-                            ),
-                          ),
-                          SizedBox(width: 10.w),
-                          OutlinedButton.icon(
-                            onPressed: () => navigateTo(
-                              context,
-                              routeName: OfflinePacksScreen.routeName,
-                            ),
-                            icon: Icon(
-                              Icons.download_for_offline_outlined,
-                              size: 16.sp,
-                            ),
-                            label: Text(context.tr('offline_packs')),
-                            style: OutlinedButton.styleFrom(
-                              minimumSize: const Size(0, 48),
-                              foregroundColor: theme.colorScheme.primary,
-                              side: BorderSide(
-                                color: theme.dividerColor,
-                                width: 1,
-                              ),
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(14.r),
-                              ),
-                            ),
-                          ),
-                          SizedBox(width: 10.w),
-                          OutlinedButton.icon(
-                            onPressed: () => navigateTo(
-                              context,
-                              routeName: TripToolsScreen.routeName,
-                            ),
-                            icon: Icon(Icons.luggage_outlined, size: 16.sp),
-                            label: Text(context.tr('trip_tools')),
-                            style: OutlinedButton.styleFrom(
-                              minimumSize: const Size(0, 48),
-                              foregroundColor: theme.colorScheme.primary,
-                              side: BorderSide(
-                                color: theme.dividerColor,
-                                width: 1,
-                              ),
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(14.r),
-                              ),
-                            ),
-                          ),
-                          SizedBox(width: 10.w),
-                          OutlinedButton.icon(
-                            onPressed: () => navigateTo(
-                              context,
-                              routeName: JournalScreen.routeName,
-                            ),
-                            icon: Icon(
-                              Icons.auto_stories_outlined,
-                              size: 16.sp,
-                            ),
-                            label: Text(context.tr('travel_journal')),
-                            style: OutlinedButton.styleFrom(
-                              minimumSize: const Size(0, 48),
-                              foregroundColor: theme.colorScheme.primary,
-                              side: BorderSide(
-                                color: theme.dividerColor,
-                                width: 1,
-                              ),
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(14.r),
-                              ),
-                            ),
-                          ),
-                          SizedBox(width: 10.w),
-                          OutlinedButton.icon(
-                            onPressed: () => navigateTo(
-                              context,
-                              routeName: StoryTrailsScreen.routeName,
-                            ),
-                            icon: Icon(Icons.route_outlined, size: 16.sp),
-                            label: Text(context.tr('story_trails')),
-                            style: OutlinedButton.styleFrom(
-                              minimumSize: const Size(0, 48),
-                              foregroundColor: theme.colorScheme.primary,
-                              side: BorderSide(
-                                color: theme.dividerColor,
-                                width: 1,
-                              ),
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(14.r),
-                              ),
-                            ),
-                          ),
-                          SizedBox(width: 10.w),
-                          OutlinedButton.icon(
-                            onPressed: () => navigateTo(
-                              context,
-                              routeName: GuidedTourScreen.routeName,
-                            ),
-                            icon: Icon(Icons.explore_outlined, size: 16.sp),
-                            label: Text(context.tr('guided_tour')),
-                            style: OutlinedButton.styleFrom(
-                              foregroundColor: theme.colorScheme.primary,
-                              side: BorderSide(
-                                color: theme.dividerColor,
-                                width: 1,
-                              ),
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(14.r),
-                              ),
-                            ),
-                          ),
-                          SizedBox(width: 10.w),
-                          OutlinedButton.icon(
-                            onPressed: () => navigateTo(
-                              context,
-                              routeName: LandmarkLensScreen.routeName,
-                            ),
-                            icon: Icon(
-                              Icons.photo_camera_outlined,
-                              size: 16.sp,
-                            ),
-                            label: Text(context.tr('landmark_lens')),
-                            style: OutlinedButton.styleFrom(
-                              minimumSize: const Size(0, 48),
-                              foregroundColor: theme.colorScheme.primary,
-                              side: BorderSide(
-                                color: theme.dividerColor,
-                                width: 1,
-                              ),
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(14.r),
-                              ),
-                            ),
-                          ),
-                          SizedBox(width: 10.w),
-                          OutlinedButton.icon(
-                            onPressed: () => navigateTo(
-                              context,
-                              routeName: PlanIdeasScreen.routeName,
-                            ),
-                            icon: Icon(Icons.route_outlined, size: 16.sp),
-                            label: Text(context.tr('plan_ideas')),
-                            style: OutlinedButton.styleFrom(
-                              foregroundColor: theme.colorScheme.primary,
-                              side: BorderSide(
-                                color: theme.dividerColor,
-                                width: 1,
-                              ),
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(14.r),
-                              ),
-                            ),
-                          ),
-                          SizedBox(width: 10.w),
-                          OutlinedButton.icon(
-                            onPressed: () => navigateTo(
-                              context,
-                              routeName: PassportScreen.routeName,
-                            ),
-                            icon: Icon(Icons.badge_outlined, size: 16.sp),
-                            label: Text(context.tr('living_passport')),
-                            style: OutlinedButton.styleFrom(
-                              foregroundColor: theme.colorScheme.primary,
-                              side: BorderSide(
-                                color: theme.dividerColor,
-                                width: 1,
-                              ),
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(14.r),
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                    SizedBox(height: 16.h),
                     AppSearchBar(
-                      hintText: context.tr('search_hint'),
+                      hintText: ar
+                          ? 'دوّر على مدينة أو مكان…'
+                          : context.tr('search_hint'),
                       onTap: () => navigateTo(
                         context,
                         routeName: SearchScreen.routeName,
                       ),
                     ),
+                    // Location-first map card (preview steps 5/12/14).
+                    const LocationMapCard(),
                     SizedBox(height: 24.h),
                     SectionHeader(title: context.tr('day_destination')),
                     SizedBox(height: 12.h),
+                    // Photo hero: real catalogue city photo (rights gate
+                    // already applied to city.image), identity fallback.
                     DestinationCard(
                       city: heroCity,
                       isHero: true,
                       temperature: heroTemperature,
+                    ),
+                    SizedBox(height: 24.h),
+                    SectionHeader(title: ar ? 'أدوات سريعة' : 'Quick tools'),
+                    SizedBox(height: 12.h),
+                    SingleChildScrollView(
+                      scrollDirection: Axis.horizontal,
+                      physics: const BouncingScrollPhysics(),
+                      child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          for (final tool in tools) ...[
+                            _QuickTool(
+                              icon: tool.icon,
+                              label: tool.label,
+                              onTap: tool.onTap,
+                            ),
+                            SizedBox(width: 10.w),
+                          ],
+                        ],
+                      ),
+                    ),
+                    SizedBox(height: 24.h),
+                    SectionHeader(
+                      title: ar ? 'محطات على مسارك' : 'Stations on your route',
+                      subtitle: context.tripCount(
+                        'waiting',
+                        tripso.city.length,
+                      ),
+                    ),
+                    SizedBox(height: 12.h),
+                    // Cities as stations hanging off the route spine.
+                    RouteSpine(
+                      key: const ValueKey('destination-spine'),
+                      children: [
+                        for (var i = 0; i < tripso.city.length; i++)
+                          StationCard(
+                            title: ArabicContent.cityName(
+                              tripso.city[i],
+                              ar ? 'ar' : 'en',
+                            ),
+                            subtitle: context.countryLabel(
+                              tripso.city[i].country,
+                            ),
+                            imageUrl: tripso.city[i].image,
+                            tag: i == 0
+                                ? (ar ? 'ابدأ من هنا' : 'Start here')
+                                : null,
+                            onTap: () => openCityDetails(
+                              context,
+                              tripso.city[i],
+                              placeModel: tripso.placeModel,
+                              bestPLanModel: tripso.bestPLanModel,
+                            ),
+                          ),
+                      ],
                     ),
                     SizedBox(height: 24.h),
                     SectionHeader(title: context.tr('trending')),
@@ -566,21 +530,30 @@ class _HomeFeedState extends ConsumerState<HomeFeed> {
                         ),
                       )
                     else
-                      SizedBox(
-                        height: 206.h,
-                        child: ListView.separated(
-                          scrollDirection: Axis.horizontal,
-                          physics: const BouncingScrollPhysics(),
-                          itemCount: trending.length,
-                          separatorBuilder: (_, index) => SizedBox(width: 12.w),
-                          itemBuilder: (context, index) => SizedBox(
-                            width: (index == 0 ? 196 : 168).w,
-                            child: _TrendingPlaceCard(
-                              place: trending[index],
-                              cityName: tripso.cityModel?.name,
+                      // Places as stations on the same route spine.
+                      RouteSpine(
+                        currentIndex: -1,
+                        children: [
+                          for (final place in trending)
+                            StationCard(
+                              title: ArabicContent.placeName(
+                                place,
+                                ar ? 'ar' : 'en',
+                              ),
+                              subtitle: [
+                                if (tripso.cityModel?.name.isNotEmpty == true)
+                                  context.cityLabel(tripso.cityModel!.name),
+                                if (place.rate.trim().isNotEmpty)
+                                  '★ ${place.rate.trim()}',
+                              ].join(' · '),
+                              imageUrl: place.image,
+                              onTap: () => openPlaceDetails(
+                                context,
+                                place,
+                                cityName: tripso.cityModel?.name,
+                              ),
                             ),
-                          ),
-                        ),
+                        ],
                       ),
                     if (tripso.bestPlan.isNotEmpty) ...[
                       SizedBox(height: 24.h),
@@ -631,33 +604,7 @@ class _HomeFeedState extends ConsumerState<HomeFeed> {
                         SizedBox(height: 12.h),
                       ],
                     ],
-                    SizedBox(height: 24.h),
-                    SectionHeader(
-                      title: context.tr('destinations'),
-                      subtitle: context.tripCount(
-                        'waiting',
-                        tripso.city.length,
-                      ),
-                    ),
-                    SizedBox(height: 12.h),
                   ],
-                ),
-              ),
-            ),
-            SliverPadding(
-              padding: EdgeInsets.fromLTRB(20.w, 0, 20.w, 24.h),
-              sliver: SliverGrid(
-                key: const ValueKey('destination-grid'),
-                gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                  crossAxisCount: 2,
-                  crossAxisSpacing: 12.w,
-                  mainAxisSpacing: 12.h,
-                  mainAxisExtent: 190.h,
-                ),
-                delegate: SliverChildBuilderDelegate(
-                  (context, index) =>
-                      DestinationCard(city: tripso.city[index], height: 190.h),
-                  childCount: tripso.city.length,
                 ),
               ),
             ),
@@ -719,86 +666,57 @@ class _HomeFeedState extends ConsumerState<HomeFeed> {
   }
 }
 
-class _TrendingPlaceCard extends StatelessWidget {
-  const _TrendingPlaceCard({required this.place, this.cityName});
-  final PlaceModel place;
-  final String? cityName;
+/// One quick-tool tile (preview steps 5/14): duotone identity icon on
+/// a pale tile, label under it, whole tile a >=48 target.
+class _QuickTool extends StatelessWidget {
+  const _QuickTool({
+    required this.icon,
+    required this.label,
+    required this.onTap,
+  });
+
+  final TripsoIconName icon;
+  final String label;
+  final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    return InkWell(
-      onTap: () => openPlaceDetails(context, place, cityName: cityName),
-      borderRadius: BorderRadius.circular(20.r),
-      child: Container(
-        clipBehavior: Clip.antiAlias,
-        decoration: BoxDecoration(
-          color: theme.cardColor,
-          border: Border.all(color: theme.dividerColor, width: 1),
-          borderRadius: BorderRadius.circular(20.r),
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            SizedBox(
-              height: 84.h,
-              child: AtlasNetworkImage(
-                imageUrl: place.image,
-                fit: BoxFit.cover,
+    return Semantics(
+      button: true,
+      label: label,
+      child: InkWell(
+        borderRadius: BorderRadius.circular(18.r),
+        onTap: onTap,
+        child: SizedBox(
+          width: 82.w,
+          child: Column(
+            children: [
+              Container(
+                width: 52,
+                height: 52,
+                decoration: BoxDecoration(
+                  color: theme.colorScheme.surfaceContainerHighest,
+                  borderRadius: BorderRadius.circular(16.r),
+                  border: Border.all(color: theme.dividerColor, width: 1.5),
+                ),
+                child: Center(child: TripsoIcon(icon, size: 30)),
               ),
-            ),
-            Expanded(
-              child: Padding(
-                padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 10.h),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      place.name.trim(),
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                      style: GoogleFonts.outfit(
-                        fontSize: 17.sp,
-                        height: 1.12,
-                        color: theme.colorScheme.onSurface,
-                      ),
-                    ),
-                    if (cityName?.isNotEmpty == true) ...[
-                      SizedBox(height: 4.h),
-                      Text(
-                        cityName!,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: GoogleFonts.outfit(
-                          fontSize: 12.sp,
-                          color: theme.colorScheme.onSurfaceVariant,
-                        ),
-                      ),
-                    ],
-                    const Spacer(),
-                    if (place.rate.trim().isNotEmpty)
-                      Row(
-                        children: [
-                          Icon(
-                            Icons.star,
-                            size: 14.sp,
-                            color: theme.colorScheme.tertiary,
-                          ),
-                          SizedBox(width: 4.w),
-                          Text(
-                            place.rate.trim(),
-                            style: GoogleFonts.outfit(
-                              fontSize: 12.sp,
-                              color: theme.colorScheme.onSurface,
-                            ),
-                          ),
-                        ],
-                      ),
-                  ],
+              SizedBox(height: 8.h),
+              Text(
+                label,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                textAlign: TextAlign.center,
+                style: GoogleFonts.outfit(
+                  fontSize: 12.5.sp,
+                  height: 1.4,
+                  fontWeight: FontWeight.w800,
+                  color: theme.colorScheme.onSurface,
                 ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );

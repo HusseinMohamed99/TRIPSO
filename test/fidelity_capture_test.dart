@@ -231,7 +231,10 @@ void main() {
     await tester.runAsync(_loadCaptureFonts);
     Directory(captureDir).createSync(recursive: true);
     final log = StringBuffer();
-    tester.view.physicalSize = const Size(390, 844);
+    // True 390x844 logical: physical pixels = logical x DPR. (Was
+    // 390x844 physical at DPR 2 = 195x422 logical, half-width shots
+    // with phantom overflows.)
+    tester.view.physicalSize = const Size(780, 1688);
     tester.view.devicePixelRatio = 2;
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);

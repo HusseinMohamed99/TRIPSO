@@ -1,14 +1,16 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:geolocator/geolocator.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:tripso/shared/components/maps_utils.dart';
 import 'package:tripso/shared/cubit/tripsoCubit/tripso_cubit.dart';
 import 'package:tripso/shared/localization/app_locale.dart';
 import 'package:tripso/shared/services/near_me.dart';
 import 'package:tripso/shared/widget/atlas_widgets.dart';
+import 'package:tripso/shared/widget/destination_card.dart';
 import 'package:tripso/shared/widget/filter_chip_row.dart';
+import 'package:tripso/shared/widget/location_map_card.dart';
+import 'package:tripso/shared/widget/place_card.dart';
 import 'package:tripso/shared/widget/section_header.dart';
 
 /// Explore Near Me.
@@ -27,8 +29,9 @@ class NearMeScreen extends StatefulWidget {
 }
 
 class _NearMeScreenState extends State<NearMeScreen> {
-  Position? _position;
+  LocationFix? _position;
   String? _error;
+  bool _skipped = false;
   bool _locating = false;
   int _radiusKm = 10;
 
@@ -36,39 +39,35 @@ class _NearMeScreenState extends State<NearMeScreen> {
     setState(() {
       _locating = true;
       _error = null;
+      _skipped = false;
     });
     try {
-      if (!await Geolocator.isLocationServiceEnabled()) {
-        setState(
-          () => _error = ar
-              ? 'خدمة الموقع مقفولة على الجهاز. شغّلها وحاول تاني.'
-              : 'Location services are off on this device. Turn them on and try again.',
-        );
-        return;
-      }
-      var permission = await Geolocator.checkPermission();
-      if (permission == LocationPermission.denied) {
-        permission = await Geolocator.requestPermission();
-      }
-      if (permission == LocationPermission.denied ||
-          permission == LocationPermission.deniedForever) {
-        setState(
-          () => _error = ar
-              ? 'محتاجين إذن الموقع عشان نرتب الأماكن حسب قربها منك. من غيره مش هنخمّن مكانك.'
-              : 'Location permission is needed to rank places by distance. Without it we will not guess where you are.',
-        );
-        return;
-      }
-      final pos = await Geolocator.getCurrentPosition();
-      if (mounted) setState(() => _position = pos);
-    } catch (_) {
-      if (mounted) {
-        setState(
-          () => _error = ar
-              ? 'معرفناش نحدد موقعك. جرّب في مكان مفتوح.'
-              : 'Could not get your location. Try again outdoors.',
-        );
-      }
+      // Shared in-context flow: service check + permission + one read.
+      // Location stays on-device; nothing is stored or sent.
+      final fix = await locateWithPermission();
+      if (mounted) setState(() => _position = fix);
+    } on LocationAccessException catch (e) {
+      if (!mounted) return;
+      setState(
+        () => _error = switch (e.problem) {
+          LocationAccessProblem.serviceOff =>
+            ar
+                ? 'خدمة الموقع مقفولة على الجهاز. شغّلها وحاول تاني، أو اختار مدينة بنفسك تحت.'
+                : 'Location services are off on this device. Turn them on and try again, or pick a city yourself below.',
+          LocationAccessProblem.deniedForever =>
+            ar
+                ? 'إذن الموقع مقفول من الإعدادات. تقدر تفتحه من إعدادات الجهاز، أو تختار مدينة بنفسك وتكمّل عادي.'
+                : 'Location permission is off in settings. You can enable it in device settings, or pick a city yourself and carry on.',
+          LocationAccessProblem.denied =>
+            ar
+                ? 'تمام، من غير موقع مش هنخمّن مكانك. اختار مدينة بنفسك تحت وكمّل عادي.'
+                : 'No problem — without location we will not guess where you are. Pick a city yourself below and carry on.',
+          LocationAccessProblem.failed =>
+            ar
+                ? 'معرفناش نحدد موقعك. جرّب في مكان مفتوح، أو اختار مدينة بنفسك تحت.'
+                : 'Could not get your location. Try again outdoors, or pick a city yourself below.',
+        },
+      );
     } finally {
       if (mounted) setState(() => _locating = false);
     }
@@ -93,17 +92,13 @@ class _NearMeScreenState extends State<NearMeScreen> {
               ? const <NearbyPoint>[]
               : NearMe.withinRadius(
                   points,
-                  lat: pos.latitude,
-                  lng: pos.longitude,
+                  lat: pos.lat,
+                  lng: pos.lng,
                   radiusKm: _radiusKm,
                 );
           final nearest = pos == null || points.isEmpty
               ? null
-              : NearMe.rankAll(
-                  points,
-                  lat: pos.latitude,
-                  lng: pos.longitude,
-                ).first;
+              : NearMe.rankAll(points, lat: pos.lat, lng: pos.lng).first;
           return ListView(
             padding: EdgeInsets.fromLTRB(20.w, 16.h, 20.w, 32.h),
             children: [
@@ -158,6 +153,30 @@ class _NearMeScreenState extends State<NearMeScreen> {
                   minimumSize: const Size.fromHeight(48),
                 ),
               ),
+              SizedBox(height: 10.h),
+              Text(
+                locationPrivacyText(ar),
+                style: GoogleFonts.outfit(
+                  fontSize: 13.sp,
+                  height: 1.6,
+                  color: theme.colorScheme.onSurfaceVariant,
+                ),
+              ),
+              if (pos == null)
+                TextButton(
+                  onPressed: () => setState(() {
+                    _skipped = true;
+                    _error = null;
+                  }),
+                  style: TextButton.styleFrom(
+                    minimumSize: const Size.fromHeight(48),
+                  ),
+                  child: Text(
+                    ar
+                        ? 'مش دلوقتي — كمّل من غير موقع'
+                        : 'Not now — continue without location',
+                  ),
+                ),
               if (_error != null) ...[
                 SizedBox(height: 12.h),
                 Text(
@@ -166,6 +185,95 @@ class _NearMeScreenState extends State<NearMeScreen> {
                     fontSize: 14.sp,
                     height: 1.5,
                     color: theme.colorScheme.error,
+                  ),
+                ),
+              ],
+              if ((_skipped || _error != null) && pos == null) ...[
+                SizedBox(height: 14.h),
+                Text(
+                  ar ? 'اختار مدينة بنفسك:' : 'Pick a city yourself:',
+                  style: GoogleFonts.outfit(
+                    fontSize: 15.sp,
+                    fontWeight: FontWeight.w800,
+                    color: theme.colorScheme.onSurface,
+                  ),
+                ),
+                SizedBox(height: 10.h),
+                ManualCityPicker(
+                  cities: tripso.city,
+                  onPick: (city) => openCityDetails(context, city),
+                ),
+              ],
+              if (pos != null) ...[
+                SizedBox(height: 18.h),
+                // Drawn map (preview step 20): your pin at your real
+                // location, nearest verified places projected from
+                // their real coordinates — geography never flips.
+                Builder(
+                  builder: (context) {
+                    final shown = nearby.take(3).toList();
+                    final projected = projectPins(
+                      userLat: pos.lat,
+                      userLng: pos.lng,
+                      points: [
+                        for (final n in shown)
+                          (lat: n.point.lat, lng: n.point.lng),
+                      ],
+                    );
+                    final catalogue = [...tripso.place, ...tripso.popularPlace];
+                    return DrawnLocationMap(
+                      pins: [
+                        MapPinData(
+                          label: ar ? 'انت هنا' : 'You are here',
+                          x: 0.5,
+                          y: 0.46,
+                          isUser: true,
+                          initial:
+                              tripso.userModel?.firstName.trim().isNotEmpty ==
+                                  true
+                              ? tripso.userModel!.firstName
+                                    .trim()
+                                    .characters
+                                    .first
+                              : '',
+                          imageUrl: tripso.userModel?.image ?? '',
+                        ),
+                        for (var i = 0; i < shown.length; i++)
+                          () {
+                            // Real catalogue photo + tap target when the
+                            // verified point is a catalogue place.
+                            final place = cataloguePlaceForPoint(
+                              shown[i].point,
+                              catalogue,
+                            );
+                            return MapPinData(
+                              label: shown[i].point.name(ar),
+                              x: projected[i].x,
+                              y: projected[i].y,
+                              imageUrl: place?.image ?? '',
+                              onTap: place == null
+                                  ? null
+                                  : () => openPlaceDetails(
+                                      context,
+                                      place,
+                                      cityName: tripso.cityModel?.name,
+                                    ),
+                            );
+                          }(),
+                      ],
+                      routeTo: shown.isEmpty ? -1 : 1,
+                    );
+                  },
+                ),
+                SizedBox(height: 8.h),
+                Text(
+                  ar
+                      ? 'المسافات تقريبية ومحسوبة من إحداثيات الأماكن الحقيقية، وموقعك مش بيتحفظ ولا بيتبعت لحد.'
+                      : 'Distances are approximate, computed from the places’ real coordinates; your location is not saved or sent anywhere.',
+                  style: GoogleFonts.outfit(
+                    fontSize: 12.sp,
+                    height: 1.6,
+                    color: theme.colorScheme.onSurfaceVariant,
                   ),
                 ),
               ],
