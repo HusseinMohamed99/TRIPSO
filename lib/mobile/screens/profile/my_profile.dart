@@ -296,77 +296,27 @@ class MyProfileScreen extends StatelessWidget {
                   },
                 ),
                 Space(height: 16.h, width: 0),
-                for (final action in [
-                  'passkey_add',
-                  if (PasskeyService().isConfigured) ...[
-                    'passkey_restore_add',
-                    'passkey_revoke',
-                  ],
-                ]) ...[
+                if (PasskeyService().isConfigured) ...[
                   _menuCard(
                     context,
-                    icon: switch (action) {
-                      'passkey_add' => Icons.fingerprint,
-                      'passkey_restore_add' => Icons.restore,
-                      _ => Icons.key_off,
-                    },
+                    icon: Icons.fingerprint,
                     iconColor: Theme.of(context).colorScheme.secondary,
-                    label: context.tr(
-                      PasskeyService().isConfigured ? action : 'passkey_title',
-                    ),
+                    label: context.tr('fingerprint_sign_in'),
                     onTap: () async {
-                      final service = PasskeyService();
-                      if (!service.isConfigured) {
-                        showToast(
-                          text: context.tr('passkey_not_configured'),
-                          state: ToastStates.warning,
-                        );
-                        return;
-                      }
                       try {
-                        if (action == 'passkey_revoke') {
-                          final confirmed = await showDialog<bool>(
-                            context: context,
-                            builder: (dialog) => AlertDialog(
-                              title: Text(dialog.tr('passkey_revoke')),
-                              content: Text(
-                                dialog.tr('passkey_revoke_confirm'),
-                              ),
-                              actions: [
-                                TextButton(
-                                  onPressed: () => Navigator.pop(dialog, false),
-                                  child: Text(dialog.tr('cancel')),
-                                ),
-                                TextButton(
-                                  onPressed: () => Navigator.pop(dialog, true),
-                                  child: Text(dialog.tr(action)),
-                                ),
-                              ],
-                            ),
-                          );
-                          if (confirmed != true) return;
-                          await service.revokeAll();
-                        } else {
-                          await service.register(
-                            purpose: action == 'passkey_add'
-                                ? PasskeyPurpose.passkey
-                                : PasskeyPurpose.restore,
-                          );
-                        }
+                        await PasskeyService().register(
+                          purpose: PasskeyPurpose.passkey,
+                        );
                         if (context.mounted) {
                           showToast(
-                            text: context.tr(switch (action) {
-                              'passkey_revoke' => 'passkey_revoked',
-                              'passkey_restore_add' => 'passkey_restore_done',
-                              _ => 'passkey_done',
-                            }),
+                            text: context.tr('fingerprint_saved'),
                             state: ToastStates.success,
                           );
                         }
                       } catch (_) {
                         if (context.mounted) {
                           showToast(
-                            text: context.tr('passkey_failed'),
+                            text: context.tr('fingerprint_failed'),
                             state: ToastStates.error,
                           );
                         }

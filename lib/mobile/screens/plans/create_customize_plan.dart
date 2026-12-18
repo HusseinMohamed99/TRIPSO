@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:tripso/shared/widget/tripso_icon.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:tripso/mobile/screens/plans/select_date_screen.dart';
 import 'package:tripso/shared/components/navigator.dart';
@@ -87,11 +87,7 @@ class CreateCustomizePlan extends StatelessWidget {
                           color: Theme.of(context).scaffoldBackgroundColor,
                           borderRadius: BorderRadius.circular(14).r,
                         ),
-                        child: FaIcon(
-                          FontAwesomeIcons.mapLocationDot,
-                          size: 28.sp,
-                          color: Theme.of(context).colorScheme.primary,
-                        ),
+                        child: TripsoIcon(TripsoIconName.pin, size: 28.sp),
                       ),
                       Space(height: 0, width: 16.w),
                       Expanded(
@@ -155,11 +151,7 @@ class CreateCustomizePlan extends StatelessWidget {
               SizedBox(height: 8.h),
               Row(
                 children: [
-                  FaIcon(
-                    FontAwesomeIcons.calendarDays,
-                    size: 15.sp,
-                    color: Theme.of(context).colorScheme.secondary,
-                  ),
+                  TripsoIcon(TripsoIconName.cal, size: 15.sp),
                   Space(height: 0, width: 8.w),
                   Expanded(
                     child: Text(

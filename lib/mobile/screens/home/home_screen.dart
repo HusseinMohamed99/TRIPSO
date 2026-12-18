@@ -1,10 +1,11 @@
 import 'dart:math';
 
+import 'package:tripso/shared/widget/tripso_icon.dart';
+
 import 'package:tripso/shared/widget/atlas_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:tripso/shared/widget/atlas_skeleton.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -254,7 +255,10 @@ class _HomeFeedState extends ConsumerState<HomeFeed> {
                         children: [
                           OutlinedButton.icon(
                             onPressed: _surpriseMe,
-                            icon: FaIcon(FontAwesomeIcons.dice, size: 16.sp),
+                            icon: TripsoIcon(
+                              TripsoIconName.compass,
+                              size: 16.sp,
+                            ),
                             label: Text(context.tr('surprise_me')),
                             style: OutlinedButton.styleFrom(
                               foregroundColor: theme.colorScheme.primary,

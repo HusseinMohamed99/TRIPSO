@@ -1,0 +1,38 @@
+{
+ "version": 1,
+ "generatedFrom": "bundled EgyptExpansionCatalog (seed subset); full Firestore catalogue export is an owner console step, see docs/SCALE.md",
+ "cities": [
+  {
+   "name": "Sharm El Sheikh",
+   "cId": "Sharm El Sheikh",
+   "image": "https://upload.wikimedia.org/wikipedia/commons/6/6e/Sharm_El_Sheikh_aerial.jpg",
+   "country": "Egypt",
+   "isPopular": false,
+   "history": ""
+  },
+  {
+   "name": "Dahab",
+   "cId": "Dahab",
+   "image": "https://upload.wikimedia.org/wikipedia/commons/6/64/Dahab_evening_01.JPG",
+   "country": "Egypt",
+   "isPopular": false,
+   "history": ""
+  },
+  {
+   "name": "Marsa Alam",
+   "cId": "Marsa Alam",
+   "image": "https://upload.wikimedia.org/wikipedia/commons/1/1e/Marsa_Alam%2C_Egypt_2007feb08_byDanielCsorfoly.JPG",
+   "country": "Egypt",
+   "isPopular": false,
+   "history": ""
+  },
+  {
+   "name": "Fayoum",
+   "cId": "Fayoum",
+   "image": "https://upload.wikimedia.org/wikipedia/commons/c/c7/MadinatFayyumWaterWheel.jpg",
+   "country": "Egypt",
+   "isPopular": false,
+   "history": ""
+  }
+ ]
+}

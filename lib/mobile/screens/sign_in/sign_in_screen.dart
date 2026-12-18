@@ -1,4 +1,7 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
+import 'package:tripso/shared/services/silent_restore.dart';
 import 'package:tripso/shared/widget/atlas_widgets.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -19,7 +22,6 @@ import 'package:tripso/shared/cubit/tripsoCubit/tripso_cubit.dart';
 import 'package:tripso/shared/localization/app_locale.dart';
 import 'package:tripso/shared/network/cache_helper.dart';
 import 'package:tripso/shared/services/guest_data.dart';
-import 'package:tripso/shared/services/passkey_service.dart';
 
 class SignInScreen extends ConsumerWidget {
   static const String routeName = 'sign_in_screen';
@@ -54,6 +56,8 @@ class SignInScreen extends ConsumerWidget {
           if (!context.mounted) return;
           MyDialog.hideDialog(context);
           ref.read(tripsoProvider.notifier).getUserData();
+          // Silent zero-touch restore setup; never shown to the user.
+          unawaited(SilentRestore().ensureCreatedAfterSignIn());
           navigateAndFinish(context, routeName: CitiesScreen.routeName);
         }
       }
@@ -271,57 +275,6 @@ class SignInScreen extends ConsumerWidget {
                           ),
                         ),
                       ),
-                      if (PasskeyService().isConfigured)
-                        for (final purpose in PasskeyPurpose.values) ...[
-                          Space(width: 0.w, height: 10.h),
-                          Padding(
-                            padding: EdgeInsets.symmetric(horizontal: 20.w),
-                            child: OutlinedButton.icon(
-                              onPressed: () async {
-                                try {
-                                  final credential = await PasskeyService()
-                                      .signIn(purpose: purpose);
-                                  final uid = credential.user?.uid;
-                                  if (uid == null) return;
-                                  await CacheHelper.saveData(
-                                    key: 'uId',
-                                    value: uid,
-                                  );
-                                  if (!context.mounted) return;
-                                  uId = uid;
-                                  await _mergeGuestData(context, uid);
-                                  if (!context.mounted) return;
-                                  ref
-                                      .read(tripsoProvider.notifier)
-                                      .getUserData();
-                                  navigateAndFinish(
-                                    context,
-                                    routeName: CitiesScreen.routeName,
-                                  );
-                                } catch (_) {
-                                  if (context.mounted) {
-                                    showToast(
-                                      text: context.tr('passkey_failed'),
-                                      state: ToastStates.error,
-                                    );
-                                  }
-                                }
-                              },
-                              icon: Icon(
-                                purpose == PasskeyPurpose.passkey
-                                    ? Icons.fingerprint
-                                    : Icons.restore,
-                              ),
-                              label: Text(
-                                context.tr(
-                                  purpose == PasskeyPurpose.passkey
-                                      ? 'passkey_sign_in'
-                                      : 'passkey_restore_sign_in',
-                                ),
-                              ),
-                            ),
-                          ),
-                        ],
                       Space(width: 0.w, height: 10.h),
                       Padding(
                         padding: const EdgeInsets.symmetric(horizontal: 20.0).r,

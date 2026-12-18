@@ -1384,6 +1384,30 @@ class TripsoNotifier extends Notifier<TripsoStates> {
   /// Places matching the last [searchPlaces] call. An empty list is a valid
   /// result (no matches), not an error.
   List<PlaceModel> searchResults = [];
+
+  /// Pagination (link 3): UI renders one page at a time.
+  static const int pageSize = 20;
+  int _searchPages = 1;
+  List<PlaceModel> get visibleSearchResults =>
+      searchResults.take(pageSize * _searchPages).toList();
+  bool get hasMoreSearchResults =>
+      pageSize * _searchPages < searchResults.length;
+  void loadMoreSearchResults() {
+    if (!hasMoreSearchResults) return;
+    _searchPages++;
+    publish(SearchPlacesSuccessState());
+  }
+
+  int _placesPages = 1;
+  List<PlaceModel> get visiblePlaces =>
+      place.take(pageSize * _placesPages).toList();
+  bool get hasMorePlaces => pageSize * _placesPages < place.length;
+  void loadMorePlaces() {
+    if (!hasMorePlaces) return;
+    _placesPages++;
+    publish(GetPlacesSuccessState());
+  }
+
   final _catalogue = <String, Future<List<Map<String, dynamic>>>>{};
   List<String>? _catalogueCities;
   int _searchRequest = 0;
@@ -1472,6 +1496,7 @@ class TripsoNotifier extends Notifier<TripsoStates> {
     double? maxPrice,
   }) async {
     final request = ++_searchRequest;
+    _searchPages = 1;
     bool stale() => _disposed || request != _searchRequest;
     searchLoading = true;
     searchFailed = searchOffline = false;

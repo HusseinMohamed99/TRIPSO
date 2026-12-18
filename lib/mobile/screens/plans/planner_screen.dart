@@ -1,10 +1,11 @@
 import 'dart:convert';
 
+import 'package:tripso/shared/widget/tripso_icon.dart';
+
 import 'package:tripso/shared/widget/atlas_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:tripso/shared/services/deep_link.dart';
 import 'package:tripso/shared/services/trip_extras.dart';
@@ -516,11 +517,7 @@ class _CountdownCard extends StatelessWidget {
               color: Theme.of(context).scaffoldBackgroundColor,
               borderRadius: BorderRadius.circular(14).r,
             ),
-            child: FaIcon(
-              FontAwesomeIcons.hourglassHalf,
-              size: 24.sp,
-              color: Theme.of(context).colorScheme.onSurface,
-            ),
+            child: TripsoIcon(TripsoIconName.clock, size: 24.sp),
           ),
           SizedBox(width: 16.w),
           Expanded(
@@ -622,11 +619,7 @@ class _PackingCard extends StatelessWidget {
           children: [
             Row(
               children: [
-                FaIcon(
-                  FontAwesomeIcons.suitcaseRolling,
-                  size: 20.sp,
-                  color: Theme.of(context).colorScheme.primary,
-                ),
+                TripsoIcon(TripsoIconName.suitcase, size: 20.sp),
                 SizedBox(width: 10.w),
                 Expanded(
                   child: Text(
@@ -754,11 +747,7 @@ class _EmptyTripView extends StatelessWidget {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            FaIcon(
-              FontAwesomeIcons.mapLocationDot,
-              size: 56.sp,
-              color: Theme.of(context).colorScheme.primary,
-            ),
+            TripsoIcon(TripsoIconName.pin, size: 56.sp),
             SizedBox(height: 16.h),
             Text(
               context.tr('no_stops_trip_yet'),

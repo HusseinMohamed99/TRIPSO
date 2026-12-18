@@ -40,9 +40,7 @@ dependencies:
   flutter_screenutil: ^5.9.3
   flutter_svg: ^2.5.1
   flutter_tts: ^4.2.5
-  font_awesome_flutter: ^11.0.0
   google_fonts: ^9.0.0
-  google_nav_bar: ^5.0.7
   http: ^1.7.0
   image_cropper: ^14.0.0
   image_picker: ^1.2.4
@@ -57,6 +55,10 @@ dependencies:
   supercharged: ^2.1.1
   url_launcher: ^6.3.3
   wakelock_plus: ^1.3.2
+  firebase_messaging: ^17.2.0
+  firebase_crashlytics: ^6.2.0
+  firebase_analytics: ^13.2.0
+  firebase_performance: ^0.12.3
 dev_dependencies:
   fake_async: ^1.3.3
   vector_graphics_compiler: ^1.1.17
@@ -72,7 +74,143 @@ flutter:
   assets:
     - assets/
     - assets/images/
+    - assets/catalogue/
+    - path: assets/icons/alert.svg
+      transformers:
+        - package: vector_graphics_compiler
+    - path: assets/icons/appmark.svg
+      transformers:
+        - package: vector_graphics_compiler
+    - path: assets/icons/bell.svg
+      transformers:
+        - package: vector_graphics_compiler
+    - path: assets/icons/cal.svg
+      transformers:
+        - package: vector_graphics_compiler
+    - path: assets/icons/check.svg
+      transformers:
+        - package: vector_graphics_compiler
+    - path: assets/icons/chev_l.svg
+      transformers:
+        - package: vector_graphics_compiler
+    - path: assets/icons/chev_r.svg
+      transformers:
+        - package: vector_graphics_compiler
+    - path: assets/icons/clock.svg
+      transformers:
+        - package: vector_graphics_compiler
+    - path: assets/icons/cloud.svg
+      transformers:
+        - package: vector_graphics_compiler
+    - path: assets/icons/compass.svg
+      transformers:
+        - package: vector_graphics_compiler
     - path: assets/icons/compass_mark.svg
+      transformers:
+        - package: vector_graphics_compiler
+    - path: assets/icons/download.svg
+      transformers:
+        - package: vector_graphics_compiler
+    - path: assets/icons/edit.svg
+      transformers:
+        - package: vector_graphics_compiler
+    - path: assets/icons/food.svg
+      transformers:
+        - package: vector_graphics_compiler
+    - path: assets/icons/gear.svg
+      transformers:
+        - package: vector_graphics_compiler
+    - path: assets/icons/globe.svg
+      transformers:
+        - package: vector_graphics_compiler
+    - path: assets/icons/heart.svg
+      transformers:
+        - package: vector_graphics_compiler
+    - path: assets/icons/journal.svg
+      transformers:
+        - package: vector_graphics_compiler
+    - path: assets/icons/key.svg
+      transformers:
+        - package: vector_graphics_compiler
+    - path: assets/icons/landmark.svg
+      transformers:
+        - package: vector_graphics_compiler
+    - path: assets/icons/lens.svg
+      transformers:
+        - package: vector_graphics_compiler
+    - path: assets/icons/listen.svg
+      transformers:
+        - package: vector_graphics_compiler
+    - path: assets/icons/lock.svg
+      transformers:
+        - package: vector_graphics_compiler
+    - path: assets/icons/mail.svg
+      transformers:
+        - package: vector_graphics_compiler
+    - path: assets/icons/map.svg
+      transformers:
+        - package: vector_graphics_compiler
+    - path: assets/icons/moon.svg
+      transformers:
+        - package: vector_graphics_compiler
+    - path: assets/icons/near.svg
+      transformers:
+        - package: vector_graphics_compiler
+    - path: assets/icons/passport.svg
+      transformers:
+        - package: vector_graphics_compiler
+    - path: assets/icons/pin.svg
+      transformers:
+        - package: vector_graphics_compiler
+    - path: assets/icons/plus.svg
+      transformers:
+        - package: vector_graphics_compiler
+    - path: assets/icons/refresh.svg
+      transformers:
+        - package: vector_graphics_compiler
+    - path: assets/icons/route.svg
+      transformers:
+        - package: vector_graphics_compiler
+    - path: assets/icons/search.svg
+      transformers:
+        - package: vector_graphics_compiler
+    - path: assets/icons/share.svg
+      transformers:
+        - package: vector_graphics_compiler
+    - path: assets/icons/shield.svg
+      transformers:
+        - package: vector_graphics_compiler
+    - path: assets/icons/station.svg
+      transformers:
+        - package: vector_graphics_compiler
+    - path: assets/icons/suitcase.svg
+      transformers:
+        - package: vector_graphics_compiler
+    - path: assets/icons/sun.svg
+      transformers:
+        - package: vector_graphics_compiler
+    - path: assets/icons/ticket.svg
+      transformers:
+        - package: vector_graphics_compiler
+    - path: assets/icons/trash.svg
+      transformers:
+        - package: vector_graphics_compiler
+    - path: assets/icons/user.svg
+      transformers:
+        - package: vector_graphics_compiler
+    - path: assets/icons/users.svg
+      transformers:
+        - package: vector_graphics_compiler
+    - path: assets/icons/wallet.svg
+      transformers:
+        - package: vector_graphics_compiler
+    - path: assets/icons/wave.svg
+      transformers:
+        - package: vector_graphics_compiler
+    - path: assets/icons/wifi_off.svg
+      transformers:
+        - package: vector_graphics_compiler
+    - path: assets/icons/x.svg
       transformers:
         - package: vector_graphics_compiler
 

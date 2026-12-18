@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:google_nav_bar/google_nav_bar.dart';
 import 'package:intl/intl.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:tripso/layout/layout.dart';
@@ -187,33 +186,29 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('each nav pill has its own label and calls the notifier', (
-    tester,
-  ) async {
-    final (tripso, _) = await showHome(tester);
-    tripso.screens[1] = const Center(child: Text('Plan content'));
-    tripso.screens[2] = const Center(child: Text('Wishlist content'));
-    tripso.screens[3] = const Center(child: Text('Profile content'));
-    final nav = tester.widget<GNav>(find.byType(GNav));
-    expect(nav.tabs.map((tab) => tab.text), [
-      'Explore',
-      'Plan',
-      'Wishlist',
-      'Profile',
-    ]);
-    for (var index = 1; index < 4; index++) {
-      await tester.tap(find.byType(GButton).at(index));
+  testWidgets(
+    'each standard nav item has its own label and calls the notifier',
+    (tester) async {
+      final (tripso, _) = await showHome(tester);
+      tripso.screens[1] = const Center(child: Text('Plan content'));
+      tripso.screens[2] = const Center(child: Text('Wishlist content'));
+      tripso.screens[3] = const Center(child: Text('Profile content'));
+      for (final label in ['Explore', 'Plan', 'Wishlist', 'Profile']) {
+        expect(find.text(label), findsWidgets);
+      }
+      for (var index = 1; index < 4; index++) {
+        await tester.tap(find.text(tripso.titles[index]).last);
+        await tester.pumpAndSettle();
+        expect(tripso.currentIndex, index);
+        expect(find.text('${tripso.titles[index]} content'), findsOneWidget);
+      }
+      await tester.tap(find.text('Explore').last);
       await tester.pumpAndSettle();
-      expect(tripso.currentIndex, index);
-      expect(tester.widget<GNav>(find.byType(GNav)).selectedIndex, index);
-      expect(find.text('${tripso.titles[index]} content'), findsOneWidget);
-    }
-    await tester.tap(find.byType(GButton).first);
-    await tester.pumpAndSettle();
-    expect(tripso.tabs, [1, 2, 3, 0]);
-    expect(find.byType(HomeFeed), findsOneWidget);
-    expect(tester.takeException(), isNull);
-  });
+      expect(tripso.tabs, [1, 2, 3, 0]);
+      expect(find.byType(HomeFeed), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    },
+  );
 
   testWidgets('Surprise me opens dedicated details for a real notifier city', (
     tester,
