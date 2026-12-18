@@ -1,13 +1,24 @@
 import 'dart:io';
 
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:tripso/shared/localization/app_locale.dart';
 import 'package:tripso/shared/styles/colors.dart';
 import 'package:tripso/shared/styles/theme.dart';
 
 void main() {
-  test('Route identity tokens match DESIGN.md (no Atlas cream/serif)', () {
+  testWidgets('Route identity tokens match DESIGN.md (no Atlas cream/serif)', (
+    tester,
+  ) async {
+    // ThemeApp text sizes use ScreenUtil .sp, which needs initialization
+    // before the theme getters run.
+    await tester.pumpWidget(
+      ScreenUtilInit(
+        designSize: const Size(360, 690),
+        builder: (_, child) => const SizedBox.shrink(),
+      ),
+    );
     expect(TripColors.lightBackground, const Color(0xFFEEF3FF));
     expect(TripColors.lightCard, const Color(0xFFFFFFFF));
     expect(TripColors.cobalt, const Color(0xFF2456E6));
