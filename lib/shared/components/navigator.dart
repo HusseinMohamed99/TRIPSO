@@ -19,7 +19,12 @@ class Routing {
 }
 
 void pop(BuildContext context) {
-  Navigator.pop(context);
+  // Never pop the root route: several callers are reachable as the
+  // only route (tab screens, navigateAndFinish targets), where an
+  // unconditional pop crashes with _history.isNotEmpty.
+  if (Navigator.canPop(context)) {
+    Navigator.pop(context);
+  }
 }
 
 void navigateTo(

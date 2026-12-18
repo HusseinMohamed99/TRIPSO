@@ -331,7 +331,17 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                 color: theme.colorScheme.onSurface,
                 size: 24.sp,
               ),
-              onPressed: () => Navigator.pop(context),
+              // Search is both a bottom-nav tab and a pushed route.
+              // As a tab it sits on the root route, so popping would
+              // remove the root and crash (_history.isNotEmpty);
+              // go to the Explore tab instead. Pushed, pop normally.
+              onPressed: () {
+                if (Navigator.canPop(context)) {
+                  Navigator.pop(context);
+                } else {
+                  tripso.changeIndex(0);
+                }
+              },
             ),
             title: Text(
               context.tr('search'),
