@@ -124,6 +124,12 @@ void main() {
       expect(validatedUpdateUrl(''), fallbackUpdateUrl);
       expect(validatedUpdateUrl(null), fallbackUpdateUrl);
     });
+
+    test('fallback update URL is the live uppercase TRIPSO landing', () {
+      // GitHub Pages paths are case-sensitive: /tripso/ returns 404,
+      // /TRIPSO/ is the published landing (verified live 2026-12-18).
+      expect(fallbackUpdateUrl, 'https://husseinmohamed99.github.io/TRIPSO/');
+    });
   });
 
   group('seasonal icon + occasion banner schema (Stage 3 renders)', () {

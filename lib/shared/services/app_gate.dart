@@ -16,7 +16,7 @@ const String appVersion = String.fromEnvironment(
 
 /// Official update destination when Remote Config has no valid URL.
 /// The landing page always links the current official download.
-const String fallbackUpdateUrl = 'https://husseinmohamed99.github.io/tripso/';
+const String fallbackUpdateUrl = 'https://husseinmohamed99.github.io/TRIPSO/';
 
 /// Parses `x.y.z` (extra dot parts and a `+build` suffix are ignored).
 /// Returns null for anything unparsable — callers fail open.
