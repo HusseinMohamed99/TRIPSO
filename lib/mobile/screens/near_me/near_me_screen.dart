@@ -240,9 +240,10 @@ class _NearMeScreenState extends State<NearMeScreen> {
                         ),
                         for (var i = 0; i < shown.length; i++)
                           () {
-                            // Real catalogue photo + tap target when the
-                            // verified point is a catalogue place.
-                            final place = cataloguePlaceForPoint(
+                            // Every shown pin opens its place details —
+                            // catalogue place when matched, otherwise
+                            // the point's own verified data.
+                            final place = placeForVerifiedPoint(
                               shown[i].point,
                               catalogue,
                             );
@@ -250,14 +251,12 @@ class _NearMeScreenState extends State<NearMeScreen> {
                               label: shown[i].point.name(ar),
                               x: projected[i].x,
                               y: projected[i].y,
-                              imageUrl: place?.image ?? '',
-                              onTap: place == null
-                                  ? null
-                                  : () => openPlaceDetails(
-                                      context,
-                                      place,
-                                      cityName: tripso.cityModel?.name,
-                                    ),
+                              imageUrl: place.image,
+                              onTap: () => openPlaceDetails(
+                                context,
+                                place,
+                                cityName: tripso.cityModel?.name,
+                              ),
                             );
                           }(),
                       ],
