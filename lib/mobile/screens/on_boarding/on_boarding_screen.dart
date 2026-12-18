@@ -7,6 +7,7 @@ import 'package:tripso/mobile/screens/sign_up/sign_up_screen.dart';
 import 'package:tripso/shared/components/navigator.dart';
 import 'package:tripso/shared/styles/colors.dart';
 import 'package:tripso/shared/widget/atlas_widgets.dart';
+import 'package:tripso/shared/widget/route_motif.dart';
 import 'package:tripso/shared/localization/app_locale.dart';
 
 class OnBoard extends StatelessWidget {
@@ -49,7 +50,9 @@ class OnBoard extends StatelessWidget {
                             mainAxisAlignment: MainAxisAlignment.center,
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              const Center(child: CompassMark(size: 150)),
+                              const Center(
+                                child: AppmarkRouteMotif(size: 190, tile: true),
+                              ),
                               SizedBox(height: 28.h),
                               welcomeText(),
                               SizedBox(height: 24.h),

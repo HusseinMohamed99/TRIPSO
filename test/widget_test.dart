@@ -18,6 +18,7 @@ import 'package:tripso/mobile/screens/sign_up/sign_up_screen.dart';
 import 'package:tripso/mobile/screens/password/forget_password_screen.dart';
 import 'package:tripso/mobile/screens/password/update_password_screen.dart';
 import 'package:tripso/mobile/screens/profile/my_profile.dart';
+import 'package:tripso/mobile/screens/profile/settings_screens.dart';
 import 'package:tripso/mobile/screens/wishlist/wishlist.dart';
 import 'package:tripso/model/user_model.dart';
 import 'package:tripso/shared/cubit/tripsoCubit/tripso_cubit.dart';
@@ -33,7 +34,13 @@ class _JournalFontManifest implements AssetManifest {
   @override
   List<String> listAssets() => [
     for (final family in ['Outfit', 'DMSerifDisplay', 'IBMPlexMono'])
-      for (final weight in ['Regular', 'Medium', 'SemiBold', 'Bold', 'ExtraBold'])
+      for (final weight in [
+        'Regular',
+        'Medium',
+        'SemiBold',
+        'Bold',
+        'ExtraBold',
+      ])
         'test-fonts/$family-$weight.ttf',
   ];
   @override
@@ -182,11 +189,22 @@ void main() {
             child: MaterialApp(
               theme: dark ? ThemeApp.darkTheme : ThemeApp.lightTheme,
               home: child,
+              routes: {
+                SettingsScreen.routeName: (_) => const SettingsScreen(),
+                NotificationsScreen.routeName: (_) =>
+                    const NotificationsScreen(),
+                FingerprintScreen.routeName: (_) => const FingerprintScreen(),
+              },
             ),
           ),
         ),
       );
       await tester.pumpAndSettle();
+      // Flush async vector-icon/system-font callbacks before disposal.
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 50)),
+      );
+      await tester.pump();
     }
 
     for (final dark in [false, true]) {
@@ -255,7 +273,7 @@ void main() {
       );
     }
     testWidgets(
-      'passport theme switch persists both choices through the existing notifier',
+      'profile Settings row opens standalone settings; appearance persists',
       (tester) async {
         final tripso = TripsoNotifier()
           ..userModel = UserModel(
@@ -270,17 +288,25 @@ void main() {
           tripso: tripso,
         );
         expect(find.text('Traveller’s passport'), findsOneWidget);
-        final toggle = find.byType(Switch).first;
-        await tester.ensureVisible(toggle);
-        await tester.tap(toggle);
+        // Appearance moved to the standalone Settings screen (step 61);
+        // the profile row navigates there, same persisted state.
+        await tester.ensureVisible(find.text('Settings'));
+        await tester.tap(find.text('Settings'));
+        await tester.pumpAndSettle();
+        expect(find.byType(SettingsScreen), findsOneWidget);
+        await tester.tap(find.text('Dark'));
         await tester.pumpAndSettle();
         expect(appThemeMode.value, ThemeMode.dark);
         expect(CacheHelper.getData(key: 'tripso_theme_mode'), 'dark');
-        await tester.tap(toggle);
+        await tester.tap(find.text('Light'));
         await tester.pumpAndSettle();
         expect(appThemeMode.value, ThemeMode.light);
         expect(CacheHelper.getData(key: 'tripso_theme_mode'), 'light');
         expect(tester.takeException(), isNull);
+        await tester.runAsync(
+          () => Future<void>.delayed(const Duration(milliseconds: 50)),
+        );
+        await tester.pump();
       },
     );
     testWidgets('empty keepsakes preserves the explore affordance', (
