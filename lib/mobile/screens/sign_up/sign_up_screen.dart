@@ -16,6 +16,8 @@ import 'package:tripso/shared/cubit/signUpCubit/sign_up_state.dart';
 import 'package:tripso/shared/cubit/signUpCubit/sign_up_cubit.dart';
 import 'package:tripso/shared/cubit/tripsoCubit/tripso_cubit.dart';
 import 'package:tripso/shared/network/cache_helper.dart';
+import 'package:tripso/shared/localization/app_locale.dart';
+import 'package:tripso/shared/services/guest_data.dart';
 
 class SignUpScreen extends ConsumerWidget {
   static const String routeName = 'sign_up_screen';
@@ -32,13 +34,16 @@ class SignUpScreen extends ConsumerWidget {
     var phoneController = TextEditingController();
     ref.listen<SignUpStates>(signUpProvider, (previous, state) async {
       if (state is SignUpSuccessState) {
-        MyDialog.showLoadingDialog(context, 'SignUp is successfully');
+        MyDialog.showLoadingDialog(context, context.tr('signup_success'));
       }
 
       if (state is UserCreateSuccessState) {
-        showToast(text: 'Login Up Successfully', state: ToastStates.success);
+        showToast(
+          text: context.tr('login_up_success'),
+          state: ToastStates.success,
+        );
 
-        MyDialog.showLoadingDialog(context, 'SignUp is successfully');
+        MyDialog.showLoadingDialog(context, context.tr('signup_success'));
 
         final saved = await CacheHelper.saveData(value: state.uid, key: 'uId');
 
@@ -46,6 +51,21 @@ class SignUpScreen extends ConsumerWidget {
 
         if (saved) {
           uId = state.uid;
+          try {
+            final result = await GuestMerge.mergeIntoAccount(
+              state.uid,
+              writer: FirestoreGuestWriter(),
+            );
+            if (result.total > 0 && context.mounted) {
+              showToast(
+                text: context.tr('guest_merged'),
+                state: ToastStates.success,
+              );
+            }
+          } catch (_) {
+            // Guest data stays on device; retried on next sign-in.
+          }
+          if (!context.mounted) return;
           ref.read(tripsoProvider.notifier).getUserData();
           navigateAndFinish(context, routeName: CitiesScreen.routeName);
         }
@@ -59,7 +79,7 @@ class SignUpScreen extends ConsumerWidget {
         MyDialog.showMessage(
           context,
           state.error,
-          negActionTitle: 'Cancel',
+          negActionTitle: context.tr('cancel'),
           negAction: () {
             Navigator.pop(context);
           },
@@ -110,7 +130,7 @@ class SignUpScreen extends ConsumerWidget {
                       Space(width: 20.w, height: 0.h),
                       Expanded(
                         child: Text(
-                          'Create account',
+                          context.tr('create_account'),
                           style: GoogleFonts.dmSerifDisplay(
                             fontSize: 28.sp,
                             color: Theme.of(context).colorScheme.onSurface,
@@ -133,7 +153,7 @@ class SignUpScreen extends ConsumerWidget {
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
                           Text(
-                            'First Name',
+                            context.tr('first_name'),
                             style: GoogleFonts.outfit(
                               color: Theme.of(context).colorScheme.onSurface,
                               fontSize: 14.sp,
@@ -154,7 +174,7 @@ class SignUpScreen extends ConsumerWidget {
                             keyboardType: TextInputType.name,
                             validator: (String? value) {
                               if (value!.trim().isEmpty || value.length < 3) {
-                                return 'First Name is Required';
+                                return context.tr('first_name_required');
                               }
                               return null;
                             },
@@ -163,7 +183,7 @@ class SignUpScreen extends ConsumerWidget {
                             enabled: true,
                             decoration: _journalDecoration(
                               context,
-                              hint: 'First Name',
+                              hint: context.tr('first_name'),
                               prefix: Icon(
                                 Icons.edit_outlined,
                                 size: 22.sp,
@@ -175,7 +195,7 @@ class SignUpScreen extends ConsumerWidget {
                           ),
                           Space(width: 0.w, height: 20.h),
                           Text(
-                            'Last Name',
+                            context.tr('last_name'),
                             style: GoogleFonts.outfit(
                               color: Theme.of(context).colorScheme.onSurface,
                               fontSize: 14.sp,
@@ -196,7 +216,7 @@ class SignUpScreen extends ConsumerWidget {
                             keyboardType: TextInputType.name,
                             validator: (String? value) {
                               if (value!.trim().isEmpty || value.length < 3) {
-                                return 'Last Name is Required';
+                                return context.tr('last_name_required');
                               }
                               return null;
                             },
@@ -205,7 +225,7 @@ class SignUpScreen extends ConsumerWidget {
                             enabled: true,
                             decoration: _journalDecoration(
                               context,
-                              hint: 'Last Name',
+                              hint: context.tr('last_name'),
                               prefix: Icon(
                                 Icons.edit_outlined,
                                 size: 22.sp,
@@ -217,7 +237,7 @@ class SignUpScreen extends ConsumerWidget {
                           ),
                           Space(width: 0.w, height: 20.h),
                           Text(
-                            'Email Address',
+                            context.tr('email_address'),
                             style: GoogleFonts.outfit(
                               color: Theme.of(context).colorScheme.onSurface,
                               fontSize: 14.sp,
@@ -238,7 +258,7 @@ class SignUpScreen extends ConsumerWidget {
                             keyboardType: TextInputType.emailAddress,
                             validator: (String? value) {
                               if (value!.trim().isEmpty || value.length < 16) {
-                                return 'Sorry, your mail must be\n between 16 and 30 characters long.';
+                                return context.tr('email_length');
                               }
                               return null;
                             },
@@ -247,7 +267,7 @@ class SignUpScreen extends ConsumerWidget {
                             enabled: true,
                             decoration: _journalDecoration(
                               context,
-                              hint: 'Email Address',
+                              hint: context.tr('email_address'),
                               prefix: Icon(
                                 Icons.alternate_email,
                                 size: 22.sp,
@@ -259,7 +279,7 @@ class SignUpScreen extends ConsumerWidget {
                           ),
                           Space(width: 0.w, height: 20.h),
                           Text(
-                            'Mobile Number',
+                            context.tr('mobile_number'),
                             style: GoogleFonts.outfit(
                               color: Theme.of(context).colorScheme.onSurface,
                               fontSize: 14.sp,
@@ -282,7 +302,7 @@ class SignUpScreen extends ConsumerWidget {
                               if (value!.trim().isEmpty ||
                                   value.length < 11 ||
                                   value.length > 11) {
-                                return 'An Egyptian phone number consisting of 11 digits';
+                                return context.tr('egyptian_phone');
                               }
                               return null;
                             },
@@ -291,7 +311,7 @@ class SignUpScreen extends ConsumerWidget {
                             enabled: true,
                             decoration: _journalDecoration(
                               context,
-                              hint: 'Mobile Number',
+                              hint: context.tr('mobile_number'),
                               prefix: Icon(
                                 Icons.phone_android,
                                 size: 22.sp,
@@ -303,7 +323,7 @@ class SignUpScreen extends ConsumerWidget {
                           ),
                           Space(width: 0.w, height: 20.h),
                           Text(
-                            'Password',
+                            context.tr('password'),
                             style: GoogleFonts.outfit(
                               color: Theme.of(context).colorScheme.onSurface,
                               fontSize: 14.sp,
@@ -329,7 +349,7 @@ class SignUpScreen extends ConsumerWidget {
                               if (value!.trim().isEmpty ||
                                   value.trim().length < 8 ||
                                   !regex.hasMatch(value)) {
-                                return 'Uppercase and lowercase letters,\nnumbers and signs, and not less than 8 letters';
+                                return context.tr('password_strength');
                               }
                               return null;
                             },
@@ -338,7 +358,7 @@ class SignUpScreen extends ConsumerWidget {
                             enabled: true,
                             decoration: _journalDecoration(
                               context,
-                              hint: 'Password',
+                              hint: context.tr('password'),
                               prefix: Icon(
                                 Icons.lock_outline_sharp,
                                 size: 22.sp,
@@ -378,7 +398,7 @@ class SignUpScreen extends ConsumerWidget {
                             );
                           }
                         },
-                        text: 'Sign up',
+                        text: context.tr('sign_up'),
                         color: Theme.of(context).colorScheme.primary,
                       ),
                     ),

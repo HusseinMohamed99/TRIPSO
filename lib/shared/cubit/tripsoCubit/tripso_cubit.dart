@@ -7,6 +7,7 @@ import 'package:tripso/shared/services/passkey_service.dart';
 import 'package:tripso/shared/services/egypt_expansion_catalog.dart';
 import 'package:tripso/shared/services/image_rights.dart';
 import 'package:tripso/shared/services/content_quality.dart';
+import 'package:tripso/shared/services/guest_data.dart';
 import 'package:tripso/shared/services/notification_service.dart';
 
 import 'package:cloud_firestore/cloud_firestore.dart';
@@ -86,6 +87,14 @@ class TripsoNotifier extends Notifier<TripsoStates> {
 
   final ContentFilter _contentFilter;
   int _citiesRequest = 0;
+  DateTime? _citiesLoadedAt;
+  Future<void>? _citiesInFlight;
+
+  /// Catalogue cache TTL: the cities collection is public, slow-changing
+  /// content. Re-reading it on every Explore tab tap multiplies
+  /// Firestore reads per user for no benefit; within the TTL the
+  /// in-memory copy (backed by Firestore's own offline cache) serves.
+  static const Duration citiesCacheTtl = Duration(minutes: 10);
   int _placesRequest = 0;
   int _placesRevision = 0;
   String? unavailablePlaceName;
@@ -113,12 +122,12 @@ class TripsoNotifier extends Notifier<TripsoStates> {
         cityId.trim().isEmpty ||
         placeId is! String ||
         placeId.trim().isEmpty) {
-      return 'Place unavailable';
+      return trStatic('place_unavailable');
     }
     try {
       final city = await _ownerStore.collection('cities').doc(cityId).get();
       if (!await _contentFilter.accepts(city.data(), city: true)) {
-        return 'Destination unavailable';
+        return trStatic('destination_unavailable');
       }
       final place = await _ownerStore
           .collection('cities')
@@ -128,7 +137,7 @@ class TripsoNotifier extends Notifier<TripsoStates> {
           .get();
       final current = place.data();
       if (!await _contentFilter.accepts(current, city: false)) {
-        return 'Place unavailable';
+        return trStatic('place_unavailable');
       }
       final saved = <String, dynamic>{
         'category': current!['category'],
@@ -147,11 +156,11 @@ class TripsoNotifier extends Notifier<TripsoStates> {
           field: data['$prefix${field[0].toUpperCase()}${field.substring(1)}'],
       };
       if (ContentQuality.issues(saved, city: false).isNotEmpty) {
-        return 'Saved details unavailable';
+        return trStatic('saved_details_unavailable');
       }
       return null;
     } catch (_) {
-      return 'Place unavailable';
+      return trStatic('place_unavailable');
     }
   }
 
@@ -178,18 +187,6 @@ class TripsoNotifier extends Notifier<TripsoStates> {
     allDaysPlans = {};
     currentTripStartDate = null;
     publish(LoadAllPlanDaysErrorState(plansError!));
-  }
-
-  void _emptyPlans() {
-    if (_disposed) {
-      return;
-    }
-    plansLoading = false;
-    plansError = null;
-    allPlan = [];
-    allDaysPlans = {};
-    currentTripStartDate = null;
-    publish(LoadAllPlanDaysSuccessState());
   }
 
   Future<void> retryPlanLoading() async {
@@ -286,14 +283,17 @@ class TripsoNotifier extends Notifier<TripsoStates> {
     FirebaseAuth.instance.currentUser
         ?.updatePassword(password)
         .then((value) {
-          showToast(state: ToastStates.success, text: 'Change Successful');
+          showToast(
+            state: ToastStates.success,
+            text: trStatic('change_successful'),
+          );
           publish(ChangeUserPasswordSuccessState());
           getUserData();
         })
         .catchError((error) {
           showToast(
             state: ToastStates.error,
-            text: 'process failed\nYou Should Re-login Before Change Password',
+            text: trStatic('relogin_change_password'),
           );
           publish(ChangeUserPasswordErrorState(error.toString()));
           debugPrint(error.toString());
@@ -340,7 +340,7 @@ class TripsoNotifier extends Notifier<TripsoStates> {
       publish(
         accepted
             ? GetCityDataSuccessState()
-            : GetCityDataErrorState('Destination unavailable'),
+            : GetCityDataErrorState(trStatic('destination_unavailable')),
       );
     } catch (error) {
       if (_disposed) {
@@ -443,7 +443,26 @@ class TripsoNotifier extends Notifier<TripsoStates> {
   List<CityModel> city = [];
   List<String> cId = [];
 
-  Future<void> getCityData() async {
+  Future<void> getCityData({bool forceRefresh = false}) async {
+    if (!forceRefresh && city.isNotEmpty && _citiesLoadedAt != null) {
+      if (DateTime.now().difference(_citiesLoadedAt!) < citiesCacheTtl) {
+        publish(GetCityDataSuccessState());
+        return;
+      }
+    }
+    // Dedupe concurrent callers (startup cascade + tab tap) into one read.
+    final inFlight = _citiesInFlight;
+    if (inFlight != null && !forceRefresh) return inFlight;
+    final future = _loadCityData();
+    _citiesInFlight = future;
+    try {
+      await future;
+    } finally {
+      if (identical(_citiesInFlight, future)) _citiesInFlight = null;
+    }
+  }
+
+  Future<void> _loadCityData() async {
     final request = ++_citiesRequest;
     debugPrint('Firestore cities read started (timeout=15s)');
     publish(GetCityDataLoadingState());
@@ -500,11 +519,10 @@ class TripsoNotifier extends Notifier<TripsoStates> {
         }
       }
       _deriveCitySubsets();
+      if (city.isNotEmpty) _citiesLoadedAt = DateTime.now();
       publish(
         city.isEmpty && value.docs.isNotEmpty
-            ? GetCityDataErrorState(
-                'No complete destinations with available photos. Please retry later.',
-              )
+            ? GetCityDataErrorState(trStatic('no_complete_destinations'))
             : GetCityDataSuccessState(),
       );
     } catch (error) {
@@ -589,7 +607,7 @@ class TripsoNotifier extends Notifier<TripsoStates> {
         unavailablePlaceName = data?['name'] is String
             ? data!['name'] as String
             : pId;
-        publish(GetPlaceDataErrorState('Place unavailable'));
+        publish(GetPlaceDataErrorState(trStatic('place_unavailable')));
         return;
       }
       placeModel = PlaceModel.fromFireStore(data!, documentId: doc.id);
@@ -728,7 +746,7 @@ class TripsoNotifier extends Notifier<TripsoStates> {
     final user = FirebaseAuth.instance.currentUser;
     final uid = user?.uid ?? uId;
     if (user == null || uid == null || uid.isEmpty) {
-      return 'No signed-in account to delete.';
+      return trStatic('no_account_delete');
     }
     try {
       if (password != null && password.isNotEmpty && user.email != null) {
@@ -769,15 +787,15 @@ class TripsoNotifier extends Notifier<TripsoStates> {
       return null;
     } on FirebaseAuthException catch (e) {
       if (e.code == 'requires-recent-login') {
-        return 'For security, enter your password to confirm deletion.';
+        return trStatic('delete_enter_password');
       }
       if (e.code == 'wrong-password' || e.code == 'invalid-credential') {
-        return 'Incorrect password. Account was not deleted.';
+        return trStatic('delete_wrong_password');
       }
-      return 'Account deletion failed (${e.code}). Nothing was hidden: please try again.';
+      return trStatic('delete_failed_code', {'code': e.code});
     } catch (e) {
       debugPrint('Delete account error: $e');
-      return 'Account deletion failed. Please check your connection and try again.';
+      return trStatic('delete_failed_connection');
     }
   }
 
@@ -966,8 +984,16 @@ class TripsoNotifier extends Notifier<TripsoStates> {
       wishListIsPopular: wishListIsPopular,
       wishListAddress: wishListAddress,
       wishListRate: wishListRate,
-      uId: userModel!.uId,
+      uId: userModel?.uId ?? GuestDataStore.guestUid,
     );
+    if (_planUid == null) {
+      // Guest: save on device; merges into the account on sign-in.
+      GuestDataStore.addWishlist(model).then((_) {
+        wishList = GuestDataStore.wishlist;
+        publish(AddToFavoriteSuccessState());
+      });
+      return;
+    }
     FirebaseFirestore.instance
         .collection('wishList')
         .doc(uId)
@@ -991,7 +1017,10 @@ class TripsoNotifier extends Notifier<TripsoStates> {
     final uid = _authenticatedUid();
     wishListError = null;
     if (uid == null || uid.trim().isEmpty) {
-      wishList = [];
+      // Guest wishlist lives on device (filtered like the account one).
+      wishList = GuestDataStore.wishlist
+          .where((e) => cId == null || e.wishListCityID == cId)
+          .toList();
       publish(GetWishListSuccessState());
       return;
     }
@@ -1043,6 +1072,13 @@ class TripsoNotifier extends Notifier<TripsoStates> {
   }
 
   void deleteWishList(String wishListId) {
+    if (_planUid == null) {
+      GuestDataStore.removeWishlist(wishListId).then((_) {
+        wishList = GuestDataStore.wishlist;
+        publish(UnFavoriteSuccessState());
+      });
+      return;
+    }
     FirebaseFirestore.instance
         .collection("wishList")
         .doc(uId)
@@ -1083,7 +1119,7 @@ class TripsoNotifier extends Notifier<TripsoStates> {
       planAddress: planAddress,
       planRate: planRate,
       planCityID: planCityID,
-      uId: userModel!.uId,
+      uId: userModel?.uId ?? GuestDataStore.guestUid,
       indexOfDays: indexOfDay,
       dateTime: dateTime,
     );
@@ -1097,6 +1133,13 @@ class TripsoNotifier extends Notifier<TripsoStates> {
         cityName: planCityID,
         startDate: startDate,
       );
+    }
+    if (_planUid == null) {
+      // Guest: plan on device; merges into the account on sign-in.
+      GuestDataStore.addPlan(
+        GuestPlanEntry(day: index, plan: planModel, startDate: startDate),
+      ).then((_) => publish(AddPlanSuccessState()));
+      return;
     }
     FirebaseFirestore.instance
         .collection("customizePlan")
@@ -1115,6 +1158,26 @@ class TripsoNotifier extends Notifier<TripsoStates> {
   List<PlanModel> allPlan = [];
   PlanModel? allPlanModel;
 
+  /// Guest plans from device storage, grouped like the account ones.
+  void _loadGuestPlans() {
+    final String? cId = cityModel?.cId;
+    final days = <int, List<PlanModel>>{
+      for (int day = 1; day <= 7; day++) day: <PlanModel>[],
+    };
+    DateTime? start;
+    for (final entry in GuestDataStore.plans) {
+      if (cId != null && entry.plan.planCityID != cId) continue;
+      days[entry.day]!.add(entry.plan);
+      if (entry.day == 1 && start == null) start = entry.startDate;
+    }
+    plansLoading = false;
+    plansError = null;
+    allDaysPlans = days;
+    allPlan = days.values.expand((e) => e).toList();
+    currentTripStartDate = start;
+    publish(LoadAllPlanDaysSuccessState());
+  }
+
   Future<void> getMyAllPlan(
     String? cId,
     String? userID,
@@ -1124,7 +1187,7 @@ class TripsoNotifier extends Notifier<TripsoStates> {
     _plansSubscription = null;
     final uid = _planUid;
     if (uid == null) {
-      _emptyPlans();
+      _loadGuestPlans();
       return;
     }
     plansError = null;
@@ -1166,6 +1229,13 @@ class TripsoNotifier extends Notifier<TripsoStates> {
   }
 
   void deleteMyPlan(String myPlanId, int indexOfMyPlan) {
+    if (_planUid == null) {
+      GuestDataStore.removePlan(myPlanId, indexOfMyPlan).then((_) {
+        _loadGuestPlans();
+        publish(DeleteMyPlanSuccessState());
+      });
+      return;
+    }
     FirebaseFirestore.instance
         .collection("customizePlan")
         .doc(uId)
@@ -1271,9 +1341,7 @@ class TripsoNotifier extends Notifier<TripsoStates> {
             ? data!['name'] as String
             : pId;
         publish(
-          GetPlaceDataErrorState(
-            'Place unavailable; the plan entry is retained.',
-          ),
+          GetPlaceDataErrorState(trStatic('place_unavailable_retained_entry')),
         );
         return;
       }
@@ -1541,7 +1609,7 @@ class TripsoNotifier extends Notifier<TripsoStates> {
     if (uid == null) {
       await _plansSubscription?.cancel();
       _plansSubscription = null;
-      _emptyPlans();
+      _loadGuestPlans();
       return;
     }
     plansLoading = true;
@@ -1600,7 +1668,9 @@ class TripsoNotifier extends Notifier<TripsoStates> {
   Future<void> setTripStartDate(DateTime date) async {
     currentTripStartDate = date;
     final List<PlanModel> dayOnePlans = allDaysPlans[1] ?? const <PlanModel>[];
-    if (dayOnePlans.isNotEmpty) {
+    if (_planUid == null) {
+      await GuestDataStore.setStartDate(date);
+    } else if (dayOnePlans.isNotEmpty) {
       try {
         await FirebaseFirestore.instance
             .collection('customizePlan')

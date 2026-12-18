@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_tts/flutter_tts.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:tripso/shared/services/guided_tour.dart';
+import 'package:tripso/shared/localization/app_locale.dart';
 
 /// Location-guided tour of verified Giza points: nearest point, its
 /// history, distance/direction to the next point, spoken description.
@@ -26,18 +27,14 @@ class _GuidedTourScreenState extends State<GuidedTourScreen> {
     }
     if (permission == LocationPermission.denied ||
         permission == LocationPermission.deniedForever) {
-      setState(
-        () => _error = 'Location permission is needed for the guided tour.',
-      );
+      setState(() => _error = trStatic('guided_location_permission'));
       return;
     }
     try {
       final pos = await Geolocator.getCurrentPosition();
       setState(() => _position = pos);
     } catch (e) {
-      setState(
-        () => _error = 'Could not get your location. Try again outdoors.',
-      );
+      setState(() => _error = trStatic('location_failed_outdoors'));
     }
   }
 

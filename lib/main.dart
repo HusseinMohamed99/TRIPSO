@@ -60,14 +60,15 @@ import 'package:tripso/shared/components/show_toast.dart';
 import 'package:tripso/shared/constants/constants.dart';
 import 'package:tripso/shared/cubit/tripsoCubit/tripso_cubit.dart';
 import 'package:tripso/shared/network/cache_helper.dart';
+import 'package:tripso/shared/services/app_gate.dart';
 import 'package:tripso/shared/services/remote_config_service.dart';
+import 'package:tripso/shared/widget/app_gate_screens.dart';
 import 'package:tripso/shared/services/auth_identity.dart';
 import 'package:tripso/shared/services/backup_background.dart';
 import 'package:tripso/shared/services/deep_link.dart';
 import 'package:tripso/shared/services/sentry_service.dart';
 import 'package:tripso/shared/styles/theme.dart';
 import 'package:tripso/shared/theme_mode.dart';
-import 'package:tripso/shared/widget/atlas_widgets.dart';
 
 void main() async {
   SentryService.ensureBinding();
@@ -128,9 +129,14 @@ class _MyAppState extends ConsumerState<MyApp> {
     open: _handleDeepLink,
   );
 
+  bool _optionalUpdateShown = false;
+
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _maybeShowOptionalUpdate();
+    });
     _linkSubscription = _appLinks.uriLinkStream.listen(
       _startupLinks.receive,
       onError: (_) {},
@@ -141,6 +147,20 @@ class _MyAppState extends ConsumerState<MyApp> {
   void dispose() {
     _linkSubscription?.cancel();
     super.dispose();
+  }
+
+  void _maybeShowOptionalUpdate() {
+    if (_optionalUpdateShown || !mounted) return;
+    final gate = RemoteConfigService.instance.gate;
+    if (gate.state != AppGateState.optionalUpdate) return;
+    final context = _navigatorKey.currentContext;
+    if (context == null) return;
+    _optionalUpdateShown = true;
+    showOptionalUpdatePrompt(
+      context,
+      updateUrl: gate.updateUrl,
+      onLater: () => RemoteConfigService.instance.snoozeOptionalUpdate(),
+    );
   }
 
   Future<void> _handleDeepLink(DeepLinkTarget target) async {
@@ -220,8 +240,17 @@ class _MyAppState extends ConsumerState<MyApp> {
           DeviceOrientation.portraitUp,
           DeviceOrientation.portraitDown,
         ]);
-        if (RemoteConfigService.instance.maintenanceMode) {
-          return const MaintenanceScreen();
+        final gate = RemoteConfigService.instance.gate;
+        if (gate.state == AppGateState.maintenance) {
+          return _GateApp(
+            child: MaintenanceGateScreen(
+              message: RemoteConfigService.instance.maintenanceMessage,
+              until: RemoteConfigService.instance.maintenanceUntil,
+            ),
+          );
+        }
+        if (gate.state == AppGateState.forcedUpdate) {
+          return _GateApp(child: ForcedUpdateScreen(updateUrl: gate.updateUrl));
         }
         return ScreenUtilInit(
           designSize: const Size(360, 690),
@@ -346,58 +375,32 @@ class _MyAppState extends ConsumerState<MyApp> {
   }
 }
 
-class MaintenanceScreen extends StatelessWidget {
-  const MaintenanceScreen({super.key});
+/// Locale/theme shell for the blocking gate screens, which render
+/// before (and instead of) the normal app.
+class _GateApp extends StatelessWidget {
+  const _GateApp({required this.child});
+
+  final Widget child;
 
   @override
   Widget build(BuildContext context) {
-    // The maintenance gate precedes the normal app's ScreenUtilInit.
-    return ScreenUtilInit(
-      designSize: const Size(360, 690),
-      builder: (context, _) => ValueListenableBuilder<ThemeMode>(
-        valueListenable: appThemeMode,
-        builder: (context, mode, _) => MaterialApp(
+    return ValueListenableBuilder<ThemeMode>(
+      valueListenable: appThemeMode,
+      builder: (context, mode, _) => ValueListenableBuilder<Locale>(
+        valueListenable: appLocale,
+        builder: (context, locale, _) => MaterialApp(
           debugShowCheckedModeBanner: false,
           theme: ThemeApp.lightTheme,
           darkTheme: ThemeApp.darkTheme,
           themeMode: mode,
-          home: Builder(
-            builder: (context) => Scaffold(
-              body: SafeArea(
-                child: Center(
-                  child: SingleChildScrollView(
-                    padding: EdgeInsets.all(32.r),
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        const CompassMark(size: 104),
-                        SizedBox(height: 24.h),
-                        SizedBox(width: 140.w, child: const RouteDivider()),
-                        SizedBox(height: 24.h),
-                        Text(
-                          'TRIPSO is under maintenance',
-                          textAlign: TextAlign.center,
-                          style: Theme.of(context).textTheme.displayMedium,
-                        ),
-                        SizedBox(height: 12.h),
-                        Text(
-                          'We are improving your travel experience. '
-                          'Please close the app and try again in a little while.',
-                          textAlign: TextAlign.center,
-                          style: Theme.of(context).textTheme.bodyMedium
-                              ?.copyWith(
-                                color: Theme.of(context)
-                                    .colorScheme
-                                    .onSurfaceVariant,
-                              ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-              ),
-            ),
-          ),
+          locale: locale,
+          supportedLocales: supportedLocales,
+          localizationsDelegates: const [
+            GlobalMaterialLocalizations.delegate,
+            GlobalWidgetsLocalizations.delegate,
+            GlobalCupertinoLocalizations.delegate,
+          ],
+          home: child,
         ),
       ),
     );

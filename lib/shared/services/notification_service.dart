@@ -3,6 +3,7 @@ import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:timezone/data/latest.dart' as tz_data;
 import 'package:timezone/timezone.dart' as tz;
 import 'package:tripso/shared/network/cache_helper.dart';
+import 'package:tripso/shared/localization/app_locale.dart';
 
 /// Local trip reminders only — no server push. A reminder is scheduled
 /// for 09:00 local time the day before the trip start date, when the
@@ -80,18 +81,18 @@ class NotificationService {
     try {
       await _plugin.zonedSchedule(
         cityName.hashCode & 0x7fffffff,
-        'Trip tomorrow: $cityName',
-        'Your TRIPSO plan starts tomorrow. Check your packing list!',
+        trStatic('reminder_title', {'city': cityName}),
+        trStatic('reminder_body'),
         tz.TZDateTime.from(when, tz.local),
-        const NotificationDetails(
+        NotificationDetails(
           android: AndroidNotificationDetails(
             'trip_reminders',
-            'Trip reminders',
-            channelDescription: 'Reminder the day before your trip',
+            trStatic('reminder_channel'),
+            channelDescription: trStatic('reminder_channel_desc'),
             importance: Importance.high,
             priority: Priority.high,
           ),
-          iOS: DarwinNotificationDetails(),
+          iOS: const DarwinNotificationDetails(),
         ),
         androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
         uiLocalNotificationDateInterpretation:

@@ -19,23 +19,77 @@ class BackupException implements Exception {
   String toString() => message;
 }
 
+/// One journal photo carried inside the backup file (base64), so
+/// memories survive a phone change — before schema v2 only the
+/// device-local file paths were backed up, which pointed nowhere on
+/// a new phone.
+class BackupJournalPhoto {
+  const BackupJournalPhoto({
+    required this.entryId,
+    required this.fileName,
+    required this.base64,
+  });
+
+  final String entryId;
+
+  /// Basename only (no directories) — validated on decode/restore.
+  final String fileName;
+  final String base64;
+
+  Map<String, Object?> toJson() => <String, Object?>{
+    'entryId': entryId,
+    'fileName': fileName,
+    'base64': base64,
+  };
+
+  static BackupJournalPhoto? fromJson(Object? raw) {
+    if (raw is! Map) return null;
+    final entryId = raw['entryId'];
+    final fileName = raw['fileName'];
+    final base64 = raw['base64'];
+    if (entryId is! String || fileName is! String || base64 is! String) {
+      return null;
+    }
+    if (entryId.isEmpty ||
+        fileName.isEmpty ||
+        fileName.contains('/') ||
+        fileName.contains('\\') ||
+        fileName.contains('..')) {
+      return null;
+    }
+    return BackupJournalPhoto(
+      entryId: entryId,
+      fileName: fileName,
+      base64: base64,
+    );
+  }
+}
+
 class TripsoBackup {
   const TripsoBackup({
     required this.exportedAt,
     required this.firebaseUid,
     required this.preferences,
     required this.revision,
+    this.journalPhotos = const <BackupJournalPhoto>[],
+    this.skippedJournalPhotos = 0,
   });
 
-  static const int schemaVersion = 1;
+  /// v1: preferences only. v2: + journal photo files (base64).
+  /// Decode accepts both; encode always writes v2.
+  static const int schemaVersion = 2;
   static const String appId = 'com.hsmsoftware.tripso';
 
   final DateTime exportedAt;
   final String? firebaseUid;
   final Map<String, Object?> preferences;
   final int revision;
+  final List<BackupJournalPhoto> journalPhotos;
 
-  int get itemCount => preferences.length;
+  /// Photos left out for size/readability — surfaced honestly in UI.
+  final int skippedJournalPhotos;
+
+  int get itemCount => preferences.length + journalPhotos.length;
 
   Map<String, Object?> toJson() => <String, Object?>{
     'app': appId,
@@ -44,6 +98,8 @@ class TripsoBackup {
     'firebaseUid': firebaseUid,
     'revision': revision,
     'preferences': preferences,
+    'journalPhotos': journalPhotos.map((p) => p.toJson()).toList(),
+    'skippedJournalPhotos': skippedJournalPhotos,
   };
 
   String encode() => const JsonEncoder.withIndent('  ').convert(toJson());
@@ -59,7 +115,8 @@ class TripsoBackup {
       throw const BackupException('invalid', 'Backup file is malformed.');
     }
     final map = Map<String, Object?>.from(decoded);
-    if (map['app'] != appId || map['schemaVersion'] != schemaVersion) {
+    if (map['app'] != appId ||
+        (map['schemaVersion'] != 1 && map['schemaVersion'] != schemaVersion)) {
       throw const BackupException(
         'unsupported',
         'This backup belongs to another app or an unsupported version.',
@@ -82,11 +139,35 @@ class TripsoBackup {
       }
       prefs[key] = entry.value;
     }
+    final photosRaw = map['journalPhotos'];
+    final photos = <BackupJournalPhoto>[];
+    if (photosRaw != null) {
+      if (photosRaw is! List) {
+        throw const BackupException(
+          'invalid',
+          'Backup contains unsupported data.',
+        );
+      }
+      for (final raw in photosRaw) {
+        final photo = BackupJournalPhoto.fromJson(raw);
+        if (photo == null) {
+          throw const BackupException(
+            'invalid',
+            'Backup contains unsupported data.',
+          );
+        }
+        photos.add(photo);
+      }
+    }
     return TripsoBackup(
       exportedAt: exportedAt,
       firebaseUid: map['firebaseUid'] as String?,
       preferences: prefs,
       revision: map['revision'] is int ? map['revision'] as int : 0,
+      journalPhotos: photos,
+      skippedJournalPhotos: map['skippedJournalPhotos'] is int
+          ? map['skippedJournalPhotos'] as int
+          : 0,
     );
   }
 }
@@ -116,10 +197,19 @@ class BackupService {
     'tripso_recent_searches',
     'tripso_story_trails_v1',
     'tripso_theme_mode',
+    'tripso_guest_plans_v1',
+    'tripso_guest_wishlist_v1',
     'tripso_travel_journal_v1',
     'tripso_trip_checkins_v1',
     'tripso_trip_tools_v1',
   };
+
+  /// Journal-photo size sanity: a single huge photo or an unbounded
+  /// total must not produce an unshareable backup file. Oversize
+  /// photos are skipped and counted, never silently dropped.
+  static const int maxJournalPhotoBytes = 3 * 1024 * 1024;
+  static const int maxJournalPhotosTotalBytes = 10 * 1024 * 1024;
+  static const int maxBackupFileBytes = 20 * 1024 * 1024;
 
   bool _googleInitialized = false;
 
@@ -140,7 +230,10 @@ class BackupService {
     CacheHelper.sharedPreferences.getString(_lastDriveBackupKey) ?? '',
   );
 
-  Future<TripsoBackup> createBackup({bool advanceRevision = true}) async {
+  Future<TripsoBackup> createBackup({
+    bool advanceRevision = true,
+    Directory? journalPhotosDir,
+  }) async {
     final prefs = CacheHelper.sharedPreferences;
     final values = <String, Object?>{};
     for (final key in prefs.getKeys()) {
@@ -153,12 +246,69 @@ class BackupService {
       revision++;
       await prefs.setInt(_revisionKey, revision);
     }
+    final photos = await _collectJournalPhotos(
+      values['tripso_travel_journal_v1'] as String?,
+      journalPhotosDir: journalPhotosDir,
+    );
     return TripsoBackup(
       exportedAt: DateTime.now().toUtc(),
       firebaseUid: prefs.getString('uId'),
       preferences: values,
       revision: revision,
+      journalPhotos: photos.$1,
+      skippedJournalPhotos: photos.$2,
     );
+  }
+
+  /// Reads journal photo files referenced by the journal JSON.
+  /// Returns (included, skippedCount).
+  Future<(List<BackupJournalPhoto>, int)> _collectJournalPhotos(
+    String? journalJson, {
+    Directory? journalPhotosDir,
+  }) async {
+    if (journalJson == null || journalJson.isEmpty) {
+      return (const <BackupJournalPhoto>[], 0);
+    }
+    Object? decoded;
+    try {
+      decoded = jsonDecode(journalJson);
+    } catch (_) {
+      return (const <BackupJournalPhoto>[], 0);
+    }
+    if (decoded is! List) return (const <BackupJournalPhoto>[], 0);
+    final photos = <BackupJournalPhoto>[];
+    var skipped = 0;
+    var total = 0;
+    for (final raw in decoded) {
+      if (raw is! Map) continue;
+      final entryId = '${raw['id'] ?? ''}';
+      final paths = raw['photoPaths'];
+      if (entryId.isEmpty || paths is! List) continue;
+      for (final path in paths.whereType<String>()) {
+        try {
+          final file = journalPhotosDir == null
+              ? File(path)
+              : File('${journalPhotosDir.path}/${path.split('/').last}');
+          final bytes = await file.readAsBytes();
+          if (bytes.length > maxJournalPhotoBytes ||
+              total + bytes.length > maxJournalPhotosTotalBytes) {
+            skipped++;
+            continue;
+          }
+          total += bytes.length;
+          photos.add(
+            BackupJournalPhoto(
+              entryId: entryId,
+              fileName: path.split('/').last,
+              base64: base64Encode(bytes),
+            ),
+          );
+        } catch (_) {
+          skipped++;
+        }
+      }
+    }
+    return (photos, skipped);
   }
 
   Future<File> exportToFile() async {
@@ -191,13 +341,16 @@ class BackupService {
     );
     if (picked == null) return null;
     final bytes = await picked.readAsBytes();
-    if (bytes.length > 5 * 1024 * 1024) {
+    if (bytes.length > maxBackupFileBytes) {
       throw const BackupException('invalid', 'Backup file is too large.');
     }
     return TripsoBackup.decode(utf8.decode(bytes));
   }
 
-  Future<void> restore(TripsoBackup backup) async {
+  Future<void> restore(
+    TripsoBackup backup, {
+    Directory? journalPhotosDir,
+  }) async {
     final prefs = CacheHelper.sharedPreferences;
     final previous = <String, Object?>{};
     for (final key in prefs.getKeys()) {
@@ -210,6 +363,7 @@ class BackupService {
       for (final entry in backup.preferences.entries) {
         await _write(prefs, entry.key, entry.value);
       }
+      await _restoreJournalPhotos(backup, journalPhotosDir: journalPhotosDir);
       await prefs.setInt(_revisionKey, backup.revision);
     } catch (_) {
       for (final key in prefs.getKeys().where(isAllowedKey).toList()) {
@@ -220,6 +374,57 @@ class BackupService {
       }
       rethrow;
     }
+  }
+
+  /// Writes backed-up journal photos into the journal photos folder
+  /// and rewrites the journal JSON paths to this device's locations.
+  /// Entries whose photo was skipped keep their text; the dangling
+  /// path is dropped rather than pointing at a missing file.
+  Future<void> _restoreJournalPhotos(
+    TripsoBackup backup, {
+    Directory? journalPhotosDir,
+  }) async {
+    if (backup.journalPhotos.isEmpty) return;
+    final prefs = CacheHelper.sharedPreferences;
+    final journalJson = prefs.getString('tripso_travel_journal_v1');
+    if (journalJson == null || journalJson.isEmpty) return;
+    final dir =
+        journalPhotosDir ??
+        Directory(
+          '${(await getApplicationDocumentsDirectory()).path}/journal_photos',
+        );
+    if (!await dir.exists()) await dir.create(recursive: true);
+    final restoredByEntry = <String, List<String>>{};
+    for (final photo in backup.journalPhotos) {
+      try {
+        final bytes = base64Decode(photo.base64);
+        if (bytes.length > maxJournalPhotoBytes) continue;
+        final file = File('${dir.path}/${photo.fileName}');
+        await file.writeAsBytes(bytes, flush: true);
+        restoredByEntry.putIfAbsent(photo.entryId, () => []).add(file.path);
+      } catch (_) {
+        // One bad photo must not fail the whole restore.
+      }
+    }
+    Object? decoded;
+    try {
+      decoded = jsonDecode(journalJson);
+    } catch (_) {
+      return;
+    }
+    if (decoded is! List) return;
+    final entries = <Object?>[];
+    for (final raw in decoded) {
+      if (raw is Map) {
+        final entry = Map<String, Object?>.from(raw);
+        final restored = restoredByEntry['${entry['id'] ?? ''}'];
+        if (restored != null) entry['photoPaths'] = restored;
+        entries.add(entry);
+      } else {
+        entries.add(raw);
+      }
+    }
+    await prefs.setString('tripso_travel_journal_v1', jsonEncode(entries));
   }
 
   Future<void> _write(
@@ -339,7 +544,7 @@ class BackupService {
       <int>[],
       (all, chunk) => all..addAll(chunk),
     );
-    if (bytes.length > 5 * 1024 * 1024) {
+    if (bytes.length > maxBackupFileBytes) {
       throw const BackupException('invalid', 'Drive backup is too large.');
     }
     return TripsoBackup.decode(utf8.decode(bytes));

@@ -3,6 +3,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:tripso/model/trip_budget.dart';
 import 'package:tripso/shared/styles/colors.dart';
+import 'package:tripso/shared/localization/app_locale.dart';
 
 /// The same all-days ticket summary, presented as an expense ledger.
 class BudgetCard extends StatelessWidget {
@@ -34,7 +35,7 @@ class BudgetCard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            'Trip budget',
+            context.tr('trip_budget'),
             style: GoogleFonts.dmSerifDisplay(
               fontSize: 22.sp,
               color: theme.colorScheme.onSurface,
@@ -46,7 +47,7 @@ class BudgetCard extends StatelessWidget {
             Padding(
               padding: EdgeInsets.symmetric(vertical: 12.h),
               child: Text(
-                'No stops in this plan yet — add a place to see its ticket cost here.',
+                context.tr('budget_no_stops'),
                 style: GoogleFonts.outfit(
                   fontSize: 14.sp,
                   color: theme.colorScheme.onSurfaceVariant,
@@ -63,7 +64,7 @@ class BudgetCard extends StatelessWidget {
                       children: [
                         Expanded(
                           child: Text(
-                            'Day ${entry.key}',
+                            context.tr('day_label', {'n': '${entry.key}'}),
                             style: GoogleFonts.outfit(fontSize: 14.sp),
                           ),
                         ),
@@ -102,7 +103,7 @@ class BudgetCard extends StatelessWidget {
               runSpacing: 8.h,
               children: [
                 Text(
-                  'Total',
+                  context.tr('total_label'),
                   style: GoogleFonts.dmSerifDisplay(fontSize: 22.sp),
                 ),
                 Text(
@@ -116,7 +117,9 @@ class BudgetCard extends StatelessWidget {
             ),
           ),
           Text(
-            summary.itemCount == 1 ? '1 stop' : '${summary.itemCount} stops',
+            summary.itemCount == 1
+                ? context.tr('one_stop')
+                : context.tr('stops_count', {'n': '${summary.itemCount}'}),
             style: GoogleFonts.outfit(
               fontSize: 12.sp,
               color: theme.colorScheme.onSurfaceVariant,

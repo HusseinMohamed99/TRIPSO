@@ -3,6 +3,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:tripso/model/day_timeline.dart';
 import 'package:tripso/shared/widget/atlas_widgets.dart';
+import 'package:tripso/shared/localization/app_locale.dart';
 
 /// A day of the journey drawn as nodes on a dashed route.
 ///
@@ -17,10 +18,12 @@ class DayTimelineWidget extends StatelessWidget {
   final DayTimeline timeline;
 
   String _formatDuration(int minutes) {
-    if (minutes < 60) return '$minutes min';
+    if (minutes < 60) return trStatic('duration_minutes', {'n': '$minutes'});
     final int hours = minutes ~/ 60;
     final int rest = minutes % 60;
-    return rest == 0 ? '${hours}h' : '${hours}h ${rest}m';
+    return rest == 0
+        ? trStatic('duration_hours', {'n': '$hours'})
+        : trStatic('duration_hours_minutes', {'h': '$hours', 'm': '$rest'});
   }
 
   String _formatDate(DateTime? date) {
@@ -55,7 +58,7 @@ class DayTimelineWidget extends StatelessWidget {
               children: [
                 Expanded(
                   child: Text(
-                    'Day ${timeline.dayIndex}',
+                    context.tr('day_label', {'n': '${timeline.dayIndex}'}),
                     style: GoogleFonts.dmSerifDisplay(
                       fontSize: 22.sp,
                       fontWeight: FontWeight.bold,
@@ -77,7 +80,7 @@ class DayTimelineWidget extends StatelessWidget {
             SizedBox(height: 12.h),
             if (sorted.stops.isEmpty)
               Text(
-                'No stops planned for this day yet.',
+                context.tr('no_stops_day'),
                 style: GoogleFonts.outfit(
                   fontSize: 13.sp,
                   color: Theme.of(context).colorScheme.onSurface
@@ -149,7 +152,7 @@ class DayTimelineWidget extends StatelessWidget {
                               SizedBox(height: 2.h),
                               Text(
                                 stop.unavailableReason ??
-                                    '${_formatDuration(stop.durationMinutes)}\nTickets ${stop.ticketPrice}',
+                                    '${_formatDuration(stop.durationMinutes)}\n${context.tr('tickets_amount', {'amount': stop.ticketPrice})}',
                                 style: GoogleFonts.outfit(
                                   fontSize: 12.sp,
                                   color: Theme.of(context).colorScheme.onSurface
@@ -176,7 +179,9 @@ class DayTimelineWidget extends StatelessWidget {
               runSpacing: 8.h,
               children: [
                 Text(
-                  'Total ${_formatDuration(sorted.totalMinutes())}',
+                  context.tr('total_duration', {
+                    'duration': _formatDuration(sorted.totalMinutes()),
+                  }),
                   style: GoogleFonts.outfit(
                     fontSize: 13.sp,
                     fontWeight: FontWeight.w500,
@@ -184,7 +189,10 @@ class DayTimelineWidget extends StatelessWidget {
                   ),
                 ),
                 Text(
-                  'Tickets \$${ticketsTotal.toStringAsFixed(ticketsWhole ? 0 : 2)}',
+                  context.tr('tickets_amount', {
+                    'amount':
+                        '\$${ticketsTotal.toStringAsFixed(ticketsWhole ? 0 : 2)}',
+                  }),
                   style: GoogleFonts.outfit(
                     fontSize: 13.sp,
                     fontWeight: FontWeight.bold,

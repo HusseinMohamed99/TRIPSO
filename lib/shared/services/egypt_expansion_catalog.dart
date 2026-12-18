@@ -95,6 +95,8 @@ class EgyptExpansionCatalog {
         license: 'CC BY-SA 4.0',
         imageAuthor: 'Conny van der Vorst-Schick',
         verifiedAt: verifiedAt,
+        latitude: 27.866521,
+        longitude: 34.295233,
       ),
       PlaceModel(
         name: 'Nabq Reserve',
@@ -111,6 +113,8 @@ class EgyptExpansionCatalog {
         license: 'CC BY-SA 3.0',
         imageAuthor: 'Hatem Moushir',
         verifiedAt: verifiedAt,
+        latitude: 28.278,
+        longitude: 34.38,
       ),
       PlaceModel(
         name: 'Ras Muhammad National Park',
@@ -127,6 +131,8 @@ class EgyptExpansionCatalog {
         license: 'CC BY-SA 3.0',
         imageAuthor: '',
         verifiedAt: verifiedAt,
+        latitude: 27.769444444444446,
+        longitude: 34.209722222222226,
       ),
     ],
     'Dahab': [
@@ -145,6 +151,8 @@ class EgyptExpansionCatalog {
         license: 'CC BY-SA 4.0',
         imageAuthor: 'Mohamed3171979',
         verifiedAt: verifiedAt,
+        latitude: 28.873611,
+        longitude: 34.458611,
       ),
     ],
     'Marsa Alam': [
@@ -163,9 +171,12 @@ class EgyptExpansionCatalog {
         license: 'CC BY-SA 3.0',
         imageAuthor: 'Roland Unger',
         verifiedAt: verifiedAt,
+        latitude: 25.534166666667,
+        longitude: 34.637222222222,
       ),
       PlaceModel(
         name: 'Wadi el Gamal National Park',
+        nameAr: 'محمية وادي الجمال وجبل حماطة',
         history: 'Wadi El Gemal National Park is a national park in Egypt. It is 7,450 square kilometres (2,880 sq mi) in size, including 4,770 square kilometres (1,840 sq mi) of land and 2,100 square kilometres (810 sq mi) of marine space. The coastal area boasts rich coral reefs featuring 450 species of coral, plentiful cnidarians, giant clams, sponges, crustaceans and more. Additionally, there are over 1200 species of fish, includi',
         timeOfDay: const [],
         image: 'https://upload.wikimedia.org/wikipedia/commons/f/f3/Wadi_el_Gemal_National_Red_Sea.jpg',
@@ -179,6 +190,8 @@ class EgyptExpansionCatalog {
         license: 'CC BY-SA 3.0',
         imageAuthor: 'Wusel007',
         verifiedAt: verifiedAt,
+        latitude: 24.43333333,
+        longitude: 34.86666667,
       ),
     ],
     'Fayoum': [
@@ -197,6 +210,8 @@ class EgyptExpansionCatalog {
         license: 'CC BY-SA 4.0',
         imageAuthor: 'Rowaydaabdelgwad',
         verifiedAt: verifiedAt,
+        latitude: 29.179444444444,
+        longitude: 30.440555555556,
       ),
       PlaceModel(
         name: 'Wadi Al-Hitan',
@@ -213,6 +228,8 @@ class EgyptExpansionCatalog {
         license: 'CC BY-SA 3.0',
         imageAuthor: 'Roland Unger',
         verifiedAt: verifiedAt,
+        latitude: 29.270833333333,
+        longitude: 30.043888888889,
       ),
       PlaceModel(
         name: 'Lake Qarun Protected Area',
@@ -229,6 +246,8 @@ class EgyptExpansionCatalog {
         license: 'CC BY-SA 3.0',
         imageAuthor: 'Hatem Moushir',
         verifiedAt: verifiedAt,
+        latitude: 29.4667,
+        longitude: 30.6333,
       ),
       PlaceModel(
         name: 'Karanis',
@@ -245,6 +264,8 @@ class EgyptExpansionCatalog {
         license: 'CC BY-SA 3.0',
         imageAuthor: 'Roland Unger',
         verifiedAt: verifiedAt,
+        latitude: 29.518088888889,
+        longitude: 30.902930555556,
       ),
       PlaceModel(
         name: 'Qasr Qarun',
@@ -261,6 +282,8 @@ class EgyptExpansionCatalog {
         license: 'CC BY-SA 3.0',
         imageAuthor: 'Roland Unger',
         verifiedAt: verifiedAt,
+        latitude: 29.405630555556,
+        longitude: 30.418288888889,
       ),
     ],
     'El Gouna': [

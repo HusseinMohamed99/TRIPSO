@@ -11,6 +11,7 @@ import 'package:tripso/shared/components/navigator.dart';
 import 'package:tripso/shared/cubit/tripsoCubit/tripso_cubit.dart';
 import 'package:tripso/shared/services/arabic_content.dart';
 import 'package:tripso/shared/widget/atlas_widgets.dart';
+import 'package:tripso/shared/localization/app_locale.dart';
 import 'package:tripso/shared/widget/destination_card.dart'
     show fallbackBestPlanModel, fallbackCityModel;
 
@@ -109,10 +110,10 @@ void openPlaceDetails(
 
 String _ticketLabel(PlaceModel place) {
   final String tickets = place.tickets.trim();
-  if (tickets.isEmpty) return 'Price on site';
+  if (tickets.isEmpty) return trStatic('price_site');
   if (TripBudget.parseTicketPrice(tickets) == 0 &&
       tickets.toLowerCase().contains('free')) {
-    return 'Free';
+    return trStatic('price_free');
   }
   return tickets;
 }
@@ -341,7 +342,7 @@ class PlaceJournalList extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (places.isEmpty) {
-      return const Center(child: Text('No places available yet.'));
+      return Center(child: Text(context.tr('no_places_yet')));
     }
     return ListView.separated(
       padding: EdgeInsets.symmetric(horizontal: 20.w, vertical: 8.h),

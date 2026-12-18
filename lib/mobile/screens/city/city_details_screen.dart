@@ -37,7 +37,7 @@ class CityDetailsScreen extends ConsumerWidget {
     if (routeArguments is! ScreenArgs) {
       return Scaffold(
         appBar: AppBar(),
-        body: const Center(child: Text('No destination selected.')),
+        body: Center(child: Text(context.tr('no_destination_selected'))),
       );
     }
     final args = routeArguments;
@@ -192,17 +192,17 @@ class CityDetailsScreen extends ConsumerWidget {
                 SizedBox(height: 12.h),
                 BestTimeCard(cityName: city.name),
                 SizedBox(height: 24.h),
-                const SectionHeader(title: 'Places'),
+                SectionHeader(title: context.tr('places_label')),
                 SizedBox(height: 12.h),
                 if (selectedPlaces && tripso.placesLoading)
                   const AtlasSkeletonList()
                 else if (selectedPlaces && tripso.placesError != null)
                   _Retry(
-                    message: 'Unable to load places.',
+                    message: context.tr('unable_load_places'),
                     onRetry: () => tripso.getDataPlaces(city.cId),
                   )
                 else if (!selectedPlaces || tripso.place.isEmpty)
-                  const Text('No places available for this city yet.')
+                  Text(context.tr('no_places_city_yet'))
                 else
                   for (final place in tripso.place) ...[
                     PlaceCardRow(
@@ -223,17 +223,17 @@ class CityDetailsScreen extends ConsumerWidget {
                     const RouteDivider(),
                   ],
                 SizedBox(height: 12.h),
-                const SectionHeader(title: 'Best plans'),
+                SectionHeader(title: context.tr('best_plans')),
                 SizedBox(height: 12.h),
                 if (selectedPlans && tripso.bestPlansLoading)
                   const AtlasSkeletonList(rows: 2)
                 else if (selectedPlans && tripso.bestPlansError != null)
                   _Retry(
-                    message: 'Unable to load plans.',
+                    message: context.tr('unable_load_plans'),
                     onRetry: () => tripso.getAllBestPlan(city.cId),
                   )
                 else if (!selectedPlans || tripso.bestPlan.isEmpty)
-                  const Text('No best plans available for this city yet.')
+                  Text(context.tr('no_best_plans_city_yet'))
                 else
                   for (final plan in tripso.bestPlan)
                     Padding(
@@ -252,7 +252,11 @@ class CityDetailsScreen extends ConsumerWidget {
                         child: TicketCard(
                           route: MonoData(plan.pId),
                           title: Text(plan.name),
-                          subtitle: Text('${plan.days?.length ?? 0} days'),
+                          subtitle: Text(
+                            context.tr('days_count', {
+                              'n': '${plan.days?.length ?? 0}',
+                            }),
+                          ),
                         ),
                       ),
                     ),
@@ -274,7 +278,7 @@ class _Retry extends StatelessWidget {
   Widget build(BuildContext context) => Column(
     children: [
       Text(message),
-      TextButton(onPressed: onRetry, child: const Text('Retry')),
+      TextButton(onPressed: onRetry, child: Text(context.tr('retry'))),
     ],
   );
 }

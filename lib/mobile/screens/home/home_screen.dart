@@ -179,7 +179,7 @@ class _HomeFeedState extends ConsumerState<HomeFeed> {
                   ),
                   SizedBox(height: 12.h),
                   TextButton(
-                    onPressed: tripso.getCityData,
+                    onPressed: () => tripso.getCityData(forceRefresh: true),
                     child: Text(context.tr('shared_retry')),
                   ),
                 ],

@@ -10,6 +10,7 @@ import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:tripso/shared/styles/colors.dart';
 import 'package:tripso/shared/widget/atlas_widgets.dart';
+import 'package:tripso/shared/localization/app_locale.dart';
 
 class SplashScreen extends StatelessWidget {
   static const String routeName = 'splash_screen';
@@ -140,7 +141,7 @@ class _SplashScreenBodyState extends State<SplashScreenBody>
                     Opacity(
                       opacity: word,
                       child: Text(
-                        'A field journal for travellers.',
+                        context.tr('splash_tagline'),
                         style: GoogleFonts.outfit(
                           fontSize: 13,
                           color: TripColors.mutedSand,

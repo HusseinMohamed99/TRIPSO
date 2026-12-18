@@ -100,7 +100,7 @@ class _EditProfileState extends ConsumerState<EditProfile> {
           }
           if (state is UpdateUserSuccessState) {
             showToast(
-              text: 'Update Data Successfully',
+              text: context.tr('update_data_success'),
               state: ToastStates.success,
             );
           }
@@ -170,7 +170,7 @@ class _EditProfileState extends ConsumerState<EditProfile> {
                   child: Column(
                     children: [
                       Text(
-                        'Traveller’s passport',
+                        context.tr('passport_heading'),
                         style: GoogleFonts.dmSerifDisplay(fontSize: 28.sp),
                       ),
                       SizedBox(height: 20.h),
@@ -256,7 +256,7 @@ class _EditProfileState extends ConsumerState<EditProfile> {
                             keyboardType: TextInputType.name,
                             validator: (String? value) {
                               if (value!.trim().isEmpty || value.length < 3) {
-                                return 'First name must not be empty !';
+                                return context.tr('first_name_empty');
                               }
                               return null;
                             },
@@ -265,7 +265,7 @@ class _EditProfileState extends ConsumerState<EditProfile> {
                             enabled: true,
                             decoration: _journalDecoration(
                               context,
-                              label: 'First name',
+                              label: context.tr('first_name'),
                               prefix: Icon(
                                 Icons.account_circle_outlined,
                                 size: 22.sp,
@@ -289,7 +289,7 @@ class _EditProfileState extends ConsumerState<EditProfile> {
                             keyboardType: TextInputType.name,
                             validator: (String? value) {
                               if (value!.trim().isEmpty || value.length < 3) {
-                                return 'Last name must not be empty !';
+                                return context.tr('last_name_empty');
                               }
                               return null;
                             },
@@ -298,7 +298,7 @@ class _EditProfileState extends ConsumerState<EditProfile> {
                             enabled: true,
                             decoration: _journalDecoration(
                               context,
-                              label: 'Last name',
+                              label: context.tr('last_name'),
                               prefix: Icon(
                                 Icons.account_circle_outlined,
                                 size: 22.sp,
@@ -322,7 +322,7 @@ class _EditProfileState extends ConsumerState<EditProfile> {
                             keyboardType: TextInputType.streetAddress,
                             validator: (String? value) {
                               if (value!.trim().isEmpty || value.length < 3) {
-                                return 'Street Address must not be empty !';
+                                return context.tr('address_empty');
                               }
                               return null;
                             },
@@ -331,7 +331,7 @@ class _EditProfileState extends ConsumerState<EditProfile> {
                             enabled: true,
                             decoration: _journalDecoration(
                               context,
-                              label: 'Address',
+                              label: context.tr('address_label'),
                               prefix: Icon(
                                 Icons.location_city,
                                 size: 22.sp,
@@ -357,7 +357,7 @@ class _EditProfileState extends ConsumerState<EditProfile> {
                               if (value!.trim().isEmpty ||
                                   value.length < 11 ||
                                   value.length > 11) {
-                                return 'An Egyptian phone number consisting of 11 digits';
+                                return context.tr('egyptian_phone');
                               }
                               return null;
                             },
@@ -366,7 +366,7 @@ class _EditProfileState extends ConsumerState<EditProfile> {
                             enabled: true,
                             decoration: _journalDecoration(
                               context,
-                              label: 'phone number',
+                              label: context.tr('phone_number_label'),
                               prefix: Icon(
                                 Icons.phone,
                                 size: 22.sp,
@@ -390,7 +390,7 @@ class _EditProfileState extends ConsumerState<EditProfile> {
                             keyboardType: TextInputType.emailAddress,
                             validator: (String? value) {
                               if (value!.trim().isEmpty || value.length < 16) {
-                                return 'Sorry, your mail must be\n between 16 and 30 characters long.';
+                                return context.tr('email_length');
                               }
                               return null;
                             },
@@ -399,7 +399,7 @@ class _EditProfileState extends ConsumerState<EditProfile> {
                             enabled: true,
                             decoration: _journalDecoration(
                               context,
-                              label: 'Email Address',
+                              label: context.tr('email_address'),
                               prefix: Icon(
                                 Icons.alternate_email,
                                 size: 22.sp,
@@ -434,7 +434,7 @@ class _EditProfileState extends ConsumerState<EditProfile> {
                               }
                             },
                             widget: Text(
-                              'Confirm',
+                              context.tr('confirm_label'),
                               textAlign: TextAlign.center,
                               style: GoogleFonts.outfit(
                                 fontSize: 16.sp,

@@ -135,7 +135,13 @@ void main() {
           isA<LoadAllPlanDaysSuccessState>(),
         );
         expect(tripso.allPlan, isEmpty);
-        expect(tripso.allDaysPlans, isEmpty);
+        // Guest plans load from device storage: 7 empty days when the
+        // guest has planned nothing, still zero Firestore access.
+        expect(tripso.allDaysPlans.length, 7);
+        expect(
+          tripso.allDaysPlans.values.every((plans) => plans.isEmpty),
+          isTrue,
+        );
         expect(tripso.currentTripStartDate, isNull);
         expect(tripso.plansError, isNull);
         expect(store.paths, isEmpty);

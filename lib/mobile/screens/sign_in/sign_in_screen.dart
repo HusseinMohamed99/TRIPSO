@@ -18,6 +18,7 @@ import 'package:tripso/shared/cubit/signInCubit/sign_in_cubit.dart';
 import 'package:tripso/shared/cubit/tripsoCubit/tripso_cubit.dart';
 import 'package:tripso/shared/localization/app_locale.dart';
 import 'package:tripso/shared/network/cache_helper.dart';
+import 'package:tripso/shared/services/guest_data.dart';
 import 'package:tripso/shared/services/passkey_service.dart';
 
 class SignInScreen extends ConsumerWidget {
@@ -32,11 +33,14 @@ class SignInScreen extends ConsumerWidget {
     var passwordController = TextEditingController();
     ref.listen<SignInStates>(signInProvider, (previous, state) async {
       if (state is SignInLoadingState) {
-        MyDialog.showLoadingDialog(context, 'Loading...');
+        MyDialog.showLoadingDialog(context, context.tr('loading_label'));
       }
 
       if (state is SignInSuccessState) {
-        showToast(text: 'Login is Successfully', state: ToastStates.success);
+        showToast(
+          text: context.tr('login_success'),
+          state: ToastStates.success,
+        );
 
         // حذف هذا لأنه مش مناسب هنا:
         // MyDialog.showLoadingDialog(context, 'Login is successfully');
@@ -46,6 +50,8 @@ class SignInScreen extends ConsumerWidget {
 
         if (saved) {
           uId = state.uid;
+          await _mergeGuestData(context, state.uid);
+          if (!context.mounted) return;
           MyDialog.hideDialog(context);
           ref.read(tripsoProvider.notifier).getUserData();
           navigateAndFinish(context, routeName: CitiesScreen.routeName);
@@ -59,7 +65,7 @@ class SignInScreen extends ConsumerWidget {
         MyDialog.showMessage(
           context,
           state.error,
-          negActionTitle: 'Try Again',
+          negActionTitle: context.tr('try_again_label'),
           negAction: () {
             Navigator.pop(context);
           },
@@ -94,7 +100,7 @@ class SignInScreen extends ConsumerWidget {
                         const CompassMark(size: 64),
                         SizedBox(height: 16.h),
                         Text(
-                          'Sign in',
+                          context.tr('sign_in'),
                           style: GoogleFonts.dmSerifDisplay(
                             fontSize: 34.sp,
                             color: Theme.of(context).colorScheme.onSurface,
@@ -115,7 +121,7 @@ class SignInScreen extends ConsumerWidget {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Text(
-                                'Email Address',
+                                context.tr('email_address'),
                                 style: GoogleFonts.outfit(
                                   color: Theme.of(context)
                                       .colorScheme
@@ -140,7 +146,7 @@ class SignInScreen extends ConsumerWidget {
                                 keyboardType: TextInputType.emailAddress,
                                 validator: (String? value) {
                                   if (value!.trim().isEmpty) {
-                                    return 'Email Address is Required';
+                                    return context.tr('email_address_required');
                                   }
                                   return null;
                                 },
@@ -149,7 +155,7 @@ class SignInScreen extends ConsumerWidget {
                                 enabled: true,
                                 decoration: _journalDecoration(
                                   context,
-                                  hint: 'Email Address',
+                                  hint: context.tr('email_address'),
                                   prefix: Icon(
                                     Icons.alternate_email,
                                     size: 22.sp,
@@ -161,7 +167,7 @@ class SignInScreen extends ConsumerWidget {
                               ),
                               Space(width: 0.w, height: 26.h),
                               Text(
-                                'Password',
+                                context.tr('password'),
                                 style: GoogleFonts.outfit(
                                   color: Theme.of(context)
                                       .colorScheme
@@ -186,7 +192,7 @@ class SignInScreen extends ConsumerWidget {
                                 keyboardType: TextInputType.visiblePassword,
                                 validator: (String? value) {
                                   if (value!.trim().isEmpty) {
-                                    return 'Password is Required';
+                                    return context.tr('password_required');
                                   }
                                   return null;
                                 },
@@ -195,7 +201,7 @@ class SignInScreen extends ConsumerWidget {
                                 enabled: true,
                                 decoration: _journalDecoration(
                                   context,
-                                  hint: 'Enter Password',
+                                  hint: context.tr('enter_password'),
                                   prefix: Icon(
                                     Icons.lock_outline_sharp,
                                     size: 22.sp,
@@ -232,7 +238,7 @@ class SignInScreen extends ConsumerWidget {
                                 );
                               },
                               child: Text(
-                                'Forgot Password ?',
+                                context.tr('forgot_password'),
                                 style: GoogleFonts.outfit(
                                   color: Theme.of(context).colorScheme.primary,
                                   fontSize: 15.sp,
@@ -260,7 +266,7 @@ class SignInScreen extends ConsumerWidget {
                                 );
                               }
                             },
-                            text: 'Sign in',
+                            text: context.tr('sign_in'),
                             color: Theme.of(context).colorScheme.primary,
                           ),
                         ),
@@ -283,6 +289,8 @@ class SignInScreen extends ConsumerWidget {
                                   );
                                   if (!context.mounted) return;
                                   uId = uid;
+                                  await _mergeGuestData(context, uid);
+                                  if (!context.mounted) return;
                                   ref
                                       .read(tripsoProvider.notifier)
                                       .getUserData();
@@ -323,7 +331,7 @@ class SignInScreen extends ConsumerWidget {
                           spacing: 4.w,
                           children: [
                             Text(
-                              'Don\'t have an account?',
+                              context.tr('no_account_yet'),
                               style: GoogleFonts.outfit(
                                 color: Theme.of(context).colorScheme.onSurface,
                                 fontSize: 15.sp,
@@ -337,7 +345,7 @@ class SignInScreen extends ConsumerWidget {
                                 );
                               },
                               child: Text(
-                                'SignUp Now!',
+                                context.tr('signup_now'),
                                 style: GoogleFonts.outfit(
                                   color: Theme.of(context).colorScheme.primary,
                                   fontSize: 15.sp,
@@ -396,4 +404,21 @@ InputDecoration _journalDecoration(
     errorBorder: border(theme.colorScheme.error),
     focusedErrorBorder: border(theme.colorScheme.error),
   );
+}
+
+/// Guest plans/wishlist merge into the account after any sign-in route.
+/// Failure keeps guest data on device for the next sign-in; it never
+/// blocks entering the app.
+Future<void> _mergeGuestData(BuildContext context, String uid) async {
+  try {
+    final result = await GuestMerge.mergeIntoAccount(
+      uid,
+      writer: FirestoreGuestWriter(),
+    );
+    if (result.total > 0 && context.mounted) {
+      showToast(text: context.tr('guest_merged'), state: ToastStates.success);
+    }
+  } catch (_) {
+    // Retried on next sign-in; guest data is still on the device.
+  }
 }

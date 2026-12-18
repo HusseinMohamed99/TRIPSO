@@ -9,6 +9,7 @@ import 'package:tripso/shared/components/speak.dart';
 import 'package:tripso/shared/cubit/tripsoCubit/tripso_cubit.dart';
 import 'package:tripso/shared/widget/atlas_widgets.dart';
 import 'package:tripso/shared/widget/section_header.dart';
+import 'package:tripso/shared/localization/app_locale.dart';
 
 /// This route receives a CityModel and presents its history, not a place query.
 /// Keep that source and its existing narration/back actions intact.
@@ -27,7 +28,7 @@ class HistoricalCity extends StatelessWidget {
           appBar: AppBar(
             title: Text(cityModel.name),
             leading: IconButton(
-              tooltip: 'Back',
+              tooltip: context.tr('back'),
               onPressed: () async {
                 if (Navigator.canPop(context)) {
                   pop(context);
@@ -62,9 +63,9 @@ class HistoricalCity extends StatelessWidget {
                 SizedBox(height: 20.h),
                 const RouteDivider(),
                 SizedBox(height: 20.h),
-                const SectionHeader(
-                  title: 'Field notes',
-                  subtitle: 'Description',
+                SectionHeader(
+                  title: context.tr('field_notes'),
+                  subtitle: context.tr('description_label'),
                 ),
                 SizedBox(height: 12.h),
                 Text(
@@ -84,7 +85,7 @@ class HistoricalCity extends StatelessWidget {
                       speak(cityModel.history);
                     },
                     icon: const Icon(Icons.record_voice_over_outlined),
-                    label: const Text('Listen'),
+                    label: Text(context.tr('listen')),
                   ),
                 ),
               ],

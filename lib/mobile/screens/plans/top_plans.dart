@@ -9,6 +9,7 @@ import 'package:tripso/model/city_model.dart';
 import 'package:tripso/model/place_model.dart';
 import 'package:tripso/shared/cubit/tripsoCubit/tripso_cubit.dart';
 import 'package:tripso/shared/widget/atlas_widgets.dart';
+import 'package:tripso/shared/localization/app_locale.dart';
 
 class TopPlansScreen extends StatelessWidget {
   const TopPlansScreen({super.key});
@@ -102,7 +103,7 @@ class ListOfPlace extends StatelessWidget {
                                   ),
                                 );
                               },
-                              child: const Text('Details'),
+                              child: Text(context.tr('details_label')),
                             ),
                           ),
                         ),

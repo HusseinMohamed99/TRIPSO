@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:shimmer/shimmer.dart';
 import 'package:tripso/shared/styles/colors.dart';
+import 'package:tripso/shared/localization/app_locale.dart';
 
 /// Shimmer skeleton rows for list screens while content loads.
 class AtlasSkeletonList extends StatelessWidget {
@@ -10,7 +11,7 @@ class AtlasSkeletonList extends StatelessWidget {
   Widget build(BuildContext context) {
     final dark = Theme.of(context).brightness == Brightness.dark;
     return Semantics(
-      label: 'Loading',
+      label: context.tr('loading_label'),
       child: Shimmer.fromColors(
         enabled: !MediaQuery.disableAnimationsOf(context),
         baseColor: dark ? TripColors.deepInk : TripColors.paperCream,

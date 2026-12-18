@@ -6,6 +6,7 @@ import 'package:tripso/model/city_model.dart';
 import 'package:tripso/model/place_model.dart';
 import 'package:tripso/shared/cubit/tripsoCubit/tripso_cubit.dart';
 import 'package:tripso/shared/widget/place_card.dart';
+import 'package:tripso/shared/localization/app_locale.dart';
 
 class PopularSightsScreen extends StatelessWidget {
   const PopularSightsScreen({super.key});
@@ -15,9 +16,9 @@ class PopularSightsScreen extends StatelessWidget {
     final screenArgs = ModalRoute.of(context)!.settings.arguments as ScreenArgs;
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Popular sights'),
+        title: Text(context.tr('popular_sights')),
         leading: IconButton(
-          tooltip: 'Back',
+          tooltip: context.tr('back'),
           icon: const Icon(Icons.arrow_back),
           onPressed: () async {
             if (Navigator.canPop(context)) {
