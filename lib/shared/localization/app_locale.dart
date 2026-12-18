@@ -57,6 +57,9 @@ const Map<String, Map<String, String>> _strings = {
     'find_recent': 'Recent searches',
     'find_clear': 'Clear all',
     'find_scope': 'Search the places catalogue',
+    'search_failed': 'Could not load places. Please try again.',
+    'search_partial':
+        'Search is offline. Only previously loaded places are available.',
     'find_empty': 'No places found. Try another name or filter.',
     'price_site': 'Price on site',
     'price_any': 'Any',
@@ -334,6 +337,8 @@ const Map<String, Map<String, String>> _strings = {
     'find_recent': 'عمليات البحث الأخيرة',
     'find_clear': 'مسح الكل',
     'find_scope': 'ابحث في دليل الأماكن',
+    'search_failed': 'تعذّر تحميل الأماكن. حاول مرة أخرى.',
+    'search_partial': 'البحث غير متصل. المتاح فقط هو الأماكن المحمّلة سابقًا.',
     'find_empty': 'لا توجد نتائج. جرّب كلمة أخرى أو غيّر الفلاتر.',
     'price_site': 'السعر في الموقع',
     'price_any': 'أي سعر',

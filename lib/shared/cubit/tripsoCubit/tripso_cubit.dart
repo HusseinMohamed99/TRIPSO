@@ -1316,7 +1316,13 @@ class TripsoNotifier extends Notifier<TripsoStates> {
   /// Places matching the last [searchPlaces] call. An empty list is a valid
   /// result (no matches), not an error.
   List<PlaceModel> searchResults = [];
-  List<PlaceModel>? _searchCatalogue;
+  final _catalogue = <String, Future<List<Map<String, dynamic>>>>{};
+  List<String>? _catalogueCities;
+  int _searchRequest = 0;
+  bool searchLoading = false;
+  bool searchFailed = false;
+  bool searchOffline = false;
+  final searchCities = <PlaceModel, String>{};
 
   /// Category keyword sets shared with the home category pills: a place
   /// matches a category when any keyword appears in its name, history or
@@ -1368,94 +1374,147 @@ class TripsoNotifier extends Notifier<TripsoStates> {
     return keywords.any(haystack.contains);
   }
 
-  /// Searches the already-loaded places: the current city's places in
-  /// [place] (live subscription via [getDataPlaces]) plus the popular
-  /// places in [popularPlace] ([getPopularPlace]), de-duplicated by
-  /// [PlaceModel.pId]. Matches when the name or city/location contains the
-  /// query (case-insensitive, trimmed; an empty query returns all loaded
-  /// places). Optional category filter (keyword sets above) and max ticket
-  /// price filter ([TripBudget.parseTicketPrice], 'Free' parses to 0).
-  /// Publishes a loading state, then success — even when nothing matches.
+  // Only fetch direct public collections. An unbounded collection group can
+  // also match private subcollections with the same name.
+  Future<List<Map<String, dynamic>>> _readPlaces(String id) async {
+    final snap = await _ownerStore
+        .collection('cities')
+        .doc(id)
+        .collection('places')
+        .get(const GetOptions(source: Source.server))
+        .timeout(const Duration(seconds: 15));
+    return [
+      for (final doc in snap.docs) {...doc.data(), 'documentId': doc.id},
+    ];
+  }
+
+  Future<List<Map<String, dynamic>>> _placesForSearch(String id) async {
+    final pending = _catalogue.putIfAbsent(id, () => _readPlaces(id));
+    try {
+      return await pending;
+    } catch (_) {
+      if (identical(_catalogue[id], pending)) _catalogue.remove(id);
+      rethrow;
+    }
+  }
+
   Future<void> searchPlaces({
     required String query,
     String? category,
     double? maxPrice,
   }) async {
+    final request = ++_searchRequest;
+    bool stale() => _disposed || request != _searchRequest;
+    searchLoading = true;
+    searchFailed = searchOffline = false;
     publish(SearchPlacesLoadingState());
-    try {
-      final String text = query.trim().toLowerCase();
-      final Map<String, PlaceModel> loaded = <String, PlaceModel>{};
-      for (final PlaceModel item in place) {
-        loaded[item.pId] = item;
+    final text = query.trim().toLowerCase();
+    final found = <PlaceModel, String>{};
+    bool cityMatch(String id) =>
+        id.toLowerCase() == text ||
+        ArabicContent.displayName(name: id, languageCode: 'ar') == text;
+    bool matches(PlaceModel p, String id) {
+      if (!_matchesCategory(p, category) ||
+          (maxPrice != null &&
+              TripBudget.parseTicketPrice(p.tickets) > maxPrice)) {
+        return false;
       }
-      for (final PlaceModel item in popularPlace) {
-        loaded[item.pId] = item;
-      }
-      // Global search: every city's places, content-filtered so nothing
-      // without an image or essential data is ever shown. Falls back to
-      // already-loaded places when offline. The full catalogue is fetched
-      // at most once per session and cached in [_searchCatalogue].
-      if (_searchCatalogue != null) {
-        for (final item in _searchCatalogue!) {
-          loaded[item.pId] = item;
-        }
-      }
-      try {
-        if (_searchCatalogue != null) {
-          throw const _CatalogueCached();
-        }
-        final snapshot = await FirebaseFirestore.instance
-            .collectionGroup('places')
-            .get();
-        for (final doc in snapshot.docs) {
-          if (loaded.containsKey(doc.id)) continue;
-          if (!await _contentFilter.accepts(doc.data(), city: false)) {
-            continue;
-          }
-          final model = PlaceModel.fromFireStore(
-            doc.data(),
-            documentId: doc.id,
-          );
-          loaded[model.pId] = model;
-        }
-        _searchCatalogue = loaded.values.toList();
-      } on _CatalogueCached {
-        // Served from session cache: zero Firestore reads.
-      } catch (_) {
-        // Offline: search what is already loaded/cached.
-      }
-
-      final List<PlaceModel> results = <PlaceModel>[];
-      for (final PlaceModel item in loaded.values) {
-        if (text.isNotEmpty) {
-          final String name = item.name.toLowerCase();
-          final String location = item.location.toLowerCase();
-          if (!name.contains(text) &&
-              !location.contains(text) &&
-              !item.address.toLowerCase().contains(text) &&
-              !ArabicContent.placeName(item, 'ar').contains(text)) {
-            continue;
-          }
-        }
-        if (!_matchesCategory(item, category)) continue;
-        if (maxPrice != null &&
-            TripBudget.parseTicketPrice(item.tickets) > maxPrice) {
-          continue;
-        }
-        results.add(item);
-      }
-      searchResults = CatalogCleanup.dedupePlaces(
-        results,
-        nameOf: (p) => p.name,
-        scoreOf: (p) =>
-            (p.isPopular ? 2 : 0) + (p.rate.trim().isNotEmpty ? 1 : 0),
-        scopeOf: (p) => p.location.trim().toLowerCase(),
-      );
-      publish(SearchPlacesSuccessState());
-    } catch (error) {
-      debugPrint(error.toString());
-      publish(SearchPlacesErrorState(error.toString()));
+      return cityMatch(id) ||
+          [
+            p.name,
+            p.location,
+            p.address,
+            ArabicContent.placeName(p, 'ar'),
+            id,
+            ArabicContent.displayName(name: id, languageCode: 'ar'),
+          ].any((s) => s.toLowerCase().contains(text));
     }
+
+    final loaded = [...place, ...popularPlace];
+    try {
+      const server = GetOptions(source: Source.server);
+      _catalogueCities ??=
+          (await _ownerStore
+                  .collection('cities')
+                  .get(server)
+                  .timeout(const Duration(seconds: 15)))
+              .docs
+              .map((d) => d.id)
+              .toList();
+      final bundled = EgyptExpansionCatalog.placesByCity();
+      final ids = {..._catalogueCities!, ...bundled.keys};
+      final exact = ids.where(cityMatch).toList();
+      final targets = exact.isEmpty ? ids.toList() : exact;
+      // Limit parallel reads. Validate photos only for matching rows.
+      for (var start = 0; start < targets.length; start += 8) {
+        if (stale()) return;
+        await Future.wait(
+          targets.skip(start).take(8).map((id) async {
+            if (bundled.containsKey(id)) {
+              for (final p in bundled[id]!) {
+                if (matches(p, id)) found[p] = id;
+              }
+              return;
+            }
+            final rows = await _placesForSearch(id);
+            if (stale()) return;
+            await Future.wait(
+              rows.map((data) async {
+                if (ContentQuality.issues(data, city: false).isNotEmpty) return;
+                final p = PlaceModel.fromFireStore(
+                  data,
+                  documentId: data['documentId'] as String,
+                );
+                if (matches(p, id) &&
+                    await _contentFilter.accepts(data, city: false)) {
+                  found[p] = id;
+                }
+              }),
+            );
+          }),
+        );
+      }
+    } catch (error) {
+      if (stale()) return;
+      final offline =
+          error is SocketException ||
+          error is TimeoutException ||
+          (error is FirebaseException &&
+              const {
+                'unavailable',
+                'deadline-exceeded',
+                'network-request-failed',
+              }.contains(error.code));
+      if (!offline || loaded.isEmpty) {
+        searchResults = [];
+        searchCities.clear();
+        searchLoading = false;
+        searchFailed = true;
+        publish(SearchPlacesErrorState('search_failed'));
+        return;
+      }
+      searchOffline = true;
+      found.clear();
+    }
+    if (stale()) return;
+    for (final p in loaded) {
+      final id = placesCityId ?? p.location;
+      if (matches(p, id)) found[p] = id;
+    }
+    searchCities
+      ..clear()
+      ..addAll(found);
+    final results = found.keys.toList()
+      ..sort((a, b) => a.name.compareTo(b.name));
+    searchResults = CatalogCleanup.dedupePlaces(
+      results,
+      nameOf: (p) => p.name,
+      scoreOf: (p) =>
+          (p.isPopular ? 2 : 0) + (p.rate.trim().isNotEmpty ? 1 : 0),
+      scopeOf: (p) => found[p]!.toLowerCase(),
+    );
+    searchLoading = false;
+    publish(SearchPlacesSuccessState());
   }
 
   /// All plan stops grouped by day index (1-based). Always has keys 1..7
@@ -1557,10 +1616,6 @@ class TripsoNotifier extends Notifier<TripsoStates> {
     }
     publish(SetTripStartDateSuccessState());
   }
-}
-
-class _CatalogueCached implements Exception {
-  const _CatalogueCached();
 }
 
 /// App-scoped (not auto-dispose), matching the old root `BlocProvider`

@@ -6,6 +6,94 @@ import 'package:tripso/shared/services/egypt_expansion_catalog.dart';
 
 void main() {
   group('coverage', () {
+    test('all public and bundled destinations have Arabic labels', () {
+      // Snapshot of the public cities collection, 2026-12-18.
+      final names = <String>{
+        "Abu Dhabi",
+        "Agra",
+        "Aguas Calientes",
+        "Ajman",
+        "Alexandria",
+        "Amman",
+        "Aswan",
+        "Athens",
+        "Bangkok",
+        "Barcelona",
+        "Bath",
+        "Battambang",
+        "Beijing",
+        "Berlin",
+        "Biarritz",
+        "Bordeaux",
+        "Cairo",
+        "Cancún",
+        "Chefchaouen",
+        "Chiang Mai",
+        "Cusco",
+        "Delhi",
+        "Delphi",
+        "Dubai",
+        "Edinburgh",
+        "Fes",
+        "Flagstaff",
+        "Florence",
+        "Foz do Iguaçu",
+        "Fujairah",
+        "Genoa",
+        "Giza",
+        "Granada",
+        "Göreme",
+        "Heidelberg",
+        "Hurghada",
+        "Istanbul",
+        "Jaipur",
+        "Kyoto",
+        "Lima",
+        "London",
+        "Luxor",
+        "Lyon",
+        "Madrid",
+        "Marrakech",
+        "Mexico City",
+        "Milan",
+        "Monaco",
+        "Munich",
+        "New York",
+        "Nice",
+        "Osaka",
+        "Paris",
+        "Phnom Penh",
+        "Phuket",
+        "Prato",
+        "Rio de Janeiro",
+        "Rome",
+        "Rouen",
+        "San Francisco",
+        "Santorini",
+        "Selçuk",
+        "Shanghai",
+        "Sharjah",
+        "Siem Reap",
+        "Siwa",
+        "São Paulo",
+        "Tokyo",
+        "Valladolid",
+        "Venice",
+        "Wadi Musa",
+        "Wadi Rum",
+        "Xi'an",
+        ...EgyptExpansionCatalog.cities().map((c) => c.name),
+      };
+      for (final name in names) {
+        final label = ArabicContent.displayName(name: name, languageCode: 'ar');
+        expect(label, matches(RegExp(r'[\u0600-\u06ff]')), reason: name);
+        expect(ArabicContent.displayName(name: name, languageCode: 'en'), name);
+      }
+      expect(
+        ArabicContent.displayName(name: 'Marrakech', languageCode: 'ar'),
+        'مراكش',
+      );
+    });
     test('every Egypt expansion city has Arabic name + sourced summary', () {
       for (final city in EgyptExpansionCatalog.cities()) {
         final entry = ArabicContent.entryFor(city.name);

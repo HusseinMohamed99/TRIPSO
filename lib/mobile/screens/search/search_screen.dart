@@ -8,7 +8,6 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:tripso/shared/cubit/tripsoCubit/tripso_cubit.dart';
-import 'package:tripso/shared/cubit/tripsoCubit/tripso_state.dart';
 import 'package:tripso/shared/styles/colors.dart';
 import 'package:tripso/model/place_model.dart';
 import 'package:tripso/model/trip_budget.dart';
@@ -22,14 +21,6 @@ import 'package:tripso/shared/widget/section_header.dart';
 ///
 /// Search field + recent searches (SharedPreferences, max 8, most recent
 /// first) + category and max-ticket-price filter chips + results list.
-///
-/// HONEST SCOPE — read this before "fixing" it: `tripso.searchPlaces`
-/// searches ONLY the places of the currently loaded city. The tripso has
-/// no per-country place lists and there is no cross-city place loading,
-/// so a search can never return places from another city. The caption
-/// under the search field says so ("Searching places in {city}"), and
-/// the empty-results copy repeats it. Do not try to load other cities'
-/// places from here.
 ///
 /// Contract (Group D tripso): `tripso.searchPlaces(query: q, category: cat,
 /// maxPrice: price)`; results in `tripso.searchResults` (a list of PlaceModel objects).
@@ -156,12 +147,12 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
   @override
   Widget build(BuildContext context) {
     final tripso = ref.read(tripsoProvider.notifier);
-    final String? cityName = tripso.cityModel?.name;
+
     final theme = Theme.of(context);
     return Consumer(
       builder: (context, ref, child) {
-        final state = ref.watch(tripsoProvider);
-        final bool searching = state is SearchPlacesLoadingState;
+        ref.watch(tripsoProvider);
+        final bool searching = tripso.searchLoading;
         return Scaffold(
           appBar: AppBar(
             backgroundColor: theme.scaffoldBackgroundColor,
@@ -381,9 +372,32 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                       padding: EdgeInsets.only(top: 24.h),
                       child: const AtlasSkeletonList(rows: 3),
                     )
-                  else if (tripso.searchResults.isEmpty)
+                  else if (tripso.searchFailed || tripso.searchOffline) ...[
+                    Text(
+                      context.tr(
+                        tripso.searchFailed
+                            ? 'search_failed'
+                            : 'search_partial',
+                      ),
+                    ),
+                    TextButton(
+                      onPressed: () {
+                        _debouncer.reset();
+                        _runSearch();
+                      },
+                      child: Text(context.tr('shared_retry')),
+                    ),
+                  ],
+                  if (_hasSearched &&
+                      !searching &&
+                      !tripso.searchFailed &&
+                      tripso.searchResults.isEmpty &&
+                      !tripso.searchOffline)
                     _SearchEmptyState(message: context.tr('find_empty'))
-                  else ...[
+                  else if (_hasSearched &&
+                      !searching &&
+                      !tripso.searchFailed &&
+                      tripso.searchResults.isNotEmpty) ...[
                     SectionHeader(
                       title:
                           Localizations.localeOf(context).languageCode == 'ar'
@@ -403,7 +417,8 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                       ),
                       itemBuilder: (context, index) => _JournalResultRow(
                         place: tripso.searchResults[index],
-                        cityName: cityName,
+                        cityName:
+                            tripso.searchCities[tripso.searchResults[index]],
                       ),
                     ),
                   ],

@@ -2,6 +2,14 @@
 // ignore_for_file: subtype_of_sealed_class
 import 'dart:async';
 
+import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:tripso/mobile/screens/search/search_screen.dart';
+import 'package:tripso/shared/styles/theme.dart';
+
+import 'support/widget_fonts.dart';
+
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -47,6 +55,7 @@ Map<String, dynamic> saved(String prefix) => {
 };
 
 class Store implements FirebaseFirestore {
+  String? failure;
   final lists = <String, List<Map<String, dynamic>>>{};
   final documents = <String, Map<String, dynamic>>{};
   final events =
@@ -91,7 +100,14 @@ class QueryFake implements Query<Map<String, dynamic>> {
       return this;
     }
     if (invocation.memberName == #get) {
-      return Future.value(Snapshot(store.lists[path] ?? []));
+      if (store.failure != null) {
+        return Future<QuerySnapshot<Map<String, dynamic>>>.error(
+          FirebaseException(plugin: 'cloud_firestore', code: store.failure!),
+        );
+      }
+      return Future<QuerySnapshot<Map<String, dynamic>>>.value(
+        Snapshot(store.lists[path] ?? []),
+      );
     }
     if (invocation.memberName == #snapshots) {
       return store.events.stream;
@@ -162,6 +178,83 @@ class DocumentData implements DocumentSnapshot<Map<String, dynamic>> {
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
+  group('catalogue search', () {
+    setUpWidgetFonts();
+    testWidgets(
+      'backend denial shows retry, not no matches, and retry recovers',
+      (tester) async {
+        tester.view.physicalSize = const Size(390, 844);
+        tester.view.devicePixelRatio = 1;
+        addTearDown(tester.view.resetPhysicalSize);
+        addTearDown(tester.view.resetDevicePixelRatio);
+        SharedPreferences.setMockInitialValues({});
+        final store = Store()..failure = 'permission-denied';
+        final h = harness(store);
+        addTearDown(h.container.dispose);
+        await tester.pumpWidget(
+          UncontrolledProviderScope(
+            container: h.container,
+            child: ScreenUtilInit(
+              designSize: const Size(390, 844),
+              builder: (_, _) => MaterialApp(
+                theme: ThemeApp.lightTheme,
+                home: const SearchScreen(),
+              ),
+            ),
+          ),
+        );
+        await tester.enterText(find.byType(TextField), 'Cairo');
+        await tester.pump(const Duration(milliseconds: 400));
+        await tester.pump();
+        expect(
+          find.text('Could not load places. Please try again.'),
+          findsOneWidget,
+        );
+        expect(find.textContaining('No places found'), findsNothing);
+        store.failure = null;
+        await tester.tap(find.text('Retry'));
+        await tester.pump();
+        await tester.pump();
+        expect(h.tripso.searchFailed, isFalse);
+        expect(find.textContaining('No places found'), findsOneWidget);
+      },
+    );
+    test('fresh Arabic and English search read public city places without a prior visit', () async {
+      final store = Store();
+      store.lists['cities'] = [
+        {...city(), 'cId': 'Cairo', 'name': 'Cairo'},
+      ];
+      store.lists['cities/Cairo/places'] = [
+        {...place(), 'name': 'Tower', 'address': 'Egypt', 'location': 'Egypt'},
+      ];
+      final h = harness(store);
+      addTearDown(h.container.dispose);
+      for (final query in ['القاهرة', 'Cairo', 'Tower']) {
+        await h.tripso.searchPlaces(query: query);
+        expect(h.tripso.searchResults.single.name, 'Tower');
+        expect(h.tripso.searchCities[h.tripso.searchResults.single], 'Cairo');
+      }
+    });
+    test('only an offline failure with loaded places can fall back', () async {
+      final store = Store()..failure = 'unavailable';
+      final h = harness(store);
+      addTearDown(h.container.dispose);
+      final c = h.tripso;
+      await c.searchPlaces(query: 'Karnak');
+      expect(c.searchFailed, isTrue);
+      c.getDataPlaces('Luxor');
+      store.events.add(Snapshot([place()]));
+      await Future<void>.delayed(Duration.zero);
+      await c.searchPlaces(query: 'Karnak');
+      expect(c.searchOffline, isTrue);
+      expect(c.searchResults.single.name, 'Karnak Temple');
+      store.failure = 'permission-denied';
+      await c.searchPlaces(query: 'Karnak');
+      expect(c.searchFailed, isTrue);
+      expect(c.searchResults, isEmpty);
+      await store.events.close();
+    });
+  });
   tearDown(() => uId = null);
   test('city admission and displayed ID/count lists exclude incomplete and dead photos', () async {
     final store = Store();
@@ -213,7 +306,7 @@ void main() {
     expect(actual.place.map((p) => p.name), ['Karnak Temple', 'Luxor Temple']);
     expect(actual.place.last.timeOfDay, ['Closed']);
     expect(actual.pId.length, 2);
-    actual.searchPlaces(query: 'Karnak');
+    await actual.searchPlaces(query: 'Karnak');
     expect(actual.searchResults.length, 1);
     container.dispose();
     await store.events.close();
@@ -291,7 +384,7 @@ void main() {
       await Future<void>.delayed(Duration.zero);
       expect(actual.place, isEmpty);
       expect(actual.pId, isEmpty);
-      actual.searchPlaces(query: 'Karnak');
+      await actual.searchPlaces(query: 'Karnak');
       expect(actual.searchResults, isEmpty);
       container.dispose();
       await store.events.close();
