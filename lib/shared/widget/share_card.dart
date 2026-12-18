@@ -9,7 +9,6 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:tripso/shared/localization/app_locale.dart';
-import 'package:tripso/shared/styles/colors.dart';
 import 'package:tripso/shared/widget/atlas_network_image.dart';
 
 /// Content for one identity-led share image. Every field is real app
