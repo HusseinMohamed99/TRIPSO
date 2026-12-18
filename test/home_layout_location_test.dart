@@ -263,6 +263,103 @@ void main() {
     expect(alexandriaFromCairo.y, lessThan(0.46));
   });
 
+  // Mac emulator finding 2026-12-18: from Cairo the three Giza
+  // pyramids projected within ~15px and obscured each other.
+  List<MapPinData> cairoPyramidPins({VoidCallback? onKhafre}) {
+    final projected = projectPins(
+      userLat: 30.0444,
+      userLng: 31.2357,
+      points: const [
+        (lat: 29.97917, lng: 31.13417), // Great Pyramid of Khufu
+        (lat: 29.97611, lng: 31.13083), // Pyramid of Khafre
+        (lat: 29.97250, lng: 31.12833), // Pyramid of Menkaure
+      ],
+    );
+    return [
+      const MapPinData(label: 'انت هنا', x: 0.5, y: 0.46, isUser: true),
+      MapPinData(
+        label: 'هرم خوفو الأكبر',
+        x: projected[0].x,
+        y: projected[0].y,
+      ),
+      MapPinData(
+        label: 'هرم خفرع',
+        x: projected[1].x,
+        y: projected[1].y,
+        onTap: onKhafre,
+      ),
+      MapPinData(label: 'هرم منكاورع', x: projected[2].x, y: projected[2].y),
+    ];
+  }
+
+  test('declustering: Cairo pyramids cluster, no footprint overlap', () {
+    const size = Size(330, 190);
+    final clusters = clusterMapPins(cairoPyramidPins(), size);
+    // User pin + one cluster holding all three pyramids.
+    expect(clusters, hasLength(2));
+    final cluster = clusters.singleWhere((c) => c.isCluster);
+    expect(cluster.pins, hasLength(3));
+    // Cluster sits west/south-west of the user: geography unmirrored.
+    final user = clusters.singleWhere((c) => c.isUser);
+    expect(cluster.center.dx, lessThan(user.center.dx));
+    expect(cluster.center.dy, greaterThan(user.center.dy));
+    for (var i = 0; i < clusters.length; i++) {
+      for (var j = i + 1; j < clusters.length; j++) {
+        expect(
+          clusters[i].rect.overlaps(clusters[j].rect),
+          isFalse,
+          reason: 'rendered pin footprints must not intersect',
+        );
+      }
+      // Fully inside the map.
+      expect(clusters[i].rect.left, greaterThanOrEqualTo(0));
+      expect(clusters[i].rect.top, greaterThanOrEqualTo(0));
+      expect(clusters[i].rect.right, lessThanOrEqualTo(size.width));
+      expect(clusters[i].rect.bottom, lessThanOrEqualTo(size.height));
+    }
+    // Deterministic.
+    final again = clusterMapPins(cairoPyramidPins(), size);
+    expect(
+      [for (final c in again) c.center],
+      [for (final c in clusters) c.center],
+    );
+  });
+
+  testWidgets('cluster pin lists every pyramid, rows keep tap targets', (
+    tester,
+  ) async {
+    var khafreTaps = 0;
+    await tester.pumpWidget(
+      MaterialApp(
+        locale: const Locale('ar'),
+        supportedLocales: const [Locale('ar'), Locale('en')],
+        localizationsDelegates: GlobalMaterialLocalizations.delegates,
+        home: Scaffold(
+          body: DrawnLocationMap(
+            pins: cairoPyramidPins(onKhafre: () => khafreTaps++),
+            routeTo: 1,
+          ),
+        ),
+      ),
+    );
+    await tester.pump(const Duration(milliseconds: 300));
+    // One readable count pin instead of three obscured labels.
+    expect(find.text('3 أماكن قريبة'), findsOneWidget);
+    expect(find.text('هرم خوفو الأكبر'), findsNothing);
+    expect(tester.takeException(), isNull);
+
+    await tester.tap(find.text('3 أماكن قريبة'));
+    await tester.pumpAndSettle();
+    expect(find.text('هرم خوفو الأكبر'), findsOneWidget);
+    expect(find.text('هرم خفرع'), findsOneWidget);
+    expect(find.text('هرم منكاورع'), findsOneWidget);
+
+    await tester.tap(find.text('هرم خفرع'));
+    await tester.pumpAndSettle();
+    expect(khafreTaps, 1);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('location card en + dark renders without overflow', (
     tester,
   ) async {
