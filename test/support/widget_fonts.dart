@@ -17,7 +17,7 @@ class _FontManifest implements AssetManifest {
       'IBMPlexMono',
       'DMSerifDisplay',
     ])
-      for (final weight in ['Regular', 'Medium', 'SemiBold', 'Bold'])
+      for (final weight in ['Regular', 'Medium', 'SemiBold', 'Bold', 'ExtraBold'])
         'test-fonts/$family-$weight.ttf',
   ];
 

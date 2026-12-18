@@ -59,7 +59,7 @@ class DayTimelineWidget extends StatelessWidget {
                 Expanded(
                   child: Text(
                     context.tr('day_label', {'n': '${timeline.dayIndex}'}),
-                    style: GoogleFonts.dmSerifDisplay(
+                    style: GoogleFonts.outfit(
                       fontSize: 22.sp,
                       fontWeight: FontWeight.bold,
                       color: Theme.of(context).colorScheme.onSurface,
@@ -69,7 +69,7 @@ class DayTimelineWidget extends StatelessWidget {
                 if (dateText.isNotEmpty)
                   Text(
                     dateText,
-                    style: GoogleFonts.ibmPlexMono(
+                    style: GoogleFonts.outfit(
                       fontSize: 13.sp,
                       color: Theme.of(context).colorScheme.onSurface
                           .withValues(alpha: 0.6),
@@ -99,7 +99,7 @@ class DayTimelineWidget extends StatelessWidget {
                         width: 82.w,
                         child: Text(
                           stop.unavailableReason == null ? stop.timeOfDay : '—',
-                          style: GoogleFonts.ibmPlexMono(
+                          style: GoogleFonts.outfit(
                             fontSize: 12.sp,
                             fontWeight: FontWeight.w600,
                             color: Theme.of(context).colorScheme.primary,

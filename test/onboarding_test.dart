@@ -22,7 +22,7 @@ class _FontManifest implements AssetManifest {
   @override
   List<String> listAssets() => [
     for (final family in ['DMSerifDisplay', 'Outfit', 'IBMPlexMono'])
-      for (final weight in ['Regular', 'Medium', 'SemiBold', 'Bold'])
+      for (final weight in ['Regular', 'Medium', 'SemiBold', 'Bold', 'ExtraBold'])
         'test-fonts/$family-$weight.ttf',
   ];
 

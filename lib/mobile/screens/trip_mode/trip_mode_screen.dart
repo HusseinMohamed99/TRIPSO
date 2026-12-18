@@ -99,7 +99,7 @@ class _TripModeScreenState extends ConsumerState<TripModeScreen> {
                       children: [
                         Text(
                           ar ? 'رحلتك النهارده' : 'Your trip today',
-                          style: GoogleFonts.dmSerifDisplay(
+                          style: GoogleFonts.outfit(
                             fontSize: 28.sp,
                             height: 1.12,
                             color: theme.colorScheme.onSurface,
@@ -282,7 +282,7 @@ class _StopTile extends StatelessWidget {
               children: [
                 Text(
                   stop.planName,
-                  style: GoogleFonts.dmSerifDisplay(
+                  style: GoogleFonts.outfit(
                     fontSize: 19.sp,
                     height: 1.15,
                     color: theme.colorScheme.onSurface,
@@ -356,7 +356,7 @@ class _EmptyTrip extends StatelessWidget {
           Text(
             ar ? 'لسه مفيش رحلة تبدأها' : 'No trip to start yet',
             textAlign: TextAlign.center,
-            style: GoogleFonts.dmSerifDisplay(
+            style: GoogleFonts.outfit(
               fontSize: 26.sp,
               color: theme.colorScheme.onSurface,
             ),

@@ -171,7 +171,7 @@ class _EditProfileState extends ConsumerState<EditProfile> {
                     children: [
                       Text(
                         context.tr('passport_heading'),
-                        style: GoogleFonts.dmSerifDisplay(fontSize: 28.sp),
+                        style: GoogleFonts.outfit(fontSize: 28.sp),
                       ),
                       SizedBox(height: 20.h),
                       const RouteDivider(),

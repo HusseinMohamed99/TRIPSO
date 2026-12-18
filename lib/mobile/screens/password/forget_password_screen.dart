@@ -62,7 +62,7 @@ class _ForgotPasswordState extends ConsumerState<ForgotPassword> {
                       Expanded(
                         child: Text(
                           context.tr('forgot_your_password'),
-                          style: GoogleFonts.dmSerifDisplay(
+                          style: GoogleFonts.outfit(
                             color: Theme.of(context).colorScheme.onSurface,
                             fontSize: 25.sp,
                             fontWeight: FontWeight.w500,

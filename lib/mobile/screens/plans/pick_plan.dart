@@ -261,7 +261,7 @@ class GridPlans extends StatelessWidget {
                       placeModel,
                       Localizations.localeOf(context).languageCode,
                     ),
-                    style: GoogleFonts.dmSerifDisplay(
+                    style: GoogleFonts.outfit(
                       fontWeight: FontWeight.w500,
                       color: Theme.of(context).colorScheme.onSurface,
                       fontSize: 18.sp,

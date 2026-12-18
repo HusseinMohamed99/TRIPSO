@@ -105,7 +105,7 @@ class SignInScreen extends ConsumerWidget {
                         SizedBox(height: 16.h),
                         Text(
                           context.tr('sign_in'),
-                          style: GoogleFonts.dmSerifDisplay(
+                          style: GoogleFonts.outfit(
                             fontSize: 34.sp,
                             color: Theme.of(context).colorScheme.onSurface,
                           ),

@@ -216,7 +216,7 @@ class _HomeFeedState extends ConsumerState<HomeFeed> {
                               'hello': _greeting(),
                               'name': firstName,
                             }),
-                            style: GoogleFonts.dmSerifDisplay(
+                            style: GoogleFonts.outfit(
                               fontSize: 28.sp,
                               height: 1.12,
                               color: theme.colorScheme.onSurface,
@@ -757,7 +757,7 @@ class _TrendingPlaceCard extends StatelessWidget {
                       place.name.trim(),
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
-                      style: GoogleFonts.dmSerifDisplay(
+                      style: GoogleFonts.outfit(
                         fontSize: 17.sp,
                         height: 1.12,
                         color: theme.colorScheme.onSurface,

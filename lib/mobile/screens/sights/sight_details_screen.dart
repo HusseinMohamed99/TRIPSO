@@ -248,7 +248,7 @@ class _SightDetailsScreenState extends ConsumerState<SightDetailsScreen> {
                 SizedBox(height: 16.h),
                 Text(
                   context.tr('add_to_trip'),
-                  style: GoogleFonts.dmSerifDisplay(
+                  style: GoogleFonts.outfit(
                     fontSize: 22.sp,
                     fontWeight: FontWeight.w400,
                   ),
@@ -437,7 +437,7 @@ class _SightDetailsScreenState extends ConsumerState<SightDetailsScreen> {
                           screenArgs.placeModel,
                           Localizations.localeOf(context).languageCode,
                         ),
-                        style: GoogleFonts.dmSerifDisplay(
+                        style: GoogleFonts.outfit(
                           fontSize: 28.sp,
                           height: 1.12,
                           color: theme.colorScheme.onSurface,

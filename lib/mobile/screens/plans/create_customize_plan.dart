@@ -47,7 +47,7 @@ class CreateCustomizePlan extends StatelessWidget {
           backgroundColor: Theme.of(context).scaffoldBackgroundColor,
           title: Text(
             context.tr('customize_plan_title'),
-            style: GoogleFonts.dmSerifDisplay(
+            style: GoogleFonts.outfit(
               fontSize: 22.sp,
               fontWeight: FontWeight.bold,
             ),
@@ -97,7 +97,7 @@ class CreateCustomizePlan extends StatelessWidget {
                           children: [
                             Text(
                               context.tr('build_it_your_way'),
-                              style: GoogleFonts.dmSerifDisplay(
+                              style: GoogleFonts.outfit(
                                 fontSize: 20.sp,
                                 fontWeight: FontWeight.bold,
                               ),

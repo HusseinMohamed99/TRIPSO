@@ -30,7 +30,7 @@ void main() {
       ),
     );
     await tester.pump();
-    expect(explore, 'استكشف');
+    expect(explore, 'اكتشف');
     final context = localized;
     expect(context.tr('intro_next'), 'التالي');
     expect(context.tr('plan_day', {'n': '2'}), 'اليوم 2');

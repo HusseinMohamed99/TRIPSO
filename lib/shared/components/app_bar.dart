@@ -26,7 +26,7 @@ PreferredSizeWidget primaryAppBar({
   leading: IconButton(onPressed: function, icon: iconData, color: iconColor),
   title: Text(
     title,
-    style: GoogleFonts.dmSerifDisplay(
+    style: GoogleFonts.outfit(
       color: titleColor,
       fontSize: fontSizeTitle ?? 22.sp,
       fontWeight: fontWeightTitle ?? FontWeight.w400,

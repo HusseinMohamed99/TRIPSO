@@ -29,7 +29,7 @@ class TopPlansScreen extends StatelessWidget {
             elevation: 0,
             title: Text(
               screenArgs.bestPLanModel.name,
-              style: GoogleFonts.dmSerifDisplay(
+              style: GoogleFonts.outfit(
                 color: Theme.of(context).colorScheme.onSurface,
                 fontSize: 22.sp,
                 fontWeight: FontWeight.bold,
