@@ -8,7 +8,7 @@
 
 A paper-and-ink travel journal for your pocket: 72 cities, 549 places and 59 ready-made itineraries, in Arabic and English, light and dark.
 
-[![Download Android APK](https://img.shields.io/badge/Download-Android%20APK%20v2.6.1-1B7F5A?style=for-the-badge&logo=android&logoColor=white)](https://github.com/HusseinMohamed99/TRIPSO/releases/download/v2.6.1/tripso-2.6.1-arm64-v8a.apk)
+[![Download Android APK](https://img.shields.io/badge/Download-Android%20APK%20v2.6.2-1B7F5A?style=for-the-badge&logo=android&logoColor=white)](https://github.com/HusseinMohamed99/TRIPSO/releases/download/v2.6.2/tripso-2.6.2-arm64-v8a.apk)
 [![Landing page](https://img.shields.io/badge/Landing%20page-Visit-0F2A43?style=for-the-badge&logo=googlechrome&logoColor=white)](https://husseinmohamed99.github.io/TRIPSO/)
 [![Privacy policy](https://img.shields.io/badge/Privacy-Policy-5B4A2F?style=for-the-badge&logo=shield&logoColor=white)](https://husseinmohamed99.github.io/privacy/tripso/)
 
@@ -17,7 +17,7 @@ A paper-and-ink travel journal for your pocket: 72 cities, 549 places and 59 rea
 ![Riverpod](https://img.shields.io/badge/State-Riverpod-6E56CF)
 ![Firebase](https://img.shields.io/badge/Backend-Firebase-FFCA28?logo=firebase&logoColor=black)
 ![Tests](https://img.shields.io/badge/Tests-290%20passing-2EA44F)
-![Release](https://img.shields.io/badge/Release-v2.6.1%2B12-blue)
+![Release](https://img.shields.io/badge/Release-v2.6.2%2B13-blue)
 
 *Huawei AppGallery submission is currently in review; until it is approved, the signed Android APK above is the official download.*
 
