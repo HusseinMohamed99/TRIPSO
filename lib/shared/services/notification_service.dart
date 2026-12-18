@@ -18,6 +18,22 @@ class NotificationService {
 
   bool get enabled => CacheHelper.getData(key: _enabledKey) as bool? ?? false;
 
+  /// Per-category preferences (preview step 62), persisted locally via
+  /// the same CacheHelper mechanism. They only take effect while the
+  /// master [enabled] switch is on; senders check [categoryEnabled].
+  static const List<String> categories = [
+    'trip',
+    'backup',
+    'invites',
+    'weekend',
+  ];
+
+  bool categoryEnabled(String category) =>
+      CacheHelper.getData(key: 'tripso_notif_$category') as bool? ?? true;
+
+  Future<bool> setCategoryEnabled(String category, bool value) =>
+      CacheHelper.saveData(key: 'tripso_notif_$category', value: value);
+
   /// Pure scheduling rule, unit-tested: day before start at 09:00,
   /// null when that moment already passed.
   static DateTime? reminderTime(DateTime start, DateTime now) {

@@ -14,7 +14,7 @@ import 'package:tripso/mobile/screens/on_boarding/on_boarding_screen.dart';
 import 'package:tripso/mobile/screens/sign_in/sign_in_screen.dart';
 import 'package:tripso/mobile/screens/sign_up/sign_up_screen.dart';
 import 'package:tripso/shared/styles/theme.dart';
-import 'package:tripso/shared/widget/atlas_widgets.dart';
+import 'package:tripso/shared/widget/route_motif.dart';
 import 'package:tripso/shared/network/cache_helper.dart';
 
 // Supply test font assets so gesture tests never fetch Google Fonts.
@@ -22,7 +22,13 @@ class _FontManifest implements AssetManifest {
   @override
   List<String> listAssets() => [
     for (final family in ['DMSerifDisplay', 'Outfit', 'IBMPlexMono'])
-      for (final weight in ['Regular', 'Medium', 'SemiBold', 'Bold', 'ExtraBold'])
+      for (final weight in [
+        'Regular',
+        'Medium',
+        'SemiBold',
+        'Bold',
+        'ExtraBold',
+      ])
         'test-fonts/$family-$weight.ttf',
   ];
 
@@ -60,6 +66,14 @@ void main() {
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
         .setMockMessageHandler('flutter/assets', null);
   });
+
+  // Flush async vector-icon/system-font callbacks before disposal.
+  Future<void> flush(WidgetTester tester) async {
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 50)),
+    );
+    await tester.pump();
+  }
 
   Future<void> showIntro(WidgetTester tester) async {
     tester.view.physicalSize = const Size(390, 844);
@@ -103,28 +117,32 @@ void main() {
       final pageView = tester.widget<PageView>(find.byType(PageView));
       expect(pageView.controller!.page, 0);
       expect(pageView.childrenDelegate.estimatedChildCount, 2);
-      expect(find.text('Chart your route'), findsOneWidget);
-      expect(find.byType(CompassMark), findsOneWidget);
+      expect(find.text('Choose your destination'), findsOneWidget);
+      expect(find.byType(AppmarkRouteMotif), findsOneWidget);
       expect(find.text('Page 1 of 2'), findsOneWidget);
 
       await tester.tap(find.text('Next'));
       await tester.pumpAndSettle();
       expect(pageView.controller!.page, 1);
-      expect(find.text('Real places, real travellers'), findsOneWidget);
-      expect(find.byType(StampBadge), findsOneWidget);
+      expect(find.text('Plan your days along the route'), findsOneWidget);
+      expect(find.byType(AppmarkRouteMotif), findsOneWidget);
+      // Interests merged into page 2 (preview step 4), one scroll row.
+      expect(find.byKey(const ValueKey('interests-row')), findsOneWidget);
+      expect(find.text('What pulls you in?'), findsOneWidget);
       expect(find.text('Page 2 of 2'), findsOneWidget);
 
-      expect(find.text('Get Started'), findsOneWidget);
+      expect(find.text('Start as guest'), findsOneWidget);
 
-      await tester.tap(find.text('Skip'));
+      await tester.tap(find.text('Skip — continue as guest'));
       await tester.pumpAndSettle();
       expect(CacheHelper.getData(key: 'Pref'), isTrue);
       expect(find.text('Home destination'), findsOneWidget);
       expect(find.byType(PrefScreen), findsNothing);
+      await flush(tester);
     },
   );
 
-  testWidgets('Get Started completes the last slide and opens Home', (
+  testWidgets('Start as guest completes the last slide and opens Home', (
     tester,
   ) async {
     await showIntro(tester);
@@ -136,17 +154,18 @@ void main() {
       tester
           .getSize(
             find.ancestor(
-              of: find.text('Get Started'),
+              of: find.text('Start as guest'),
               matching: find.byType(ElevatedButton),
             ),
           )
           .height,
       48,
     );
-    await tester.tap(find.text('Get Started'));
+    await tester.tap(find.text('Start as guest'));
     await tester.pumpAndSettle();
     expect(CacheHelper.getData(key: 'Pref'), isTrue);
     expect(find.text('Home destination'), findsOneWidget);
+    await flush(tester);
   });
 
   testWidgets('swiping back from page two restores Next', (tester) async {
@@ -155,12 +174,13 @@ void main() {
       await tester.drag(find.byType(PageView), const Offset(-350, 0));
       await tester.pumpAndSettle();
     }
-    expect(find.text('Get Started'), findsOneWidget);
+    expect(find.text('Start as guest'), findsOneWidget);
     await tester.drag(find.byType(PageView), const Offset(350, 0));
     await tester.pumpAndSettle();
     expect(find.text('Next'), findsOneWidget);
     expect(find.text('Page 1 of 2'), findsOneWidget);
     expect(CacheHelper.getData(key: 'Pref'), isNull);
+    await flush(tester);
   });
 
   for (final signIn in [true, false]) {
@@ -202,6 +222,7 @@ void main() {
         }
         expect(CacheHelper.getData(key: 'Pref'), isNull);
         expect(tester.takeException(), isNull);
+        await flush(tester);
       },
     );
   }

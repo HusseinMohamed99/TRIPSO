@@ -7,18 +7,16 @@ import 'package:tripso/mobile/screens/on_boarding/on_boarding_screen.dart';
 import 'package:tripso/mobile/screens/password/update_password_screen.dart';
 import 'package:tripso/mobile/screens/profile/backup_screen.dart';
 import 'package:tripso/mobile/screens/profile/edit_profile.dart';
+import 'package:tripso/mobile/screens/profile/settings_screens.dart';
+import 'package:tripso/shared/widget/tripso_icon.dart';
 import 'package:tripso/shared/adaptive/dialog.dart';
 import 'package:tripso/shared/components/log_out.dart';
 import 'package:tripso/shared/components/navigator.dart';
-import 'package:tripso/shared/components/show_toast.dart';
 import 'package:tripso/shared/components/sized_box.dart';
 import 'package:tripso/shared/cubit/tripsoCubit/tripso_cubit.dart';
 import 'package:tripso/shared/widget/atlas_widgets.dart';
-import 'package:tripso/shared/theme_mode.dart';
 import 'package:tripso/shared/localization/app_locale.dart';
-import 'package:tripso/shared/services/notification_service.dart';
 import 'package:tripso/shared/services/passkey_service.dart';
-import 'package:tripso/shared/services/trip_extras.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 class MyProfileScreen extends StatelessWidget {
@@ -170,104 +168,35 @@ class MyProfileScreen extends StatelessWidget {
                   ],
                 ),
                 Space(height: 24.h, width: 0),
-                _settingsCard(
+                // Standalone screens (preview 61/62/66): the toggles
+                // that used to live here moved into Settings /
+                // Notifications; fingerprint is its own screen.
+                _menuCard(
                   context,
-                  children: [
-                    ValueListenableBuilder<ThemeMode>(
-                      valueListenable: appThemeMode,
-                      builder: (context, mode, _) {
-                        return _settingRow(
-                          context,
-                          icon: Icons.dark_mode_outlined,
-                          iconColor: Theme.of(context).colorScheme.secondary,
-                          label: context.tr('dark_mode'),
-                          trailing: Switch(
-                            value: mode == ThemeMode.dark,
-                            activeThumbColor: Theme.of(context)
-                                .colorScheme
-                                .primary,
-                            onChanged: (value) {
-                              saveThemeMode(
-                                value ? ThemeMode.dark : ThemeMode.light,
-                              );
-                            },
-                          ),
-                        );
-                      },
-                    ),
-                    Divider(height: 1.h, color: Theme.of(context).dividerColor),
-                    _settingRow(
-                      context,
-                      icon: Icons.notifications_outlined,
-                      iconColor: Theme.of(context).colorScheme.tertiary,
-                      label: context.tr('notifications'),
-                      trailing: StatefulBuilder(
-                        builder: (context, setLocal) => Switch(
-                          value: NotificationService.instance.enabled,
-                          activeThumbColor: Theme.of(context)
-                              .colorScheme
-                              .primary,
-                          onChanged: (value) async {
-                            final ok = await NotificationService.instance
-                                .setEnabled(value);
-                            if (!ok && context.mounted) {
-                              showToast(
-                                text: context.tr('notifications_soon'),
-                                state: ToastStates.warning,
-                              );
-                            }
-                            setLocal(() {});
-                          },
-                        ),
-                      ),
-                    ),
-                    Divider(height: 1.h, color: Theme.of(context).dividerColor),
-                    ValueListenableBuilder<Locale>(
-                      valueListenable: appLocale,
-                      builder: (context, locale, _) {
-                        return _settingRow(
-                          context,
-                          icon: Icons.language_outlined,
-                          iconColor: Theme.of(context).colorScheme.primary,
-                          label: context.tr('language'),
-                          trailing: Switch(
-                            value: locale.languageCode == 'ar',
-                            activeThumbColor: Theme.of(context)
-                                .colorScheme
-                                .primary,
-                            onChanged: (value) {
-                              saveAppLocale(Locale(value ? 'ar' : 'en'));
-                            },
-                          ),
-                        );
-                      },
-                    ),
-                    Divider(height: 1.h, color: Theme.of(context).dividerColor),
-                    _settingRow(
-                      context,
-                      icon: Icons.data_saver_on_outlined,
-                      iconColor: Theme.of(context).colorScheme.secondary,
-                      label: context.tr('data_saver'),
-                      trailing: StatefulBuilder(
-                        builder: (context, setLocal) => Switch(
-                          value: TripExtras.dataSaver,
-                          activeThumbColor: Theme.of(context)
-                              .colorScheme
-                              .primary,
-                          onChanged: (value) async {
-                            await TripExtras.setDataSaver(value);
-                            setLocal(() {});
-                          },
-                        ),
-                      ),
-                    ),
-                  ],
+                  icon: TripsoIconName.gear,
+                  label: context.tr('settings_title'),
+                  subtitle: context.tr('settings_row_desc'),
+                  onTap: () {
+                    navigateTo(context, routeName: SettingsScreen.routeName);
+                  },
                 ),
                 Space(height: 16.h, width: 0),
                 _menuCard(
                   context,
-                  icon: Icons.edit_outlined,
-                  iconColor: Theme.of(context).colorScheme.secondary,
+                  icon: TripsoIconName.bell,
+                  label: context.tr('notifications_title'),
+                  subtitle: context.tr('notifications_row_desc'),
+                  onTap: () {
+                    navigateTo(
+                      context,
+                      routeName: NotificationsScreen.routeName,
+                    );
+                  },
+                ),
+                Space(height: 16.h, width: 0),
+                _menuCard(
+                  context,
+                  icon: TripsoIconName.edit,
                   label: context.tr('edit_profile'),
                   onTap: () {
                     navigateTo(context, routeName: EditProfile.routeName);
@@ -276,8 +205,7 @@ class MyProfileScreen extends StatelessWidget {
                 Space(height: 16.h, width: 0),
                 _menuCard(
                   context,
-                  icon: Icons.vpn_key_outlined,
-                  iconColor: Theme.of(context).colorScheme.tertiary,
+                  icon: TripsoIconName.key,
                   label: context.tr('change_password'),
                   onTap: () {
                     navigateTo(context, routeName: UpdatePassword.routeName);
@@ -286,8 +214,7 @@ class MyProfileScreen extends StatelessWidget {
                 Space(height: 16.h, width: 0),
                 _menuCard(
                   context,
-                  icon: Icons.backup_outlined,
-                  iconColor: Theme.of(context).colorScheme.primary,
+                  icon: TripsoIconName.cloud,
                   label: context.tr('backup_title'),
                   onTap: () {
                     navigateTo(context, routeName: BackupScreen.routeName);
@@ -297,36 +224,21 @@ class MyProfileScreen extends StatelessWidget {
                 if (PasskeyService().isConfigured) ...[
                   _menuCard(
                     context,
-                    icon: Icons.fingerprint,
-                    iconColor: Theme.of(context).colorScheme.secondary,
+                    icon: TripsoIconName.shield,
                     label: context.tr('fingerprint_sign_in'),
-                    onTap: () async {
-                      try {
-                        await PasskeyService().register(
-                          purpose: PasskeyPurpose.passkey,
-                        );
-                        if (context.mounted) {
-                          showToast(
-                            text: context.tr('fingerprint_saved'),
-                            state: ToastStates.success,
-                          );
-                        }
-                      } catch (_) {
-                        if (context.mounted) {
-                          showToast(
-                            text: context.tr('fingerprint_failed'),
-                            state: ToastStates.error,
-                          );
-                        }
-                      }
+                    subtitle: context.tr('fingerprint_row_desc'),
+                    onTap: () {
+                      navigateTo(
+                        context,
+                        routeName: FingerprintScreen.routeName,
+                      );
                     },
                   ),
                   Space(height: 16.h, width: 0),
                 ],
                 _menuCard(
                   context,
-                  icon: Icons.privacy_tip_outlined,
-                  iconColor: Theme.of(context).colorScheme.secondary,
+                  icon: TripsoIconName.lock,
                   label: context.tr('privacy_policy'),
                   onTap: () async {
                     await launchUrl(
@@ -340,8 +252,7 @@ class MyProfileScreen extends StatelessWidget {
                 Space(height: 16.h, width: 0),
                 _menuCard(
                   context,
-                  icon: Icons.delete_forever,
-                  iconColor: Theme.of(context).colorScheme.onSurface,
+                  icon: TripsoIconName.trash,
                   label: context.tr('delete_account'),
                   onTap: () async {
                     final passwordController = TextEditingController();
@@ -393,8 +304,7 @@ class MyProfileScreen extends StatelessWidget {
                 Space(height: 16.h, width: 0),
                 _menuCard(
                   context,
-                  icon: Icons.logout,
-                  iconColor: Theme.of(context).colorScheme.error,
+                  icon: TripsoIconName.route,
                   label: context.tr('log_out'),
                   labelColor: Theme.of(context).colorScheme.error,
                   onTap: () {
@@ -481,98 +391,77 @@ class MyProfileScreen extends StatelessWidget {
     );
   }
 
-  Widget _settingsCard(BuildContext context, {required List<Widget> children}) {
-    return Card(
-      elevation: 0,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(6).r,
-        side: BorderSide(color: Theme.of(context).dividerColor),
-      ),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 16).r,
-        child: Column(children: children),
-      ),
-    );
-  }
-
-  Widget _settingRow(
-    BuildContext context, {
-    required IconData icon,
-    required Color iconColor,
-    required String label,
-    required Widget trailing,
-  }) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 8).r,
-      child: Row(
-        children: [
-          CircleAvatar(
-            radius: 20.r,
-            backgroundColor: Theme.of(context).cardColor,
-            child: Icon(icon, size: 22.sp, color: iconColor),
-          ),
-          Space(width: 16.w, height: 0),
-          Expanded(
-            child: Text(
-              label,
-              style: GoogleFonts.outfit(
-                fontWeight: FontWeight.w500,
-                fontSize: 16.sp,
-                color: Theme.of(context).colorScheme.onSurface,
-              ),
-            ),
-          ),
-          trailing,
-        ],
-      ),
-    );
-  }
-
   Widget _menuCard(
     BuildContext context, {
-    required IconData icon,
-    required Color iconColor,
+    required TripsoIconName icon,
     required String label,
+    String? subtitle,
     Color? labelColor,
     required VoidCallback onTap,
   }) {
+    final theme = Theme.of(context);
+    final dark = theme.brightness == Brightness.dark;
+    final rtl = Directionality.of(context) == TextDirection.rtl;
     return Card(
       elevation: 0,
       clipBehavior: Clip.antiAlias,
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(6).r,
-        side: BorderSide(color: Theme.of(context).dividerColor),
+        borderRadius: BorderRadius.circular(24),
+        side: BorderSide(color: theme.dividerColor, width: 1.5),
       ),
       child: InkWell(
         onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsets.all(12).r,
-          child: Row(
-            children: [
-              CircleAvatar(
-                radius: 20.r,
-                backgroundColor: Theme.of(context).cardColor,
-                child: Icon(icon, size: 22.sp, color: iconColor),
-              ),
-              Space(width: 16.w, height: 0),
-              Expanded(
-                child: Text(
-                  label,
-                  style: GoogleFonts.outfit(
-                    fontWeight: FontWeight.w500,
-                    fontSize: 16.sp,
-                    color:
-                        labelColor ?? Theme.of(context).colorScheme.onSurface,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 48),
+          child: Padding(
+            padding: const EdgeInsets.all(12),
+            child: Row(
+              children: [
+                Container(
+                  width: 44,
+                  height: 44,
+                  decoration: BoxDecoration(
+                    color: dark
+                        ? const Color(0xFF071426)
+                        : const Color(0xFFE3EBFF),
+                    borderRadius: BorderRadius.circular(16),
+                  ),
+                  child: Center(child: TripsoIcon(icon, size: 25)),
+                ),
+                Space(width: 16.w, height: 0),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        label,
+                        style: GoogleFonts.outfit(
+                          fontWeight: FontWeight.w700,
+                          fontSize: 16.sp,
+                          color: labelColor ?? theme.colorScheme.onSurface,
+                        ),
+                      ),
+                      if (subtitle != null) ...[
+                        const SizedBox(height: 2),
+                        Text(
+                          subtitle,
+                          style: GoogleFonts.outfit(
+                            fontSize: 13.sp,
+                            height: 1.5,
+                            color: theme.colorScheme.onSurfaceVariant,
+                          ),
+                        ),
+                      ],
+                    ],
                   ),
                 ),
-              ),
-              Icon(
-                Icons.chevron_right,
-                size: 22.sp,
-                color: Theme.of(context).colorScheme.onSurface
-                    .withValues(alpha: 0.4),
-              ),
-            ],
+                // Forward chevron: left in Arabic, right in English.
+                TripsoIcon(
+                  rtl ? TripsoIconName.chevL : TripsoIconName.chevR,
+                  size: 24,
+                ),
+              ],
+            ),
           ),
         ),
       ),

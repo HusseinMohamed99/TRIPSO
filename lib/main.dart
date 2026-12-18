@@ -48,6 +48,7 @@ import 'package:tripso/mobile/screens/plans/top_plans.dart';
 import 'package:tripso/mobile/screens/profile/edit_profile.dart';
 import 'package:tripso/mobile/screens/profile/backup_screen.dart';
 import 'package:tripso/mobile/screens/profile/my_profile.dart';
+import 'package:tripso/mobile/screens/profile/settings_screens.dart';
 import 'package:tripso/mobile/screens/search/search_screen.dart';
 import 'package:tripso/mobile/screens/sights/popular_sights.dart';
 import 'package:tripso/mobile/screens/sights/sight_details_screen.dart';
@@ -417,6 +418,12 @@ class _MyAppState extends ConsumerState<MyApp> {
                           MyProfileScreen.routeName: (_) =>
                               const MyProfileScreen(),
                           BackupScreen.routeName: (_) => const BackupScreen(),
+                          SettingsScreen.routeName: (_) =>
+                              const SettingsScreen(),
+                          NotificationsScreen.routeName: (_) =>
+                              const NotificationsScreen(),
+                          FingerprintScreen.routeName: (_) =>
+                              const FingerprintScreen(),
                           WishListScreen.routeName: (_) =>
                               const WishListScreen(),
                           'ExploreScreen': (_) => const CitiesScreen(),

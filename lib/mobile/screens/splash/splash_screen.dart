@@ -9,7 +9,7 @@ import 'package:tripso/shared/network/cache_helper.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:tripso/shared/styles/colors.dart';
-import 'package:tripso/shared/widget/atlas_widgets.dart';
+import 'package:tripso/shared/widget/route_motif.dart';
 import 'package:tripso/shared/localization/app_locale.dart';
 import 'package:tripso/shared/components/show_toast.dart';
 import 'package:tripso/shared/services/silent_restore.dart';
@@ -121,9 +121,9 @@ class _SplashScreenBodyState extends State<SplashScreenBody>
               animation: _reveal,
               builder: (context, child) {
                 final progress = reduceMotion ? 1.0 : _reveal.value;
-                final compass = const Interval(
+                final motif = const Interval(
                   0,
-                  0.65,
+                  0.85,
                   curve: Curves.easeOutCubic,
                 ).transform(progress);
                 final word = const Interval(
@@ -131,21 +131,12 @@ class _SplashScreenBodyState extends State<SplashScreenBody>
                   0.8,
                   curve: Curves.easeOut,
                 ).transform(progress);
-                final route = const Interval(
-                  0.55,
-                  1,
-                  curve: Curves.easeOut,
-                ).transform(progress);
                 return Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Opacity(
-                      opacity: compass,
-                      child: Transform.scale(
-                        scale: 0.8 + 0.2 * compass,
-                        child: const CompassMark(size: 132),
-                      ),
-                    ),
+                    // Appmark route motif drawing itself (§10): teal
+                    // start station, sunny station, coral pin.
+                    AppmarkRouteMotif(size: 168, progress: motif, tile: true),
                     const SizedBox(height: 18),
                     Opacity(
                       opacity: word,
@@ -155,15 +146,13 @@ class _SplashScreenBodyState extends State<SplashScreenBody>
                             const TextSpan(text: 'TRIPS'),
                             const TextSpan(
                               text: 'O',
-                              style: TextStyle(
-                                color: TripColors.darkAirmailRed,
-                              ),
+                              style: TextStyle(color: TripColors.coral),
                             ),
                           ],
                         ),
                         style: GoogleFonts.outfit(
                           fontSize: 40,
-                          fontWeight: FontWeight.w400,
+                          fontWeight: FontWeight.w800,
                           color: TripColors.paperText,
                           letterSpacing: 2.4,
                           height: 1.1,
@@ -181,12 +170,6 @@ class _SplashScreenBodyState extends State<SplashScreenBody>
                         ),
                       ),
                     ),
-                    const SizedBox(height: 26),
-                    SizedBox(
-                      width: 170,
-                      height: 10,
-                      child: CustomPaint(painter: _SplashRoutePainter(route)),
-                    ),
                   ],
                 );
               },
@@ -196,34 +179,4 @@ class _SplashScreenBodyState extends State<SplashScreenBody>
       ),
     );
   }
-}
-
-class _SplashRoutePainter extends CustomPainter {
-  const _SplashRoutePainter(this.progress);
-  final double progress;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final paint = Paint()
-      ..color = TripColors.darkAirmailRed
-      ..strokeWidth = 1;
-    final end = size.width * progress;
-    for (double x = 0; x < end; x += 9) {
-      canvas.drawLine(
-        Offset(x, size.height / 2),
-        Offset((x + 5).clamp(0, end), size.height / 2),
-        paint,
-      );
-    }
-    if (progress > 0) {
-      canvas.drawCircle(
-        Offset(end, size.height / 2),
-        4 * progress,
-        Paint()..color = TripColors.darkBrass,
-      );
-    }
-  }
-
-  @override
-  bool shouldRepaint(_SplashRoutePainter old) => progress != old.progress;
 }

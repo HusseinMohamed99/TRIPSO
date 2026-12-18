@@ -41,6 +41,7 @@ import 'package:tripso/mobile/screens/plans/top_plans.dart';
 import 'package:tripso/mobile/screens/profile/backup_screen.dart';
 import 'package:tripso/mobile/screens/profile/edit_profile.dart';
 import 'package:tripso/mobile/screens/profile/my_profile.dart';
+import 'package:tripso/mobile/screens/profile/settings_screens.dart';
 import 'package:tripso/mobile/screens/search/search_screen.dart';
 import 'package:tripso/mobile/screens/sights/popular_sights.dart';
 import 'package:tripso/mobile/screens/sights/sight_details_screen.dart';
@@ -321,7 +322,10 @@ void main() {
       const PrefScreen(),
       act: (t) async {
         final next = find.text('التالي');
-        if (next.evaluate().isNotEmpty) await t.tap(next.first);
+        if (next.evaluate().isNotEmpty) {
+          await t.tap(next.first);
+          await t.pump(const Duration(milliseconds: 900));
+        }
       },
     );
     await shoot('05-home-guest-ar-light', const HomeLayout());
@@ -432,7 +436,39 @@ void main() {
       const Scaffold(body: SafeArea(child: MyProfileScreen())),
     );
     await shoot('60-edit-profile-ar-light', const EditProfile());
+    await shoot('61-settings-ar-light', const SettingsScreen());
+    await shoot('62-notifications-ar-light', const NotificationsScreen());
     await shoot('63-backup-ar-light', const BackupScreen());
+    await shoot(
+      '66-fingerprint-ar-light',
+      const FingerprintScreen(initialEnabled: true),
+    );
+    await shoot('61b-settings-ar-dark', const SettingsScreen(), dark: true);
+    await shoot(
+      '62b-notifications-en-light',
+      const NotificationsScreen(),
+      locale: 'en',
+    );
+    await shoot(
+      '66b-fingerprint-en-dark',
+      const FingerprintScreen(initialEnabled: false),
+      locale: 'en',
+      dark: true,
+    );
+    await shoot('02b-splash-en-light', const SplashScreen(), locale: 'en');
+    await shoot(
+      '04b-onboarding2-en-dark',
+      const PrefScreen(),
+      locale: 'en',
+      dark: true,
+      act: (t) async {
+        final next = find.text('Next');
+        if (next.evaluate().isNotEmpty) {
+          await t.tap(next.first);
+          await t.pump(const Duration(milliseconds: 900));
+        }
+      },
+    );
     await shoot('67-change-password-ar-light', const UpdatePassword());
     await shoot(
       'icons-occasion-ar-light',
