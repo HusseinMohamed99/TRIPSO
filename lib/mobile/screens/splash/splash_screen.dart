@@ -41,6 +41,7 @@ class _SplashScreenBodyState extends State<SplashScreenBody>
   Timer? _navigationTimer;
   bool _restoreSettled = false;
   bool _revealDone = false;
+  bool _disposed = false;
 
   Future<void> _attemptSilentRestore() async {
     try {
@@ -60,12 +61,13 @@ class _SplashScreenBodyState extends State<SplashScreenBody>
       // Guest path continues silently.
     }
     _restoreSettled = true;
-    if (_revealDone) _go();
+    if (_revealDone && !_disposed) _go();
   }
 
   void _go() {
     _revealDone = true;
-    if (!_restoreSettled || !mounted) return;
+    if (!_restoreSettled || !mounted || _disposed) return;
+    if (ModalRoute.of(context)?.isCurrent != true) return;
     navigateAndFinish(
       context,
       routeName: uId != null || CacheHelper.getData(key: 'Pref') == true
@@ -90,6 +92,7 @@ class _SplashScreenBodyState extends State<SplashScreenBody>
 
   @override
   void dispose() {
+    _disposed = true;
     _navigationTimer?.cancel();
     _reveal.dispose();
     super.dispose();
