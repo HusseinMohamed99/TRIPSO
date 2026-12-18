@@ -168,7 +168,8 @@ void main() {
       ),
     );
     await tester.pump(const Duration(seconds: 1));
-    expect(find.text('Milan'), findsOneWidget);
+    // Hero, station card and section all name the featured city.
+    expect(find.text('Milan'), findsWidgets);
     expect(find.byType(AlertDialog), findsNothing);
     expect(find.byType(CupertinoAlertDialog), findsNothing);
     expect(probeCalls, 0);
