@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- TRIPSO Eid al-Fitr legacy (pre-API 26) icon: same layers, unmasked -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:drawable="@drawable/ic_launcher_eid_fitr_background" />
+    <item android:drawable="@drawable/ic_launcher_eid_fitr_foreground" />
+</layer-list>

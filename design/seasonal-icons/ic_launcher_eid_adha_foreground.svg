@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 108 108" width="108" height="108" role="img" aria-label="TRIPSO Eid al-Adha foreground">
+  <title>TRIPSO Eid al-Adha foreground</title>
+  <circle cx="22" cy="72" r="2.4" fill="#FFFFFF" fill-opacity="0.75"/>
+  <circle cx="26.29" cy="65.5" r="2.4" fill="#FFFFFF" fill-opacity="0.75"/>
+  <circle cx="38" cy="60.74" r="2.4" fill="#FFFFFF" fill-opacity="0.75"/>
+  <circle cx="54" cy="59" r="2.4" fill="#FFFFFF" fill-opacity="0.75"/>
+  <circle cx="70" cy="60.74" r="2.4" fill="#FFFFFF" fill-opacity="0.75"/>
+  <circle cx="81.71" cy="65.5" r="2.4" fill="#FFFFFF" fill-opacity="0.75"/>
+  <circle cx="86" cy="72" r="2.4" fill="#FFFFFF" fill-opacity="0.75"/>
+  <polygon points="35,49.5 43,41.5 73,41.5 65,49.5" fill="#173A9E" fill-opacity="1.0"/>
+  <polygon points="35,49.5 65,49.5 65,78.5 35,78.5" fill="#12294D" fill-opacity="1.0"/>
+  <polygon points="65,49.5 73,41.5 73,70.5 65,78.5" fill="#071426" fill-opacity="1.0"/>
+  <rect x="35" y="54.5" width="30" height="4.6" rx="0" fill="#FFB020" fill-opacity="1.0"/>
+  <polygon points="65,54.5 73,46.5 73,51.1 65,59.1" fill="#FFD166" fill-opacity="1.0"/>
+  <rect x="52" y="63.5" width="8" height="12" rx="1" fill="#071426" fill-opacity="1.0"/>
+  <rect x="52" y="63.5" width="8" height="12" rx="1" fill="#FFB020" fill-opacity="0.0"/>
+  <polyline points="52,63.5 60,63.5 60,75.5" fill="none" stroke="#FFD166" stroke-width="1.6" stroke-linecap="round" stroke-opacity="1.0"/>
+  <polyline points="35,49.5 65,49.5" fill="none" stroke="#2BD9BE" stroke-width="2.2" stroke-linecap="round" stroke-opacity="1.0"/>
+  <rect x="35" y="75.5" width="30" height="3" rx="0" fill="#2456E6" fill-opacity="0.85"/>
+  <circle cx="84.91" cy="75.36" r="2.5" fill="#FFFFFF" fill-opacity="1.0"/>
+  <circle cx="78.51" cy="80.36" r="2.5" fill="#FFFFFF" fill-opacity="1.0"/>
+  <circle cx="67.52" cy="83.78" r="2.5" fill="#FFFFFF" fill-opacity="1.0"/>
+  <circle cx="54" cy="85" r="2.5" fill="#FFFFFF" fill-opacity="1.0"/>
+  <circle cx="40.48" cy="83.78" r="2.5" fill="#FFFFFF" fill-opacity="1.0"/>
+  <circle cx="29.49" cy="80.36" r="2.5" fill="#FFFFFF" fill-opacity="1.0"/>
+  <circle cx="23.09" cy="75.36" r="2.5" fill="#FFFFFF" fill-opacity="1.0"/>
+  <circle cx="24" cy="76" r="5.6" fill="#FFFFFF" fill-opacity="1.0"/>
+  <circle cx="24" cy="76" r="4.2" fill="none" stroke="#00A896" stroke-width="2.8" stroke-opacity="1.0"/>
+  <circle cx="24" cy="76" r="1.9" fill="#00A896" fill-opacity="1.0"/>
+  <circle cx="84" cy="74" r="4" fill="#FFB020" fill-opacity="1.0"/>
+  <circle cx="84" cy="74" r="1.7" fill="#FFFFFF" fill-opacity="1.0"/>
+  <path d="M 60.50 34.00 A 13.50 13.50 0 1 1 87.50 34.00 C 87.50 45.48 79.13 49.93 74.00 54.92 C 68.87 49.93 60.50 45.48 60.50 34.00 Z" fill="#FF5A3C" fill-opacity="1.0"/>
+  <circle cx="74" cy="34" r="8.6" fill="#FFFFFF" fill-opacity="1.0"/>
+  <circle cx="74" cy="34" r="3.6" fill="#2456E6" fill-opacity="1.0"/>
+  <polygon points="32,25.6 33.19,28.36 36.18,28.64 33.92,30.63 34.59,33.56 32,32.02 29.41,33.56 30.08,30.63 27.82,28.64 30.81,28.36" fill="#FFB020" fill-opacity="1.0"/>
+  <circle cx="44" cy="22" r="1.8" fill="#2BD9BE" fill-opacity="1.0"/>
+</svg>
