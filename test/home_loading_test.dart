@@ -20,6 +20,7 @@ import 'package:tripso/shared/styles/theme.dart';
 import 'package:tripso/shared/widget/app_search_bar.dart';
 import 'package:tripso/shared/widget/atlas_widgets.dart';
 import 'package:tripso/shared/widget/destination_card.dart';
+import 'package:tripso/shared/widget/route_spine.dart';
 
 import 'support/widget_fonts.dart';
 
@@ -142,7 +143,7 @@ void main() {
         expect(find.byType(HomeFeed), findsOneWidget);
         expect(find.byType(HomeLayout), findsOneWidget);
         expect(find.text('Surprise me'), findsOneWidget);
-        final grid = find.byKey(const ValueKey('destination-grid'));
+        final grid = find.byKey(const ValueKey('destination-spine'));
         await tester.scrollUntilVisible(
           find.text('1 destination waiting for you'),
           300,
@@ -151,7 +152,7 @@ void main() {
         await tester.drag(find.byType(CustomScrollView), const Offset(0, -250));
         await tester.pump();
         expect(
-          find.descendant(of: grid, matching: find.byType(DestinationCard)),
+          find.descendant(of: grid, matching: find.byType(StationCard)),
           findsOneWidget,
         );
         expect(find.text('1 destination waiting for you'), findsOneWidget);
@@ -221,6 +222,14 @@ void main() {
     tester,
   ) async {
     final (_, container) = await showHome(tester);
+    // Quick tools sit below the location card + hero now (preview
+    // order), so scroll the tile into view before tapping.
+    await tester.scrollUntilVisible(
+      find.text('Surprise me'),
+      300,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.pump();
     await tester.tap(find.text('Surprise me'));
     await tester.pumpAndSettle();
     expect(find.byType(CityDetailsScreen), findsOneWidget);
@@ -281,9 +290,16 @@ void main() {
           findsOneWidget,
         );
         expect(find.text('Luxor, 21° and sunny'), findsOneWidget);
-        final list = find.byType(ListView);
-        expect(list, findsOneWidget);
-        expect(tester.widget<ListView>(list).scrollDirection, Axis.horizontal);
+        // Quick tools: ONE horizontally scrollable row (preview order).
+        final row = find.ancestor(
+          of: find.text('Surprise me'),
+          matching: find.byType(SingleChildScrollView),
+        );
+        expect(row, findsOneWidget);
+        expect(
+          tester.widget<SingleChildScrollView>(row).scrollDirection,
+          Axis.horizontal,
+        );
         await tester.ensureVisible(find.byType(TicketCard));
         await tester.pump();
         expect(find.text('Estimated tickets EGP 600'), findsOneWidget);

@@ -54,151 +54,160 @@ class TripsoShareCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final ar = Localizations.maybeLocaleOf(context)?.languageCode == 'ar';
-    return AspectRatio(
-      aspectRatio: 4 / 5,
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(28),
-        child: ColoredBox(
-          color: const Color(0xFF0B1E3A),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Expanded(
-                flex: 10,
-                child: Stack(
-                  fit: StackFit.expand,
-                  children: [
-                    AtlasNetworkImage(
-                      imageUrl: data.imageUrl,
-                      fit: BoxFit.cover,
-                    ),
-                    const DecoratedBox(
-                      decoration: BoxDecoration(
-                        gradient: LinearGradient(
-                          begin: Alignment.topCenter,
-                          end: Alignment.bottomCenter,
-                          colors: [Colors.transparent, Color(0xFF0B1E3A)],
-                          stops: [0.45, 1],
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        // Type scales with the card so the fixed 4:5 frame fits at
+        // every width instead of overflowing its bottom half.
+        final scale = (constraints.maxWidth / 390).clamp(0.72, 1.0);
+        return AspectRatio(
+          aspectRatio: 4 / 5,
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(28),
+            child: ColoredBox(
+              color: const Color(0xFF0B1E3A),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Expanded(
+                    flex: 10,
+                    child: Stack(
+                      fit: StackFit.expand,
+                      children: [
+                        AtlasNetworkImage(
+                          imageUrl: data.imageUrl,
+                          fit: BoxFit.cover,
                         ),
-                      ),
-                    ),
-                    PositionedDirectional(
-                      start: 20,
-                      top: 20,
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          SvgPicture(
-                            const AssetBytesLoader('assets/icons/appmark.svg'),
-                            width: 42,
-                            height: 42,
-                          ),
-                          const SizedBox(width: 10),
-                          Text(
-                            'TRIPSO',
-                            style: GoogleFonts.outfit(
-                              color: const Color(0xFFEDF3FF),
-                              fontSize: 15,
-                              fontWeight: FontWeight.w800,
-                              letterSpacing: 3,
+                        const DecoratedBox(
+                          decoration: BoxDecoration(
+                            gradient: LinearGradient(
+                              begin: Alignment.topCenter,
+                              end: Alignment.bottomCenter,
+                              colors: [Colors.transparent, Color(0xFF0B1E3A)],
+                              stops: [0.45, 1],
                             ),
                           ),
-                        ],
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              Expanded(
-                flex: 10,
-                child: Padding(
-                  padding: const EdgeInsets.fromLTRB(24, 2, 24, 18),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        data.eyebrow,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: GoogleFonts.outfit(
-                          color: const Color(0xFFFFB020),
-                          fontSize: 11,
-                          fontWeight: FontWeight.w700,
-                          letterSpacing: 1.6,
                         ),
-                      ),
-                      const SizedBox(height: 8),
-                      Text(
-                        data.title,
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                        style: GoogleFonts.outfit(
-                          fontWeight: FontWeight.w800,
-                          color: const Color(0xFFEDF3FF),
-                          fontSize: 30,
-                          height: 1.05,
-                        ),
-                      ),
-                      const SizedBox(height: 10),
-                      Text(
-                        data.subtitle,
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                        style: GoogleFonts.outfit(
-                          color: const Color(0xFF9FB4D8),
-                          fontSize: 14,
-                          height: 1.35,
-                        ),
-                      ),
-                      const Spacer(),
-                      if (data.meta.trim().isNotEmpty) ...[
-                        Text(
-                          data.meta,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: GoogleFonts.outfit(
-                            color: const Color(0xFFEDF3FF),
-                            fontSize: 12,
-                          ),
-                        ),
-                        const SizedBox(height: 10),
-                      ],
-                      Row(
-                        children: [
-                          const Icon(
-                            Icons.link_rounded,
-                            color: Color(0xFFFF5A3C),
-                            size: 18,
-                          ),
-                          const SizedBox(width: 8),
-                          Expanded(
-                            child: Text(
-                              ar ? 'افتحها في TRIPSO' : 'Open it in TRIPSO',
-                              style: GoogleFonts.outfit(
-                                color: const Color(0xFFEDF3FF),
-                                fontSize: 14,
-                                fontWeight: FontWeight.w700,
+                        PositionedDirectional(
+                          start: 20,
+                          top: 20,
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              SvgPicture(
+                                const AssetBytesLoader(
+                                  'assets/icons/appmark.svg',
+                                ),
+                                width: 42,
+                                height: 42,
                               ),
+                              const SizedBox(width: 10),
+                              Text(
+                                'TRIPSO',
+                                style: GoogleFonts.outfit(
+                                  color: const Color(0xFFEDF3FF),
+                                  fontSize: 15,
+                                  fontWeight: FontWeight.w800,
+                                  letterSpacing: 3,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  Expanded(
+                    flex: 10,
+                    child: Padding(
+                      padding: const EdgeInsets.fromLTRB(24, 2, 24, 18),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            data.eyebrow,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: GoogleFonts.outfit(
+                              color: const Color(0xFFFFB020),
+                              fontSize: 11 * scale,
+                              fontWeight: FontWeight.w700,
+                              letterSpacing: 1.6,
                             ),
                           ),
+                          const SizedBox(height: 8),
                           Text(
-                            'TRIPSO',
+                            data.title,
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                            style: GoogleFonts.outfit(
+                              fontWeight: FontWeight.w800,
+                              color: const Color(0xFFEDF3FF),
+                              fontSize: 30 * scale,
+                              height: 1.05,
+                            ),
+                          ),
+                          const SizedBox(height: 10),
+                          Text(
+                            data.subtitle,
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
                             style: GoogleFonts.outfit(
                               color: const Color(0xFF9FB4D8),
-                              fontSize: 11,
-                              letterSpacing: 2,
+                              fontSize: 14 * scale,
+                              height: 1.35,
                             ),
+                          ),
+                          const Spacer(),
+                          if (data.meta.trim().isNotEmpty) ...[
+                            Text(
+                              data.meta,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: GoogleFonts.outfit(
+                                color: const Color(0xFFEDF3FF),
+                                fontSize: 12 * scale,
+                              ),
+                            ),
+                            const SizedBox(height: 10),
+                          ],
+                          Row(
+                            children: [
+                              const Icon(
+                                Icons.link_rounded,
+                                color: Color(0xFFFF5A3C),
+                                size: 18,
+                              ),
+                              const SizedBox(width: 8),
+                              Expanded(
+                                child: Text(
+                                  ar ? 'افتحها في TRIPSO' : 'Open it in TRIPSO',
+                                  style: GoogleFonts.outfit(
+                                    color: const Color(0xFFEDF3FF),
+                                    fontSize: 14 * scale,
+                                    fontWeight: FontWeight.w700,
+                                  ),
+                                ),
+                              ),
+                              Text(
+                                'TRIPSO',
+                                style: GoogleFonts.outfit(
+                                  color: const Color(0xFF9FB4D8),
+                                  fontSize: 11,
+                                  letterSpacing: 2,
+                                ),
+                              ),
+                            ],
                           ),
                         ],
                       ),
-                    ],
+                    ),
                   ),
-                ),
+                ],
               ),
-            ],
+            ),
           ),
-        ),
-      ),
+        );
+      },
     );
   }
 }
