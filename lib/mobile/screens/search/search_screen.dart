@@ -15,7 +15,9 @@ import 'package:tripso/shared/widget/atlas_widgets.dart';
 import 'package:tripso/shared/widget/filter_chip_row.dart';
 import 'package:tripso/shared/widget/place_card.dart';
 import 'package:tripso/shared/services/search_debouncer.dart';
+import 'package:tripso/shared/widget/route_placeholder.dart';
 import 'package:tripso/shared/widget/section_header.dart';
+import 'package:tripso/shared/widget/tripso_icon.dart';
 
 /// TRIPSO v3 Search (kept class + route name from the old SearchScreen).
 ///
@@ -130,6 +132,170 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
     setState(() => _hasSearched = true);
   }
 
+  String _priceLabel(BuildContext context, double? price) => price == null
+      ? context.tr('price_any')
+      : price == 0
+      ? context.tr('price_free')
+      : context.tr('price_under', {'n': price.toInt().toString()});
+
+  String _filterSummary(
+    BuildContext context,
+    int categoryIndex,
+    double? maxPrice,
+  ) =>
+      '${context.tr('filter_${kTripCategories[categoryIndex]}')} · '
+      '${_priceLabel(context, maxPrice)}';
+
+  /// Grouped filters live in a bottom sheet (preview step 35): type +
+  /// ticket groups, each its own scroll row, a live summary, apply and
+  /// clear. Editing is staged — nothing re-runs until "Show results".
+  Future<void> _openFiltersSheet() async {
+    var categoryIndex = _selectedCategoryIndex;
+    var maxPrice = _selectedMaxPrice;
+    final applied = await showModalBottomSheet<bool>(
+      context: context,
+      isScrollControlled: true,
+      showDragHandle: true,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
+      ),
+      builder: (sheetContext) => StatefulBuilder(
+        builder: (sheetContext, setSheetState) {
+          final theme = Theme.of(sheetContext);
+          return SafeArea(
+            child: Padding(
+              padding: EdgeInsets.fromLTRB(
+                20,
+                4,
+                20,
+                20 + MediaQuery.viewInsetsOf(sheetContext).bottom,
+              ),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    sheetContext.tr('filters_label'),
+                    style: GoogleFonts.outfit(
+                      fontSize: 20,
+                      fontWeight: FontWeight.w800,
+                      color: theme.colorScheme.onSurface,
+                    ),
+                  ),
+                  const SizedBox(height: 16),
+                  Text(
+                    sheetContext.tr('filter_type'),
+                    style: GoogleFonts.outfit(
+                      fontSize: 13,
+                      fontWeight: FontWeight.w800,
+                      color: theme.colorScheme.onSurfaceVariant,
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  FilterChipRow(
+                    labels: [
+                      for (final category in kTripCategories)
+                        sheetContext.tr('filter_$category'),
+                    ],
+                    selectedIndex: categoryIndex,
+                    onSelected: (index) =>
+                        setSheetState(() => categoryIndex = index),
+                  ),
+                  const SizedBox(height: 16),
+                  Text(
+                    sheetContext.tr('filter_ticket'),
+                    style: GoogleFonts.outfit(
+                      fontSize: 13,
+                      fontWeight: FontWeight.w800,
+                      color: theme.colorScheme.onSurfaceVariant,
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  PriceFilterChips(
+                    selectedMaxPrice: maxPrice,
+                    onSelected: (price) =>
+                        setSheetState(() => maxPrice = price),
+                  ),
+                  const SizedBox(height: 16),
+                  Row(
+                    children: [
+                      const TripsoIcon(TripsoIconName.check, size: 19),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: Text(
+                          sheetContext.tr('filters_summary', {
+                            'summary': _filterSummary(
+                              sheetContext,
+                              categoryIndex,
+                              maxPrice,
+                            ),
+                          }),
+                          style: GoogleFonts.outfit(
+                            fontSize: 13,
+                            fontWeight: FontWeight.w700,
+                            color: theme.colorScheme.onSurfaceVariant,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 16),
+                  SizedBox(
+                    width: double.infinity,
+                    height: 52,
+                    child: ElevatedButton(
+                      onPressed: () => Navigator.pop(sheetContext, true),
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: TripColors.cobalt,
+                        foregroundColor: TripColors.white,
+                        elevation: 0,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(999),
+                        ),
+                      ),
+                      child: Text(
+                        sheetContext.tr('show_results'),
+                        style: GoogleFonts.outfit(
+                          fontSize: 16,
+                          fontWeight: FontWeight.w800,
+                          color: TripColors.white,
+                        ),
+                      ),
+                    ),
+                  ),
+                  SizedBox(
+                    width: double.infinity,
+                    height: 48,
+                    child: TextButton(
+                      onPressed: () => setSheetState(() {
+                        categoryIndex = 0;
+                        maxPrice = null;
+                      }),
+                      child: Text(
+                        sheetContext.tr('clear_filters'),
+                        style: GoogleFonts.outfit(
+                          fontSize: 14,
+                          fontWeight: FontWeight.w700,
+                          color: theme.colorScheme.onSurfaceVariant,
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          );
+        },
+      ),
+    );
+    if (applied != true || !mounted) return;
+    setState(() {
+      _selectedCategoryIndex = categoryIndex;
+      _selectedMaxPrice = maxPrice;
+    });
+    _reRunIfSearched();
+  }
+
   /// Re-runs the current search when a filter changes (only if a search
   /// has already run — otherwise the chips just arm the next search).
   void _reRunIfSearched() {
@@ -183,22 +349,23 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   SizedBox(height: 8.h),
+                  // Preview searchbar: pill, duotone search icon, one
+                  // compact cobalt search action (no oversized button).
                   Container(
-                    height: 52.h,
-                    padding: EdgeInsets.symmetric(horizontal: 14.w),
+                    height: 60,
+                    padding: const EdgeInsetsDirectional.only(
+                      start: 18,
+                      end: 6,
+                    ),
                     decoration: BoxDecoration(
                       color: theme.cardColor,
-                      border: Border.all(color: theme.dividerColor, width: 1),
-                      borderRadius: BorderRadius.circular(6.r),
+                      border: Border.all(color: theme.dividerColor, width: 1.5),
+                      borderRadius: BorderRadius.circular(999),
                     ),
                     child: Row(
                       children: [
-                        Icon(
-                          Icons.search,
-                          size: 20.sp,
-                          color: theme.colorScheme.primary,
-                        ),
-                        SizedBox(width: 10.w),
+                        const TripsoIcon(TripsoIconName.search, size: 22),
+                        const SizedBox(width: 10),
                         Expanded(
                           child: TextField(
                             autofocus: true,
@@ -207,13 +374,14 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                             onSubmitted: (_) => _runSearch(),
                             textInputAction: TextInputAction.search,
                             style: GoogleFonts.outfit(
-                              fontSize: 15.sp,
+                              fontSize: 15,
                               color: theme.colorScheme.onSurface,
                             ),
                             decoration: InputDecoration(
                               hintText: context.tr('find_hint'),
                               hintStyle: GoogleFonts.outfit(
-                                fontSize: 12.sp,
+                                fontSize: 14,
+                                fontWeight: FontWeight.w700,
                                 color: theme.colorScheme.onSurfaceVariant,
                               ),
                               border: InputBorder.none,
@@ -223,12 +391,29 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                             ),
                           ),
                         ),
-                        GestureDetector(
-                          onTap: _runSearch,
-                          child: Icon(
-                            Icons.arrow_forward_rounded,
-                            size: 20.sp,
-                            color: theme.colorScheme.primary,
+                        Semantics(
+                          button: true,
+                          label: context.tr('search'),
+                          child: InkWell(
+                            onTap: _runSearch,
+                            customBorder: const CircleBorder(),
+                            child: Container(
+                              width: 48,
+                              height: 48,
+                              decoration: const BoxDecoration(
+                                color: TripColors.cobalt,
+                                shape: BoxShape.circle,
+                              ),
+                              alignment: Alignment.center,
+                              // arrow_forward mirrors with reading
+                              // direction: left in Arabic, right in
+                              // English (DESIGN.md §8).
+                              child: const Icon(
+                                Icons.arrow_forward_rounded,
+                                size: 22,
+                                color: TripColors.white,
+                              ),
+                            ),
                           ),
                         ),
                       ],
@@ -255,48 +440,54 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                       ),
                     ],
                   ),
-                  SizedBox(height: 18.h),
-                  FilterChipRow(
-                    labels: [
-                      for (final category in kTripCategories)
-                        context.tr('filter_$category'),
-                    ],
-                    selectedIndex: _selectedCategoryIndex,
-                    onSelected: (index) {
-                      setState(() => _selectedCategoryIndex = index);
-                      _reRunIfSearched();
-                    },
-                  ),
-                  SizedBox(height: 10.h),
-                  PriceFilterChips(
-                    selectedMaxPrice: _selectedMaxPrice,
-                    onSelected: (price) {
-                      setState(() => _selectedMaxPrice = price);
-                      _reRunIfSearched();
-                    },
-                  ),
-                  SizedBox(height: 18.h),
+                  SizedBox(height: 14.h),
+                  // ONE horizontally scrollable row (never wrapping,
+                  // stacked or orphaned): the filter summary pill opens
+                  // the grouped-filters bottom sheet, then the quick
+                  // category pills. First item is at the right in
+                  // Arabic, at the left in English.
                   SizedBox(
-                    width: double.infinity,
-                    height: 48.h,
-                    child: ElevatedButton(
-                      onPressed: _runSearch,
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: theme.colorScheme.primary,
-                        foregroundColor: TripColors.white,
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(14.r),
-                        ),
-                        elevation: 0,
-                      ),
-                      child: Text(
-                        context.tr('search'),
-                        style: GoogleFonts.outfit(
-                          fontSize: 16.sp,
-                          fontWeight: FontWeight.w600,
-                          color: TripColors.white,
-                        ),
-                      ),
+                    height: 52,
+                    child: ListView.separated(
+                      key: const ValueKey('search-filter-row'),
+                      scrollDirection: Axis.horizontal,
+                      physics: const BouncingScrollPhysics(),
+                      padding: const EdgeInsets.symmetric(vertical: 2),
+                      itemCount: kTripCategories.length + 1,
+                      separatorBuilder: (context, index) =>
+                          const SizedBox(width: 8),
+                      itemBuilder: (context, index) {
+                        if (index == 0) {
+                          return FilterPill(
+                            key: const ValueKey('search-filter-summary'),
+                            icon: TripsoIconName.gear,
+                            label: context.tr('filters_summary', {
+                              'summary': _filterSummary(
+                                context,
+                                _selectedCategoryIndex,
+                                _selectedMaxPrice,
+                              ),
+                            }),
+                            selected:
+                                _selectedCategoryIndex != 0 ||
+                                _selectedMaxPrice != null,
+                            onTap: _openFiltersSheet,
+                          );
+                        }
+                        final categoryIndex = index - 1;
+                        return FilterPill(
+                          label: context.tr(
+                            'filter_${kTripCategories[categoryIndex]}',
+                          ),
+                          selected: categoryIndex == _selectedCategoryIndex,
+                          onTap: () {
+                            setState(
+                              () => _selectedCategoryIndex = categoryIndex,
+                            );
+                            _reRunIfSearched();
+                          },
+                        );
+                      },
                     ),
                   ),
                   SizedBox(height: 24.h),
@@ -444,21 +635,11 @@ class _SearchEmptyState extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Padding(
-    padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 24.h),
-    child: Column(
-      children: [
-        const CompassMark(size: 64),
-        SizedBox(height: 18.h),
-        Text(
-          message,
-          textAlign: TextAlign.center,
-          style: GoogleFonts.outfit(
-            fontSize: 14.sp,
-            height: 1.5,
-            color: Theme.of(context).colorScheme.onSurfaceVariant,
-          ),
-        ),
-      ],
+    padding: const EdgeInsets.symmetric(vertical: 12),
+    child: RoutePlaceholder(
+      icon: TripsoIconName.search,
+      title: context.tr('route_placeholder'),
+      message: message,
     ),
   );
 }

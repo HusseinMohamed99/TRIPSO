@@ -5,7 +5,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:tripso/mobile/screens/plans/select_date_screen.dart';
 import 'package:tripso/shared/components/navigator.dart';
 import 'package:tripso/shared/components/sized_box.dart';
-import 'package:tripso/shared/styles/asset_path.dart';
+import 'package:tripso/shared/widget/route_placeholder.dart';
 import 'package:tripso/shared/localization/app_locale.dart';
 
 /// Atlas Journal entry screen for building a custom plan.
@@ -58,14 +58,13 @@ class CreateCustomizePlan extends StatelessWidget {
           padding: const EdgeInsets.all(20).r,
           child: Column(
             children: [
+              // Identity route placeholder instead of a stock image:
+              // no broken-image look, works offline (DESIGN.md §9).
               Expanded(
-                child: ClipRRect(
-                  borderRadius: BorderRadius.circular(20).r,
-                  child: Image.asset(
-                    AssetPath.plan,
-                    fit: BoxFit.cover,
-                    width: double.infinity,
-                  ),
+                child: RoutePlaceholder(
+                  icon: TripsoIconName.route,
+                  title: context.tr('route_placeholder'),
+                  message: context.tr('choose_dates_first'),
                 ),
               ),
               SizedBox(height: 24.h),
@@ -73,7 +72,7 @@ class CreateCustomizePlan extends StatelessWidget {
                 elevation: 0,
                 color: Theme.of(context).cardColor,
                 shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(6).r,
+                  borderRadius: BorderRadius.circular(24),
                   side: BorderSide(color: Theme.of(context).dividerColor),
                 ),
                 child: Container(
@@ -123,7 +122,7 @@ class CreateCustomizePlan extends StatelessWidget {
                                     vertical: 14,
                                   ).r,
                                   shape: RoundedRectangleBorder(
-                                    borderRadius: BorderRadius.circular(14).r,
+                                    borderRadius: BorderRadius.circular(999),
                                   ),
                                 ),
                                 onPressed: () {

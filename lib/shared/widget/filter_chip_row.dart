@@ -1,13 +1,99 @@
 import 'package:tripso/shared/localization/app_locale.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:tripso/shared/styles/colors.dart';
+import 'package:tripso/shared/widget/tripso_icon.dart';
 
-/// TRIPSO v3 pill filter chips (category row, price row, ...).
-///
-/// Generic row: pass the labels and the selected index. [PriceFilterChips]
-/// below is the ready-made ticket-price variant used by the Search screen.
+/// One preview filter pill (DESIGN.md §6): pill shape, chipBg when
+/// unselected, cobalt + white when selected, ≥48 touch target. Optional
+/// duotone [icon] at the reading-start side (19px, preview chip size).
+class FilterPill extends StatelessWidget {
+  const FilterPill({
+    super.key,
+    required this.label,
+    required this.selected,
+    required this.onTap,
+    this.icon,
+  });
+
+  final String label;
+  final bool selected;
+  final VoidCallback onTap;
+  final TripsoIconName? icon;
+
+  @override
+  Widget build(BuildContext context) {
+    final dark = Theme.of(context).brightness == Brightness.dark;
+    return Semantics(
+      button: true,
+      selected: selected,
+      label: label,
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(999),
+        child: Container(
+          constraints: const BoxConstraints(minHeight: 48, maxWidth: 240),
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+          decoration: BoxDecoration(
+            color: selected
+                ? TripColors.cobalt
+                : (dark ? TripColors.nightSurface : TripColors.chipBg),
+            border: Border.all(
+              color: selected
+                  ? TripColors.cobalt
+                  : (dark ? TripColors.nightLine : TripColors.line),
+              width: 1.5,
+            ),
+            borderRadius: BorderRadius.circular(999),
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              if (icon != null) ...[
+                // On the cobalt selected pill the literal-color duotone
+                // icon sits on a white disc so it never loses contrast
+                // (preview inverts icon palettes on selected chips).
+                if (selected)
+                  Container(
+                    width: 26,
+                    height: 26,
+                    decoration: const BoxDecoration(
+                      color: TripColors.surface,
+                      shape: BoxShape.circle,
+                    ),
+                    alignment: Alignment.center,
+                    child: TripsoIcon(icon!, size: 17),
+                  )
+                else
+                  TripsoIcon(icon!, size: 19),
+                const SizedBox(width: 7),
+              ],
+              Flexible(
+                child: Text(
+                  label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: GoogleFonts.outfit(
+                    fontSize: 13.5,
+                    fontWeight: FontWeight.w800,
+                    color: selected
+                        ? TripColors.white
+                        : (dark ? TripColors.paperSoft : TripColors.inkSoft),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// «المسار» filter chips: ONE horizontally scrollable row, never
+/// wrapping, never stacked, never an orphan (DESIGN.md §6). The row
+/// follows reading direction — first chip at the right in Arabic, at
+/// the left in English.
 class FilterChipRow extends StatelessWidget {
   const FilterChipRow({
     super.key,
@@ -22,44 +108,19 @@ class FilterChipRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return SingleChildScrollView(
-      scrollDirection: Axis.horizontal,
-      physics: const BouncingScrollPhysics(),
-      child: Row(
-        children: List.generate(labels.length, (index) {
-          final bool selected = index == selectedIndex;
-          return Padding(
-            padding: EdgeInsetsDirectional.only(end: 8.w),
-            child: ChoiceChip(
-              label: Text(labels[index]),
-              selected: selected,
-              onSelected: (_) => onSelected(index),
-              showCheckmark: false,
-              labelStyle: GoogleFonts.outfit(
-                fontSize: 13.sp,
-                fontWeight: FontWeight.w600,
-                color: selected
-                    ? TripColors.white
-                    : Theme.of(context).colorScheme.onSurface,
-              ),
-              selectedColor: Theme.of(context).colorScheme.primary,
-              backgroundColor: Theme.of(context).cardColor,
-              side: BorderSide(
-                color: selected
-                    ? Theme.of(context).colorScheme.primary
-                    : Theme.of(context).dividerColor,
-                width: 1,
-              ),
-              elevation: 0,
-              pressElevation: 0,
-              surfaceTintColor: Colors.transparent,
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(999.r),
-              ),
-              padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 8.h),
-            ),
-          );
-        }),
+    return SizedBox(
+      height: 52,
+      child: ListView.separated(
+        scrollDirection: Axis.horizontal,
+        physics: const BouncingScrollPhysics(),
+        padding: const EdgeInsets.symmetric(vertical: 2),
+        itemCount: labels.length,
+        separatorBuilder: (context, index) => const SizedBox(width: 8),
+        itemBuilder: (context, index) => FilterPill(
+          label: labels[index],
+          selected: index == selectedIndex,
+          onTap: () => onSelected(index),
+        ),
       ),
     );
   }
