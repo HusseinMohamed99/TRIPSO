@@ -67,6 +67,7 @@ import 'package:tripso/shared/services/auth_identity.dart';
 import 'package:tripso/shared/services/backup_background.dart';
 import 'package:tripso/shared/services/deep_link.dart';
 import 'package:tripso/shared/services/sentry_service.dart';
+import 'package:firebase_app_check/firebase_app_check.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:tripso/shared/services/analytics_service.dart';
 import 'package:tripso/shared/services/crash_reporting.dart';
@@ -79,6 +80,20 @@ void main() async {
   SentryService.ensureBinding();
   ScreenUtil.ensureScreenSize();
   await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
+  // App Check (approved by name 2026-12-18): monitor mode first.
+  // Enforcement stays OFF in the Firebase console until verified on a
+  // real device — see docs/APP_CHECK.md. Debug builds use the debug
+  // provider so emulator runs keep working.
+  if (!kIsWeb) {
+    await FirebaseAppCheck.instance.activate(
+      providerAndroid: kDebugMode
+          ? const AndroidDebugProvider()
+          : const AndroidPlayIntegrityProvider(),
+      providerApple: kDebugMode
+          ? const AppleDebugProvider()
+          : const AppleAppAttestWithDeviceCheckFallbackProvider(),
+    );
+  }
   CrashReporting.instance.install();
   if (!kIsWeb) {
     FirebaseMessaging.onBackgroundMessage(tripsoPushBackgroundHandler);
