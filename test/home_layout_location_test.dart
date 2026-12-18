@@ -5,15 +5,18 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:tripso/model/arg_model.dart';
 import 'package:tripso/model/city_model.dart';
 import 'package:tripso/model/place_model.dart';
 import 'package:tripso/model/user_model.dart';
 import 'package:tripso/shared/cubit/tripsoCubit/tripso_cubit.dart';
 import 'package:tripso/shared/cubit/tripsoCubit/tripso_state.dart';
 import 'package:tripso/shared/localization/app_locale.dart';
+import 'package:tripso/shared/services/near_me.dart';
 import 'package:tripso/shared/styles/theme.dart';
 import 'package:tripso/shared/widget/destination_card.dart';
 import 'package:tripso/shared/widget/location_map_card.dart';
+import 'package:tripso/shared/widget/place_card.dart';
 import 'package:tripso/shared/widget/route_spine.dart';
 
 import 'support/widget_fonts.dart';
@@ -357,6 +360,104 @@ void main() {
     await tester.tap(find.text('هرم خفرع'));
     await tester.pumpAndSettle();
     expect(khafreTaps, 1);
+    expect(tester.takeException(), isNull);
+  });
+
+  // Mac emulator finding 2026-12-18: cluster sheet rows were dead —
+  // curated Giza points never match a catalogue place (the catalogue
+  // carries the complex as one place, loaded only with its city), so
+  // onTap was null. Real matching path, no injected callback: every
+  // pyramid resolves and its row opens place details.
+  testWidgets('pyramid cluster rows resolve and open details', (tester) async {
+    // Catalogue as loaded on guest home: another city's places only.
+    final points = NearMe.verifiedPoints(places: [_karnak]);
+    final ranked = NearMe.rankAll(points, lat: 30.0444, lng: 31.2357);
+    final shown = ranked.take(3).toList();
+    expect(
+      [for (final n in shown) n.point.nameEn],
+      ['Great Pyramid of Khufu', 'Pyramid of Khafre', 'Pyramid of Menkaure'],
+    );
+    final projected = projectPins(
+      userLat: 30.0444,
+      userLng: 31.2357,
+      points: [for (final n in shown) (lat: n.point.lat, lng: n.point.lng)],
+    );
+
+    String? openedRoute;
+    ScreenArgs? openedArgs;
+    final notifier = _SeedNotifier();
+    final container = ProviderContainer(
+      overrides: [tripsoProvider.overrideWith(() => notifier)],
+    );
+    container.read(tripsoProvider.notifier);
+    notifier.seed();
+    addTearDown(container.dispose);
+    await tester.pumpWidget(
+      UncontrolledProviderScope(
+        container: container,
+        child: MaterialApp(
+          locale: const Locale('ar'),
+          supportedLocales: const [Locale('ar'), Locale('en')],
+          localizationsDelegates: GlobalMaterialLocalizations.delegates,
+          onGenerateRoute: (settings) {
+            openedRoute = settings.name;
+            openedArgs = settings.arguments as ScreenArgs?;
+            return MaterialPageRoute<void>(
+              settings: settings,
+              builder: (_) => const Scaffold(body: Text('details')),
+            );
+          },
+          home: Scaffold(
+            body: Builder(
+              builder: (context) => DrawnLocationMap(
+                pins: [
+                  const MapPinData(
+                    label: 'انت هنا',
+                    x: 0.5,
+                    y: 0.46,
+                    isUser: true,
+                  ),
+                  for (var i = 0; i < shown.length; i++)
+                    () {
+                      final place = placeForVerifiedPoint(shown[i].point, [
+                        _karnak,
+                      ]);
+                      return MapPinData(
+                        label: shown[i].point.name(true),
+                        x: projected[i].x,
+                        y: projected[i].y,
+                        imageUrl: place.image,
+                        onTap: () =>
+                            openPlaceDetails(context, place, cityName: 'Giza'),
+                      );
+                    }(),
+                ],
+                routeTo: 1,
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pump(const Duration(milliseconds: 300));
+    await tester.tap(find.text('3 أماكن قريبة'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 600));
+    // Rows are clickable now, not dead.
+    final khufuTile = tester.widget<ListTile>(
+      find.ancestor(
+        of: find.text('هرم خوفو الأكبر'),
+        matching: find.byType(ListTile),
+      ),
+    );
+    expect(khufuTile.onTap, isNotNull);
+
+    await tester.tap(find.text('هرم خوفو الأكبر'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 600));
+    expect(openedRoute, 'SightDetailsScreen');
+    expect(openedArgs?.placeModel.name, 'Great Pyramid of Khufu');
+    expect(openedArgs?.placeModel.history, contains('Khufu'));
     expect(tester.takeException(), isNull);
   });
 

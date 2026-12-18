@@ -11,6 +11,7 @@ import 'package:tripso/shared/components/navigator.dart';
 import 'package:tripso/shared/cubit/tripsoCubit/tripso_cubit.dart';
 import 'package:tripso/shared/localization/app_locale.dart';
 import 'package:tripso/shared/services/arabic_content.dart';
+import 'package:tripso/shared/services/image_rights.dart';
 import 'package:tripso/shared/services/near_me.dart';
 import 'package:tripso/shared/styles/colors.dart';
 import 'package:tripso/shared/widget/atlas_network_image.dart';
@@ -85,6 +86,42 @@ PlaceModel? cataloguePlaceForPoint(
     }
   }
   return null;
+}
+
+/// The place a verified point opens — never null, so no pin or
+/// cluster row is ever a dead tap target.
+///
+/// Catalogue points open their catalogue place. Curated points (the
+/// Giza pyramids) have no individual catalogue entry — the catalogue
+/// carries the complex as one place, and only once its city loads —
+/// so they open a place built from the point's own verified data
+/// (name, history, area, coordinates; see guided_tour.dart). Nothing
+/// is invented: fields the point does not carry stay empty, and the
+/// photo is the licensed Giza override already used for the complex.
+PlaceModel placeForVerifiedPoint(VerifiedPoint point, List<PlaceModel> places) {
+  final catalogue = cataloguePlaceForPoint(point, places);
+  if (catalogue != null) return catalogue;
+  final isGiza = point.id.startsWith('giza:');
+  return PlaceModel(
+    name: point.nameEn,
+    nameAr: point.nameAr.isEmpty ? null : point.nameAr,
+    history: point.historyEn,
+    historyAr: point.historyAr.isEmpty ? null : point.historyAr,
+    image: isGiza
+        ? ImageRights.overrideFor('Giza', 'Pyramids of Giza') ?? ''
+        : '',
+    location: point.areaEn,
+    address: point.areaEn,
+    timeOfDay: const [],
+    tickets: '',
+    pId: point.id,
+    isPopular: false,
+    rate: '',
+    latitude: point.lat,
+    longitude: point.lng,
+    // Giza coordinates verified 2026-12-10 (guided_tour.dart).
+    verifiedAt: isGiza ? DateTime(2026, 12, 10) : null,
+  );
 }
 
 /// Privacy in plain words, shown on the ask itself (DESIGN §16).
@@ -804,22 +841,20 @@ class _LocationMapCardState extends ConsumerState<LocationMapCard> {
       );
       for (var i = 0; i < shown.length; i++) {
         final point = shown[i].point;
-        // Real place photo + tap target when the verified point is a
-        // catalogue place; identity pin otherwise.
-        final place = cataloguePlaceForPoint(point, places);
+        // Every shown pin opens its place details — catalogue place
+        // when matched, otherwise the point's own verified data.
+        final place = placeForVerifiedPoint(point, places);
         pins.add(
           MapPinData(
             label: point.name(ar),
             x: projected[i].x,
             y: projected[i].y,
-            imageUrl: place?.image ?? '',
-            onTap: place == null
-                ? null
-                : () => openPlaceDetails(
-                    context,
-                    place,
-                    cityName: tripso.cityModel?.name,
-                  ),
+            imageUrl: place.image,
+            onTap: () => openPlaceDetails(
+              context,
+              place,
+              cityName: tripso.cityModel?.name,
+            ),
           ),
         );
       }
