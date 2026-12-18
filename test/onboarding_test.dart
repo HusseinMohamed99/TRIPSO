@@ -102,24 +102,18 @@ void main() {
       );
       final pageView = tester.widget<PageView>(find.byType(PageView));
       expect(pageView.controller!.page, 0);
-      expect(pageView.childrenDelegate.estimatedChildCount, 3);
+      expect(pageView.childrenDelegate.estimatedChildCount, 2);
       expect(find.text('Chart your route'), findsOneWidget);
       expect(find.byType(CompassMark), findsOneWidget);
-      expect(find.text('Page 1 of 3'), findsOneWidget);
+      expect(find.text('Page 1 of 2'), findsOneWidget);
 
       await tester.tap(find.text('Next'));
       await tester.pumpAndSettle();
       expect(pageView.controller!.page, 1);
       expect(find.text('Real places, real travellers'), findsOneWidget);
       expect(find.byType(StampBadge), findsOneWidget);
-      expect(find.text('Page 2 of 3'), findsOneWidget);
+      expect(find.text('Page 2 of 2'), findsOneWidget);
 
-      await tester.drag(find.byType(PageView), const Offset(-350, 0));
-      await tester.pumpAndSettle();
-      expect(pageView.controller!.page, 2);
-      expect(find.text('Your journal, everywhere'), findsOneWidget);
-      expect(find.byType(TicketCard), findsOneWidget);
-      expect(find.text('Page 3 of 3'), findsOneWidget);
       expect(find.text('Get Started'), findsOneWidget);
 
       await tester.tap(find.text('Skip'));
@@ -134,7 +128,7 @@ void main() {
     tester,
   ) async {
     await showIntro(tester);
-    for (var i = 0; i < 2; i++) {
+    for (var i = 0; i < 1; i++) {
       await tester.tap(find.text('Next'));
       await tester.pumpAndSettle();
     }
@@ -155,9 +149,9 @@ void main() {
     expect(find.text('Home destination'), findsOneWidget);
   });
 
-  testWidgets('swiping back from page three restores Next', (tester) async {
+  testWidgets('swiping back from page two restores Next', (tester) async {
     await showIntro(tester);
-    for (var i = 0; i < 2; i++) {
+    for (var i = 0; i < 1; i++) {
       await tester.drag(find.byType(PageView), const Offset(-350, 0));
       await tester.pumpAndSettle();
     }
@@ -165,7 +159,7 @@ void main() {
     await tester.drag(find.byType(PageView), const Offset(350, 0));
     await tester.pumpAndSettle();
     expect(find.text('Next'), findsOneWidget);
-    expect(find.text('Page 2 of 3'), findsOneWidget);
+    expect(find.text('Page 1 of 2'), findsOneWidget);
     expect(CacheHelper.getData(key: 'Pref'), isNull);
   });
 
