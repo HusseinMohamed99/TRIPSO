@@ -1,8 +1,8 @@
 import 'package:tripso/shared/widget/atlas_network_image.dart';
+import 'package:tripso/shared/widget/tripso_icon.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:tripso/mobile/screens/plans/select_date_screen.dart';
@@ -294,7 +294,7 @@ class _SightDetailsScreenState extends ConsumerState<SightDetailsScreen> {
                   leading: CircleAvatar(
                     backgroundColor: Theme.of(context).colorScheme.secondary,
                     foregroundColor: TripColors.white,
-                    child: FaIcon(FontAwesomeIcons.calendarPlus, size: 18.sp),
+                    child: TripsoIcon(TripsoIconName.cal, size: 18.sp),
                   ),
                   title: Text(
                     context.tr('new_trip_pick_dates'),
@@ -409,11 +409,7 @@ class _SightDetailsScreenState extends ConsumerState<SightDetailsScreen> {
                     ? context.tr('remove_wishlist')
                     : context.tr('save_wishlist'),
                 onPressed: () => _toggleWishlist(context, screenArgs),
-                icon: FaIcon(
-                  isFav ? FontAwesomeIcons.solidHeart : FontAwesomeIcons.heart,
-                  size: 22.sp,
-                  color: theme.colorScheme.primary,
-                ),
+                icon: TripsoIcon(TripsoIconName.heart, size: 22.sp),
               ),
             ],
           ),
@@ -466,7 +462,7 @@ class _SightDetailsScreenState extends ConsumerState<SightDetailsScreen> {
                 ),
                 SizedBox(height: 14.h),
                 _Chip(
-                  icon: FontAwesomeIcons.clock,
+                  icon: TripsoIconName.clock,
                   label: isClosedToday
                       ? context.tr('closed_today')
                       : context.tr('today_hours', {'hours': todayHours}),
@@ -488,7 +484,7 @@ class _SightDetailsScreenState extends ConsumerState<SightDetailsScreen> {
                                 .languageCode,
                           ).text,
                         ),
-                        icon: FaIcon(FontAwesomeIcons.circlePlay, size: 18.sp),
+                        icon: TripsoIcon(TripsoIconName.listen, size: 18.sp),
                         label: Text(context.tr('listen')),
                         style: ElevatedButton.styleFrom(
                           minimumSize: Size(0, 48.h),
@@ -509,10 +505,7 @@ class _SightDetailsScreenState extends ConsumerState<SightDetailsScreen> {
                             Uri.parse(screenArgs.placeModel.location.trim()),
                           );
                         },
-                        icon: FaIcon(
-                          FontAwesomeIcons.locationArrow,
-                          size: 18.sp,
-                        ),
+                        icon: TripsoIcon(TripsoIconName.near, size: 18.sp),
                         label: Text(context.tr('map_label')),
                         style: OutlinedButton.styleFrom(
                           minimumSize: Size(0, 48.h),
@@ -662,11 +655,7 @@ class _SightDetailsScreenState extends ConsumerState<SightDetailsScreen> {
                 SizedBox(height: 24.h),
                 ExpansionTile(
                   tilePadding: EdgeInsets.zero,
-                  leading: FaIcon(
-                    FontAwesomeIcons.clock,
-                    color: theme.colorScheme.secondary,
-                    size: 20.sp,
-                  ),
+                  leading: TripsoIcon(TripsoIconName.clock, size: 20.sp),
                   title: Text(
                     context.tr('opening_hours'),
                     style: GoogleFonts.outfit(
@@ -684,7 +673,7 @@ class _SightDetailsScreenState extends ConsumerState<SightDetailsScreen> {
                   width: double.infinity,
                   child: ElevatedButton.icon(
                     onPressed: () => _showDayPicker(context, screenArgs),
-                    icon: FaIcon(FontAwesomeIcons.calendarPlus, size: 18.sp),
+                    icon: TripsoIcon(TripsoIconName.cal, size: 18.sp),
                     label: Text(context.tr('add_to_trip')),
                     style: ElevatedButton.styleFrom(
                       minimumSize: Size(0, 48.h),
@@ -739,9 +728,7 @@ class _SightDetailsScreenState extends ConsumerState<SightDetailsScreen> {
 class _Chip extends StatelessWidget {
   const _Chip({required this.icon, required this.label, required this.color});
 
-  // NOTE: font_awesome_flutter v11 — FaIconData does NOT extend
-  // IconData, so this field must be FaIconData (not IconData).
-  final FaIconData icon;
+  final TripsoIconName icon;
   final String label;
   final Color color;
 
@@ -757,7 +744,7 @@ class _Chip extends StatelessWidget {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          FaIcon(icon, size: 14.sp, color: color),
+          TripsoIcon(icon, size: 19.sp),
           SizedBox(width: 6.w),
           Flexible(
             child: Text(

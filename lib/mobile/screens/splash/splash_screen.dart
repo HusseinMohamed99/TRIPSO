@@ -11,6 +11,8 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:tripso/shared/styles/colors.dart';
 import 'package:tripso/shared/widget/atlas_widgets.dart';
 import 'package:tripso/shared/localization/app_locale.dart';
+import 'package:tripso/shared/components/show_toast.dart';
+import 'package:tripso/shared/services/silent_restore.dart';
 
 class SplashScreen extends StatelessWidget {
   static const String routeName = 'splash_screen';
@@ -37,6 +39,40 @@ class _SplashScreenBodyState extends State<SplashScreenBody>
     with SingleTickerProviderStateMixin {
   late final AnimationController _reveal;
   Timer? _navigationTimer;
+  bool _restoreSettled = false;
+  bool _revealDone = false;
+
+  Future<void> _attemptSilentRestore() async {
+    try {
+      final outcome = await SilentRestore().attemptOnFirstOpen().timeout(
+        const Duration(milliseconds: 1500),
+      );
+      if (outcome == SilentRestoreOutcome.restored) {
+        uId = CacheHelper.getData(key: 'uId') as String?;
+        if (mounted) {
+          showToast(
+            text: context.tr('welcome_back'),
+            state: ToastStates.success,
+          );
+        }
+      }
+    } catch (_) {
+      // Guest path continues silently.
+    }
+    _restoreSettled = true;
+    if (_revealDone) _go();
+  }
+
+  void _go() {
+    _revealDone = true;
+    if (!_restoreSettled || !mounted) return;
+    navigateAndFinish(
+      context,
+      routeName: uId != null || CacheHelper.getData(key: 'Pref') == true
+          ? CitiesScreen.routeName
+          : PrefScreen.routeName,
+    );
+  }
 
   @override
   void initState() {
@@ -45,17 +81,11 @@ class _SplashScreenBodyState extends State<SplashScreenBody>
       vsync: this,
       duration: const Duration(milliseconds: 1100),
     )..forward();
-    // Same 2s delay the old splash package used, then go to the
-    // home cities screen when signed in or after completing the intro.
-    _navigationTimer = Timer(const Duration(seconds: 2), () {
-      if (!mounted) return;
-      navigateAndFinish(
-        context,
-        routeName: uId != null || CacheHelper.getData(key: 'Pref') == true
-            ? CitiesScreen.routeName
-            : PrefScreen.routeName,
-      );
-    });
+    // No fixed 2s wait: navigate as soon as the reveal finishes and
+    // the silent restore attempt (new phone) has answered or timed
+    // out. Deep links queued by StartupLinks open right after.
+    _navigationTimer = Timer(const Duration(milliseconds: 1150), _go);
+    unawaited(_attemptSilentRestore());
   }
 
   @override

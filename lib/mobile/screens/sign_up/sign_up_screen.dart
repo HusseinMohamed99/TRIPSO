@@ -1,4 +1,7 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
+import 'package:tripso/shared/services/silent_restore.dart';
 import 'package:tripso/shared/widget/atlas_widgets.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -67,6 +70,8 @@ class SignUpScreen extends ConsumerWidget {
           }
           if (!context.mounted) return;
           ref.read(tripsoProvider.notifier).getUserData();
+          // Silent zero-touch restore setup; never shown to the user.
+          unawaited(SilentRestore().ensureCreatedAfterSignIn());
           navigateAndFinish(context, routeName: CitiesScreen.routeName);
         }
       }

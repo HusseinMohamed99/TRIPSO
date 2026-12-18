@@ -45,7 +45,8 @@ class ShareCardData {
   }
 }
 
-/// Atlas Journal share card, designed at a 4:5 social ratio.
+/// «المسار» (The Route) share card, 4:5: navy/cobalt + coral pin,
+/// appmark icon, heavy sans (no serif, no mono eyebrow).
 class TripsoShareCard extends StatelessWidget {
   const TripsoShareCard({super.key, required this.data});
 
@@ -59,7 +60,7 @@ class TripsoShareCard extends StatelessWidget {
       child: ClipRRect(
         borderRadius: BorderRadius.circular(28),
         child: ColoredBox(
-          color: TripColors.deepInk,
+          color: const Color(0xFF0B1E3A),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
@@ -77,7 +78,7 @@ class TripsoShareCard extends StatelessWidget {
                         gradient: LinearGradient(
                           begin: Alignment.topCenter,
                           end: Alignment.bottomCenter,
-                          colors: [Colors.transparent, TripColors.deepInk],
+                          colors: [Colors.transparent, Color(0xFF0B1E3A)],
                           stops: [0.45, 1],
                         ),
                       ),
@@ -89,9 +90,7 @@ class TripsoShareCard extends StatelessWidget {
                         mainAxisSize: MainAxisSize.min,
                         children: [
                           SvgPicture(
-                            const AssetBytesLoader(
-                              'assets/icons/compass_mark.svg',
-                            ),
+                            const AssetBytesLoader('assets/icons/appmark.svg'),
                             width: 42,
                             height: 42,
                           ),
@@ -99,7 +98,7 @@ class TripsoShareCard extends StatelessWidget {
                           Text(
                             'TRIPSO',
                             style: GoogleFonts.outfit(
-                              color: TripColors.paperText,
+                              color: const Color(0xFFEDF3FF),
                               fontSize: 15,
                               fontWeight: FontWeight.w800,
                               letterSpacing: 3,
@@ -119,11 +118,11 @@ class TripsoShareCard extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        data.eyebrow.toUpperCase(),
+                        data.eyebrow,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: GoogleFonts.ibmPlexMono(
-                          color: TripColors.darkBrass,
+                        style: GoogleFonts.outfit(
+                          color: const Color(0xFFFFB020),
                           fontSize: 11,
                           fontWeight: FontWeight.w700,
                           letterSpacing: 1.6,
@@ -134,8 +133,9 @@ class TripsoShareCard extends StatelessWidget {
                         data.title,
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
-                        style: GoogleFonts.dmSerifDisplay(
-                          color: TripColors.paperText,
+                        style: GoogleFonts.outfit(
+                          fontWeight: FontWeight.w800,
+                          color: const Color(0xFFEDF3FF),
                           fontSize: 30,
                           height: 1.05,
                         ),
@@ -146,7 +146,7 @@ class TripsoShareCard extends StatelessWidget {
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
                         style: GoogleFonts.outfit(
-                          color: TripColors.mutedSand,
+                          color: const Color(0xFF9FB4D8),
                           fontSize: 14,
                           height: 1.35,
                         ),
@@ -157,8 +157,8 @@ class TripsoShareCard extends StatelessWidget {
                           data.meta,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: GoogleFonts.ibmPlexMono(
-                            color: TripColors.paperText,
+                          style: GoogleFonts.outfit(
+                            color: const Color(0xFFEDF3FF),
                             fontSize: 12,
                           ),
                         ),
@@ -168,7 +168,7 @@ class TripsoShareCard extends StatelessWidget {
                         children: [
                           const Icon(
                             Icons.link_rounded,
-                            color: TripColors.darkAirmailRed,
+                            color: Color(0xFFFF5A3C),
                             size: 18,
                           ),
                           const SizedBox(width: 8),
@@ -176,7 +176,7 @@ class TripsoShareCard extends StatelessWidget {
                             child: Text(
                               ar ? 'افتحها في TRIPSO' : 'Open it in TRIPSO',
                               style: GoogleFonts.outfit(
-                                color: TripColors.paperText,
+                                color: const Color(0xFFEDF3FF),
                                 fontSize: 14,
                                 fontWeight: FontWeight.w700,
                               ),
@@ -184,8 +184,8 @@ class TripsoShareCard extends StatelessWidget {
                           ),
                           Text(
                             'TRIPSO',
-                            style: GoogleFonts.ibmPlexMono(
-                              color: TripColors.mutedSand,
+                            style: GoogleFonts.outfit(
+                              color: const Color(0xFF9FB4D8),
                               fontSize: 11,
                               letterSpacing: 2,
                             ),
@@ -234,6 +234,7 @@ class _ShareCardSheetState extends State<_ShareCardSheet> {
   Future<void> _share() async {
     if (_sharing) return;
     setState(() => _sharing = true);
+    final origin = shareOriginFor(context);
     try {
       // Let network imagery and fonts settle into the preview frame.
       await WidgetsBinding.instance.endOfFrame;
@@ -251,16 +252,23 @@ class _ShareCardSheetState extends State<_ShareCardSheet> {
       );
       final file = File('${directory.path}/$safeStem.png');
       await file.writeAsBytes(bytes.buffer.asUint8List(), flush: true);
+      // iOS: single attachment + link inside text (shareText always
+      // carries the deep link). iPad needs sharePositionOrigin.
       await SharePlus.instance.share(
         ShareParams(
           files: [XFile(file.path, mimeType: 'image/png')],
           text: widget.data.shareText,
           subject: widget.data.title,
+          sharePositionOrigin: origin,
         ),
       );
     } catch (_) {
       await SharePlus.instance.share(
-        ShareParams(text: widget.data.shareText, subject: widget.data.title),
+        ShareParams(
+          text: widget.data.shareText,
+          subject: widget.data.title,
+          sharePositionOrigin: origin,
+        ),
       );
     } finally {
       if (mounted) setState(() => _sharing = false);
@@ -308,4 +316,11 @@ class _ShareCardSheetState extends State<_ShareCardSheet> {
       ),
     );
   }
+}
+
+/// Anchor rect for the iPad share popover; harmless elsewhere.
+Rect? shareOriginFor(BuildContext context) {
+  final box = context.findRenderObject() as RenderBox?;
+  if (box == null || !box.hasSize) return null;
+  return box.localToGlobal(Offset.zero) & box.size;
 }

@@ -10,6 +10,7 @@ default_platform(:ios)
 #   export WEATHER_API_KEY="<your WeatherAPI key>"
 #   export FIREBASE_ANDROID_APP_ID="1:xxx:android:yyy"   # Firebase console → Project settings
 #   export FIREBASE_IOS_APP_ID="1:xxx:ios:yyy"
+#   export SENTRY_DSN=...                # optional; empty = Sentry off
 #   export FIREBASE_TESTERS="hussein.mohamed.software@gmail.com"   # comma-separated
 #
 # iOS signing: `flutter build ipa` needs valid signing. Easiest is Xcode
@@ -26,7 +27,8 @@ platform :ios do
   desc "Build iOS release IPA"
   lane :build do
     sh("flutter", "build", "ipa", "--release",
-       "--dart-define=WEATHER_API_KEY=#{ENV['WEATHER_API_KEY']}")
+       "--dart-define=WEATHER_API_KEY=#{ENV['WEATHER_API_KEY']}",
+       "--dart-define=SENTRY_DSN=#{ENV['SENTRY_DSN']}")
   end
 
   desc "Build + distribute iOS beta via Firebase App Distribution"
@@ -47,9 +49,11 @@ platform :android do
   desc "Build Android release APK + AAB"
   lane :build do
     sh("flutter", "build", "apk", "--release",
-       "--dart-define=WEATHER_API_KEY=#{ENV['WEATHER_API_KEY']}")
+       "--dart-define=WEATHER_API_KEY=#{ENV['WEATHER_API_KEY']}",
+       "--dart-define=SENTRY_DSN=#{ENV['SENTRY_DSN']}")
     sh("flutter", "build", "appbundle", "--release",
-       "--dart-define=WEATHER_API_KEY=#{ENV['WEATHER_API_KEY']}")
+       "--dart-define=WEATHER_API_KEY=#{ENV['WEATHER_API_KEY']}",
+       "--dart-define=SENTRY_DSN=#{ENV['SENTRY_DSN']}")
   end
 
   desc "Build + distribute Android beta via Firebase App Distribution"

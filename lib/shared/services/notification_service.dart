@@ -5,7 +5,8 @@ import 'package:timezone/timezone.dart' as tz;
 import 'package:tripso/shared/network/cache_helper.dart';
 import 'package:tripso/shared/localization/app_locale.dart';
 
-/// Local trip reminders only — no server push. A reminder is scheduled
+/// Local trip reminders + foreground push presentation + background
+/// transfer progress. A reminder is scheduled
 /// for 09:00 local time the day before the trip start date, when the
 /// user enabled notifications in Profile.
 class NotificationService {
@@ -101,5 +102,70 @@ class NotificationService {
     } catch (_) {
       // Reminder is best-effort; plan saving must never fail on it.
     }
+  }
+
+  /// Foreground FCM presentation (FCM shows nothing while app is open).
+  Future<void> showPush({
+    required String title,
+    required String body,
+    String? payload,
+  }) async {
+    await init();
+    if (!_ready) return;
+    try {
+      await _plugin.show(
+        770001,
+        title,
+        body,
+        NotificationDetails(
+          android: AndroidNotificationDetails(
+            'tripso_push',
+            trStatic('push_channel'),
+            channelDescription: trStatic('push_channel_desc'),
+            importance: Importance.high,
+            priority: Priority.high,
+          ),
+          iOS: const DarwinNotificationDetails(),
+        ),
+        payload: payload,
+      );
+    } catch (_) {}
+  }
+
+  /// Determinate progress for background upload/download (link 5).
+  /// [percent] 0..100; pass null to clear the progress notification.
+  Future<void> showTransferProgress({
+    required String title,
+    required int? percent,
+    String? body,
+  }) async {
+    await init();
+    if (!_ready) return;
+    try {
+      if (percent == null) {
+        await _plugin.cancel(770002);
+        return;
+      }
+      await _plugin.show(
+        770002,
+        title,
+        body ?? '$percent%',
+        NotificationDetails(
+          android: AndroidNotificationDetails(
+            'tripso_transfers',
+            trStatic('transfer_channel'),
+            channelDescription: trStatic('transfer_channel_desc'),
+            importance: Importance.low,
+            priority: Priority.low,
+            showProgress: true,
+            maxProgress: 100,
+            progress: percent.clamp(0, 100),
+            ongoing: percent < 100,
+            onlyAlertOnce: true,
+          ),
+          iOS: const DarwinNotificationDetails(),
+        ),
+      );
+    } catch (_) {}
   }
 }

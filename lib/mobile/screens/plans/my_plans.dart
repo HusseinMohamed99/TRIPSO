@@ -1,9 +1,9 @@
 import 'package:tripso/shared/widget/atlas_network_image.dart';
+import 'package:tripso/shared/widget/tripso_icon.dart';
 import 'package:flutter/material.dart';
 import 'package:tripso/shared/widget/atlas_skeleton.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:tripso/mobile/screens/plans/planner_screen.dart';
 import 'package:tripso/mobile/screens/plans/select_date_screen.dart';
@@ -363,7 +363,7 @@ class _EmptyTripsView extends StatelessWidget {
               // Back to the Explore tab (index 0), where cities live.
               tripso.changeIndex(0);
             },
-            icon: FaIcon(FontAwesomeIcons.compass, size: 18.sp),
+            icon: TripsoIcon(TripsoIconName.compass, size: 18.sp),
             label: Text(
               context.tr('explore_destinations'),
               style: GoogleFonts.outfit(

@@ -3,8 +3,7 @@ import 'package:sentry_flutter/sentry_flutter.dart';
 /// Sentry crash reporting for TRIPSO.
 ///
 /// Project `tripso` in the hsolutions org (created 2026-12-03).
-/// The DSN is a public client identifier by design — it ships inside the app
-/// bundle, exactly like a Firebase apiKey. Override it at build time with:
+/// The DSN is supplied at build time only and never committed:
 ///   `flutter run --dart-define=SENTRY_DSN=<dsn>`
 class SentryService {
   /// Use Sentry's binding so frame tracking works without warnings.
@@ -12,11 +11,9 @@ class SentryService {
     SentryWidgetsFlutterBinding.ensureInitialized();
   }
 
-  static const String defaultDsn =
-      'https://269924ae901eb3bcd99d5846482ce6de@o4508788140736512.ingest.de.sentry.io/4512537038159952';
-
-  static String get dsn =>
-      const String.fromEnvironment('SENTRY_DSN', defaultValue: defaultDsn);
+  /// DSN comes ONLY from --dart-define=SENTRY_DSN. Without it Sentry
+  /// is a safe no-op (Crashlytics still reports fatals).
+  static String get dsn => const String.fromEnvironment('SENTRY_DSN');
 
   static bool get enabled => dsn.isNotEmpty;
 

@@ -67,6 +67,11 @@ import 'package:tripso/shared/services/auth_identity.dart';
 import 'package:tripso/shared/services/backup_background.dart';
 import 'package:tripso/shared/services/deep_link.dart';
 import 'package:tripso/shared/services/sentry_service.dart';
+import 'package:firebase_messaging/firebase_messaging.dart';
+import 'package:tripso/shared/services/analytics_service.dart';
+import 'package:tripso/shared/services/crash_reporting.dart';
+import 'package:tripso/shared/services/performance_service.dart';
+import 'package:tripso/shared/services/push_service.dart';
 import 'package:tripso/shared/styles/theme.dart';
 import 'package:tripso/shared/theme_mode.dart';
 
@@ -74,11 +79,17 @@ void main() async {
   SentryService.ensureBinding();
   ScreenUtil.ensureScreenSize();
   await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
+  CrashReporting.instance.install();
+  if (!kIsWeb) {
+    FirebaseMessaging.onBackgroundMessage(tripsoPushBackgroundHandler);
+  }
   // Offline: Firestore cache serves cities/places/plans without network;
   // the app shows cached data honestly rather than blank screens.
   FirebaseFirestore.instance.settings = const Settings(
     persistenceEnabled: true,
-    cacheSizeBytes: Settings.CACHE_SIZE_UNLIMITED,
+    // Bounded offline cache (was unlimited): 100 MB is ample for the
+    // catalogue + user plans and cannot eat the phone's storage.
+    cacheSizeBytes: 100 * 1024 * 1024,
   );
 
   await CacheHelper.init();
@@ -110,7 +121,10 @@ void main() async {
     );
   }
 
-  await SentryService.init(appRunner: launchApp);
+  await PerformanceService.instance.measure(
+    'app_startup',
+    () => SentryService.init(appRunner: launchApp),
+  );
 }
 
 class MyApp extends ConsumerStatefulWidget {
@@ -136,6 +150,7 @@ class _MyAppState extends ConsumerState<MyApp> {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _maybeShowOptionalUpdate();
+      _deferredStartup();
     });
     _linkSubscription = _appLinks.uriLinkStream.listen(
       _startupLinks.receive,
@@ -147,6 +162,55 @@ class _MyAppState extends ConsumerState<MyApp> {
   void dispose() {
     _linkSubscription?.cancel();
     super.dispose();
+  }
+
+  /// Non-critical startup work runs after the first frame (link 3):
+  /// analytics app_open, push tap routing, crash context.
+  Future<void> _deferredStartup() async {
+    final locale = appLocale.value.languageCode;
+    unawaited(
+      AnalyticsService.instance.appOpen(
+        locale: locale,
+        signedIn: uId != null && uId!.isNotEmpty,
+      ),
+    );
+    unawaited(
+      CrashReporting.instance.setContext(locale: locale, screen: 'splash'),
+    );
+    if (kIsWeb) return;
+    try {
+      FirebaseMessaging.onMessage.listen(presentForegroundPush);
+      FirebaseMessaging.onMessageOpenedApp.listen(_openPush);
+      final initial = await FirebaseMessaging.instance.getInitialMessage();
+      if (initial != null) _openPush(initial);
+    } catch (_) {
+      // Push is optional; the app never depends on it to start.
+    }
+  }
+
+  void _openPush(RemoteMessage message) {
+    final payload = PushPayload.parse(message.data);
+    if (payload == null) return;
+    unawaited(
+      AnalyticsService.instance.log('push_open', {
+        'locale': appLocale.value.languageCode,
+        'kind': payload.kind,
+      }),
+    );
+    _startupLinks.receive(
+      Uri.parse('tripso://open').replace(
+        queryParameters: switch (payload.target.kind) {
+          DeepLinkKind.city => {'city': payload.target.cityId ?? ''},
+          DeepLinkKind.place => {
+            'city': payload.target.cityId ?? '',
+            'place': payload.target.placeId ?? '',
+          },
+          DeepLinkKind.passport => {'open': 'passport'},
+          DeepLinkKind.plans => {'open': 'plans'},
+          DeepLinkKind.home => {'open': 'home'},
+        },
+      ),
+    );
   }
 
   void _maybeShowOptionalUpdate() {

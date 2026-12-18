@@ -1,4 +1,5 @@
 import 'package:tripso/shared/services/arabic_content.dart';
+import 'package:tripso/shared/widget/tripso_icon.dart';
 import 'package:tripso/shared/localization/app_locale.dart';
 import 'package:tripso/shared/widget/atlas_network_image.dart';
 import 'package:flutter/foundation.dart';
@@ -6,7 +7,6 @@ import 'package:flutter/material.dart';
 import 'package:tripso/shared/widget/atlas_skeleton.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:tripso/mobile/screens/plans/select_date_screen.dart';
 import 'package:tripso/mobile/screens/sights/sight_details_screen.dart';
@@ -383,11 +383,7 @@ class GridPlans extends StatelessWidget {
                             padding: const EdgeInsets.all(8),
                             icon: CircleAvatar(
                               backgroundColor: Theme.of(context).cardColor,
-                              child: FaIcon(
-                                FontAwesomeIcons.locationArrow,
-                                size: 24,
-                                color: Theme.of(context).colorScheme.onSurface,
-                              ),
+                              child: TripsoIcon(TripsoIconName.near, size: 24),
                             ),
                           ),
                           Text(

@@ -409,18 +409,23 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                     ListView.separated(
                       shrinkWrap: true,
                       physics: const NeverScrollableScrollPhysics(),
-                      itemCount: tripso.searchResults.length,
+                      itemCount: tripso.visibleSearchResults.length,
                       separatorBuilder: (context, index) => Divider(
                         height: 1,
                         thickness: 1,
                         color: theme.dividerColor,
                       ),
                       itemBuilder: (context, index) => _JournalResultRow(
-                        place: tripso.searchResults[index],
-                        cityName:
-                            tripso.searchCities[tripso.searchResults[index]],
+                        place: tripso.visibleSearchResults[index],
+                        cityName: tripso
+                            .searchCities[tripso.visibleSearchResults[index]],
                       ),
                     ),
+                    if (tripso.hasMoreSearchResults)
+                      TextButton(
+                        onPressed: tripso.loadMoreSearchResults,
+                        child: Text(context.tr('load_more')),
+                      ),
                   ],
                   SizedBox(height: 24.h),
                 ],
