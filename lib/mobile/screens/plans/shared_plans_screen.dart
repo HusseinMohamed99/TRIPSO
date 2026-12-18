@@ -145,7 +145,7 @@ class _SharedPlansScreenState extends State<SharedPlansScreen> {
                 children: [
                   Text(
                     context.tr('shared_plans'),
-                    style: GoogleFonts.dmSerifDisplay(
+                    style: GoogleFonts.outfit(
                       fontSize: 28.sp,
                       fontWeight: FontWeight.bold,
                     ),
@@ -391,7 +391,7 @@ class _EmptyView extends StatelessWidget {
                 ? context.tr('shared_empty_filter')
                 : context.tr('shared_empty_title'),
             textAlign: TextAlign.center,
-            style: GoogleFonts.dmSerifDisplay(
+            style: GoogleFonts.outfit(
               fontSize: 24.sp,
               fontWeight: FontWeight.bold,
             ),
@@ -434,7 +434,7 @@ class _SignedOutView extends StatelessWidget {
             Text(
               context.tr('shared_sign_in_title'),
               textAlign: TextAlign.center,
-              style: GoogleFonts.dmSerifDisplay(
+              style: GoogleFonts.outfit(
                 fontSize: 24.sp,
                 fontWeight: FontWeight.bold,
               ),
@@ -792,7 +792,7 @@ class _SharedPlanDetailViewState extends State<SharedPlanDetailView> {
                 children: [
                   Text(
                     plan.title,
-                    style: GoogleFonts.dmSerifDisplay(
+                    style: GoogleFonts.outfit(
                       fontSize: 26.sp,
                       fontWeight: FontWeight.bold,
                     ),
@@ -1034,7 +1034,7 @@ class _SharedPlanDetailViewState extends State<SharedPlanDetailView> {
         Expanded(
           child: Text(
             context.tr(key),
-            style: GoogleFonts.dmSerifDisplay(
+            style: GoogleFonts.outfit(
               fontSize: 20.sp,
               fontWeight: FontWeight.bold,
             ),

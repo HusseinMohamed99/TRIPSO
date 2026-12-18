@@ -128,7 +128,7 @@ class _MyPlansScreenState extends ConsumerState<MyPlansScreen> {
                 children: [
                   Text(
                     context.tr('my_trips'),
-                    style: GoogleFonts.dmSerifDisplay(
+                    style: GoogleFonts.outfit(
                       fontSize: 30.sp,
                       fontWeight: FontWeight.bold,
                     ),
@@ -346,7 +346,7 @@ class _EmptyTripsView extends StatelessWidget {
           Text(
             context.tr('no_trips'),
             textAlign: TextAlign.center,
-            style: GoogleFonts.dmSerifDisplay(
+            style: GoogleFonts.outfit(
               fontSize: 24.sp,
               fontWeight: FontWeight.bold,
             ),

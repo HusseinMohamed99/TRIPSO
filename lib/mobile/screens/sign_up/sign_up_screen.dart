@@ -136,7 +136,7 @@ class SignUpScreen extends ConsumerWidget {
                       Expanded(
                         child: Text(
                           context.tr('create_account'),
-                          style: GoogleFonts.dmSerifDisplay(
+                          style: GoogleFonts.outfit(
                             fontSize: 28.sp,
                             color: Theme.of(context).colorScheme.onSurface,
                             fontWeight: FontWeight.bold,

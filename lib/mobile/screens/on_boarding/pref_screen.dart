@@ -192,7 +192,7 @@ class _PrefScreenState extends State<PrefScreen> {
                 Text(
                   context.tr(model.title),
                   textAlign: TextAlign.center,
-                  style: GoogleFonts.dmSerifDisplay(
+                  style: GoogleFonts.outfit(
                     fontSize: 28.sp,
                     fontWeight: FontWeight.w400,
                     height: 1.12,

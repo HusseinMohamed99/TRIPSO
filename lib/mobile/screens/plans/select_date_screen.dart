@@ -95,7 +95,7 @@ class SelectDateScreenState extends State<SelectDateScreen> {
           backgroundColor: Theme.of(context).cardColor,
           title: Text(
             context.tr('plan_custom'),
-            style: GoogleFonts.dmSerifDisplay(
+            style: GoogleFonts.outfit(
               fontSize: 22.sp,
               fontWeight: FontWeight.bold,
               color: Theme.of(context).colorScheme.onSurface,

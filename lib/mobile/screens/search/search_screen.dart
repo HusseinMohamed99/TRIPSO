@@ -169,7 +169,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
             ),
             title: Text(
               context.tr('search'),
-              style: GoogleFonts.dmSerifDisplay(
+              style: GoogleFonts.outfit(
                 fontSize: 28.sp,
                 color: theme.colorScheme.onSurface,
               ),
@@ -212,7 +212,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                             ),
                             decoration: InputDecoration(
                               hintText: context.tr('find_hint'),
-                              hintStyle: GoogleFonts.ibmPlexMono(
+                              hintStyle: GoogleFonts.outfit(
                                 fontSize: 12.sp,
                                 color: theme.colorScheme.onSurfaceVariant,
                               ),
@@ -335,7 +335,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                                         recent,
                                         maxLines: 1,
                                         overflow: TextOverflow.ellipsis,
-                                        style: GoogleFonts.ibmPlexMono(
+                                        style: GoogleFonts.outfit(
                                           fontSize: 14.sp,
                                           color: theme.colorScheme.onSurface,
                                         ),
@@ -520,7 +520,7 @@ class _JournalResultRow extends StatelessWidget {
                     ),
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
-                    style: GoogleFonts.dmSerifDisplay(
+                    style: GoogleFonts.outfit(
                       fontSize: 18.sp,
                       height: 1.15,
                       color: theme.colorScheme.onSurface,

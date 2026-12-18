@@ -13,7 +13,7 @@ class MonoData extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Text(
     data,
-    style: GoogleFonts.ibmPlexMono(
+    style: GoogleFonts.outfit(
       fontSize: 12.sp,
       fontWeight: FontWeight.w400,
       color: Theme.of(context).colorScheme.onSurfaceVariant,
@@ -125,7 +125,7 @@ class StampBadge extends StatelessWidget {
               child: Text(
                 text,
                 textAlign: TextAlign.center,
-                style: GoogleFonts.ibmPlexMono(
+                style: GoogleFonts.outfit(
                   fontSize: 12.sp,
                   height: 1.5,
                   fontWeight: FontWeight.w400,
@@ -239,7 +239,7 @@ class TicketCard extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 DefaultTextStyle(
-                  style: GoogleFonts.ibmPlexMono(
+                  style: GoogleFonts.outfit(
                     fontSize: 12.sp,
                     color: theme.colorScheme.onSurfaceVariant,
                   ),
@@ -247,7 +247,7 @@ class TicketCard extends StatelessWidget {
                 ),
                 SizedBox(height: 6.h),
                 DefaultTextStyle(
-                  style: GoogleFonts.dmSerifDisplay(
+                  style: GoogleFonts.outfit(
                     fontSize: 22.sp,
                     height: 1.12,
                     color: theme.colorScheme.onSurface,

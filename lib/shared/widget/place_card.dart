@@ -272,7 +272,7 @@ class _PlaceCaption extends StatelessWidget {
           ),
           maxLines: 2,
           overflow: TextOverflow.ellipsis,
-          style: GoogleFonts.dmSerifDisplay(
+          style: GoogleFonts.outfit(
             fontSize: 18.sp,
             height: 1.15,
             color: theme.colorScheme.onSurface,

@@ -82,7 +82,7 @@ class MyProfileScreen extends StatelessWidget {
                     children: [
                       Text(
                         context.tr('passport_heading'),
-                        style: GoogleFonts.dmSerifDisplay(fontSize: 22.sp),
+                        style: GoogleFonts.outfit(fontSize: 22.sp),
                       ),
                       SizedBox(height: 16.h),
                       const RouteDivider(),
@@ -120,9 +120,7 @@ class MyProfileScreen extends StatelessWidget {
                               children: [
                                 Text(
                                   displayName,
-                                  style: GoogleFonts.dmSerifDisplay(
-                                    fontSize: 26.sp,
-                                  ),
+                                  style: GoogleFonts.outfit(fontSize: 26.sp),
                                 ),
                                 SizedBox(height: 8.h),
                                 if (userModel?.email != null &&
@@ -460,7 +458,7 @@ class MyProfileScreen extends StatelessWidget {
             children: [
               Text(
                 value,
-                style: GoogleFonts.dmSerifDisplay(
+                style: GoogleFonts.outfit(
                   fontSize: 24.sp,
                   fontWeight: FontWeight.bold,
                   color: Theme.of(context).colorScheme.primary,

@@ -36,7 +36,7 @@ class BudgetCard extends StatelessWidget {
         children: [
           Text(
             context.tr('trip_budget'),
-            style: GoogleFonts.dmSerifDisplay(
+            style: GoogleFonts.outfit(
               fontSize: 22.sp,
               color: theme.colorScheme.onSurface,
             ),
@@ -82,7 +82,7 @@ class BudgetCard extends StatelessWidget {
                           child: Text(
                             _money(entry.value),
                             textAlign: TextAlign.end,
-                            style: GoogleFonts.ibmPlexMono(
+                            style: GoogleFonts.outfit(
                               fontSize: 14.sp,
                               color: theme.colorScheme.onSurface,
                             ),
@@ -104,11 +104,11 @@ class BudgetCard extends StatelessWidget {
               children: [
                 Text(
                   context.tr('total_label'),
-                  style: GoogleFonts.dmSerifDisplay(fontSize: 22.sp),
+                  style: GoogleFonts.outfit(fontSize: 22.sp),
                 ),
                 Text(
                   _money(summary.total),
-                  style: GoogleFonts.dmSerifDisplay(
+                  style: GoogleFonts.outfit(
                     fontSize: 28.sp,
                     color: theme.colorScheme.onSurface,
                   ),

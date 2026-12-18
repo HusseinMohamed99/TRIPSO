@@ -82,7 +82,7 @@ class _CityMapScreenState extends State<CityMapScreen> {
                               (ar
                                   ? 'أماكن موثقة على الخريطة'
                                   : 'Verified places, mapped'),
-                          style: GoogleFonts.dmSerifDisplay(
+                          style: GoogleFonts.outfit(
                             fontSize: 28.sp,
                             height: 1.12,
                             color: theme.colorScheme.onSurface,
@@ -329,7 +329,7 @@ class _AtlasMapPainter extends CustomPainter {
       final label = TextPainter(
         text: TextSpan(
           text: '${i + 1}',
-          style: GoogleFonts.ibmPlexMono(
+          style: GoogleFonts.outfit(
             fontSize: selected ? 14 : 12,
             fontWeight: FontWeight.w600,
             color: TripColors.white,
@@ -383,7 +383,7 @@ class _AtlasMapPainter extends CustomPainter {
     final label = TextPainter(
       text: TextSpan(
         text: 'N',
-        style: GoogleFonts.ibmPlexMono(
+        style: GoogleFonts.outfit(
           fontSize: 11,
           fontWeight: FontWeight.w600,
           color: ink,
@@ -414,7 +414,7 @@ class _AtlasMapPainter extends CustomPainter {
     final label = TextPainter(
       text: TextSpan(
         text: text,
-        style: GoogleFonts.ibmPlexMono(fontSize: 11, color: muted),
+        style: GoogleFonts.outfit(fontSize: 11, color: muted),
       ),
       textDirection: TextDirection.ltr,
     )..layout();

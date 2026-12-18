@@ -57,7 +57,7 @@ class _WeekendScreenState extends State<WeekendScreen> {
                   children: [
                     Text(
                       ar ? 'ويك إند على قدّك' : 'A weekend, sized to you',
-                      style: GoogleFonts.dmSerifDisplay(
+                      style: GoogleFonts.outfit(
                         fontSize: 28.sp,
                         height: 1.12,
                         color: theme.colorScheme.onSurface,
@@ -154,7 +154,7 @@ class _IdeaCard extends StatelessWidget {
                     Expanded(
                       child: Text(
                         city.name,
-                        style: GoogleFonts.dmSerifDisplay(
+                        style: GoogleFonts.outfit(
                           fontSize: 24.sp,
                           height: 1.12,
                           color: theme.colorScheme.onSurface,

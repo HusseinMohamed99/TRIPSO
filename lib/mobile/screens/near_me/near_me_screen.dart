@@ -118,7 +118,7 @@ class _NearMeScreenState extends State<NearMeScreen> {
                       children: [
                         Text(
                           ar ? 'إيه القريب منك؟' : 'What is near you?',
-                          style: GoogleFonts.dmSerifDisplay(
+                          style: GoogleFonts.outfit(
                             fontSize: 28.sp,
                             height: 1.12,
                             color: theme.colorScheme.onSurface,
@@ -262,7 +262,7 @@ class _NearbyTile extends StatelessWidget {
               children: [
                 Text(
                   point.name(ar),
-                  style: GoogleFonts.dmSerifDisplay(
+                  style: GoogleFonts.outfit(
                     fontSize: 19.sp,
                     height: 1.15,
                     color: theme.colorScheme.onSurface,

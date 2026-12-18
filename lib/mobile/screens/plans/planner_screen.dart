@@ -258,7 +258,7 @@ class _PlannerScreenState extends ConsumerState<PlannerScreen> {
             ),
             title: Text(
               city?.name ?? context.tr('my_trip'),
-              style: GoogleFonts.dmSerifDisplay(fontWeight: FontWeight.bold),
+              style: GoogleFonts.outfit(fontWeight: FontWeight.bold),
             ),
             centerTitle: true,
             actions: [
@@ -346,7 +346,7 @@ class _PlannerScreenState extends ConsumerState<PlannerScreen> {
                       SizedBox(height: 16.h),
                       Text(
                         city?.name ?? context.tr('my_trip'),
-                        style: GoogleFonts.dmSerifDisplay(
+                        style: GoogleFonts.outfit(
                           fontSize: 28.sp,
                           fontWeight: FontWeight.bold,
                         ),
@@ -381,7 +381,7 @@ class _PlannerScreenState extends ConsumerState<PlannerScreen> {
                       SizedBox(height: 24.h),
                       Text(
                         context.tr('day_by_day'),
-                        style: GoogleFonts.dmSerifDisplay(
+                        style: GoogleFonts.outfit(
                           fontSize: 22.sp,
                           fontWeight: FontWeight.bold,
                         ),
@@ -412,7 +412,7 @@ class _PlannerScreenState extends ConsumerState<PlannerScreen> {
                                       ),
                                       child: Text(
                                         '${timeline.dayIndex}',
-                                        style: GoogleFonts.ibmPlexMono(
+                                        style: GoogleFonts.outfit(
                                           fontSize: 12.sp,
                                         ),
                                       ),
@@ -526,7 +526,7 @@ class _CountdownCard extends StatelessWidget {
               children: [
                 Text(
                   context.tr('departure_label'),
-                  style: GoogleFonts.dmSerifDisplay(
+                  style: GoogleFonts.outfit(
                     fontSize: 13.sp,
                     color: Theme.of(context).colorScheme.onSurfaceVariant,
                   ),
@@ -541,7 +541,7 @@ class _CountdownCard extends StatelessWidget {
                         TextSpan(
                           text: part,
                           style: RegExp(r'^\d+$').hasMatch(part)
-                              ? GoogleFonts.ibmPlexMono(
+                              ? GoogleFonts.outfit(
                                   fontSize: 28.sp,
                                   letterSpacing: 3,
                                   color: Theme.of(context)
@@ -624,7 +624,7 @@ class _PackingCard extends StatelessWidget {
                 Expanded(
                   child: Text(
                     context.tr('packing_checklist'),
-                    style: GoogleFonts.dmSerifDisplay(
+                    style: GoogleFonts.outfit(
                       fontSize: 18.sp,
                       fontWeight: FontWeight.bold,
                     ),
@@ -752,7 +752,7 @@ class _EmptyTripView extends StatelessWidget {
             Text(
               context.tr('no_stops_trip_yet'),
               textAlign: TextAlign.center,
-              style: GoogleFonts.dmSerifDisplay(
+              style: GoogleFonts.outfit(
                 fontSize: 22.sp,
                 fontWeight: FontWeight.bold,
               ),

@@ -4,7 +4,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:tripso/shared/styles/colors.dart';
 
-/// Atlas Journal: serif headlines, Outfit reading text, quiet paper surfaces.
+/// «المسار»: heavy sans headlines (800), mist/night surfaces, cobalt primary.
 class ThemeApp {
   static const primaryColor = TripColors.airmailRed;
   static const secondaryColor = TripColors.paperWhite;
@@ -70,11 +70,11 @@ class ThemeApp {
         );
     TextStyle body(double size, {Color? color}) =>
         GoogleFonts.outfit(fontSize: size.sp, color: color ?? ink, height: 1.5);
-    TextStyle headline(double size) => GoogleFonts.dmSerifDisplay(
+    TextStyle headline(double size) => GoogleFonts.outfit(
       fontSize: size.sp,
       color: ink,
-      height: 1.12,
-      fontWeight: FontWeight.w400,
+      height: 1.15,
+      fontWeight: FontWeight.w800,
     );
     return ThemeData(
       useMaterial3: true,
@@ -104,7 +104,7 @@ class ThemeApp {
         elevation: 0,
         surfaceTintColor: Colors.transparent,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(20.r),
+          borderRadius: BorderRadius.circular(24.r),
           side: BorderSide(color: divider, width: 1),
         ),
       ),
@@ -119,7 +119,7 @@ class ThemeApp {
             fontWeight: FontWeight.w600,
           ),
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(14.r),
+            borderRadius: BorderRadius.circular(999.r),
           ),
         ),
       ),
@@ -130,7 +130,7 @@ class ThemeApp {
           side: BorderSide(color: divider, width: 1),
           textStyle: body(16),
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(14.r),
+            borderRadius: BorderRadius.circular(999.r),
           ),
         ),
       ),

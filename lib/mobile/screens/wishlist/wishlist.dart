@@ -65,7 +65,7 @@ class WishListScreen extends StatelessWidget {
                   Text(
                     context.tr('empty_saved'),
                     textAlign: TextAlign.center,
-                    style: GoogleFonts.dmSerifDisplay(
+                    style: GoogleFonts.outfit(
                       fontSize: 26.sp,
                       fontWeight: FontWeight.bold,
                       color: Theme.of(context).colorScheme.onSurface,
@@ -106,7 +106,7 @@ class WishListScreen extends StatelessWidget {
             children: [
               Text(
                 context.tr('keepsakes'),
-                style: GoogleFonts.dmSerifDisplay(
+                style: GoogleFonts.outfit(
                   fontSize: 30.sp,
                   fontWeight: FontWeight.bold,
                   color: Theme.of(context).colorScheme.onSurface,
@@ -246,7 +246,7 @@ class WishListScreen extends StatelessWidget {
                       : wishListModel.wishListName,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: GoogleFonts.dmSerifDisplay(
+                  style: GoogleFonts.outfit(
                     fontSize: 16.sp,
                     fontWeight: FontWeight.bold,
                     color: Theme.of(context).colorScheme.onSurface,

@@ -102,7 +102,7 @@ class CityDetailsScreen extends ConsumerWidget {
                     city,
                     Localizations.localeOf(context).languageCode,
                   ),
-                  style: GoogleFonts.dmSerifDisplay(
+                  style: GoogleFonts.outfit(
                     fontSize: 28.sp,
                     height: 1.12,
                     color: Theme.of(context).colorScheme.onSurface,

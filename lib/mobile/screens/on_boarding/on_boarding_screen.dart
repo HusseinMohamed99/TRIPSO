@@ -81,7 +81,7 @@ class OnBoard extends StatelessWidget {
         ),
       ],
     ),
-    style: GoogleFonts.dmSerifDisplay(
+    style: GoogleFonts.outfit(
       fontSize: 34.sp,
       height: 1.12,
       fontWeight: FontWeight.w400,

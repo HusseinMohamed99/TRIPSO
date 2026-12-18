@@ -28,7 +28,7 @@ class SectionHeader extends StatelessWidget {
         if (number != null) ...[
           Text(
             number.group(1)!,
-            style: GoogleFonts.dmSerifDisplay(
+            style: GoogleFonts.outfit(
               fontSize: 48.sp,
               height: 1,
               color: theme.colorScheme.primary,
@@ -42,7 +42,7 @@ class SectionHeader extends StatelessWidget {
             children: [
               Text(
                 number?.group(2) ?? title,
-                style: GoogleFonts.dmSerifDisplay(
+                style: GoogleFonts.outfit(
                   fontSize: 22.sp,
                   height: 1.12,
                   fontWeight: FontWeight.w400,

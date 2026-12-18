@@ -122,14 +122,14 @@ class WeatherStrip extends StatelessWidget {
                         children: [
                           Text(
                             _temp(day.temp),
-                            style: GoogleFonts.dmSerifDisplay(
+                            style: GoogleFonts.outfit(
                               fontSize: 28.sp,
                               color: theme.colorScheme.onSurface,
                             ),
                           ),
                           Text(
                             '${_temp(day.minTemp)} / ${_temp(day.maxTemp)}',
-                            style: GoogleFonts.ibmPlexMono(
+                            style: GoogleFonts.outfit(
                               fontSize: 12.sp,
                               color: theme.colorScheme.onSurfaceVariant,
                             ),
@@ -172,7 +172,7 @@ class WeatherStrip extends StatelessWidget {
                     children: [
                       Text(
                         '${h.time.hour.toString().padLeft(2, '0')}:00',
-                        style: GoogleFonts.ibmPlexMono(
+                        style: GoogleFonts.outfit(
                           fontSize: 11.sp,
                           color: theme.colorScheme.onSurfaceVariant,
                         ),

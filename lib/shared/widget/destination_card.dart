@@ -187,7 +187,7 @@ class DestinationCard extends StatelessWidget {
                       ),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: GoogleFonts.dmSerifDisplay(
+                      style: GoogleFonts.outfit(
                         fontSize: isHero ? 22.sp : 18.sp,
                         height: 1.12,
                         color: theme.colorScheme.onSurface,

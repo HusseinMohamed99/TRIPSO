@@ -107,7 +107,7 @@ class _OfflinePackCardState extends State<OfflinePackCard> {
               Expanded(
                 child: Text(
                   context.tr('offline_pack'),
-                  style: GoogleFonts.dmSerifDisplay(fontSize: 20.sp),
+                  style: GoogleFonts.outfit(fontSize: 20.sp),
                 ),
               ),
               if (pack != null) MonoData(offlinePackStateLabel(context, pack)),

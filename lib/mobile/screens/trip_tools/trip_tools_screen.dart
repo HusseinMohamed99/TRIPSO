@@ -136,7 +136,7 @@ class _TripToolsScreenState extends State<TripToolsScreen> {
           children: [
             Text(
               context.tr('packing_list'),
-              style: GoogleFonts.dmSerifDisplay(fontSize: 24.sp),
+              style: GoogleFonts.outfit(fontSize: 24.sp),
             ),
             SizedBox(height: 4.h),
             Text(
@@ -261,7 +261,7 @@ class _TripToolsScreenState extends State<TripToolsScreen> {
             SizedBox(height: 24.h),
             Text(
               context.tr('expenses'),
-              style: GoogleFonts.dmSerifDisplay(fontSize: 24.sp),
+              style: GoogleFonts.outfit(fontSize: 24.sp),
             ),
             SizedBox(height: 4.h),
             Text(

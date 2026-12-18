@@ -74,7 +74,7 @@ class BestPlanDetailsScreen extends StatelessWidget {
               ),
               title: Text(
                 best.name,
-                style: GoogleFonts.dmSerifDisplay(fontSize: 22.sp),
+                style: GoogleFonts.outfit(fontSize: 22.sp),
               ),
             ),
             body: SingleChildScrollView(
@@ -92,10 +92,7 @@ class BestPlanDetailsScreen extends StatelessWidget {
                     ),
                   ),
                   SizedBox(height: 20.h),
-                  Text(
-                    best.name,
-                    style: GoogleFonts.dmSerifDisplay(fontSize: 28.sp),
-                  ),
+                  Text(best.name, style: GoogleFonts.outfit(fontSize: 28.sp)),
                   SizedBox(height: 16.h),
                   TicketCard(
                     route: MonoData(best.tickets),
@@ -105,7 +102,7 @@ class BestPlanDetailsScreen extends StatelessWidget {
                   SizedBox(height: 24.h),
                   Text(
                     context.tr('field_notes'),
-                    style: GoogleFonts.dmSerifDisplay(fontSize: 22.sp),
+                    style: GoogleFonts.outfit(fontSize: 22.sp),
                   ),
                   SizedBox(height: 8.h),
                   ExpandableText(text: best.history),

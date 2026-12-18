@@ -161,7 +161,7 @@ class _SplashScreenBodyState extends State<SplashScreenBody>
                             ),
                           ],
                         ),
-                        style: GoogleFonts.dmSerifDisplay(
+                        style: GoogleFonts.outfit(
                           fontSize: 40,
                           fontWeight: FontWeight.w400,
                           color: TripColors.paperText,
