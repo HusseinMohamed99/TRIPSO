@@ -74,8 +74,13 @@ dependencies {
     coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.4")
     implementation("com.google.android.gms:play-services-auth:21.0.0")
     implementation("com.google.android.gms:play-services-auth-api-phone:18.0.1")
-    implementation(platform("com.google.firebase:firebase-bom:32.7.0"))
-    implementation("com.google.firebase:firebase-analytics")
-    implementation("com.google.firebase:firebase-firestore")
+    // Firebase native libraries come from the FlutterFire plugins, which
+    // align on the current BOM via firebase_core. Do not pin an old BOM
+    // here: BOM 32.7.0 dragged in legacy firebase-iid, whose classes are
+    // now bundled in firebase-messaging (duplicate-class build failure).
     implementation("androidx.multidex:multidex:2.0.1")
+}
+
+configurations.all {
+    exclude(group = "com.google.firebase", module = "firebase-iid")
 }
