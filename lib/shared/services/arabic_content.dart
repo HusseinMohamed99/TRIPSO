@@ -198,6 +198,17 @@ class ArabicContent {
 
   /// Display name for the active language: stored Arabic name first,
   /// then the curated catalog, then the stored (English) name.
+  static const _nameTranslations = {
+    'aguas calientes': 'أغواس كالينتس',
+    'bath': 'باث',
+    'fes': 'فاس',
+    'flagstaff': 'فلاغستاف',
+    'marrakech': 'مراكش',
+    'new york': 'نيويورك',
+    'siwa': 'سيوة',
+    "xi'an": 'شيآن',
+  };
+
   static String displayName({
     required String name,
     String? nameAr,
@@ -205,7 +216,7 @@ class ArabicContent {
   }) {
     if (languageCode != 'ar') return name;
     if (nameAr != null && nameAr.trim().isNotEmpty) return nameAr.trim();
-    return entryFor(name)?.nameAr ?? name;
+    return _nameTranslations[_key(name)] ?? entryFor(name)?.nameAr ?? name;
   }
 
   /// Display history + attribution (attribution non-null only when the

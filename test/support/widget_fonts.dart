@@ -9,7 +9,14 @@ import 'package:google_fonts/src/google_fonts_base.dart' as fonts;
 class _FontManifest implements AssetManifest {
   @override
   List<String> listAssets() => [
-    for (final family in ['Outfit', 'Fraunces', 'Roboto', 'Poppins'])
+    for (final family in [
+      'Outfit',
+      'Fraunces',
+      'Roboto',
+      'Poppins',
+      'IBMPlexMono',
+      'DMSerifDisplay',
+    ])
       for (final weight in ['Regular', 'Medium', 'SemiBold', 'Bold'])
         'test-fonts/$family-$weight.ttf',
   ];

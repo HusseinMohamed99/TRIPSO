@@ -78,6 +78,12 @@ service cloud.firestore {
       return authEmail() != '' && authEmail() in data.invitedEmailList;
     }
 
+    // Only direct catalogue documents. A recursive wildcard alone also
+    // matches e.g. wishList/{uid}/places/{id}. Never grant that group.
+    match /{parent=**}/places/{placeId} {
+      allow list: if parent == /cities/$(parent[1]);
+    }
+
     match /cities/{cId} {
       allow read: if true;
       match /places/{pId} {
