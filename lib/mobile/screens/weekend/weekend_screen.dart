@@ -154,6 +154,8 @@ class _IdeaCard extends StatelessWidget {
                     Expanded(
                       child: Text(
                         city.name,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
                         style: GoogleFonts.outfit(
                           fontSize: 24.sp,
                           height: 1.12,
@@ -177,13 +179,9 @@ class _IdeaCard extends StatelessWidget {
                 ),
                 SizedBox(height: 12.h),
                 for (var i = 0; i < idea.days.length; i++) ...[
-                  FittedBox(
-                    fit: BoxFit.scaleDown,
-                    alignment: AlignmentDirectional.centerStart,
-                    child: MonoData(
-                      '${ar ? 'يوم' : 'DAY'} ${i + 1} · '
-                      '${DateFormat('EEE d MMM', ar ? 'ar' : 'en').format(friday.add(Duration(days: i)))}',
-                    ),
+                  MonoData(
+                    '${ar ? 'يوم' : 'DAY'} ${i + 1} · '
+                    '${DateFormat('EEE d MMM', ar ? 'ar' : 'en').format(friday.add(Duration(days: i)))}',
                   ),
                   SizedBox(height: 6.h),
                   for (var j = 0; j < idea.days[i].length; j++)
@@ -232,24 +230,27 @@ class _IdeaCard extends StatelessWidget {
                   ),
                 ),
                 SizedBox(height: 14.h),
-                Row(
-                  children: [
-                    Expanded(
-                      child: FilledButton.icon(
-                        onPressed: () => openCityDetails(context, city),
-                        icon: const Icon(Icons.explore_outlined),
-                        label: Text(
-                          ar ? 'استكشف المدينة' : 'Explore the city',
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                        style: FilledButton.styleFrom(
-                          minimumSize: const Size.fromHeight(48),
+                // Narrow widths stack the actions instead of squeezing
+                // them into a RenderFlex overflow (3.3px at capture
+                // size in Arabic).
+                LayoutBuilder(
+                  builder: (context, constraints) {
+                    final explore = FilledButton.icon(
+                      onPressed: () => openCityDetails(context, city),
+                      icon: const Icon(Icons.explore_outlined),
+                      label: Text(
+                        ar ? 'استكشف المدينة' : 'Explore the city',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                      style: FilledButton.styleFrom(
+                        minimumSize: const Size.fromHeight(48),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(999),
                         ),
                       ),
-                    ),
-                    SizedBox(width: 10.w),
-                    OutlinedButton.icon(
+                    );
+                    final share = OutlinedButton.icon(
                       onPressed: () => SharePlus.instance.share(
                         ShareParams(
                           text: WeekendExplorer.shareText(
@@ -260,16 +261,28 @@ class _IdeaCard extends StatelessWidget {
                         ),
                       ),
                       icon: const Icon(Icons.share_outlined),
-                      label: Text(
-                        ar ? 'شارك' : 'Share',
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                      ),
+                      label: Text(ar ? 'شارك' : 'Share'),
                       style: OutlinedButton.styleFrom(
                         minimumSize: const Size(0, 48),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(999),
+                        ),
                       ),
-                    ),
-                  ],
+                    );
+                    if (constraints.maxWidth < 320) {
+                      return Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [explore, const SizedBox(height: 10), share],
+                      );
+                    }
+                    return Row(
+                      children: [
+                        Expanded(child: explore),
+                        SizedBox(width: 10.w),
+                        share,
+                      ],
+                    );
+                  },
                 ),
               ],
             ),

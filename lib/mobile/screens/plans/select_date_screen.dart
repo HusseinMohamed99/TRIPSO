@@ -7,7 +7,8 @@ import 'package:tripso/mobile/screens/plans/pick_plan.dart';
 import 'package:tripso/shared/components/date_time.dart';
 import 'package:tripso/shared/components/navigator.dart';
 import 'package:tripso/shared/components/sized_box.dart';
-import 'package:tripso/shared/styles/asset_path.dart';
+import 'package:tripso/shared/widget/route_placeholder.dart';
+import 'package:tripso/shared/widget/tripso_icon.dart';
 
 class SelectDateScreen extends StatefulWidget {
   const SelectDateScreen({super.key});
@@ -110,21 +111,28 @@ class SelectDateScreenState extends State<SelectDateScreen> {
                 padding: const EdgeInsets.symmetric(horizontal: 12.0).r,
                 child: Row(
                   children: [
-                    Text(
-                      context.tr('plan_from'),
-                      style: GoogleFonts.outfit(
-                        fontSize: 12.sp,
-                        fontWeight: FontWeight.bold,
-                        color: Theme.of(context).colorScheme.onSurfaceVariant,
+                    Expanded(
+                      child: Text(
+                        context.tr('plan_from'),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: GoogleFonts.outfit(
+                          fontSize: 12.sp,
+                          fontWeight: FontWeight.bold,
+                          color: Theme.of(context).colorScheme.onSurfaceVariant,
+                        ),
                       ),
                     ),
-                    Space(height: 0, width: 120.w),
-                    Text(
-                      context.tr('plan_to'),
-                      style: GoogleFonts.outfit(
-                        fontSize: 12.sp,
-                        fontWeight: FontWeight.bold,
-                        color: Theme.of(context).colorScheme.onSurfaceVariant,
+                    Expanded(
+                      child: Text(
+                        context.tr('plan_to'),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: GoogleFonts.outfit(
+                          fontSize: 12.sp,
+                          fontWeight: FontWeight.bold,
+                          color: Theme.of(context).colorScheme.onSurfaceVariant,
+                        ),
                       ),
                     ),
                   ],
@@ -150,16 +158,21 @@ class SelectDateScreenState extends State<SelectDateScreen> {
                         child: Row(
                           mainAxisAlignment: MainAxisAlignment.spaceAround,
                           children: [
-                            Text(
-                              _firstDate == null
-                                  ? context.tr('plan_date')
-                                  : DateTimeUtils.formatTasksDate(_firstDate),
-                              style: GoogleFonts.outfit(
-                                fontSize: 12.sp,
-                                fontWeight: FontWeight.bold,
-                                color: Theme.of(context)
-                                    .colorScheme
-                                    .onSurfaceVariant,
+                            Expanded(
+                              child: Text(
+                                _firstDate == null
+                                    ? context.tr('plan_date')
+                                    : DateTimeUtils.formatTasksDate(_firstDate),
+                                style: GoogleFonts.outfit(
+                                  fontSize: 12.sp,
+                                  fontWeight: FontWeight.bold,
+                                  color: Theme.of(context)
+                                      .colorScheme
+                                      .onSurfaceVariant,
+                                ),
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                textAlign: TextAlign.center,
                               ),
                             ),
                             Icon(
@@ -192,16 +205,21 @@ class SelectDateScreenState extends State<SelectDateScreen> {
                         child: Row(
                           mainAxisAlignment: MainAxisAlignment.spaceAround,
                           children: [
-                            Text(
-                              _lastDate == null
-                                  ? context.tr('plan_date')
-                                  : DateTimeUtils.formatTasksDate(_lastDate),
-                              style: GoogleFonts.outfit(
-                                fontSize: 12.sp,
-                                fontWeight: FontWeight.bold,
-                                color: Theme.of(context)
-                                    .colorScheme
-                                    .onSurfaceVariant,
+                            Expanded(
+                              child: Text(
+                                _lastDate == null
+                                    ? context.tr('plan_date')
+                                    : DateTimeUtils.formatTasksDate(_lastDate),
+                                style: GoogleFonts.outfit(
+                                  fontSize: 12.sp,
+                                  fontWeight: FontWeight.bold,
+                                  color: Theme.of(context)
+                                      .colorScheme
+                                      .onSurfaceVariant,
+                                ),
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                textAlign: TextAlign.center,
                               ),
                             ),
                             Icon(
@@ -235,8 +253,19 @@ class SelectDateScreenState extends State<SelectDateScreen> {
                     ),
                   ),
                 ),
+              // Identity route placeholder while no valid range is
+              // picked — never a broken-image placeholder.
               _numberOfDays() == 0 || _numberOfDays() >= 8
-                  ? Expanded(child: Image.asset(AssetPath.imagesGroup92))
+                  ? Expanded(
+                      child: Padding(
+                        padding: const EdgeInsets.all(10),
+                        child: RoutePlaceholder(
+                          icon: TripsoIconName.cal,
+                          title: context.tr('route_placeholder'),
+                          message: context.tr('choose_dates_first'),
+                        ),
+                      ),
+                    )
                   : Expanded(child: ListView(children: _buildDateCheckboxes())),
             ],
           ),

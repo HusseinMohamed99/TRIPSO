@@ -54,18 +54,22 @@ class TripsoShareCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final ar = Localizations.maybeLocaleOf(context)?.languageCode == 'ar';
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        // Type scales with the card so the fixed 4:5 frame fits at
-        // every width instead of overflowing its bottom half.
-        final scale = (constraints.maxWidth / 390).clamp(0.72, 1.0);
-        return AspectRatio(
-          aspectRatio: 4 / 5,
-          child: ClipRRect(
-            borderRadius: BorderRadius.circular(28),
-            child: ColoredBox(
-              color: const Color(0xFF0B1E3A),
-              child: Column(
+    return AspectRatio(
+      aspectRatio: 4 / 5,
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(28),
+        child: ColoredBox(
+          color: const Color(0xFF0B1E3A),
+          // Type and spacing scale with the card's real height so the
+          // card never overflows at small capture/phone sizes (it used
+          // to overflow 79px at the fidelity-capture size); at full
+          // share size the scale caps at the preview sizes.
+          child: LayoutBuilder(
+            builder: (context, constraints) {
+              final scale = (constraints.maxHeight / 437).clamp(0.45, 1.0);
+              double scaled(double value) => value * scale;
+              final compact = constraints.maxHeight < 300;
+              return Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   Expanded(
@@ -88,8 +92,8 @@ class TripsoShareCard extends StatelessWidget {
                           ),
                         ),
                         PositionedDirectional(
-                          start: 20,
-                          top: 20,
+                          start: scaled(20),
+                          top: scaled(20),
                           child: Row(
                             mainAxisSize: MainAxisSize.min,
                             children: [
@@ -97,15 +101,15 @@ class TripsoShareCard extends StatelessWidget {
                                 const AssetBytesLoader(
                                   'assets/icons/appmark.svg',
                                 ),
-                                width: 42,
-                                height: 42,
+                                width: scaled(42),
+                                height: scaled(42),
                               ),
-                              const SizedBox(width: 10),
+                              SizedBox(width: scaled(10)),
                               Text(
                                 'TRIPSO',
                                 style: GoogleFonts.outfit(
                                   color: const Color(0xFFEDF3FF),
-                                  fontSize: 15,
+                                  fontSize: scaled(15),
                                   fontWeight: FontWeight.w800,
                                   letterSpacing: 3,
                                 ),
@@ -119,71 +123,86 @@ class TripsoShareCard extends StatelessWidget {
                   Expanded(
                     flex: 10,
                     child: Padding(
-                      padding: const EdgeInsets.fromLTRB(24, 2, 24, 18),
+                      padding: EdgeInsets.fromLTRB(
+                        scaled(24),
+                        scaled(2),
+                        scaled(24),
+                        scaled(18),
+                      ),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text(
-                            data.eyebrow,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: GoogleFonts.outfit(
-                              color: const Color(0xFFFFB020),
-                              fontSize: 11 * scale,
-                              fontWeight: FontWeight.w700,
-                              letterSpacing: 1.6,
+                          Flexible(
+                            child: Text(
+                              data.eyebrow,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: GoogleFonts.outfit(
+                                color: const Color(0xFFFFB020),
+                                fontSize: scaled(11),
+                                fontWeight: FontWeight.w700,
+                                letterSpacing: 1.6,
+                              ),
                             ),
                           ),
-                          const SizedBox(height: 8),
-                          Text(
-                            data.title,
-                            maxLines: 2,
-                            overflow: TextOverflow.ellipsis,
-                            style: GoogleFonts.outfit(
-                              fontWeight: FontWeight.w800,
-                              color: const Color(0xFFEDF3FF),
-                              fontSize: 30 * scale,
-                              height: 1.05,
+                          SizedBox(height: scaled(8)),
+                          Flexible(
+                            child: Text(
+                              data.title,
+                              maxLines: compact ? 1 : 2,
+                              overflow: TextOverflow.ellipsis,
+                              style: GoogleFonts.outfit(
+                                fontWeight: FontWeight.w800,
+                                color: const Color(0xFFEDF3FF),
+                                fontSize: scaled(30),
+                                height: 1.05,
+                              ),
                             ),
                           ),
-                          const SizedBox(height: 10),
-                          Text(
-                            data.subtitle,
-                            maxLines: 2,
-                            overflow: TextOverflow.ellipsis,
-                            style: GoogleFonts.outfit(
-                              color: const Color(0xFF9FB4D8),
-                              fontSize: 14 * scale,
-                              height: 1.35,
+                          SizedBox(height: scaled(10)),
+                          Flexible(
+                            child: Text(
+                              data.subtitle,
+                              maxLines: compact ? 1 : 2,
+                              overflow: TextOverflow.ellipsis,
+                              style: GoogleFonts.outfit(
+                                color: const Color(0xFF9FB4D8),
+                                fontSize: scaled(14),
+                                height: 1.35,
+                              ),
                             ),
                           ),
                           const Spacer(),
                           if (data.meta.trim().isNotEmpty) ...[
-                            Text(
-                              data.meta,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: GoogleFonts.outfit(
-                                color: const Color(0xFFEDF3FF),
-                                fontSize: 12 * scale,
+                            Flexible(
+                              child: Text(
+                                data.meta,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: GoogleFonts.outfit(
+                                  color: const Color(0xFFEDF3FF),
+                                  fontSize: scaled(12),
+                                ),
                               ),
                             ),
-                            const SizedBox(height: 10),
+                            SizedBox(height: scaled(10)),
                           ],
                           Row(
                             children: [
-                              const Icon(
+                              Icon(
                                 Icons.link_rounded,
-                                color: Color(0xFFFF5A3C),
-                                size: 18,
+                                color: const Color(0xFFFF5A3C),
+                                size: scaled(18),
                               ),
-                              const SizedBox(width: 8),
+                              SizedBox(width: scaled(8)),
                               Expanded(
                                 child: Text(
                                   ar ? 'افتحها في TRIPSO' : 'Open it in TRIPSO',
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
                                   style: GoogleFonts.outfit(
                                     color: const Color(0xFFEDF3FF),
-                                    fontSize: 14 * scale,
+                                    fontSize: scaled(14),
                                     fontWeight: FontWeight.w700,
                                   ),
                                 ),
@@ -192,7 +211,7 @@ class TripsoShareCard extends StatelessWidget {
                                 'TRIPSO',
                                 style: GoogleFonts.outfit(
                                   color: const Color(0xFF9FB4D8),
-                                  fontSize: 11,
+                                  fontSize: scaled(11),
                                   letterSpacing: 2,
                                 ),
                               ),
@@ -203,11 +222,11 @@ class TripsoShareCard extends StatelessWidget {
                     ),
                   ),
                 ],
-              ),
-            ),
+              );
+            },
           ),
-        );
-      },
+        ),
+      ),
     );
   }
 }

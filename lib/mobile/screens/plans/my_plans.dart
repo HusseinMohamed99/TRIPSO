@@ -14,7 +14,9 @@ import 'package:tripso/model/plan_model.dart';
 import 'package:tripso/model/trip_budget.dart';
 import 'package:tripso/shared/components/navigator.dart';
 import 'package:tripso/shared/cubit/tripsoCubit/tripso_cubit.dart';
+import 'package:tripso/mobile/screens/plan_ideas/plan_ideas_screen.dart';
 import 'package:tripso/shared/widget/atlas_widgets.dart';
+import 'package:tripso/shared/widget/route_placeholder.dart';
 import 'package:tripso/shared/styles/colors.dart';
 
 /// Atlas Journal trips, grouped by city.
@@ -112,13 +114,42 @@ class _MyPlansScreenState extends ConsumerState<MyPlansScreen> {
         final List<_TripGroup> trips = _groupTrips(tripso);
 
         return Scaffold(
-          floatingActionButton: FloatingActionButton(
-            backgroundColor: Theme.of(context).colorScheme.primary,
-            foregroundColor: TripColors.paperWhite,
+          // Preview "خطة جديدة" coral pill (step 40): extended FAB at
+          // preview button size (52 high, ≥48 target), duotone plus on
+          // a white disc so it keeps contrast on coral.
+          floatingActionButton: FloatingActionButton.extended(
+            key: const ValueKey('my-plans-new-plan-fab'),
+            backgroundColor: TripColors.coral,
+            foregroundColor: TripColors.white,
+            elevation: 0,
+            extendedPadding: const EdgeInsetsDirectional.only(
+              start: 10,
+              end: 20,
+            ),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(999),
+            ),
             onPressed: () {
               navigateTo(context, routeName: SelectDateScreen.routeName);
             },
-            child: const Icon(Icons.add),
+            icon: Container(
+              width: 32,
+              height: 32,
+              decoration: const BoxDecoration(
+                color: TripColors.surface,
+                shape: BoxShape.circle,
+              ),
+              alignment: Alignment.center,
+              child: const TripsoIcon(TripsoIconName.plus, size: 19),
+            ),
+            label: Text(
+              context.tr('new_plan'),
+              style: GoogleFonts.outfit(
+                fontSize: 15,
+                fontWeight: FontWeight.w800,
+                color: TripColors.white,
+              ),
+            ),
           ),
           body: SafeArea(
             child: Padding(
@@ -152,14 +183,20 @@ class _MyPlansScreenState extends ConsumerState<MyPlansScreen> {
                       scrollDirection: Axis.horizontal,
                       children: [
                         ChoiceChip(
-                          avatar: Icon(Icons.map_outlined, size: 18.sp),
+                          avatar: const TripsoIcon(
+                            TripsoIconName.route,
+                            size: 19,
+                          ),
                           label: Text(context.tr('my_plans')),
                           selected: true,
                           onSelected: (_) {},
                         ),
                         SizedBox(width: 8.w),
                         ActionChip(
-                          avatar: Icon(Icons.people_alt_outlined, size: 18.sp),
+                          avatar: const TripsoIcon(
+                            TripsoIconName.users,
+                            size: 19,
+                          ),
                           label: Text(context.tr('shared_plans')),
                           onPressed: () {
                             navigateTo(
@@ -197,7 +234,7 @@ class _MyPlansScreenState extends ConsumerState<MyPlansScreen> {
                   else if (tripso.plansLoading && trips.isEmpty)
                     const Expanded(child: AtlasSkeletonList())
                   else if (trips.isEmpty)
-                    Expanded(child: _EmptyTripsView(tripso: tripso))
+                    const Expanded(child: _EmptyTripsView())
                   else
                     Expanded(
                       child: ListView.separated(
@@ -330,59 +367,85 @@ class _TripCard extends StatelessWidget {
   }
 }
 
+/// Preview step 41 empty state: route identity tile, one clear primary
+/// action (make the first plan), plan ideas as the quiet alternative.
 class _EmptyTripsView extends StatelessWidget {
-  const _EmptyTripsView({required this.tripso});
-
-  final TripsoNotifier tripso;
+  const _EmptyTripsView();
 
   @override
   Widget build(BuildContext context) {
-    return Center(
+    final theme = Theme.of(context);
+    return SingleChildScrollView(
       child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          const CompassMark(size: 100),
-          SizedBox(height: 16.h),
-          Text(
-            context.tr('no_trips'),
-            textAlign: TextAlign.center,
-            style: GoogleFonts.outfit(
-              fontSize: 24.sp,
-              fontWeight: FontWeight.bold,
-            ),
+          RoutePlaceholder(
+            icon: TripsoIconName.journal,
+            title: context.tr('no_trips'),
+            message: context.tr('no_trips_tip'),
           ),
-          SizedBox(height: 8.h),
-          Text(
-            context.tr('no_trips_tip'),
-            textAlign: TextAlign.center,
-            style: GoogleFonts.outfit(fontSize: 14.sp),
-          ),
-          SizedBox(height: 24.h),
-          ElevatedButton.icon(
-            onPressed: () {
-              // Back to the Explore tab (index 0), where cities live.
-              tripso.changeIndex(0);
-            },
-            icon: TripsoIcon(TripsoIconName.compass, size: 18.sp),
-            label: Text(
-              context.tr('explore_destinations'),
-              style: GoogleFonts.outfit(
-                fontSize: 15.sp,
-                fontWeight: FontWeight.w600,
+          const SizedBox(height: 20),
+          SizedBox(
+            height: 52,
+            child: ElevatedButton.icon(
+              onPressed: () {
+                navigateTo(context, routeName: SelectDateScreen.routeName);
+              },
+              icon: Container(
+                width: 28,
+                height: 28,
+                decoration: const BoxDecoration(
+                  color: TripColors.surface,
+                  shape: BoxShape.circle,
+                ),
+                alignment: Alignment.center,
+                child: const TripsoIcon(TripsoIconName.plus, size: 17),
+              ),
+              label: Text(
+                context.tr('make_first_plan'),
+                style: GoogleFonts.outfit(
+                  fontSize: 16,
+                  fontWeight: FontWeight.w800,
+                  color: TripColors.white,
+                ),
+              ),
+              style: ElevatedButton.styleFrom(
+                backgroundColor: TripColors.coral,
+                foregroundColor: TripColors.white,
+                elevation: 0,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(999),
+                ),
               ),
             ),
-            style: ElevatedButton.styleFrom(
-              backgroundColor: Theme.of(context).colorScheme.primary,
-              foregroundColor: TripColors.paperWhite,
-              padding: const EdgeInsets.symmetric(
-                horizontal: 24,
-                vertical: 14,
-              ).r,
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(14).r,
+          ),
+          const SizedBox(height: 12),
+          SizedBox(
+            height: 52,
+            child: OutlinedButton.icon(
+              onPressed: () {
+                navigateTo(context, routeName: PlanIdeasScreen.routeName);
+              },
+              icon: const TripsoIcon(TripsoIconName.compass, size: 20),
+              label: Text(
+                context.tr('see_plan_ideas'),
+                style: GoogleFonts.outfit(
+                  fontSize: 15,
+                  fontWeight: FontWeight.w800,
+                  color: theme.colorScheme.onSurface,
+                ),
+              ),
+              style: OutlinedButton.styleFrom(
+                backgroundColor: theme.cardColor,
+                side: BorderSide(color: theme.dividerColor, width: 1.5),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(999),
+                ),
               ),
             ),
           ),
+          // Keep the FAB clear of the last action when scrolled.
+          const SizedBox(height: 76),
         ],
       ),
     );

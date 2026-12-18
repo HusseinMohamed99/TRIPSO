@@ -21,6 +21,7 @@ import 'package:tripso/shared/styles/colors.dart';
 import 'package:tripso/shared/widget/budget_card.dart';
 import 'package:tripso/shared/widget/atlas_widgets.dart';
 import 'package:tripso/shared/widget/day_timeline_widget.dart';
+import 'package:tripso/shared/widget/route_placeholder.dart';
 import 'package:tripso/shared/localization/app_locale.dart';
 
 /// Atlas Journal trip detail screen.
@@ -325,7 +326,15 @@ class _PlannerScreenState extends ConsumerState<PlannerScreen> {
               : tripso.plansLoading && tripDays.isEmpty
               ? const Center(child: CircularProgressIndicator())
               : tripDays.isEmpty
-              ? _EmptyTripView(cityName: city?.name)
+              ? _EmptyTripView(
+                  cityName: city?.name,
+                  onExplore: () {
+                    // One clear next action: back to the Explore
+                    // tab, where places are added to days.
+                    tripso.changeIndex(0);
+                    Navigator.of(context).popUntil((route) => route.isFirst);
+                  },
+                )
               : SingleChildScrollView(
                   padding: const EdgeInsets.all(20).r,
                   child: Column(
@@ -734,39 +743,85 @@ class _PackingCard extends StatelessWidget {
   }
 }
 
+/// Planner empty state (preview steps 41/47): route-spine day stations
+/// waiting for stops, then ONE clear next action.
 class _EmptyTripView extends StatelessWidget {
-  const _EmptyTripView({this.cityName});
+  const _EmptyTripView({this.cityName, required this.onExplore});
 
   final String? cityName;
+  final VoidCallback onExplore;
 
   @override
   Widget build(BuildContext context) {
-    return Center(
-      child: Padding(
-        padding: const EdgeInsets.all(20).r,
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            TripsoIcon(TripsoIconName.pin, size: 56.sp),
-            SizedBox(height: 16.h),
-            Text(
-              context.tr('no_stops_trip_yet'),
-              textAlign: TextAlign.center,
-              style: GoogleFonts.outfit(
-                fontSize: 22.sp,
-                fontWeight: FontWeight.bold,
+    final theme = Theme.of(context);
+    return SingleChildScrollView(
+      padding: const EdgeInsets.all(20),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          RouteSpineDays(
+            dayLabels: [
+              for (var day = 1; day <= 3; day++)
+                context.tr('day_label', {'n': '$day'}),
+            ],
+          ),
+          const SizedBox(height: 24),
+          Text(
+            context.tr('no_stops_trip_yet'),
+            textAlign: TextAlign.center,
+            style: GoogleFonts.outfit(
+              fontSize: 22,
+              fontWeight: FontWeight.w800,
+              height: 1.2,
+              color: theme.colorScheme.onSurface,
+            ),
+          ),
+          const SizedBox(height: 8),
+          Text(
+            cityName == null
+                ? context.tr('add_places_details_page')
+                : context.tr('add_places_city_details', {'city': cityName!}),
+            textAlign: TextAlign.center,
+            style: GoogleFonts.outfit(
+              fontSize: 14,
+              height: 1.6,
+              color: theme.colorScheme.onSurfaceVariant,
+            ),
+          ),
+          const SizedBox(height: 24),
+          SizedBox(
+            height: 52,
+            child: ElevatedButton.icon(
+              onPressed: onExplore,
+              icon: Container(
+                width: 28,
+                height: 28,
+                decoration: const BoxDecoration(
+                  color: TripColors.surface,
+                  shape: BoxShape.circle,
+                ),
+                alignment: Alignment.center,
+                child: const TripsoIcon(TripsoIconName.compass, size: 19),
+              ),
+              label: Text(
+                context.tr('explore_destinations'),
+                style: GoogleFonts.outfit(
+                  fontSize: 16,
+                  fontWeight: FontWeight.w800,
+                  color: TripColors.white,
+                ),
+              ),
+              style: ElevatedButton.styleFrom(
+                backgroundColor: TripColors.coral,
+                foregroundColor: TripColors.white,
+                elevation: 0,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(999),
+                ),
               ),
             ),
-            SizedBox(height: 8.h),
-            Text(
-              cityName == null
-                  ? context.tr('add_places_details_page')
-                  : context.tr('add_places_city_details', {'city': cityName!}),
-              textAlign: TextAlign.center,
-              style: GoogleFonts.outfit(fontSize: 14.sp),
-            ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }
