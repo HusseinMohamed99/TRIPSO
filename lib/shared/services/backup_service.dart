@@ -266,8 +266,9 @@ class BackupService {
     String? journalJson, {
     Directory? journalPhotosDir,
   }) async {
-    if (journalJson == null || journalJson.isEmpty)
+    if (journalJson == null || journalJson.isEmpty) {
       return (const <BackupJournalPhoto>[], 0);
+    }
     Object? decoded;
     try {
       decoded = jsonDecode(journalJson);
