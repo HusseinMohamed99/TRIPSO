@@ -5,6 +5,8 @@ class WishListModel {
   String? unavailableReason;
   String uId;
   String wishListCityID;
+  String wishListCityName;
+  String wishListCityNameAr;
   String wishListName;
   String wishListImage;
   String wishListHistory;
@@ -21,6 +23,8 @@ class WishListModel {
     this.unavailableReason,
     required this.uId,
     required this.wishListCityID,
+    this.wishListCityName = '',
+    this.wishListCityNameAr = '',
     required this.wishListName,
     required this.wishListHistory,
     required this.wishListTimeOfDay,
@@ -38,6 +42,8 @@ class WishListModel {
     : this(
         uId: (data['uId'] as String?) ?? '',
         wishListCityID: (data['wishListCityID'] as String?) ?? '',
+        wishListCityName: (data['wishListCityName'] as String?) ?? '',
+        wishListCityNameAr: (data['wishListCityNameAr'] as String?) ?? '',
         wishListName: (data['wishListName'] as String?) ?? '',
         wishListImage: ImageRights.catalogImage(
           (data['wishListImage'] as String?) ?? '',
@@ -61,6 +67,8 @@ class WishListModel {
     return {
       'uId': uId,
       'wishListCityID': wishListCityID,
+      'wishListCityName': wishListCityName,
+      'wishListCityNameAr': wishListCityNameAr,
       'wishListName': wishListName,
       'wishListImage': wishListImage,
       'wishListHistory': wishListHistory,

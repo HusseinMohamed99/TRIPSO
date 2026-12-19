@@ -72,12 +72,16 @@ class _NavigationNotifier extends TripsoNotifier {
     required String wishListAddress,
     required String wishListRate,
     required bool wishListIsPopular,
+    String wishListCityName = '',
+    String wishListCityNameAr = '',
   }) {
     saved.add(wishListId);
     wishList = [
       WishListModel(
         uId: 'test-user',
         wishListCityID: wishListCityID,
+        wishListCityName: wishListCityName,
+        wishListCityNameAr: wishListCityNameAr,
         wishListName: wishListName,
         wishListHistory: wishListHistory,
         wishListTimeOfDay: wishListTimeOfDay,

@@ -134,7 +134,15 @@ class _PlanIdeasScreenState extends State<PlanIdeasScreen> {
                 ListTile(
                   leading: const Icon(Icons.change_history_outlined),
                   title: Text(p.name),
-                  subtitle: Text('${p.location} · ${p.tickets} · ★ ${p.rate}'),
+                  // location may be a Maps URL — never show it raw.
+                  subtitle: Text(
+                    [
+                      if (!p.location.trim().toLowerCase().startsWith('http'))
+                        p.location,
+                      p.tickets,
+                      '★ ${p.rate}',
+                    ].where((s) => s.trim().isNotEmpty).join(' · '),
+                  ),
                 ),
               const Divider(height: 40),
               Text(
