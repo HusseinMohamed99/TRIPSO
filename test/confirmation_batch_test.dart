@@ -61,4 +61,29 @@ void main() {
     expect(kotlin, contains('override fun onStop()'));
     expect(kotlin, contains('isChangingConfigurations'));
   });
+
+  test('seasonal switch: one icon AND resume same place', () {
+    final kotlin = File(
+      'android/app/src/main/kotlin/com/hsmsoftware/tripso/MainActivity.kt',
+    ).readAsStringSync();
+    // Every component toggle spares the process.
+    final toggles = 'setComponentEnabledSetting'.allMatches(kotlin).length;
+    final dontKill = 'PackageManager.DONT_KILL_APP'.allMatches(kotlin).length;
+    expect(toggles, greaterThan(0));
+    expect(
+      dontKill,
+      greaterThanOrEqualTo(toggles),
+      reason: 'every setComponentEnabledSetting must use DONT_KILL_APP',
+    );
+    // DONT_KILL_APP alone still destroys the activity, so the
+    // engine is retained and reattached on recreate: same screen.
+    expect(kotlin, contains('FlutterEngineCache'));
+    expect(kotlin, contains('override fun provideFlutterEngine'));
+    expect(
+      kotlin,
+      contains('override fun shouldDestroyEngineWithHost(): Boolean = false'),
+    );
+    // getCachedEngineId throws on first launch when cache is empty.
+    expect(kotlin, isNot(contains('override fun getCachedEngineId')));
+  });
 }
