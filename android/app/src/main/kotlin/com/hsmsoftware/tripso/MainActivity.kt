@@ -16,27 +16,44 @@ class MainActivity : FlutterActivity() {
                 if (call.method == "setVariant") {
                     val variant = call.argument<String>("variant") ?: ""
                     val aliases = mapOf(
+                        "" to ".MainActivityDefault",
                         "ramadan" to ".MainActivityRamadan",
                         "eid_fitr" to ".MainActivityEidFitr",
                         "eid_adha" to ".MainActivityEidAdha",
                     )
+                    val target = aliases[variant] ?: ".MainActivityDefault"
                     val pm = packageManager
-                    for ((id, alias) in aliases) {
+                    // Migration: older builds disabled MainActivity itself
+                    // for seasonal variants; it must always stay enabled
+                    // (aliases target it) or the app cannot launch.
+                    pm.setComponentEnabledSetting(
+                        ComponentName(packageName, packageName + ".MainActivity"),
+                        PackageManager.COMPONENT_ENABLED_STATE_ENABLED,
+                        PackageManager.DONT_KILL_APP,
+                    )
+                    // Enable the target first so a launcher entry always
+                    // exists through the transition.
+                    pm.setComponentEnabledSetting(
+                        ComponentName(packageName, packageName + target),
+                        PackageManager.COMPONENT_ENABLED_STATE_ENABLED,
+                        PackageManager.DONT_KILL_APP,
+                    )
+                    // Disable the others — except the component this
+                    // session was launched through: disabling it finishes
+                    // the running activity (wm_finish_activity /
+                    // disabled-package, final trial). It is cleaned up on
+                    // the next launch through the correct icon, when
+                    // setVariant runs again and it is no longer launched.
+                    val launched = componentName.className
+                    for ((_, alias) in aliases) {
+                        if (alias == target) continue
+                        if (packageName + alias == launched) continue
                         pm.setComponentEnabledSetting(
                             ComponentName(packageName, packageName + alias),
-                            if (id == variant) PackageManager.COMPONENT_ENABLED_STATE_ENABLED
-                            else PackageManager.COMPONENT_ENABLED_STATE_DISABLED,
+                            PackageManager.COMPONENT_ENABLED_STATE_DISABLED,
                             PackageManager.DONT_KILL_APP,
                         )
                     }
-                    // Original launcher entry stays enabled only when no
-                    // seasonal variant is active, so one icon shows.
-                    pm.setComponentEnabledSetting(
-                        ComponentName(packageName, packageName + ".MainActivity"),
-                        if (variant.isEmpty()) PackageManager.COMPONENT_ENABLED_STATE_ENABLED
-                        else PackageManager.COMPONENT_ENABLED_STATE_DISABLED,
-                        PackageManager.DONT_KILL_APP,
-                    )
                     result.success(true)
                 } else {
                     result.notImplemented()

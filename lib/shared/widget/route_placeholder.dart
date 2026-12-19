@@ -87,28 +87,48 @@ class RoutePlaceholder extends StatelessWidget {
                           alignment: Alignment.center,
                           child: TripsoIcon(icon, size: compact ? 34 : 54),
                         ),
-                        if (title != null) ...[
+                        if (title != null || message != null) ...[
                           SizedBox(height: compact ? 10 : 16),
-                          Text(
-                            title!,
-                            textAlign: TextAlign.center,
-                            style: GoogleFonts.outfit(
-                              fontSize: 20,
-                              fontWeight: FontWeight.w800,
-                              height: 1.2,
-                              color: theme.colorScheme.onSurface,
+                          // Solid backdrop: the dashed route motif must
+                          // never cross the explanatory copy (final trial).
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 14,
+                              vertical: 8,
                             ),
-                          ),
-                        ],
-                        if (message != null && !compact) ...[
-                          const SizedBox(height: 8),
-                          Text(
-                            message!,
-                            textAlign: TextAlign.center,
-                            style: GoogleFonts.outfit(
-                              fontSize: 14,
-                              height: 1.6,
-                              color: theme.colorScheme.onSurfaceVariant,
+                            decoration: BoxDecoration(
+                              color: dark
+                                  ? TripColors.nightSurface
+                                  : TripColors.chipBg,
+                              borderRadius: BorderRadius.circular(16),
+                            ),
+                            child: Column(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                if (title != null)
+                                  Text(
+                                    title!,
+                                    textAlign: TextAlign.center,
+                                    style: GoogleFonts.outfit(
+                                      fontSize: 20,
+                                      fontWeight: FontWeight.w800,
+                                      height: 1.2,
+                                      color: theme.colorScheme.onSurface,
+                                    ),
+                                  ),
+                                if (message != null && !compact) ...[
+                                  const SizedBox(height: 8),
+                                  Text(
+                                    message!,
+                                    textAlign: TextAlign.center,
+                                    style: GoogleFonts.outfit(
+                                      fontSize: 14,
+                                      height: 1.6,
+                                      color: theme.colorScheme.onSurfaceVariant,
+                                    ),
+                                  ),
+                                ],
+                              ],
                             ),
                           ),
                         ],

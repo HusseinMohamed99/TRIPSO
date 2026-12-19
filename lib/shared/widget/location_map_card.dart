@@ -376,7 +376,11 @@ class _MapPin extends StatelessWidget {
         ),
         child: Center(
           child: Text(
-            pin.initial.isEmpty ? '؟' : pin.initial,
+            pin.initial.isEmpty
+                ? (Localizations.maybeLocaleOf(context)?.languageCode == 'ar'
+                      ? '؟'
+                      : '?')
+                : pin.initial,
             style: GoogleFonts.outfit(
               color: Colors.white,
               fontSize: 22,
@@ -541,15 +545,18 @@ class _ClusterPin extends StatelessWidget {
                   color: TripColors.ink,
                   borderRadius: BorderRadius.circular(999),
                 ),
-                child: Text(
-                  label,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  textAlign: TextAlign.center,
-                  style: GoogleFonts.outfit(
-                    color: Colors.white,
-                    fontSize: 11,
-                    fontWeight: FontWeight.w800,
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text(
+                    label,
+                    maxLines: 1,
+                    softWrap: false,
+                    textAlign: TextAlign.center,
+                    style: GoogleFonts.outfit(
+                      color: Colors.white,
+                      fontSize: 11,
+                      fontWeight: FontWeight.w800,
+                    ),
                   ),
                 ),
               ),

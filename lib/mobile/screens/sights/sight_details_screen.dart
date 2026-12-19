@@ -35,6 +35,17 @@ import 'package:url_launcher/url_launcher.dart';
 /// Atlas Journal sight details. ScreenArgs, narration, map, wishlist and trip
 /// actions retain their existing contracts. Weather remains independent, with
 /// the provider's real single-day forecast and the existing fetch timeout.
+/// Bidi-isolates a Latin time range so Arabic UI never reorders it
+/// (final trial: «AM - 5:00 PM 6:00»). U+2066 LRI … U+2069 PDI.
+String bidiIsolateHours(String hours) => '\u2066$hours\u2069';
+
+/// Direction for catalogue copy by its own script: English history in
+/// Arabic UI reads LTR with punctuation in place; Arabic reads RTL.
+TextDirection copyDirection(String text) =>
+    RegExp(r'[\u0600-\u06FF]').hasMatch(text)
+    ? TextDirection.rtl
+    : TextDirection.ltr;
+
 class SightDetailsScreen extends ConsumerStatefulWidget {
   const SightDetailsScreen({super.key});
   static const String routeName = 'SightDetailsScreen';
@@ -467,7 +478,9 @@ class _SightDetailsScreenState extends ConsumerState<SightDetailsScreen> {
                   icon: TripsoIconName.clock,
                   label: isClosedToday
                       ? context.tr('closed_today')
-                      : context.tr('today_hours', {'hours': todayHours}),
+                      : context.tr('today_hours', {
+                          'hours': bidiIsolateHours(todayHours),
+                        }),
                   color: isClosedToday
                       ? theme.colorScheme.error
                       : theme.colorScheme.secondary,
@@ -531,6 +544,15 @@ class _SightDetailsScreenState extends ConsumerState<SightDetailsScreen> {
                     historyAr: screenArgs.placeModel.historyAr,
                     languageCode: Localizations.localeOf(context).languageCode,
                   ).text,
+                  textDirection: copyDirection(
+                    ArabicContent.displayHistory(
+                      name: screenArgs.placeModel.name,
+                      history: screenArgs.placeModel.history,
+                      historyAr: screenArgs.placeModel.historyAr,
+                      languageCode: Localizations.localeOf(context)
+                          .languageCode,
+                    ).text,
+                  ),
                   maxLines: _aboutExpanded ? null : 5,
                   overflow: _aboutExpanded
                       ? TextOverflow.visible
@@ -632,6 +654,9 @@ class _SightDetailsScreenState extends ConsumerState<SightDetailsScreen> {
                     Expanded(
                       child: Text(
                         screenArgs.placeModel.address.trim(),
+                        textDirection: copyDirection(
+                          screenArgs.placeModel.address,
+                        ),
                         style: GoogleFonts.outfit(fontSize: 14.sp),
                       ),
                     ),
@@ -711,11 +736,15 @@ class _SightDetailsScreenState extends ConsumerState<SightDetailsScreen> {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Text(days[i], style: GoogleFonts.outfit(fontSize: 14.sp)),
-              Text(
-                hours,
-                style: GoogleFonts.outfit(
-                  fontSize: 14.sp,
-                  fontWeight: FontWeight.w600,
+              Directionality(
+                textDirection: TextDirection.ltr,
+                child: Text(
+                  hours,
+                  textDirection: TextDirection.ltr,
+                  style: GoogleFonts.outfit(
+                    fontSize: 14.sp,
+                    fontWeight: FontWeight.w600,
+                  ),
                 ),
               ),
             ],

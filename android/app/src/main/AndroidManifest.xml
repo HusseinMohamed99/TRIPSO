@@ -49,10 +49,6 @@
             <meta-data
                 android:name="io.flutter.embedding.android.NormalTheme"
                 android:resource="@style/NormalTheme" />
-            <intent-filter>
-                <action android:name="android.intent.action.MAIN" />
-                <category android:name="android.intent.category.LAUNCHER" />
-            </intent-filter>
             <!-- TRIPSO share links. HTTPS verification requires the
                  root-domain assetlinks file, so this intentionally does
                  not claim autoVerify until that file is published. -->
@@ -74,6 +70,22 @@
         </activity>
 
 
+        <!-- Default launcher alias: seasonal switching toggles aliases
+             only, never MainActivity itself, so the running activity's
+             component is never disabled under it. -->
+        <activity-alias
+            android:name=".MainActivityDefault"
+            android:enabled="true"
+            android:exported="true"
+            android:icon="@mipmap/ic_launcher"
+            android:roundIcon="@mipmap/ic_launcher"
+            android:label="TRIPSO"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
         <activity-alias
             android:name=".MainActivityRamadan"
             android:enabled="false"

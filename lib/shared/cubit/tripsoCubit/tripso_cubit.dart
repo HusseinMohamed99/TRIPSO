@@ -240,8 +240,11 @@ class TripsoNotifier extends Notifier<TripsoStates> {
         getDataPlaces(cId);
         getDataForCity(cId);
         getAllBestPlan(cId);
-        getWishListData(cId, userId);
       }
+      // Wishlist shows every saved place, not only the loaded city's:
+      // filtering by cId hid restored/other-city saves on cold launch
+      // (final trial: Abu Simbel invisible until its city was opened).
+      getWishListData(null, userId);
     }
     if (index == 4) getUserData();
     // Assigned before publishing (the cubit published first and relied on
@@ -1040,38 +1043,39 @@ class TripsoNotifier extends Notifier<TripsoStates> {
     }
 
     try {
-      _wishListSubscription = _ownerStore
+      final query = _ownerStore
           .collection('wishList')
           .doc(uid)
-          .collection('yourWishList')
-          .where('wishListCityID', isEqualTo: cId)
-          .snapshots()
-          .listen((event) async {
-            if (_disposed || _authenticatedUid() != uid) {
-              return;
-            }
-            final entries = <WishListModel>[];
-            try {
-              for (var element in event.docs) {
-                if (element.data()['uId'] == uid) {
-                  final entry = WishListModel.fromFireStore(element.data());
-                  entry.unavailableReason = await _savedEntryIssue(
-                    element.data(),
-                    'wishList',
-                  );
-                  entries.add(entry);
+          .collection('yourWishList');
+      _wishListSubscription =
+          (cId == null ? query : query.where('wishListCityID', isEqualTo: cId))
+              .snapshots()
+              .listen((event) async {
+                if (_disposed || _authenticatedUid() != uid) {
+                  return;
                 }
-              }
-              if (_disposed || _authenticatedUid() != uid) {
-                return;
-              }
-              wishList = entries;
-              wishListError = null;
-              publish(GetWishListSuccessState());
-            } catch (error) {
-              fail(error);
-            }
-          }, onError: fail);
+                final entries = <WishListModel>[];
+                try {
+                  for (var element in event.docs) {
+                    if (element.data()['uId'] == uid) {
+                      final entry = WishListModel.fromFireStore(element.data());
+                      entry.unavailableReason = await _savedEntryIssue(
+                        element.data(),
+                        'wishList',
+                      );
+                      entries.add(entry);
+                    }
+                  }
+                  if (_disposed || _authenticatedUid() != uid) {
+                    return;
+                  }
+                  wishList = entries;
+                  wishListError = null;
+                  publish(GetWishListSuccessState());
+                } catch (error) {
+                  fail(error);
+                }
+              }, onError: fail);
     } catch (error) {
       fail(error);
     }
