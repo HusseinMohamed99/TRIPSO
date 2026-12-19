@@ -38,13 +38,23 @@ the Android vectors and the iOS PNG masters).
   default icon is untouched, and exactly one launcher entry stays
   enabled at a time (the channel handler disables the others).
 - Transition honesty: Android finishes the running activity if the
-  alias it was launched through is disabled, so during a variant
-  switch the old icon cannot be removed while the app is in the
-  foreground. The handler queues it and disables it in `onStop` —
-  the moment the user leaves the app — so two icons show only
-  during that one foreground session, never after backgrounding.
-  There is no Android API to remove the launched alias sooner
-  without closing the app.
+  alias it was launched through is disabled — even with
+  `PackageManager.DONT_KILL_APP` on every
+  `setComponentEnabledSetting` call, which only spares the
+  process, not the activity (verified on emulator:
+  `wm_destroy_activity ... disabled-package`). So the handler
+  enables the target first, disables every non-launched alias
+  immediately, and queues the launched alias for `onStop` — the
+  moment the user leaves the app — so the duplicate icon never
+  appears on the launcher. To resume in the same place after
+  Android recreates the activity, `MainActivity` retains its
+  Flutter engine (`provideFlutterEngine` + `FlutterEngineCache`,
+  `shouldDestroyEngineWithHost() = false`): the recreated
+  activity reattaches the same engine and Dart navigation state,
+  so the user returns to the same screen. Honest limits: if
+  Android kills the whole process while backgrounded, the next
+  launch is a normal cold start; launcher icon refresh timing
+  can vary by OEM.
 
 `test/seasonal_icons_test.dart` guards the wiring: every known
 variant must have its alias, icon resources, and SVG sources.
