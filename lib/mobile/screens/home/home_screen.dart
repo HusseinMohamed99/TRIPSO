@@ -411,8 +411,8 @@ class _HomeFeedState extends ConsumerState<HomeFeed> {
                             Expanded(
                               child: Text(
                                 ar
-                                    ? 'وضع الضيف: التصفح والبحث شغالين، والحفظ محتاج حساب.'
-                                    : 'Guest mode: browsing and search work; saving needs an account.',
+                                    ? 'وضع الضيف: خططك ومحفوظاتك بتتحفظ على جهازك، والحساب للمزامنة.'
+                                    : 'Guest mode: plans and saved places stay on this device; an account syncs them.',
                                 style: GoogleFonts.outfit(
                                   fontSize: 13.5.sp,
                                   height: 1.6,

@@ -97,6 +97,15 @@ class TripsoIcon extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // Chevrons are currentColor glyphs: untinted they render black and
+    // vanish on dark surfaces (profile rows, final trial). Default
+    // them to a theme color; callers on colored surfaces pass their
+    // own tint explicitly.
+    final effectiveColor =
+        color ??
+        (icon == TripsoIconName.chevL || icon == TripsoIconName.chevR
+            ? Theme.of(context).colorScheme.onSurfaceVariant
+            : null);
     Widget child = SizedBox.square(
       dimension: size,
       child: VectorGraphic(
@@ -104,9 +113,9 @@ class TripsoIcon extends StatelessWidget {
         width: size,
         height: size,
         fit: BoxFit.contain,
-        colorFilter: color == null
+        colorFilter: effectiveColor == null
             ? null
-            : ColorFilter.mode(color!, BlendMode.srcIn),
+            : ColorFilter.mode(effectiveColor, BlendMode.srcIn),
       ),
     );
     if (desaturated) {

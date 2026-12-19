@@ -459,6 +459,7 @@ class MyProfileScreen extends StatelessWidget {
                 TripsoIcon(
                   rtl ? TripsoIconName.chevL : TripsoIconName.chevR,
                   size: 24,
+                  color: theme.colorScheme.onSurfaceVariant,
                 ),
               ],
             ),

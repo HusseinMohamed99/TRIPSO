@@ -37,6 +37,14 @@ the Android vectors and the iOS PNG masters).
   their own variant instead of reusing `@mipmap/ic_launcher`. The
   default icon is untouched, and exactly one launcher entry stays
   enabled at a time (the channel handler disables the others).
+- Transition honesty: Android finishes the running activity if the
+  alias it was launched through is disabled, so during a variant
+  switch the old icon cannot be removed while the app is in the
+  foreground. The handler queues it and disables it in `onStop` —
+  the moment the user leaves the app — so two icons show only
+  during that one foreground session, never after backgrounding.
+  There is no Android API to remove the launched alias sooner
+  without closing the app.
 
 `test/seasonal_icons_test.dart` guards the wiring: every known
 variant must have its alias, icon resources, and SVG sources.

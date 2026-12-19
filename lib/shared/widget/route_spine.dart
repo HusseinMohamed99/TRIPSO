@@ -236,6 +236,7 @@ class StationCard extends StatelessWidget {
               TripsoIcon(
                 rtl ? TripsoIconName.chevL : TripsoIconName.chevR,
                 size: 22,
+                color: Theme.of(context).colorScheme.onSurfaceVariant,
               ),
             ],
           ),
