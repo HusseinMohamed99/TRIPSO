@@ -7,6 +7,30 @@ import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
 
 class MainActivity : FlutterActivity() {
+    // Aliases that could not be disabled yet because this session was
+    // launched through them (disabling the launched component finishes
+    // the running activity: wm_finish_activity / disabled-package).
+    // They are disabled at the earliest safe moment - when the app
+    // goes to the background (onStop) - so two launcher icons show
+    // only while the app is in the foreground, not until the next
+    // cold launch. Android offers no way to remove the launched
+    // alias sooner without closing the app.
+    private val pendingAliasCleanup = mutableListOf<String>()
+
+    override fun onStop() {
+        super.onStop()
+        if (isChangingConfigurations || pendingAliasCleanup.isEmpty()) return
+        val pm = packageManager
+        for (alias in pendingAliasCleanup) {
+            pm.setComponentEnabledSetting(
+                ComponentName(packageName, packageName + alias),
+                PackageManager.COMPONENT_ENABLED_STATE_DISABLED,
+                PackageManager.DONT_KILL_APP,
+            )
+        }
+        pendingAliasCleanup.clear()
+    }
+
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
         // Owner-controlled seasonal icon (Ramadan/Eid/...): Hussein sets
@@ -38,16 +62,20 @@ class MainActivity : FlutterActivity() {
                         PackageManager.COMPONENT_ENABLED_STATE_ENABLED,
                         PackageManager.DONT_KILL_APP,
                     )
-                    // Disable the others — except the component this
+                    // Disable the others - except the component this
                     // session was launched through: disabling it finishes
-                    // the running activity (wm_finish_activity /
-                    // disabled-package, final trial). It is cleaned up on
-                    // the next launch through the correct icon, when
-                    // setVariant runs again and it is no longer launched.
+                    // the running activity. That one is queued and
+                    // disabled in onStop, the moment the user leaves
+                    // the app, so the duplicate icon never survives
+                    // into the background.
                     val launched = componentName.className
+                    pendingAliasCleanup.clear()
                     for ((_, alias) in aliases) {
                         if (alias == target) continue
-                        if (packageName + alias == launched) continue
+                        if (packageName + alias == launched) {
+                            pendingAliasCleanup.add(alias)
+                            continue
+                        }
                         pm.setComponentEnabledSetting(
                             ComponentName(packageName, packageName + alias),
                             PackageManager.COMPONENT_ENABLED_STATE_DISABLED,

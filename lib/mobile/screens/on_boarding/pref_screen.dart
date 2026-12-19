@@ -171,6 +171,7 @@ class _PrefScreenState extends State<PrefScreen> {
                             ? TripsoIconName.chevL
                             : TripsoIconName.chevR,
                         size: 20,
+                        color: TripColors.white,
                       ),
                     ],
                   ),
