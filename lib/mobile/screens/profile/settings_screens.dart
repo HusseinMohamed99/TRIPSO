@@ -437,6 +437,7 @@ class _SettingsScaffold extends StatelessWidget {
                           child: TripsoIcon(
                             rtl ? TripsoIconName.chevR : TripsoIconName.chevL,
                             size: 24,
+                            color: theme.colorScheme.onSurface,
                             semanticLabel: MaterialLocalizations.of(context)
                                 .backButtonTooltip,
                           ),
@@ -515,6 +516,7 @@ class _ForwardChevron extends StatelessWidget {
     return TripsoIcon(
       rtl ? TripsoIconName.chevL : TripsoIconName.chevR,
       size: 24,
+      color: Theme.of(context).colorScheme.onSurfaceVariant,
     );
   }
 }

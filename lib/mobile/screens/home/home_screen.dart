@@ -313,8 +313,8 @@ class _HomeFeedState extends ConsumerState<HomeFeed> {
                               Text(
                                 user == null
                                     ? (ar
-                                          ? 'بتتصفح كضيف — اعمل حساب عشان تحفظ خططك.'
-                                          : 'Browsing as a guest — create an account to save your plans.')
+                                          ? 'بتتصفح كضيف — خططك ومحفوظاتك على جهازك، والحساب للمزامنة.'
+                                          : 'Browsing as a guest — plans and saved places stay on this device; an account syncs them.')
                                     : (ar
                                           ? 'أهلًا $firstName، اختار محطتك الجاية.'
                                           : 'Hi $firstName, pick your next station.'),

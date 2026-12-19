@@ -108,7 +108,15 @@ class _AtlasImagePlaceholderState extends State<AtlasImagePlaceholder> {
         highlightColor: dark ? TripColors.inkCard : TripColors.paperWhite,
         child: const ColoredBox(
           color: TripColors.paperWhite,
-          child: SizedBox.expand(),
+          child: Center(
+            child: Padding(
+              padding: EdgeInsets.all(4),
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                child: CompassMark(size: 48, scaleWithScreen: false),
+              ),
+            ),
+          ),
         ),
       ),
     );

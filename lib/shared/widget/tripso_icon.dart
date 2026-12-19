@@ -72,6 +72,7 @@ class TripsoIcon extends StatelessWidget {
     this.size = 24,
     this.desaturated = false,
     this.semanticLabel,
+    this.color,
   });
 
   final TripsoIconName icon;
@@ -80,6 +81,11 @@ class TripsoIcon extends StatelessWidget {
   /// Bottom-nav inactive state: same icon, softer (never a grey glyph).
   final bool desaturated;
   final String? semanticLabel;
+
+  /// Optional tint for monochrome glyphs (chevrons use currentColor,
+  /// which renders black and vanishes on dark surfaces). Duotone
+  /// icons keep their literal colors when this is null.
+  final Color? color;
 
   // Saturation ~0.25 + slight opacity, identity colors still readable.
   static const List<double> _desaturateMatrix = <double>[
@@ -98,6 +104,9 @@ class TripsoIcon extends StatelessWidget {
         width: size,
         height: size,
         fit: BoxFit.contain,
+        colorFilter: color == null
+            ? null
+            : ColorFilter.mode(color!, BlendMode.srcIn),
       ),
     );
     if (desaturated) {

@@ -45,10 +45,8 @@ class WishListScreen extends StatelessWidget {
                   if (Localizations.localeOf(context).languageCode != 'ar')
                     Text(tripso.wishListError!, textAlign: TextAlign.center),
                   TextButton(
-                    onPressed: () => tripso.getWishListData(
-                      tripso.cityModel?.cId,
-                      tripso.userModel?.uId,
-                    ),
+                    onPressed: () =>
+                        tripso.getWishListData(null, tripso.userModel?.uId),
                     child: Text(context.tr('shared_retry')),
                   ),
                 ],

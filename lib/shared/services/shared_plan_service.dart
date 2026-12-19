@@ -1,5 +1,6 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:firebase_core/firebase_core.dart';
 import 'package:tripso/model/shared_plan_model.dart';
 
 /// Firestore access for shared plans (`sharedPlans/{planId}`).
@@ -11,7 +12,10 @@ import 'package:tripso/model/shared_plan_model.dart';
 /// the "shared with me" and "my invites" queries run on those arrays.
 class SharedPlanService {
   SharedPlanService({this._firestore, User? Function()? user})
-    : _user = user ?? (() => FirebaseAuth.instance.currentUser);
+    : _user =
+          user ??
+          (() =>
+              Firebase.apps.isEmpty ? null : FirebaseAuth.instance.currentUser);
 
   final FirebaseFirestore? _firestore;
   final User? Function() _user;
