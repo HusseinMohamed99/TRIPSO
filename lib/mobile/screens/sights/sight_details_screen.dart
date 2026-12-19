@@ -139,6 +139,8 @@ class _SightDetailsScreenState extends ConsumerState<SightDetailsScreen> {
     }
     tripso.addWishList(
       wishListCityID: args.cityModel.cId,
+      wishListCityName: args.cityModel.name,
+      wishListCityNameAr: args.cityModel.nameAr ?? '',
       wishListName: args.placeModel.name,
       wishListImage: args.placeModel.image,
       wishListHistory: args.placeModel.history,

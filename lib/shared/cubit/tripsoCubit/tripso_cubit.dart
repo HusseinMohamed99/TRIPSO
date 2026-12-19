@@ -973,9 +973,13 @@ class TripsoNotifier extends Notifier<TripsoStates> {
     required String wishListAddress,
     required String wishListRate,
     required bool wishListIsPopular,
+    String wishListCityName = '',
+    String wishListCityNameAr = '',
   }) {
     WishListModel model = WishListModel(
       wishListCityID: wishListCityID,
+      wishListCityName: wishListCityName,
+      wishListCityNameAr: wishListCityNameAr,
       wishListName: wishListName,
       wishListHistory: wishListHistory,
       wishListTimeOfDay: wishListTimeOfDay,

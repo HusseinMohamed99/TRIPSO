@@ -682,7 +682,8 @@ class _JournalResultRow extends StatelessWidget {
             ?.name ??
         '';
     return InkWell(
-      onTap: () => openPlaceDetails(context, place, cityName: city),
+      onTap: () =>
+          openPlaceDetails(context, place, cityName: city, cityId: city),
       child: Padding(
         padding: EdgeInsets.symmetric(vertical: 14.h),
         child: Row(

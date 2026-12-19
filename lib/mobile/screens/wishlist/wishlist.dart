@@ -14,6 +14,7 @@ import 'package:tripso/shared/components/sized_box.dart';
 import 'package:tripso/shared/cubit/tripsoCubit/tripso_cubit.dart';
 import 'package:tripso/shared/cubit/tripsoCubit/tripso_state.dart';
 import 'package:tripso/shared/widget/atlas_widgets.dart';
+import 'package:tripso/shared/services/arabic_content.dart';
 
 class WishListScreen extends StatelessWidget {
   const WishListScreen({super.key});
@@ -137,7 +138,7 @@ class WishListScreen extends StatelessWidget {
                     return _wishListCard(
                       context,
                       tripso.wishList[index],
-                      _cityName(tripso, tripso.wishList[index].wishListCityID),
+                      _cityName(context, tripso, tripso.wishList[index]),
                     );
                   },
                 ),
@@ -149,13 +150,49 @@ class WishListScreen extends StatelessWidget {
     );
   }
 
-  /// Resolves the city display name for a saved place from the loaded
-  /// cities; falls back to the place's stored location string.
-  String _cityName(TripsoNotifier tripso, String cityId) {
+  /// Resolves the city display name for a saved place: loaded cities
+  /// first (localized), then the city name stored at save time, then a
+  /// city parsed from a legacy Maps location. Never a raw URL — the
+  /// stored location is a Google Maps link, not a label (Mac trial:
+  /// card and reopened title showed the URL instead of Aswan).
+  String _cityName(
+    BuildContext context,
+    TripsoNotifier tripso,
+    WishListModel item,
+  ) {
+    final lang = Localizations.localeOf(context).languageCode;
     for (final city in tripso.city) {
-      if (city.cId == cityId) return city.name;
+      if ((item.wishListCityID.isNotEmpty && city.cId == item.wishListCityID) ||
+          (item.wishListCityName.isNotEmpty &&
+              city.name == item.wishListCityName)) {
+        return ArabicContent.cityName(city, lang);
+      }
     }
-    return '';
+    if (lang == 'ar' && item.wishListCityNameAr.trim().isNotEmpty) {
+      return item.wishListCityNameAr.trim();
+    }
+    if (item.wishListCityName.trim().isNotEmpty &&
+        !_looksLikeUrl(item.wishListCityName)) {
+      return item.wishListCityName.trim();
+    }
+    return _cityFromLegacyLocation(item.wishListLocation);
+  }
+
+  static bool _looksLikeUrl(String value) =>
+      value.trim().toLowerCase().startsWith('http');
+
+  /// Legacy entries saved before the city name was persisted only carry
+  /// a Maps URL like `...?q=Abu+Simbel+Temples%2C+Aswan`; the part
+  /// after the last comma is the city. Anything else yields '' so the
+  /// caller shows an honest generic label, never the URL itself.
+  static String _cityFromLegacyLocation(String location) {
+    final value = location.trim();
+    if (!_looksLikeUrl(value)) return value;
+    final query = Uri.tryParse(value)?.queryParameters['q'] ?? '';
+    final parts = query.split(',');
+    if (parts.length < 2) return '';
+    final city = parts.last.trim();
+    return _looksLikeUrl(city) ? '' : city;
   }
 
   Widget _wishListCard(
@@ -165,7 +202,7 @@ class WishListScreen extends StatelessWidget {
   ) {
     final String cityLabel = cityName.isNotEmpty
         ? cityName
-        : wishListModel.wishListLocation;
+        : context.tr('saved_place');
     final String placeName = wishListModel.wishListName.trim().isEmpty
         ? context.tr('saved_place')
         : wishListModel.wishListName;
