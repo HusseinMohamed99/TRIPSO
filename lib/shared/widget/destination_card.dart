@@ -38,9 +38,13 @@ PlaceModel fallbackPlaceModel({String name = '', String image = ''}) =>
 BestPLanModel fallbackBestPlanModel({String city = '', String country = ''}) =>
     BestPLanModel(city: city, country: country, name: '', pId: '', days: null);
 
-CityModel fallbackCityModel({String name = '', String image = ''}) => CityModel(
+CityModel fallbackCityModel({
+  String name = '',
+  String image = '',
+  String cId = '',
+}) => CityModel(
   name: name,
-  cId: '',
+  cId: cId,
   image: image,
   history: '',
   country: '',

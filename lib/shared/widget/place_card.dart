@@ -83,13 +83,20 @@ ScreenArgs screenArgsForPlace(
   BuildContext context,
   PlaceModel place, {
   String? cityName,
+  String? cityId,
 }) {
   final tripso = ProviderScope.containerOf(context)
       .read(tripsoProvider.notifier);
+  // A loaded cityModel for a *different* city must not leak into the
+  // details (e.g. reopening a saved place from Wishlist while another
+  // city is loaded): fall back to the place's own city id/name.
+  final loaded = tripso.cityModel;
+  final cityModel = (loaded != null && (cityId == null || loaded.cId == cityId))
+      ? loaded
+      : fallbackCityModel(name: cityName ?? '', image: '', cId: cityId ?? '');
   return ScreenArgs(
     placeModel: place,
-    cityModel:
-        tripso.cityModel ?? fallbackCityModel(name: cityName ?? '', image: ''),
+    cityModel: cityModel,
     bestPLanModel: tripso.bestPLanModel ?? fallbackBestPlanModel(country: ''),
   );
 }
@@ -100,11 +107,17 @@ void openPlaceDetails(
   BuildContext context,
   PlaceModel place, {
   String? cityName,
+  String? cityId,
 }) {
   navigateTo(
     context,
     routeName: SightDetailsScreen.routeName,
-    arguments: screenArgsForPlace(context, place, cityName: cityName),
+    arguments: screenArgsForPlace(
+      context,
+      place,
+      cityName: cityName,
+      cityId: cityId,
+    ),
   );
 }
 

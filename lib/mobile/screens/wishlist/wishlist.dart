@@ -5,7 +5,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:tripso/mobile/screens/home/home_screen.dart';
+import 'package:tripso/model/place_model.dart';
 import 'package:tripso/model/wishlist_model.dart';
+import 'package:tripso/shared/widget/place_card.dart' show openPlaceDetails;
 import 'package:tripso/shared/components/navigator.dart';
 import 'package:tripso/shared/components/show_toast.dart';
 import 'package:tripso/shared/components/sized_box.dart';
@@ -164,6 +166,9 @@ class WishListScreen extends StatelessWidget {
     final String cityLabel = cityName.isNotEmpty
         ? cityName
         : wishListModel.wishListLocation;
+    final String placeName = wishListModel.wishListName.trim().isEmpty
+        ? context.tr('saved_place')
+        : wishListModel.wishListName;
     return Card(
       clipBehavior: Clip.antiAlias,
       elevation: 0,
@@ -171,128 +176,158 @@ class WishListScreen extends StatelessWidget {
         borderRadius: BorderRadius.circular(6).r,
         side: BorderSide(color: Theme.of(context).dividerColor),
       ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Expanded(
-            child: Padding(
-              padding: EdgeInsets.all(6.r),
-              child: Stack(
-                fit: StackFit.expand,
-                children: [
-                  if (wishListModel.unavailableReason != null)
-                    const AtlasImageFallback()
-                  else
-                    AtlasNetworkImage(
-                      imageUrl: wishListModel.wishListImage,
-                      fit: BoxFit.cover,
-                    ),
-                  Positioned(
-                    top: 8.h,
-                    left: 8.w,
-                    child: IgnorePointer(
-                      child: Container(
-                        decoration: BoxDecoration(
-                          color: Theme.of(context).cardColor,
-                          shape: BoxShape.circle,
+      // Whole card reopens the saved place (Mac trial: static card,
+      // only the heart responded). The heart IconButton inside wins
+      // the gesture arena, so removing never triggers navigation.
+      child: InkWell(
+        onTap: () => openPlaceDetails(
+          context,
+          _placeFor(wishListModel),
+          cityName: cityLabel,
+          cityId: wishListModel.wishListCityID,
+        ),
+        child: Semantics(
+          button: true,
+          label: placeName,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Expanded(
+                child: Padding(
+                  padding: EdgeInsets.all(6.r),
+                  child: Stack(
+                    fit: StackFit.expand,
+                    children: [
+                      if (wishListModel.unavailableReason != null)
+                        const AtlasImageFallback()
+                      else
+                        AtlasNetworkImage(
+                          imageUrl: wishListModel.wishListImage,
+                          fit: BoxFit.cover,
                         ),
-                        padding: EdgeInsets.all(2.r),
-                        child: SizedBox.square(
-                          dimension: 58.r,
-                          child: FittedBox(
-                            child: StampBadge(
-                              text: wishListModel.wishListCityID,
-                              size: 88,
+                      Positioned(
+                        top: 8.h,
+                        left: 8.w,
+                        child: IgnorePointer(
+                          child: Container(
+                            decoration: BoxDecoration(
+                              color: Theme.of(context).cardColor,
+                              shape: BoxShape.circle,
+                            ),
+                            padding: EdgeInsets.all(2.r),
+                            child: SizedBox.square(
+                              dimension: 58.r,
+                              child: FittedBox(
+                                child: StampBadge(
+                                  text: wishListModel.wishListCityID,
+                                  size: 88,
+                                ),
+                              ),
                             ),
                           ),
                         ),
                       ),
-                    ),
-                  ),
-                  Positioned(
-                    top: 8.h,
-                    right: 8.w,
-                    child: CircleAvatar(
-                      radius: 18.r,
-                      backgroundColor: Theme.of(context).cardColor,
-                      child: IconButton(
-                        padding: EdgeInsets.zero,
-                        constraints: const BoxConstraints(),
-                        onPressed: () {
-                          ProviderScope.containerOf(context)
-                              .read(tripsoProvider.notifier)
-                              .deleteWishList(wishListModel.wishListId);
-                        },
-                        icon: Icon(
-                          Icons.favorite,
-                          size: 18.sp,
-                          color: Theme.of(context).colorScheme.primary,
+                      Positioned(
+                        top: 8.h,
+                        right: 8.w,
+                        child: CircleAvatar(
+                          radius: 18.r,
+                          backgroundColor: Theme.of(context).cardColor,
+                          child: IconButton(
+                            padding: EdgeInsets.zero,
+                            constraints: const BoxConstraints(),
+                            onPressed: () {
+                              ProviderScope.containerOf(context)
+                                  .read(tripsoProvider.notifier)
+                                  .deleteWishList(wishListModel.wishListId);
+                            },
+                            icon: Icon(
+                              Icons.favorite,
+                              size: 18.sp,
+                              color: Theme.of(context).colorScheme.primary,
+                            ),
+                          ),
                         ),
                       ),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
-          Padding(
-            padding: const EdgeInsets.all(12).r,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  wishListModel.wishListName.trim().isEmpty
-                      ? context.tr('saved_place')
-                      : wishListModel.wishListName,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: GoogleFonts.outfit(
-                    fontSize: 16.sp,
-                    fontWeight: FontWeight.bold,
-                    color: Theme.of(context).colorScheme.onSurface,
+                    ],
                   ),
                 ),
-                Space(height: 4.h, width: 0),
-                Row(
+              ),
+              Padding(
+                padding: const EdgeInsets.all(12).r,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Icon(
-                      Icons.location_on_outlined,
-                      size: 13.sp,
-                      color: Theme.of(context).colorScheme.primary,
+                    Text(
+                      placeName,
+                      // Two lines before ellipsizing; full name stays in
+                      // the card's semantics label above.
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: GoogleFonts.outfit(
+                        fontSize: 16.sp,
+                        fontWeight: FontWeight.bold,
+                        color: Theme.of(context).colorScheme.onSurface,
+                      ),
                     ),
-                    Space(width: 4.w, height: 0),
-                    Expanded(
-                      child: Text(
-                        cityLabel,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: GoogleFonts.outfit(
-                          fontSize: 12.sp,
-                          color: Theme.of(context).colorScheme.onSurface
-                              .withValues(alpha: 0.65),
+                    Space(height: 4.h, width: 0),
+                    Row(
+                      children: [
+                        Icon(
+                          Icons.location_on_outlined,
+                          size: 13.sp,
+                          color: Theme.of(context).colorScheme.primary,
                         ),
+                        Space(width: 4.w, height: 0),
+                        Expanded(
+                          child: Text(
+                            cityLabel,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: GoogleFonts.outfit(
+                              fontSize: 12.sp,
+                              color: Theme.of(context).colorScheme.onSurface
+                                  .withValues(alpha: 0.65),
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                    Space(height: 6.h, width: 0),
+                    Text(
+                      wishListModel.unavailableReason == null
+                          ? wishListModel.wishListTickets
+                          : context.tr('unavailable'),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: GoogleFonts.outfit(
+                        fontSize: 13.sp,
+                        fontWeight: FontWeight.w600,
+                        color: Theme.of(context).colorScheme.primary,
                       ),
                     ),
                   ],
                 ),
-                Space(height: 6.h, width: 0),
-                Text(
-                  wishListModel.unavailableReason == null
-                      ? wishListModel.wishListTickets
-                      : context.tr('unavailable'),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: GoogleFonts.outfit(
-                    fontSize: 13.sp,
-                    fontWeight: FontWeight.w600,
-                    color: Theme.of(context).colorScheme.primary,
-                  ),
-                ),
-              ],
-            ),
+              ),
+            ],
           ),
-        ],
+        ),
       ),
     );
   }
+
+  /// Rebuilds the place from its saved wishlist copy — every field the
+  /// details screen needs was stored when the place was saved.
+  PlaceModel _placeFor(WishListModel item) => PlaceModel(
+    name: item.wishListName,
+    history: item.wishListHistory,
+    timeOfDay: item.wishListTimeOfDay,
+    image: item.wishListImage,
+    location: item.wishListLocation,
+    tickets: item.wishListTickets,
+    pId: item.wishListId,
+    isPopular: item.wishListIsPopular,
+    address: item.wishListAddress,
+    rate: item.wishListRate,
+  );
 }
