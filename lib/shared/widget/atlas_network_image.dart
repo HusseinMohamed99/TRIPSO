@@ -3,6 +3,7 @@ import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:shimmer/shimmer.dart';
 
+import 'dart:async';
 import 'dart:io';
 
 import 'package:tripso/shared/services/offline_pack.dart';
@@ -61,11 +62,43 @@ class AtlasNetworkImage extends StatelessWidget {
   }
 }
 
-class AtlasImagePlaceholder extends StatelessWidget {
-  const AtlasImagePlaceholder({super.key});
+/// Loading shimmer with a hard stop: a photo that never arrives
+/// (dead host, stalled connection) must not shimmer forever — after
+/// [timeout] it gives up to the honest compass fallback. If the image
+/// does arrive, CachedNetworkImage replaces this placeholder anyway.
+class AtlasImagePlaceholder extends StatefulWidget {
+  const AtlasImagePlaceholder({
+    super.key,
+    this.timeout = const Duration(seconds: 15),
+  });
+
+  final Duration timeout;
+
+  @override
+  State<AtlasImagePlaceholder> createState() => _AtlasImagePlaceholderState();
+}
+
+class _AtlasImagePlaceholderState extends State<AtlasImagePlaceholder> {
+  Timer? _timer;
+  bool _timedOut = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _timer = Timer(widget.timeout, () {
+      if (mounted) setState(() => _timedOut = true);
+    });
+  }
+
+  @override
+  void dispose() {
+    _timer?.cancel();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
+    if (_timedOut) return const AtlasImageFallback();
     final dark = Theme.of(context).brightness == Brightness.dark;
     return Semantics(
       label: context.tr('img_loading'),
